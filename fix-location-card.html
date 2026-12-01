@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kartu Peta Lokasi — 10 kartu per A4</title>
+    <title>Kartu Peta Lokasi — 8 kartu per A4</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -29,6 +29,12 @@
         --f-display: "Playfair Display", Georgia, serif;
         --f-ui: "DM Sans", system-ui, sans-serif;
         --s: 1;
+        /* UKURAN & JARAK KARTU (diatur juga di bagian CONFIG pada script) */
+        --cw: 96mm;
+        --ch: 66mm;
+        --gap: 6mm;
+        --ml: 6mm;
+        --mt: 7.5mm;
       }
       *,
       *::before,
@@ -166,11 +172,12 @@
       }
       .grid {
         position: absolute;
-        left: 7mm;
-        top: 11mm;
+        left: var(--ml);
+        top: var(--mt);
         display: grid;
-        grid-template-columns: repeat(2, 98mm);
-        grid-auto-rows: 55mm;
+        grid-template-columns: repeat(2, var(--cw));
+        grid-auto-rows: var(--ch);
+        gap: var(--gap);
       }
       .marks {
         position: absolute;
@@ -182,8 +189,8 @@
 
       /* ---- one card: same "postcard" look as the invitation's location card ---- */
       .card {
-        width: 98mm;
-        height: 55mm;
+        width: var(--cw);
+        height: var(--ch);
         padding: 1.8mm;
         background: repeating-linear-gradient(
           -45deg,
@@ -205,30 +212,41 @@
       }
       .hd {
         flex: none;
-        padding: 2.2mm 3mm 0;
+        padding: 2.4mm 3mm 0;
         display: flex;
         justify-content: center;
       }
       .row1 {
         display: flex;
         align-items: center;
-        gap: 1.4mm;
+        gap: 1.5mm;
         white-space: nowrap;
       }
       .row1 .pin {
-        width: 3.8mm;
-        height: 3.8mm;
+        width: 4.2mm;
+        height: 4.2mm;
         flex: none;
       }
       .addr {
-        font: 700 4.3mm/1 var(--f-serif);
-        letter-spacing: 0.15mm;
+        font: 700 4mm/1 var(--f-serif);
+        letter-spacing: 0.12mm;
         color: var(--brown);
+        /* angka tinggi sama (lining) & lebar sama (tabular) */
+        font-variant-numeric: lining-nums tabular-nums;
+        font-feature-settings:
+          "lnum" 1,
+          "tnum" 1;
+      }
+      .addr small {
+        font-size: 3.4mm;
+        font-weight: 600;
+        letter-spacing: 0.1mm;
+        color: var(--olive);
       }
       .mapbox {
         flex: 1;
         min-height: 0;
-        margin: 1.5mm 1.7mm 1.7mm;
+        margin: 1.6mm 1.7mm 1.7mm;
         background: var(--map-paper);
         border: 0.25mm solid var(--sage);
         border-radius: 1.2mm;
@@ -349,9 +367,9 @@
         <div>
           <h1>Kartu Peta Lokasi</h1>
           <p class="sub">
-            10 kartu per A4 (98 × 55 mm) · cetak A4 Portrait, margin None, skala
-            100%, centang Background graphics · potong mengikuti tanda di tepi
-            kertas
+            8 kartu per A4 (96 × 66 mm, jarak antar kartu 6 mm) · cetak A4
+            Portrait, margin None, skala 100%, centang Background graphics ·
+            potong mengikuti tanda di tepi kertas
           </p>
           <div class="paper">
             <span>Warna kertas:</span>
@@ -402,12 +420,15 @@
           <div class="hd">
             <div class="row1">
               <svg class="pin" aria-hidden="true"><use href="#pin" /></svg
-              ><span class="addr">Jl. A. Yani KM.14.400, Gang 99</span>
+              ><span class="addr"
+                >Jl. A. Yani KM. 14.400, Gang 99
+                <small>(Samping DHL)</small></span
+              >
             </div>
           </div>
           <div class="mapbox">
             <svg
-              viewBox="100 130 1340 615"
+              viewBox="100 50 1340 788"
               xmlns="http://www.w3.org/2000/svg"
               font-family="'DM Sans',system-ui,sans-serif"
               fill="none"
@@ -663,16 +684,43 @@
           p.appendChild(e);
           return e;
         }
+
+        /* ===== CONFIG (mm) — ubah di sini bila ingin ukuran/jarak lain =====
+           Lebar A4 hanya muat 2 kolom. CH = tinggi kartu, GAP = jarak antar kartu.
+           Margin kiri/atas dihitung otomatis supaya susunan di tengah kertas. */
+        var COLS = 2,
+          ROWS = 4,
+          CW = 96,
+          CH = 66,
+          GAP = 6;
+        var ML = (210 - (COLS * CW + (COLS - 1) * GAP)) / 2,
+          MT = (297 - (ROWS * CH + (ROWS - 1) * GAP)) / 2;
+        var root = document.documentElement.style;
+        root.setProperty("--cw", CW + "mm");
+        root.setProperty("--ch", CH + "mm");
+        root.setProperty("--gap", GAP + "mm");
+        root.setProperty("--ml", ML + "mm");
+        root.setProperty("--mt", MT + "mm");
+
         var i;
-        // 10 cards
+        // cards
         var grid = document.getElementById("grid"),
           tpl = document.getElementById("tpl");
-        for (i = 0; i < 10; i++) grid.appendChild(tpl.content.cloneNode(true));
+        for (i = 0; i < COLS * ROWS; i++)
+          grid.appendChild(tpl.content.cloneNode(true));
 
-        // cut marks in the margins (grid: x 7/105/203, y 11 + 55n)
+        // cut marks in the margins: one at each edge of every card
         var m = document.getElementById("marks"),
-          xs = [7, 105, 203],
-          ys = [11, 66, 121, 176, 231, 286];
+          xs = [],
+          ys = [],
+          c,
+          r;
+        for (c = 0; c < COLS; c++) {
+          xs.push(ML + c * (CW + GAP), ML + c * (CW + GAP) + CW);
+        }
+        for (r = 0; r < ROWS; r++) {
+          ys.push(MT + r * (CH + GAP), MT + r * (CH + GAP) + CH);
+        }
         function ln(x1, y1, x2, y2) {
           mk(
             "line",
@@ -687,13 +735,17 @@
             m,
           );
         }
+        var top = MT,
+          bottom = MT + ROWS * CH + (ROWS - 1) * GAP,
+          left = ML,
+          right = ML + COLS * CW + (COLS - 1) * GAP;
         xs.forEach(function (x) {
-          ln(x, 3, x, 8);
-          ln(x, 289, x, 294);
+          ln(x, top - 4.5, x, top - 1.5);
+          ln(x, bottom + 1.5, x, bottom + 4.5);
         });
         ys.forEach(function (y) {
-          ln(1.5, y, 5.5, y);
-          ln(204.5, y, 208.5, y);
+          ln(left - 4.5, y, left - 1.5, y);
+          ln(right + 1.5, y, right + 4.5, y);
         });
 
         // paper colour: white (default) / original / custom
@@ -708,15 +760,15 @@
         var colorIn = document.getElementById("paperColor"),
           tabs = document.querySelectorAll("#paperTabs button");
         function setPaper(mode, color, save) {
-          var c =
+          var p =
               mode === "custom"
                 ? { paper: color, dots: "none", map: color }
                 : PAPERS[mode],
-            r = document.documentElement.style;
-          r.setProperty("--card-paper", c.paper);
-          r.setProperty("--card-dots", c.dots);
-          r.setProperty("--map-paper", c.map);
-          colorIn.value = c.paper;
+            rs = document.documentElement.style;
+          rs.setProperty("--card-paper", p.paper);
+          rs.setProperty("--card-dots", p.dots);
+          rs.setProperty("--map-paper", p.map);
+          colorIn.value = p.paper;
           Array.prototype.forEach.call(tabs, function (b) {
             b.setAttribute("aria-pressed", String(b.dataset.paper === mode));
           });
