@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Banner Pernikahan — Putri &amp; Yoga (75 × 100 cm)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ============================================================
+         PORTRAIT WEDDING BANNER — one sunflower, set like a printed card
+         Physical size is set in CONFIG (script below), default 75 x 100 cm.
+
+         The design lives on a fixed canvas of 631 x 841 units (the 3:4
+         shape of 75 x 100 cm), scaled uniformly to the banner size.
+         The sunflower deliberately runs off the top and right edges and
+         into the bleed, so the printer's trim cuts through it.
+         ============================================================ */
+      :root {
+        --ink: #3a2418; /* sunflower seed brown: names, parents, date */
+        --stem: #46613a; /* stem green: greeting */
+        --ochre: #c8860f; /* deep petal ochre: the ampersand */
+        --paper: #ffffff;
+        --f-display: "Libre Caslon Display", "Libre Caslon Text", Georgia, serif;
+        --f-text: "Libre Caslon Text", Georgia, serif;
+
+        /* set by JavaScript from CONFIG */
+        --W: 760;
+        --H: 1010;
+        --k: 1;
+        --s: 0.3;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body {
+        margin: 0;
+        background: #dcdad5;
+        color: var(--ink);
+        font-family: var(--f-text);
+        -webkit-font-smoothing: antialiased;
+      }
+      p,
+      h1 {
+        margin: 0;
+        font-weight: 400;
+      }
+
+      /* ---------- Screen-only controls ---------- */
+      .ui {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 16px 16px 4px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #333;
+      }
+      .ui p {
+        max-width: 62ch;
+      }
+      .btn {
+        min-height: 44px;
+        padding: 0.55em 1.4em;
+        font: 600 15px system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--stem);
+        color: #fff;
+        border: 0;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: #3a5230;
+      }
+      .btn:focus-visible {
+        outline: 3px solid var(--ochre);
+        outline-offset: 3px;
+      }
+
+      /* ---------- Preview stage ---------- */
+      #stage {
+        display: flex;
+        justify-content: center;
+        padding: 14px 16px 32px;
+      }
+      .scaler {
+        position: relative;
+        width: calc(var(--W) * 1mm * var(--s));
+        height: calc(var(--H) * 1mm * var(--s));
+        box-shadow: 0 10px 28px -10px rgba(40, 30, 20, 0.45);
+      }
+      .sheet {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: calc(var(--W) * 1mm);
+        height: calc(var(--H) * 1mm);
+        overflow: hidden;
+        transform-origin: 0 0;
+        transform: scale(var(--s));
+        background: var(--paper);
+      }
+      .design {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 631mm;
+        height: 841mm;
+        transform: translate(-50%, -50%) scale(var(--k));
+        transform-origin: 50% 50%;
+      }
+      .art {
+        position: absolute;
+        inset: 0;
+        width: 631mm;
+        height: 841mm;
+        overflow: visible;
+        z-index: 1;
+      }
+
+      /* ---------- Text: one left edge, ragged right ---------- */
+      .t {
+        position: absolute;
+        left: 66mm;
+        transform: translateY(-50%);
+        white-space: nowrap;
+        line-height: 1;
+        z-index: 2;
+      }
+      .greet {
+        top: 128mm;
+        font-family: var(--f-text);
+        font-style: italic;
+        font-size: 46mm;
+        color: var(--stem);
+      }
+      .guests {
+        top: 178mm;
+        font-family: var(--f-text);
+        font-style: italic;
+        font-size: 25mm;
+        color: var(--stem);
+      }
+      .name {
+        font-family: var(--f-display);
+        font-size: 132mm;
+        letter-spacing: -0.01em;
+        margin-left: -0.04em; /* optical: pull the big capitals onto the text edge */
+        color: var(--ink);
+      }
+      .n1 {
+        top: 298mm;
+      }
+      .n2 {
+        top: 576mm;
+      }
+      .par {
+        font-family: var(--f-text);
+        font-size: 21mm;
+        line-height: 1.38;
+        color: var(--ink);
+      }
+      .par i {
+        font-style: italic;
+      }
+      .b2 {
+        top: 392mm;
+      }
+      .g2 {
+        top: 690mm;
+      }
+      .amp {
+        top: 482mm;
+        left: 150mm;
+        font-family: var(--f-text);
+        font-style: italic;
+        font-size: 118mm;
+        color: var(--ochre);
+      }
+      .date {
+        top: 788mm;
+        font-family: var(--f-text);
+        font-size: 30mm;
+        font-variant-numeric: lining-nums;
+        font-feature-settings: "lnum" 1;
+        color: var(--ink);
+      }
+
+      /* ---------- Print: exactly one banner-sized page ---------- */
+      @media print {
+        :root {
+          --s: 1 !important;
+        }
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+          background: #fff;
+          overflow: hidden;
+        }
+        .ui {
+          display: none !important;
+        }
+        #stage {
+          display: block;
+          padding: 0;
+        }
+        .scaler {
+          box-shadow: none;
+        }
+        .sheet {
+          transform: none;
+        }
+      }
+    </style>
+    <style id="pageRule"></style>
+  </head>
+  <body>
+    <header class="ui">
+      <p id="uiNote"></p>
+      <button class="btn" id="printBtn" type="button">Cetak / Simpan PDF</button>
+    </header>
+
+    <main id="stage">
+      <div class="scaler">
+        <div class="sheet">
+          <div class="design">
+            <svg
+              class="art"
+              id="art"
+              viewBox="0 0 631 841"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            ></svg>
+
+            <p class="t greet"><span id="tGreet"></span></p>
+            <p class="t guests"><span id="tGuests"></span></p>
+
+            <h1 class="t name n1"><span id="tBride"></span></h1>
+            <p class="t par b2"><span id="tBrideParents" data-max="455"></span></p>
+
+            <p class="t amp" aria-hidden="true"><span>&amp;</span></p>
+
+            <h1 class="t name n2"><span id="tGroom"></span></h1>
+            <p class="t par g2"><span id="tGroomParents" data-max="455"></span></p>
+
+            <p class="t date"><span id="tDate"></span></p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        /* ============================================================
+           CONFIG — banner size and wording.
+           ============================================================ */
+        var CONFIG = {
+          banner: {
+            widthCm: 75,
+            heightCm: 100,
+            bleedMm: 5, // extra artwork on every side, trimmed off by the printer
+          },
+          text: {
+            greeting: "Selamat datang",
+            guests: "para tamu undangan pernikahan",
+            bride: "Putri",
+            groom: "Yoga",
+            brideRelation: "Putri sulung dari",
+            groomRelation: "Putra bungsu dari",
+            brideFather: "Samsi (Anci Bengkel)",
+            brideMother: "Rusinah",
+            groomFather: "Priyo Gunawan",
+            groomMother: "Nani Elliawati",
+            date: "17 Januari 2027",
+          },
+        };
+
+        /* ---------- Text ---------- */
+        var T = CONFIG.text;
+        function put(id, v) {
+          document.getElementById(id).textContent = v;
+        }
+        put("tGreet", T.greeting);
+        put("tGuests", T.guests);
+        put("tBride", T.bride);
+        put("tGroom", T.groom);
+        put("tDate", T.date);
+        // line 1 (italic): relation; line 2: parents
+        function parents(id, rel, father, mother) {
+          var el = document.getElementById(id),
+            i = document.createElement("i");
+          el.textContent = "";
+          i.textContent = rel;
+          el.appendChild(i);
+          el.appendChild(document.createElement("br"));
+          el.appendChild(
+            document.createTextNode("Bapak " + father + " dan Ibu " + mother),
+          );
+        }
+        parents("tBrideParents", T.brideRelation, T.brideFather, T.brideMother);
+        parents("tGroomParents", T.groomRelation, T.groomFather, T.groomMother);
+
+        /* ---------- The sunflower ---------- */
+        // Seeded random numbers so the flower is drawn the same every time.
+        var seed = 20270117;
+        function rnd() {
+          seed |= 0;
+          seed = (seed + 0x6d2b79f5) | 0;
+          var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        }
+        function j(a) {
+          return (rnd() * 2 - 1) * a;
+        }
+        function f(n) {
+          return Math.round(n * 100) / 100;
+        }
+        function mix(a, b, t) {
+          var pa = [1, 3, 5].map(function (i) {
+              return parseInt(a.substr(i, 2), 16);
+            }),
+            pb = [1, 3, 5].map(function (i) {
+              return parseInt(b.substr(i, 2), 16);
+            });
+          return (
+            "rgb(" +
+            pa
+              .map(function (v, i) {
+                return Math.round(v + (pb[i] - v) * t);
+              })
+              .join(",") +
+            ")"
+          );
+        }
+
+        // One petal pointing up from radius r0, length L, half-width w.
+        function petal(r0, L, w, rot, fill, vein) {
+          var d =
+            "M" + f(-w * 0.32) + " " + f(-r0) +
+            "C" + f(-w * 1.05) + " " + f(-r0 - L * 0.32) + " " +
+            f(-w * 0.62) + " " + f(-r0 - L * 0.84) + " " +
+            f(j(w * 0.15)) + " " + f(-r0 - L) +
+            "C" + f(w * 0.62) + " " + f(-r0 - L * 0.84) + " " +
+            f(w * 1.05) + " " + f(-r0 - L * 0.32) + " " +
+            f(w * 0.32) + " " + f(-r0) + "Z";
+          return (
+            '<g transform="rotate(' + f(rot) + ')">' +
+            '<path d="' + d + '" fill="' + fill + '"/>' +
+            '<path d="M0 ' + f(-r0 - L * 0.08) + "L0 " + f(-r0 - L * 0.78) +
+            '" stroke="' + vein + '" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>' +
+            "</g>"
+          );
+        }
+
+        function sunflower(cx, cy, R) {
+          var s = '<g transform="translate(' + cx + " " + cy + ')">', i, n;
+          // back ring: deeper ochre, longer
+          n = 34;
+          for (i = 0; i < n; i++)
+            s += petal(R * 0.82, R * (1.62 + j(0.14)), R * (0.24 + j(0.03)),
+              (i * 360) / n + j(3), mix("#d38f12", "#e6a51e", rnd()), "#a86d0a");
+          // front ring: bright yellow, slightly shorter
+          n = 29;
+          for (i = 0; i < n; i++)
+            s += petal(R * 0.8, R * (1.42 + j(0.16)), R * (0.23 + j(0.03)),
+              ((i + 0.5) * 360) / n + j(4), mix("#f2bd22", "#f8d04a", rnd()), "#cf9013");
+          // seed disk: phyllotaxis (golden angle), green-olive centre to dark rim
+          s += '<circle r="' + f(R * 1.02) + '" fill="#2a170d"/>';
+          var N = 760, GA = Math.PI * (3 - Math.sqrt(5)), c = R / Math.sqrt(N);
+          for (i = 1; i <= N; i++) {
+            var r = c * Math.sqrt(i), a = i * GA, t = i / N;
+            var col = t > 0.9 ? mix("#3a2210", "#8a5718", (t - 0.9) / 0.1)
+              : t < 0.18 ? mix("#6f6a2c", "#4a3216", t / 0.18)
+              : mix("#4a3216", "#24140b", (t - 0.18) / 0.75);
+            s += '<circle cx="' + f(r * Math.cos(a)) + '" cy="' + f(r * Math.sin(a)) +
+              '" r="' + f(R * (0.024 + 0.01 * t)) + '" fill="' + col + '"/>';
+          }
+          return s + "</g>";
+        }
+
+        // Serrated, slightly heart-shaped sunflower leaf along +x, length L.
+        function leaf(x, y, L, W, rot) {
+          var top = [], bot = [], k, steps = 30;
+          for (k = 0; k <= steps; k++) {
+            var t = k / steps;
+            var half = W * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.8)), 0.9) * (1 - 0.15 * t);
+            var tooth = k % 2 && k > 2 && k < steps - 1 ? W * 0.05 : 0;
+            top.push([t * L, -(half + tooth)]);
+            bot.push([t * L, half + tooth]);
+          }
+          var d = "M0 0";
+          top.forEach(function (p) { d += "L" + f(p[0]) + " " + f(p[1]); });
+          bot.reverse().forEach(function (p) { d += "L" + f(p[0]) + " " + f(p[1]); });
+          d += "Z";
+          var g = '<g transform="translate(' + x + " " + y + ") rotate(" + rot + ')">';
+          g += '<path d="' + d + '" fill="#5d7c44"/>';
+          // a lighter upper half gives the leaf a fold
+          g += '<path d="M0 0' +
+            top.map(function (p) { return "L" + f(p[0]) + " " + f(p[1]); }).join("") +
+            "L" + f(L) + ' 0Z" fill="#6f8f52"/>';
+          g += '<path d="M2 0Q' + f(L * 0.5) + " " + f(W * 0.06) + " " + f(L * 0.97) +
+            ' 0" stroke="#3d5a2c" stroke-width="2" fill="none" stroke-linecap="round"/>';
+          for (k = 1; k <= 4; k++) {
+            var vx = L * (0.14 + k * 0.17), vl = W * (0.85 - k * 0.12);
+            g += '<path d="M' + f(vx) + " 0Q" + f(vx + vl * 0.55) + " " + f(-vl * 0.35) + " " +
+              f(vx + vl * 0.9) + " " + f(-vl * 0.8) + "M" + f(vx) + " 0Q" + f(vx + vl * 0.55) +
+              " " + f(vl * 0.35) + " " + f(vx + vl * 0.9) + " " + f(vl * 0.8) +
+              '" stroke="#3d5a2c" stroke-width="1.1" fill="none" opacity=".6" stroke-linecap="round"/>';
+          }
+          return g + "</g>";
+        }
+
+        var FX = 612, FY = 62, FR = 66; // flower centre and seed-disk radius (design units)
+        var svg = "";
+        // stem: from behind the flower, down the right side and off the bottom
+        var stem = "M" + FX + " " + (FY + 40) + "C" + (FX - 22) + " 300 " + (FX + 26) + " 520 " + (FX - 4) + " 900";
+        svg += '<path d="' + stem + '" stroke="#46613a" stroke-width="15" fill="none" stroke-linecap="round"/>';
+        svg += '<path d="' + stem + '" stroke="#6f8f52" stroke-width="4" fill="none" stroke-linecap="round" transform="translate(-4 0)" opacity=".7"/>';
+        // leaves: one reaching into the space beside the bride, one under the date
+        svg += leaf(FX - 10, 330, 150, 48, 200);
+        svg += leaf(FX - 12, 772, 165, 54, 166);
+        // green bracts behind the petals
+        for (var b = 0; b < 16; b++) {
+          var ba = (b * 360) / 16 + 11;
+          svg += '<g transform="translate(' + FX + " " + FY + ") rotate(" + ba + ')"><path d="M-9 ' +
+            -FR * 0.9 + "Q0 " + -FR * 1.5 + " 9 " + -FR * 0.9 + 'Z" fill="#4f6d3c"/></g>';
+        }
+        svg += sunflower(FX, FY, FR);
+        document.getElementById("art").innerHTML = svg;
+
+        /* ---------- Fit the long parent lines ---------- */
+        var MM = 96 / 25.4, root = document.documentElement;
+        function fitText() {
+          var els = document.querySelectorAll("[data-max]"), i, ratio = 1;
+          for (i = 0; i < els.length; i++) {
+            els[i].parentNode.style.fontSize = "";
+            var w = els[i].offsetWidth,
+              max = parseFloat(els[i].getAttribute("data-max")) * MM;
+            if (w > max) ratio = Math.min(ratio, max / w);
+          }
+          if (ratio < 1)
+            for (i = 0; i < els.length; i++) {
+              var p = els[i].parentNode;
+              p.style.fontSize = parseFloat(getComputedStyle(p).fontSize) * ratio + "px";
+            }
+        }
+
+        /* ---------- Physical size ---------- */
+        var trimW = Math.max(50, CONFIG.banner.widthCm * 10);
+        var trimH = Math.max(50, CONFIG.banner.heightCm * 10);
+        var bleed = Math.max(0, CONFIG.banner.bleedMm || 0);
+        var Wmm = trimW + 2 * bleed, Hmm = trimH + 2 * bleed;
+        var k = Math.min(trimW / 631, trimH / 841);
+        root.style.setProperty("--W", Wmm);
+        root.style.setProperty("--H", Hmm);
+        root.style.setProperty("--k", k.toFixed(5));
+        document.getElementById("pageRule").textContent =
+          "@page{size:" + Wmm + "mm " + Hmm + "mm;margin:0}" +
+          "@media print{html,body{width:" + Wmm + "mm;height:" + Hmm + "mm}}";
+        document.getElementById("uiNote").innerHTML =
+          "<strong>Banner " + CONFIG.banner.widthCm + " × " + CONFIG.banner.heightCm +
+          " cm.</strong> Simpan sebagai PDF dengan Background graphics aktif, margin None dan skala 100%. Halaman PDF " +
+          Wmm / 10 + " × " + Hmm / 10 + " cm (termasuk bleed " + bleed +
+          " mm tiap sisi, dipotong oleh percetakan). Cetak saat online agar font termuat.";
+
+        /* ---------- Preview scaling ---------- */
+        function fit() {
+          var ui = document.querySelector(".ui");
+          var availW = Math.max(120, window.innerWidth - 32);
+          var availH = Math.max(160, window.innerHeight - (ui ? ui.offsetHeight : 0) - 48);
+          var s = Math.min(availW / (Wmm * MM), availH / (Hmm * MM), 1);
+          root.style.setProperty("--s", s.toFixed(5));
+        }
+        fit();
+        fitText();
+        window.addEventListener("resize", fit);
+        window.addEventListener("beforeprint", function () {
+          root.style.setProperty("--s", "1");
+        });
+        window.addEventListener("afterprint", fit);
+        if (document.fonts && document.fonts.ready)
+          document.fonts.ready.then(function () {
+            fit();
+            fitText();
+          });
+        document.getElementById("printBtn").addEventListener("click", function () {
+          window.print();
+        });
+      })();
+    </script>
+  </body>
+</html>
