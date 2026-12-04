@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&family=Dancing+Script:wght@500;600;700&family=Playfair+Display:wght@500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&family=Dancing+Script:wght@500;600;700&family=Playfair+Display:wght@500;600&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -25,16 +25,12 @@
      extends around it.
      ============================================================ */
       :root {
-        --sun: #f6c945;
-        --butter: #fbe8a6;
         --cream: #fff8e7;
-        --vanilla: #fff1cc;
         --honey: #d9a441;
         --sage: #a8b58a;
         --sage-deep: #7f9163;
         --olive: #68794d;
         --brown: #76543a;
-        --peach: #f5c6a5;
         --f-serif: "Cormorant Garamond", Georgia, serif;
         --f-display: "Playfair Display", Georgia, serif;
         --f-script: "Dancing Script", "Brush Script MT", cursive;
@@ -193,7 +189,7 @@
         display: inline-block;
       }
       .wscript {
-        top: 134mm;
+        top: 150mm;
         font-family: var(--f-script);
         font-weight: 700;
         font-size: 50mm;
@@ -201,7 +197,7 @@
       }
 
       .families {
-        top: 190mm;
+        top: 205mm;
         font-family: var(--f-serif);
         font-style: italic;
         font-weight: 600;
@@ -218,13 +214,13 @@
         color: var(--brown);
       }
       .n1 {
-        top: 322mm;
+        top: 330mm;
       }
       .n2 {
-        top: 535mm;
+        top: 540mm;
       }
       .amp {
-        top: 468mm;
+        top: 473mm;
         font-family: var(--f-script);
         font-weight: 700;
         font-size: 62mm;
@@ -239,23 +235,23 @@
         color: var(--brown);
       }
       .b2 {
-        top: 399mm;
+        top: 406mm;
       }
       .g2 {
-        top: 612mm;
+        top: 616mm;
       }
       .invite {
-        top: 698mm;
+        top: 705mm;
         font-family: var(--f-script);
         font-weight: 700;
-        font-size: 0mm;
+        font-size: 36mm;
         color: var(--olive);
       }
       .date {
-        top: 748mm;
+        top: 758mm;
         font-family: var(--f-ui);
         font-weight: 700;
-        font-size: 22mm;
+        font-size: 28mm;
         letter-spacing: 0.08em;
         padding-left: 0.08em;
         color: var(--brown);
@@ -349,6 +345,7 @@
           banner: {
             widthCm: 75, // physical width in cm
             heightCm: 100, // physical height in cm  (portrait: height > width)
+            bleedMm: 5, // extra cream background on every side, trimmed off by the printer
           },
           text: {
             greetingScript: "Selamat Datang",
@@ -611,8 +608,8 @@
         svg += deco("heart", 78, 462, 16, 0, "#E9A88A");
         svg += deco("heart", 537, 456, 14, 0, "#E9A88A");
 
-        svg += divider(238);
-        svg += divider(662);
+        svg += divider(250);
+        svg += divider(664);
 
         art.innerHTML = svg;
 
@@ -639,9 +636,12 @@
         }
 
         /* ---------- Physical size -> scale factors ---------- */
-        var Wmm = Math.max(50, CONFIG.banner.widthCm * 10);
-        var Hmm = Math.max(50, CONFIG.banner.heightCm * 10);
-        var k = Math.min(Wmm / 631, Hmm / 841); // one uniform factor
+        var trimW = Math.max(50, CONFIG.banner.widthCm * 10);
+        var trimH = Math.max(50, CONFIG.banner.heightCm * 10);
+        var bleed = Math.max(0, CONFIG.banner.bleedMm || 0);
+        var Wmm = trimW + 2 * bleed; // PDF page = finished size + bleed
+        var Hmm = trimH + 2 * bleed;
+        var k = Math.min(trimW / 631, trimH / 841); // one uniform factor
         root.style.setProperty("--W", Wmm);
         root.style.setProperty("--H", Hmm);
         root.style.setProperty("--k", k.toFixed(5));
@@ -665,7 +665,13 @@
           CONFIG.banner.widthCm +
           " × " +
           CONFIG.banner.heightCm +
-          " cm.</strong> Simpan sebagai PDF dengan Background graphics aktif dan margin None; halaman PDF tepat berukuran ini. Ubah ukuran di CONFIG.";
+          " cm.</strong> Simpan sebagai PDF dengan Background graphics aktif dan margin None. Halaman PDF " +
+          Wmm / 10 +
+          " × " +
+          Hmm / 10 +
+          " cm (termasuk bleed " +
+          bleed +
+          " mm tiap sisi, dipotong oleh percetakan). Cetak saat online agar font termuat. Ubah ukuran di CONFIG.";
 
         /* ---------- Preview scaling (never distorts the aspect ratio) ---------- */
         function fit() {
