@@ -540,41 +540,6 @@
             ')"/>'
           );
         }
-        // Divider: two gold lines, sage dots and a heart (centred on the canvas)
-        function divider(cy) {
-          var c = 315.5;
-          return (
-            '<path d="M' +
-            (c - 118) +
-            " " +
-            cy +
-            "H" +
-            (c - 35) +
-            '" stroke="#D9A441" stroke-width="1" stroke-linecap="round" opacity=".85"/>' +
-            '<path d="M' +
-            (c + 17) +
-            " " +
-            cy +
-            "H" +
-            (c + 100) +
-            '" stroke="#D9A441" stroke-width="1" stroke-linecap="round" opacity=".85"/>' +
-            '<circle cx="' +
-            (c - 125) +
-            '" cy="' +
-            cy +
-            '" r="1.8" fill="#A8B58A"/><circle cx="' +
-            (c + 107) +
-            '" cy="' +
-            cy +
-            '" r="1.8" fill="#A8B58A"/>' +
-            '<use href="#heart" x="' +
-            (c - 10) +
-            '" y="' +
-            (cy - 6.5) +
-            '" width="20" height="13" style="color:#E9A88A"/>'
-          );
-        }
-
         var svg =
           "<defs>" +
           sunflower() +
@@ -595,8 +560,6 @@
         svg += deco("heart", 78, 462, 16, 0, "#E9A88A");
         svg += deco("heart", 537, 456, 14, 0, "#E9A88A");
 
-        svg += divider(234);
-        svg += divider(636);
 
         art.innerHTML = svg;
 
