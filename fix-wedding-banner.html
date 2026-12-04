@@ -21,8 +21,8 @@
      scaled UNIFORMLY (one factor for everything) to fit the banner
      size in CONFIG, so text, flowers and spacing never stretch or
      change relative to each other. If you choose a different aspect
-     ratio, the canvas stays centred and the cream paper simply
-     extends around it.
+     ratio, the canvas stays centred and the paper simply
+     extends around it (white background).
      ============================================================ */
       :root {
         --cream: #fff8e7;
@@ -131,7 +131,7 @@
         overflow: hidden;
         transform-origin: 0 0;
         transform: scale(var(--s));
-        background-color: var(--cream);
+        background-color: #fff;
       }
       /* The design canvas: 631 x 841 units, scaled uniformly and centred */
       .design {
@@ -142,11 +142,6 @@
         height: 841mm;
         transform: translate(-50%, -50%) scale(var(--k));
         transform-origin: 50% 50%;
-        background-image: radial-gradient(
-          circle at 50% 38%,
-          #fffdf2 0,
-          transparent 70%
-        );
       }
       /* Frame: thin sage line + dotted gold line */
       .design::before {
@@ -337,7 +332,7 @@
           banner: {
             widthCm: 75, // physical width in cm
             heightCm: 100, // physical height in cm  (portrait: height > width)
-            bleedMm: 5, // extra cream background on every side, trimmed off by the printer
+            bleedMm: 5, // extra white background on every side, trimmed off by the printer
           },
           text: {
             greetingScript: "Selamat Datang",
