@@ -189,7 +189,7 @@
         display: inline-block;
       }
       .wscript {
-        top: 150mm;
+        top: 140mm;
         font-family: var(--f-script);
         font-weight: 700;
         font-size: 50mm;
@@ -197,7 +197,7 @@
       }
 
       .families {
-        top: 205mm;
+        top: 192mm;
         font-family: var(--f-serif);
         font-style: italic;
         font-weight: 600;
@@ -214,13 +214,13 @@
         color: var(--brown);
       }
       .n1 {
-        top: 330mm;
+        top: 297mm;
       }
       .n2 {
-        top: 540mm;
+        top: 507mm;
       }
       .amp {
-        top: 473mm;
+        top: 440mm;
         font-family: var(--f-script);
         font-weight: 700;
         font-size: 62mm;
@@ -235,20 +235,13 @@
         color: var(--brown);
       }
       .b2 {
-        top: 406mm;
+        top: 373mm;
       }
       .g2 {
-        top: 616mm;
-      }
-      .invite {
-        top: 705mm;
-        font-family: var(--f-script);
-        font-weight: 700;
-        font-size: 36mm;
-        color: var(--olive);
+        top: 583mm;
       }
       .date {
-        top: 758mm;
+        top: 712mm;
         font-family: var(--f-ui);
         font-weight: 700;
         font-size: 28mm;
@@ -327,7 +320,6 @@
             <p class="t par g2">
               <span id="tGroomParents" data-max="510"></span>
             </p>
-            <p class="t invite"><span id="tInvite"></span></p>
 
             <p class="t date"><span id="tDate"></span></p>
           </div>
@@ -350,7 +342,6 @@
           text: {
             greetingScript: "Selamat Datang",
             families: "Para Tamu Undangan Pernikahan",
-            invite: "Mohon Doa Restu",
             bride: "PUTRI",
             groom: "YOGA",
             brideRelation: "Putri Sulung dari",
@@ -370,7 +361,6 @@
         }
         put("tGreetScript", T.greetingScript);
         put("tFamilies", T.families);
-        put("tInvite", T.invite);
         put("tBride", T.bride);
         put("tGroom", T.groom);
         // Parents: line 1 = "Putri Sulung dari", line 2 = "Bapak ... & Ibu ..."
@@ -608,8 +598,8 @@
         svg += deco("heart", 78, 462, 16, 0, "#E9A88A");
         svg += deco("heart", 537, 456, 14, 0, "#E9A88A");
 
-        svg += divider(250);
-        svg += divider(664);
+        svg += divider(234);
+        svg += divider(636);
 
         art.innerHTML = svg;
 
