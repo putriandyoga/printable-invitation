@@ -583,10 +583,16 @@
             '<use href="#sf" x="' + (cx - 3.4) + '" y="' + (cy - 3.4) + '" width="6.8" height="6.8"/>'
           );
         }
-        function frame() {
+        // m = distance of the frame from the paper edge (mm). The covers use a larger m so the
+        // frame corners run underneath the sunflower bunches, like the invitation.
+        function frame(m) {
+          m = m || 8;
+          var n = m + 2.4;
           return (
-            '<rect x="8" y="8" width="281" height="194" rx="3" fill="none" stroke="#A8B58A" stroke-width=".35"/>' +
-            '<rect x="10.4" y="10.4" width="276.2" height="189.2" rx="2" fill="none" stroke="rgba(217,164,65,.8)" stroke-width=".2" stroke-dasharray=".9 .7"/>'
+            '<rect x="' + m + '" y="' + m + '" width="' + (297 - 2 * m) + '" height="' + (210 - 2 * m) +
+            '" rx="3" fill="none" stroke="#A8B58A" stroke-width=".35"/>' +
+            '<rect x="' + n + '" y="' + n + '" width="' + f(297 - 2 * n) + '" height="' + f(210 - 2 * n) +
+            '" rx="2" fill="none" stroke="rgba(217,164,65,.8)" stroke-width=".2" stroke-dasharray=".9 .7"/>'
           );
         }
         function svgWrap(inner) {
@@ -619,7 +625,7 @@
         /* ---------------- FRONT COVER ---------------- */
         function front() {
           var cx = 148.5,
-            s = frame() + corners(56);
+            s = frame(16) + corners(56);
           s +=
             '<use href="#sf" x="' +
             (cx - 14) +
@@ -719,7 +725,7 @@
           var cx = 148.5,
             cy = 80,
             R = 38,
-            s = frame() + corners(44);
+            s = frame(14) + corners(44);
           // Monogram seal, same as the invitation back cover:
           // thin sage ring, dotted gold inner ring, one sunflower on top, P & Y + date inside
           s +=
