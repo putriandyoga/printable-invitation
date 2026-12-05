@@ -1050,20 +1050,20 @@
 
       /* Inside right: location postcard (with QR), closing message, Turut Mengundang */
       .fam .content {
-        padding: 21mm 15mm 0;
+        padding: 33mm 15mm 0; /* card starts below the corner sunflowers */
         justify-content: flex-start;
       }
       /* Location card: text + small QR on the left, drawn map on the right */
       .fam .postcard {
         width: 118mm;
-        height: 74mm;
+        height: 66mm;
         border: 0.25mm solid var(--brown); /* same edge as aa-undangan-bigger: the white stripes no longer melt into the paper */
       }
       .fam .closing {
-        margin-top: 5mm;
+        margin-top: 4mm;
       }
       .fam .tm-block {
-        margin-top: 6mm;
+        margin-top: 4mm;
       }
       .fam .pc-in {
         grid-template-columns: 41mm minmax(0, 1fr);
@@ -1130,7 +1130,7 @@
       /* Turut Mengundang hidden: bigger card, Lokasi + address + QR across the top, map full width below */
       .panel.fam.without-families .postcard {
         width: 118mm;
-        height: 112mm;
+        height: 106mm;
         min-height: 0;
         padding: 2.4mm;
         border: 0.25mm solid var(--brown);
@@ -1403,7 +1403,7 @@
         display: flex;
       }
       .fam.without-families .content {
-        padding: 29mm 15mm 15mm;
+        padding: 33mm 15mm 15mm;
       }
       .fam.without-families .postcard {
         width: 108mm;
