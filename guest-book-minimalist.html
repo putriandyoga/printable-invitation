@@ -171,9 +171,23 @@
         position: relative;
         min-width: 0;
         min-height: 0;
-        border: 0.4mm dashed var(--sage); /* coupon-style "cut-out" outline */
-        border-radius: 2.5mm;
         background: #fff; /* no colour fill: nothing shows through on double-sided prints */
+      }
+      /* dashed outline drawn exactly like the page's inner dashed frame:
+         gold, 0.2 mm thick, 0.9 mm dash / 0.7 mm gap */
+      .pcard .dash {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .pcard .dash rect {
+        fill: none;
+        stroke: rgba(217, 164, 65, 0.8);
+        stroke-width: 0.2mm;
+        stroke-dasharray: 0.9mm 0.7mm;
       }
       /* little sunflower pinned on the top corner of every card */
       .pcard .pin {
@@ -687,7 +701,7 @@
           var h = "",
             n = CFG.cols * CFG.rows,
             one =
-              '<div class="pcard"><span class="pin"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sf" width="100" height="100"/></svg></span><div class="pc-in">' +
+              '<div class="pcard"><svg class="dash" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="2.5mm" ry="2.5mm"/></svg><span class="pin"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sf" width="100" height="100"/></svg></span><div class="pc-in">' +
               '<div class="row"><span>' + esc(CFG.fromLabel) + ':</span><i></i></div>' +
               '<div class="row"><span>' + esc(CFG.originLabel) + ':</span><i></i></div>' +
               '<div class="row"><i></i></div>' +
