@@ -1070,7 +1070,7 @@
       }
       /* ★ LOCATION CARD (same in both modes)
          Lokasi + venue + address across the top with the QR on the right,
-         then the map filling the whole card width. Stripes: peach / cream / sage. */
+         then the map filling the whole card width. Stripes: peach / white / sage, with a soft glow. */
       .panel.fam.without-families .postcard {
         width: 118mm;
         height: 104mm;
@@ -1080,10 +1080,14 @@
         background: repeating-linear-gradient(
           -45deg,
           var(--peach) 0 3mm,
-          var(--vanilla) 3mm 6mm,
+          #fff 3mm 6mm,
           var(--sage) 6mm 9mm,
-          var(--vanilla) 9mm 12mm
+          #fff 9mm 12mm
         );
+        /* calm glow so the white stripes still lift off the white paper */
+        box-shadow:
+          0 0 5mm 0.8mm rgba(168, 181, 138, 0.35),
+          0 0.8mm 2.5mm rgba(90, 70, 50, 0.08);
       }
       .panel.fam.without-families .pc-in {
         height: 100%;
