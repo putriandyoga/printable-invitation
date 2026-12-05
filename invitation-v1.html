@@ -298,13 +298,7 @@
         transform: scale(var(--s));
         display: grid;
         grid-template-columns: 148.5mm 148.5mm;
-        background-color: #ffffff;
-        /* delete this to remove dotted background */
-        background-image: radial-gradient(
-          rgba(118, 84, 58, 0.07) 0.25mm,
-          transparent 0.3mm
-        );
-        background-size: 2mm 2mm;
+        background: #fff;
       }
       .panel {
         position: relative;
@@ -355,7 +349,7 @@
         left: 50%;
         translate: -50% 0;
         padding: 0.4mm 1.6mm;
-        background: rgba(255, 253, 245, 0.92);
+        background: rgba(255, 255, 255, 0.92);
         border: 0.2mm solid rgba(118, 84, 58, 0.4);
         border-radius: 1mm;
         font: 700 2.2mm/1.2 var(--f-ui);
@@ -695,6 +689,62 @@
         color: var(--brown);
         z-index: 2;
         text-align: center;
+      }
+
+
+      /* Back cover with map: initials on top, location map card below */
+      .back .content {
+        justify-content: flex-start;
+        padding: 22mm 12mm 0;
+      }
+      .back .bc-min,
+      .back .bc-quote {
+        height: 52mm;
+        margin-top: 0;
+      }
+      .back .bc-quote .qcard {
+        scale: 0.72;
+      }
+      .back .back-map {
+        width: 124mm;
+        height: 86mm;
+        margin-top: 4mm;
+      }
+      .back .back-map .pc-in {
+        grid-template-columns: 37mm minmax(0, 1fr);
+      }
+      .back .back-map .pc-l {
+        padding: 2mm 1mm 2mm 3.5mm;
+      }
+      .back .back-map .pc-l .lok {
+        font-size: 3.6mm;
+      }
+      .back .back-map .pc-l .venue {
+        margin-top: 1.4mm;
+        white-space: normal;
+        font-size: 4.4mm;
+        line-height: 1.12;
+      }
+      .back .back-map .pc-l .addr {
+        margin-top: 1.2mm;
+        font-size: 3.3mm;
+        line-height: 1.25;
+      }
+      .back-map .mapbox {
+        position: relative;
+        margin: 1.2mm;
+        min-height: 0;
+        overflow: hidden;
+        background: #fff;
+        border: 0.25mm solid var(--sage);
+        border-radius: 1mm;
+      }
+      .back-map .mapbox svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
       }
 
       /* Front cover (outside, right): wedding title on top, guest address + 64 x 32 mm label below */
@@ -1052,26 +1102,19 @@
         width: 112mm;
         height: 50mm;
         padding: 2.4mm;
-        rotate: -1deg;
         background: repeating-linear-gradient(
           -45deg,
           var(--peach) 0 3mm,
-          var(--cream) 3mm 6mm,
+          #fff 3mm 6mm,
           var(--sage) 6mm 9mm,
-          var(--cream) 9mm 12mm
+          #fff 9mm 12mm
         );
       }
       .pc-in {
         height: 100%;
         display: grid;
         grid-template-columns: minmax(0, 1fr) 36mm;
-        background-color: #ffffff;
-        /* delete this to remove dotted background */
-        background-image: radial-gradient(
-          rgba(118, 84, 58, 0.07) 0.25mm,
-          transparent 0.3mm
-        );
-        background-size: 2mm 2mm;
+        background: #fff;
         text-align: left;
       }
       .pc-l {
@@ -1488,8 +1531,253 @@
         <symbol id="divflower" viewBox="0 0 24 24">
           <use href="#dz" x="2" y="2" width="20" height="20" />
         </symbol>
+        <!-- map art -->
+        <path id="ar" d="M-8,0H8 M2,-5L8,0L2,5" />
+        <g id="i-package">
+          <path
+            d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"
+          />
+          <path d="M12 22V12" />
+          <polyline points="3.29 7 12 12 20.71 7" />
+          <path d="m7.5 4.27 9 5.15" />
+        </g>
+        <g id="i-mail">
+          <rect width="20" height="16" x="2" y="4" rx="2" />
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </g>
+        <g id="i-house">
+          <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+          <path
+            d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+          />
+        </g>
+        <!-- public building (Plaza Pelayanan Publik) -->
+        <g id="i-landmark">
+          <path d="M3 22h18" />
+          <path d="M6 18v-7" />
+          <path d="M10 18v-7" />
+          <path d="M14 18v-7" />
+          <path d="M18 18v-7" />
+          <path d="M12 2 20 7H4z" />
+        </g>
+        <!-- mosque (Masjid Mujahidin) -->
+        <g id="i-mosque">
+          <path d="M3 21h18" />
+          <path d="M5 21v-8a7 7 0 0 1 14 0v8" />
+          <path d="M12 6V3" />
+          <path d="M9 21v-4a3 3 0 0 1 6 0v4" />
+        </g>
+        <!-- fuel station (SPBU) -->
+        <g id="i-fuel">
+          <path d="M3 22h12" />
+          <path d="M4 9h10" />
+          <path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18" />
+          <path
+            d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.83a2 2 0 0 0-.59-1.42L18 5"
+          />
+        </g>
+        <!-- market (Pasar) -->
+        <g id="i-store">
+          <path
+            d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"
+          />
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+          <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+          <path d="M2 7h20" />
+          <path
+            d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-2-.8 2.7 2.7 0 0 1-4 0 2.7 2.7 0 0 1-4 0 2.7 2.7 0 0 1-2 .8 2 2 0 0 1-2-2V7"
+          />
+        </g>
       </defs>
     </svg>
+
+    <!-- Location map (cropped by JavaScript for the normal / location-only layout).
+         Schematic map (not to scale), drawn from the hand sketch. -->
+    <template id="mapTpl">
+      <svg
+        viewBox="0 0 720 634"
+        preserveAspectRatio="xMidYMid slice"
+        xmlns="http://www.w3.org/2000/svg"
+        font-family="'DM Sans',system-ui,sans-serif"
+        fill="none"
+        stroke-linecap="butt"
+        stroke-linejoin="round"
+      >
+        <rect width="720" height="634" fill="#fffdf6" />
+
+        <!-- ROADS (outlines first, then fills, so the junctions merge) -->
+        <g stroke="#bdb398">
+          <path d="M0,215H720" stroke-width="86" />
+          <path d="M205,0V634" stroke-width="64" />
+          <path d="M520,215V634" stroke-width="50" />
+        </g>
+        <g stroke="#ece6d5">
+          <path d="M0,215H720" stroke-width="80" />
+          <path d="M205,0V634" stroke-width="58" />
+          <path d="M520,215V634" stroke-width="44" />
+        </g>
+
+        <!-- ROUTES to Tempat Acara (they never cross):
+             1. from Banjarmasin (left), upper lane of Jl. A. Yani, left side of Gang 99
+             2. from the right edge, lower lane of Jl. A. Yani, right side of Gang 99 -->
+        <g stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M0,224H509V534H556"
+            stroke="#a8b58a"
+            stroke-width="15"
+            opacity=".38"
+          />
+          <path
+            d="M720,246H531V506H556"
+            stroke="#a8b58a"
+            stroke-width="15"
+            opacity=".38"
+          />
+          <path d="M0,224H509V534H556" stroke="#68794d" stroke-width="6" />
+          <path d="M720,246H531V506H556" stroke="#68794d" stroke-width="6" />
+        </g>
+
+        <!-- ROAD NAMES -->
+        <g
+          fill="#8a8068"
+          font-weight="500"
+          style="stroke: #ece6d5"
+          stroke-width="5"
+          stroke-linejoin="round"
+          paint-order="stroke"
+        >
+          <text
+            x="360"
+            y="205"
+            text-anchor="middle"
+            font-size="22"
+            letter-spacing="3"
+          >
+            JL. A. YANI
+          </text>
+          <text x="6" y="205" font-size="22">BANJARMASIN</text>
+          <g font-size="22" letter-spacing="0.4" text-anchor="middle">
+            <text transform="translate(211,86) rotate(-90)">SUNGAI TABUK</text>
+            <text transform="translate(213,470) rotate(-90)">IRIGASI</text>
+          </g>
+        </g>
+        <g
+          font-size="22"
+          font-weight="500"
+          fill="#8a8068"
+          text-anchor="middle"
+          style="stroke: #fffdf6"
+          stroke-width="5"
+          stroke-linejoin="round"
+          paint-order="stroke"
+        >
+          <text transform="translate(470,520) rotate(-90)">GANG 99</text>
+          <text transform="translate(492,520) rotate(-90)">75 METER</text>
+        </g>
+
+        <!-- LANDMARK ICONS -->
+        <g
+          stroke="#68794d"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <g transform="translate(95,70)">
+            <circle r="28" fill="#fffdf6" stroke="#cfc8b4" stroke-width="1.6" />
+            <g transform="scale(1.2) translate(-12,-12)">
+              <use href="#i-fuel" />
+            </g>
+          </g>
+          <g transform="translate(520,70)">
+            <circle r="28" fill="#fffdf6" stroke="#cfc8b4" stroke-width="1.6" />
+            <g transform="scale(1.2) translate(-12,-12)">
+              <use href="#i-landmark" />
+            </g>
+          </g>
+          <g transform="translate(292,305)">
+            <circle r="28" fill="#fffdf6" stroke="#cfc8b4" stroke-width="1.6" />
+            <g transform="scale(1.2) translate(-12,-12)">
+              <use href="#i-store" />
+            </g>
+          </g>
+          <g transform="translate(415,305)">
+            <circle r="28" fill="#fffdf6" stroke="#cfc8b4" stroke-width="1.6" />
+            <g transform="scale(1.2) translate(-12,-12)">
+              <use href="#i-mosque" />
+            </g>
+          </g>
+          <g transform="translate(590,305)">
+            <circle r="28" fill="#fffdf6" stroke="#cfc8b4" stroke-width="1.6" />
+            <g transform="scale(1.2) translate(-12,-12)">
+              <use href="#i-package" />
+            </g>
+          </g>
+          <g transform="translate(672,305)">
+            <circle r="28" fill="#fffdf6" stroke="#cfc8b4" stroke-width="1.6" />
+            <g transform="scale(1.2) translate(-12,-12)">
+              <use href="#i-mail" />
+            </g>
+          </g>
+        </g>
+
+        <!-- LANDMARK NAMES -->
+        <g
+          font-size="24"
+          fill="#76543a"
+          font-weight="500"
+          text-anchor="middle"
+          style="stroke: #fff"
+          stroke-width="6"
+          stroke-linejoin="round"
+          paint-order="stroke"
+        >
+          <text x="95" y="128">SPBU</text>
+          <text x="95" y="158">Gambut</text>
+          <text x="520" y="128">Plaza Pelayanan</text>
+          <text x="520" y="158">Publik</text>
+          <text x="292" y="365">Pasar</text>
+          <text x="292" y="393">Gambut</text>
+          <text x="415" y="365">Masjid</text>
+          <text x="415" y="393">Mujahidin</text>
+          <text x="590" y="365">DHL</text>
+          <text x="672" y="365">Kantor</text>
+          <text x="672" y="393">Pos</text>
+        </g>
+
+        <!-- TEMPAT ACARA (venue, highlighted) -->
+        <circle
+          cx="590"
+          cy="520"
+          r="41"
+          stroke="#68794d"
+          stroke-width="1.6"
+          opacity=".5"
+        />
+        <circle cx="590" cy="520" r="34" fill="#68794d" />
+        <g
+          transform="translate(590,520) scale(1.2) translate(-12,-12)"
+          stroke="#fffdf6"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <use href="#i-house" />
+        </g>
+        <g
+          font-size="27"
+          font-weight="700"
+          fill="#4e5c38"
+          text-anchor="middle"
+          style="stroke: #fff"
+          stroke-width="6"
+          stroke-linejoin="round"
+          paint-order="stroke"
+        >
+          <text x="590" y="590">Tempat</text>
+          <text x="590" y="620">Acara</text>
+        </g>
+      </svg>
+    </template>
 
     <!-- =====================================================================
      SCREEN WORKSPACE (controls). Never printed.
@@ -1721,12 +2009,19 @@
                     </div>
                   </div>
                   <!-- <p class="date" data-bind="weddingDate"></p> -->
-                  <div class="sprigs">
-                    <svg style="rotate: -18deg"><use href="#sprig" /></svg>
-                    <svg class="heart"><use href="#heart" /></svg>
-                    <svg style="rotate: 18deg; scale: -1 1">
-                      <use href="#sprig" />
-                    </svg>
+                  <!-- Location map (same drawing as aa-undangan-bigger, two routes) -->
+                  <div class="postcard back-map">
+                    <div class="pc-in">
+                      <div class="pc-l">
+                        <p class="label lok">
+                          <svg aria-hidden="true"><use href="#pin" /></svg
+                          >Lokasi
+                        </p>
+                        <span class="venue" data-bind="venueName"></span>
+                        <p class="addr" data-bind="venueAddress"></p>
+                      </div>
+                      <div class="mapbox" id="backMap"></div>
+                    </div>
                   </div>
                 </div>
                 <p class="made hand">Made with love.</p>
@@ -2108,7 +2403,7 @@
 
         // Venue
         venueName: "Kediaman Keluarga Mempelai Wanita",
-        venueAddress: "Jl. A. Yani KM.14.400, Gang 99",
+        venueAddress: "Jl. A. Yani KM.14.400, Gang 99 (Samping DHL Express)",
         locationQRCode: "img/location.png", // your own QR image: a URL, a file next to this page (e.g. "images/qr.png"), or a data: URL.
         // Leave as is (or "") to show a placeholder. Use a large image (600 px or more) for a sharp print.
 
@@ -2449,6 +2744,13 @@
         }
 
         /* Back cover design switch + bride's name line (all driven by weddingDetails) */
+        /* Back cover map: copy the drawn map, shown whole (no cropping) */
+        function renderMap() {
+          const box = $("#backMap");
+          if (!box) return;
+          box.innerHTML = $("#mapTpl").innerHTML;
+          box.firstElementChild.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        }
         function renderBackCover() {
           const bc = weddingDetails.backCover || {};
           const quote = bc.design === "quote";
@@ -2731,6 +3033,7 @@
           renderBackCover();
           renderPeople();
           renderQR();
+          renderMap();
           renderFamilies();
           if (weddingDetails.swapOutsidePanels)
             $("#sheetOut").classList.add("swap");
