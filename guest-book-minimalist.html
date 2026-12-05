@@ -239,7 +239,7 @@
         font-family: "Dancing Script", cursive;
         font-style: normal;
         font-weight: 700;
-        font-size: 5.6mm;
+        font-size: 5mm;
         color: var(--olive);
         padding-bottom: 0.2mm;
       }
@@ -651,26 +651,26 @@
         function inside() {
           var cx = 148.5,
             s = frame() + corners(22, 17);
-          s += names(cx, 20, 6.4, 7.4, 0.6);
+          s += names(cx, 18.6, 6.4, 7.4, 0.6);
           s +=
             '<path d="M' +
-            (cx - 58) +
-            " 25.2H" +
+            (cx - 46) +
+            " 23.6H" +
             (cx - 26) +
             "M" +
             (cx + 26) +
-            " 25.2H" +
-            (cx + 58) +
+            " 23.6H" +
+            (cx + 46) +
             '" stroke="#D9A441" stroke-width=".3" stroke-linecap="round" opacity=".85"/>' +
             '<circle cx="' +
-            (cx - 61.5) +
-            '" cy="25.2" r=".6" fill="#A8B58A"/><circle cx="' +
-            (cx + 61.5) +
-            '" cy="25.2" r=".6" fill="#A8B58A"/>';
+            (cx - 49.5) +
+            '" cy="23.6" r=".6" fill="#A8B58A"/><circle cx="' +
+            (cx + 49.5) +
+            '" cy="23.6" r=".6" fill="#A8B58A"/>';
           s +=
             '<text x="' +
             (cx + 0.45) +
-            '" y="26.4" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="3.2" letter-spacing=".9" fill="#76543A">' +
+            '" y="24.8" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="3.2" letter-spacing=".9" fill="#76543A">' +
             CFG.date +
             "</text>";
           s +=
