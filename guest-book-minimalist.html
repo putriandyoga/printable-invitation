@@ -173,8 +173,31 @@
         min-height: 0;
         border: 0.35mm solid var(--sage);
         border-radius: 2.5mm;
+        background: #fffcf1; /* very soft butter */
+      }
+      /* soft pastel tints in turn: butter, peach, sage */
+      .pcard:nth-child(3n + 2) {
+        background: #fff7f1;
+        border-color: #efc3a4;
+      }
+      .pcard:nth-child(3n) {
+        background: #f8faf1;
+      }
+      /* little sunflower pinned on the top corner of every card */
+      .pcard .pin {
+        position: absolute;
+        top: -3.2mm;
+        right: 4mm;
+        width: 8.6mm;
+        height: 8.6mm;
+        padding: 0.5mm;
+        border-radius: 50%;
         background: #fff;
-        overflow: hidden;
+      }
+      .pcard .pin svg {
+        display: block;
+        width: 100%;
+        height: 100%;
       }
       .pc-in {
         height: 100%;
@@ -672,7 +695,7 @@
           var h = "",
             n = CFG.cols * CFG.rows,
             one =
-              '<div class="pcard"><div class="pc-in">' +
+              '<div class="pcard"><span class="pin"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sf" width="100" height="100"/></svg></span><div class="pc-in">' +
               '<div class="row"><span>' + esc(CFG.fromLabel) + ':</span><i></i></div>' +
               '<div class="row"><span>' + esc(CFG.originLabel) + ':</span><i></i></div>' +
               '<div class="row"><i></i></div>' +
