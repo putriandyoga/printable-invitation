@@ -1069,6 +1069,17 @@
         justify-content: flex-start;
       }
 
+      /* ★ Back cover: clean — only the P & Y monogram, the family list and the corner sunflowers
+         (no butterfly, stars, leaf sprigs or heart) */
+      .panel.back > .deco,
+      .panel.back .bc-min .orn-svg,
+      .panel.back .bc-min .rule,
+      .panel.back .sprigs {
+        display: none;
+      }
+      .panel.back.with-families .bc-min {
+        height: 58mm;
+      }
       /* ★ Announcement page: larger, easier-to-read text that fills the page
          (no more big empty gaps above the names and above the date) */
       .panel.ann .bismillah { font-size: 7.8mm; }
