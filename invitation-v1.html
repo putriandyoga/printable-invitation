@@ -692,61 +692,6 @@
       }
 
 
-      /* Back cover with map: initials on top, location map card below */
-      .back .content {
-        justify-content: flex-start;
-        padding: 22mm 12mm 0;
-      }
-      .back .bc-min,
-      .back .bc-quote {
-        height: 52mm;
-        margin-top: 0;
-      }
-      .back .bc-quote .qcard {
-        scale: 0.72;
-      }
-      .back .back-map {
-        width: 124mm;
-        height: 86mm;
-        margin-top: 4mm;
-      }
-      .back .back-map .pc-in {
-        grid-template-columns: 37mm minmax(0, 1fr);
-      }
-      .back .back-map .pc-l {
-        padding: 2mm 1mm 2mm 3.5mm;
-      }
-      .back .back-map .pc-l .lok {
-        font-size: 3.6mm;
-      }
-      .back .back-map .pc-l .venue {
-        margin-top: 1.4mm;
-        white-space: normal;
-        font-size: 4.4mm;
-        line-height: 1.12;
-      }
-      .back .back-map .pc-l .addr {
-        margin-top: 1.2mm;
-        font-size: 3.3mm;
-        line-height: 1.25;
-      }
-      .back-map .mapbox {
-        position: relative;
-        margin: 1.2mm;
-        min-height: 0;
-        overflow: hidden;
-        background: #fff;
-        border: 0.25mm solid var(--sage);
-        border-radius: 1mm;
-      }
-      .back-map .mapbox svg {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        display: block;
-      }
-
       /* Front cover (outside, right): wedding title on top, guest address + 64 x 32 mm label below */
       .front {
         background: radial-gradient(
@@ -797,6 +742,10 @@
         text-transform: uppercase;
         color: var(--olive);
         width: 112mm;
+        font-variant-numeric: lining-nums tabular-nums;
+        font-feature-settings:
+          "lnum" 1,
+          "tnum" 1;
       }
       .kepada {
         margin-top: 6.5mm;
@@ -1057,6 +1006,10 @@
         color: var(--brown);
         line-height: 1.15;
         margin-top: 1.5mm;
+        font-variant-numeric: lining-nums tabular-nums;
+        font-feature-settings:
+          "lnum" 1,
+          "tnum" 1;
       }
       .ann .dt::after {
         content: "";
@@ -1089,13 +1042,91 @@
         line-height: 1.1;
         color: var(--brown);
         white-space: nowrap;
+        font-variant-numeric: lining-nums tabular-nums;
+        font-feature-settings:
+          "lnum" 1,
+          "tnum" 1;
       }
 
       /* Inside right: location postcard (with QR), closing message, Turut Mengundang */
       .fam .content {
-        padding: 29mm 15mm 0;
+        padding: 21mm 15mm 0;
         justify-content: flex-start;
       }
+      /* Location card: text + small QR on the left, drawn map on the right */
+      .fam .postcard {
+        width: 118mm;
+        height: 74mm;
+      }
+      .fam .closing {
+        margin-top: 5mm;
+      }
+      .fam .tm-block {
+        margin-top: 6mm;
+      }
+      .fam .pc-in {
+        grid-template-columns: 41mm minmax(0, 1fr);
+      }
+      .fam .pc-l {
+        padding: 3mm 1.5mm 3mm 3.5mm;
+        justify-content: center;
+      }
+      .fam .pc-l .lok {
+        font-size: 3.8mm;
+        letter-spacing: 0.5mm;
+      }
+      .fam .pc-l .lok svg {
+        width: 4mm;
+        height: 4mm;
+      }
+      .fam .pc-l .venue,
+      .fam .pc-l .venue.wrap {
+        margin-top: 1.4mm;
+        white-space: normal;
+        font-size: 4.4mm !important; /* fixed size, wraps instead of shrinking */
+        line-height: 1.12;
+      }
+      .fam .pc-l .addr {
+        margin-top: 1.2mm;
+        font-size: 3.6mm;
+        line-height: 1.22;
+      }
+      .fam .qr-row {
+        display: flex;
+        align-items: center;
+        gap: 1.8mm;
+        margin-top: 2.6mm;
+      }
+      .fam .qr-row .qr {
+        width: 15mm;
+        height: 15mm;
+        padding: 0.6mm;
+      }
+      .fam .qr-cap {
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-weight: 600;
+        font-size: 3.1mm;
+        line-height: 1.15;
+        color: var(--olive);
+      }
+      .fam .mapbox {
+        position: relative;
+        margin: 1.2mm;
+        min-height: 0;
+        overflow: hidden;
+        background: #fff;
+        border: 0.25mm solid var(--sage);
+        border-radius: 1mm;
+      }
+      .fam .mapbox svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
       .postcard {
         position: relative;
         flex: none;
@@ -1156,6 +1187,10 @@
         font-size: 4.6mm;
         line-height: 1.2;
         color: var(--ink);
+        font-variant-numeric: lining-nums tabular-nums;
+        font-feature-settings:
+          "lnum" 1,
+          "tnum" 1;
       }
       .pc-r {
         display: flex;
@@ -2009,19 +2044,12 @@
                     </div>
                   </div>
                   <!-- <p class="date" data-bind="weddingDate"></p> -->
-                  <!-- Location map (same drawing as aa-undangan-bigger, two routes) -->
-                  <div class="postcard back-map">
-                    <div class="pc-in">
-                      <div class="pc-l">
-                        <p class="label lok">
-                          <svg aria-hidden="true"><use href="#pin" /></svg
-                          >Lokasi
-                        </p>
-                        <span class="venue" data-bind="venueName"></span>
-                        <p class="addr" data-bind="venueAddress"></p>
-                      </div>
-                      <div class="mapbox" id="backMap"></div>
-                    </div>
+                  <div class="sprigs">
+                    <svg style="rotate: -18deg"><use href="#sprig" /></svg>
+                    <svg class="heart"><use href="#heart" /></svg>
+                    <svg style="rotate: 18deg; scale: -1 1">
+                      <use href="#sprig" />
+                    </svg>
                   </div>
                 </div>
                 <p class="made hand">Made with love.</p>
@@ -2211,7 +2239,7 @@
                 </div>
               </div>
 
-              <!-- RIGHT: location postcard (with QR), closing message, Turut Mengundang -->
+              <!-- RIGHT: location card (map + small QR), closing message, Turut Mengundang -->
               <div class="panel fam">
                 <div class="bq bl xs" data-bq></div>
                 <div class="bq br xs" data-bq></div>
@@ -2233,8 +2261,12 @@
                           data-bind="venueName"
                         ></span>
                         <p class="addr" data-bind="venueAddress"></p>
+                        <div class="qr-row">
+                          <div class="qr" id="qrBox"></div>
+                          <span class="qr-cap">Scan untuk petunjuk arah</span>
+                        </div>
                       </div>
-                      <div class="pc-r"><div class="qr" id="qrBox"></div></div>
+                      <div class="mapbox" id="insideMap"></div>
                     </div>
                   </div>
 
@@ -2317,9 +2349,6 @@
                   </div>
 
                   <div class="tm-block" id="tmBlock">
-                    <div class="orn">
-                      <svg><use href="#sf" /></svg>
-                    </div>
                     <p class="tm-head">Turut Mengundang Keluarga Besar</p>
                     <ul class="tm-list" id="tmList"></ul>
                   </div>
@@ -2386,7 +2415,7 @@
         },
 
         // Bride's parents
-        brideFather: "Samsi",
+        brideFather: "Samsi (Anci Bengkel)",
         brideMother: "Rusinah",
 
         // Groom's parents
@@ -2399,7 +2428,7 @@
         // Wedding date and schedule
         weddingDate: "Minggu, 17 Januari 2027",
         akadTime: "07:00 AM",
-        receptionTime: "08:00 AM",
+        receptionTime: "08:00 AM - Selesai",
 
         // Venue
         venueName: "Kediaman Keluarga Mempelai Wanita",
@@ -2420,10 +2449,9 @@
         // Inviting families ("Turut Mengundang"): add or remove lines freely
         turutMengundang: [
           "Bapak Syahran dan Ibu Fatimah",
-          "Bapak Samsudin dan Istri",
-          "Alm. Bapak H. Juni Madda dan Almh. Hj. Juminah",
+          "Bapak H. Juni Mada (Alm) dan Hj. Juminah (Alm)",
           "Bapak Arsyad dan Ibu Noor Halidah",
-          "Bapak Samsi (Anci) dan Ibu Rusinah",
+          "Bapak Samsudin dan Istri",
         ],
 
         // Outside layout. Default = back cover (monogram) on the LEFT, front cover (guest label) on the RIGHT.
@@ -2744,9 +2772,9 @@
         }
 
         /* Back cover design switch + bride's name line (all driven by weddingDetails) */
-        /* Back cover map: copy the drawn map, shown whole (no cropping) */
+        /* Inside map: copy the drawn map, shown whole (no cropping) */
         function renderMap() {
-          const box = $("#backMap");
+          const box = $("#insideMap");
           if (!box) return;
           box.innerHTML = $("#mapTpl").innerHTML;
           box.firstElementChild.setAttribute("preserveAspectRatio", "xMidYMid meet");
@@ -2919,7 +2947,7 @@
           });
         }
 
-        /* Keep the family list inside the A5 panel: 1 column -> 2 columns -> slightly smaller text */
+        /* Keep the family list inside the A5 panel: slightly smaller text -> 2 columns */
         function fitFamilies() {
           const list = $("#tmList");
           if (!list || $("#tmBlock").hidden) return;
@@ -2927,14 +2955,13 @@
           list.classList.remove("cols");
           list.style.removeProperty("--tm-size");
           const bottom = () => list.offsetTop + list.offsetHeight; // offsetTop is measured from the positioned .content box
+          // first shrink a little (down to 4.2 mm), only then fall back to two columns
           let size = 4.8;
-          while (bottom() > LIMIT) {
-            if (!list.classList.contains("cols")) list.classList.add("cols");
-            else if (size > 4.5) {
-              size -= 0.2;
-              list.style.setProperty("--tm-size", size + "mm");
-            } else break;
+          while (bottom() > LIMIT && size > 4.2) {
+            size = Math.round((size - 0.2) * 10) / 10;
+            list.style.setProperty("--tm-size", size + "mm");
           }
+          if (bottom() > LIMIT) list.classList.add("cols");
         }
 
         /* ---------- 3. Screen preview: views, scaling, options ---------- */
