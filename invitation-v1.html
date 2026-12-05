@@ -1077,8 +1077,54 @@
       .panel.back .sprigs {
         display: none;
       }
+      /* Monogram seal: P & Y + date inside a thin sage ring, one small sunflower on top */
+      .panel.back .bc-min,
       .panel.back.with-families .bc-min {
-        height: 58mm;
+        width: 86mm;
+        height: 86mm;
+        margin-top: 0;
+      }
+      .panel.back .bc-min .mono-min {
+        width: 64mm;
+        margin-top: 3mm;
+      }
+      .bc-ring {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke: var(--sage);
+        stroke-width: 0.55;
+      }
+      .bc-ring .in {
+        stroke: var(--honey);
+        stroke-width: 0.3;
+        stroke-dasharray: 1 1.4;
+      }
+      .bc-ring-sf {
+        position: absolute;
+        top: -7mm;
+        left: 50%;
+        width: 14mm;
+        height: 14mm;
+        padding: 0.8mm;
+        translate: -50% 0;
+        border-radius: 50%;
+        background: #fff;
+      }
+      .bc-date {
+        margin-top: 3.5mm;
+        font-family: var(--f-ui);
+        font-weight: 600;
+        font-size: 4.2mm;
+        letter-spacing: 1.4mm;
+        padding-left: 1.4mm; /* balances the trailing letter-spacing */
+        color: var(--olive);
+        font-variant-numeric: lining-nums;
+      }
+      .bc-date:empty {
+        display: none;
       }
       /* ★ Announcement page: larger, easier-to-read text that fills the page
          (no more big empty gaps above the names and above the date) */
@@ -2008,6 +2054,12 @@
                 <div class="content">
                   <!-- Option A: standalone minimalist initials (no circular frame) -->
                   <div class="bc-min" id="bcMin" hidden>
+                    <!-- monogram seal: thin sage ring with one small sunflower on top -->
+                    <svg class="bc-ring" viewBox="0 0 100 100" aria-hidden="true">
+                      <circle cx="50" cy="50" r="49.4" />
+                      <circle class="in" cx="50" cy="50" r="47" />
+                    </svg>
+                    <svg class="bc-ring-sf" aria-hidden="true"><use href="#sf" /></svg>
                     <svg
                       class="orn-svg"
                       viewBox="0 0 60 100"
@@ -2064,9 +2116,10 @@
                       class="mono-min"
                       id="monoMin"
                       data-fit
-                      data-max="30"
+                      data-max="24"
                       data-min="10"
                     ></div>
+                    <p class="bc-date" data-bind="backDate"></p>
                     <div class="rule">
                       <svg><use href="#heart" /></svg>
                     </div>
@@ -2438,6 +2491,7 @@
 
         // Wedding date and schedule
         weddingDate: "Minggu, 17 Januari 2027",
+        backDate: "17 · 01 · 2027", // small date inside the ring on the back cover ("" hides it)
         akadTime: "07:00 AM",
         receptionTime: "08:00 AM - Selesai",
 
