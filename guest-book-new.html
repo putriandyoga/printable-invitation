@@ -347,6 +347,20 @@
         width: calc(8mm * var(--u));
         height: calc(8mm * var(--u));
       }
+      .tips {
+        margin-top: 6px;
+        font-size: 0.86rem;
+        color: var(--olive);
+      }
+      .total {
+        align-self: center;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #f3f6e8;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--olive);
+      }
       .opts select {
         padding: 4px 6px;
         border: 1px solid var(--sage);
@@ -412,6 +426,13 @@
             margin None, skala 100%, Background graphics aktif. Jumlah kartu per
             halaman diatur lewat Kolom × Baris (awalnya 3 × 2 = 6 kartu).
           </p>
+          <p class="tips">
+            <strong>Tips cetak:</strong> pakai kertas matte (doff) 120–160 gsm,
+            jangan glossy (tinta pulpen mudah luntur). Cetak satu halaman isi
+            dulu dan coba tulis dengan pulpen yang akan dipakai. Cetak satu sisi
+            saja; jarak kartu 1,6 cm dari tepi kertas cukup untuk jilid spiral
+            atau ring binder.
+          </p>
           <div class="opts">
             <label
               >Jumlah halaman isi
@@ -434,6 +455,7 @@
               >Jarak (mm)
               <input id="gap" type="number" min="2" max="20" value="8"
             /></label>
+            <span class="total" id="total"></span>
           </div>
         </div>
         <button class="btn" id="printBtn" type="button">
@@ -711,7 +733,7 @@
           s +=
             '<text x="' +
             cx +
-            '" y="109" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="6.6" letter-spacing=".5" fill="#7F9163">' +
+            '" y="109" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="6.6" letter-spacing=".5" fill="#76543A">' +
             esc(CFG.tagline) +
             "</text>";
           s += divider(cx, 119, 40);
@@ -888,6 +910,8 @@
             );
           out += sheet("Cover belakang", "cover", back());
           document.getElementById("stage").innerHTML = out;
+          document.getElementById("total").textContent =
+            "= " + CFG.pages * CFG.cols * CFG.rows + " tamu";
           fit();
         }
 
