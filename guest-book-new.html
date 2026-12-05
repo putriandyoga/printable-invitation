@@ -459,6 +459,7 @@
           initials2: "Y",
           date: "17 JANUARI 2027", // inside pages (Indonesian, like the cards)
           coverDate: "17 JANUARY 2027", // front and back cover (English)
+          sealDate: "17 \u00b7 01 \u00b7 2027", // date inside the ring on the back cover
           title: "Guest Book",
           tagline: "Wishes & prayers for our happily ever after",
           hint: "Please write your name, wishes and prayers",
@@ -832,72 +833,35 @@
             cy = 80,
             R = 38,
             s = frame() + corners(44);
+          // Monogram seal, same as the invitation back cover:
+          // thin sage ring, dotted gold inner ring, one sunflower on top, P & Y + date inside
           s +=
-            '<circle cx="' +
-            cx +
-            '" cy="' +
-            cy +
-            '" r="' +
-            R +
-            '" fill="none" stroke="#A8B58A" stroke-width=".5"/>' +
-            '<circle cx="' +
-            cx +
-            '" cy="' +
-            cy +
-            '" r="' +
-            (R - 9) +
-            '" fill="none" stroke="#D9A441" stroke-width=".4" stroke-dasharray="1 1.6"/>';
-          for (var i = 0; i < 20; i++) {
-            if (i % 5 === 0) continue;
-            var a = i * 18,
-              rad = (a * Math.PI) / 180,
-              px = f(cx + R * Math.sin(rad)),
-              py = f(cy - R * Math.cos(rad));
-            s +=
-              '<g transform="translate(' +
-              px +
-              " " +
-              py +
-              ") rotate(" +
-              (a + (i % 2 ? 28 : -28)) +
-              ')"><use href="#leaf" x="-5" y="-3.5" width="10" height="7"/></g>';
-          }
-          [
-            ["sf", 0, 17],
-            ["dz", 90, 12],
-            ["sf", 180, 17],
-            ["dz", 270, 12],
-          ].forEach(function (d) {
-            var rad = (d[1] * Math.PI) / 180,
-              px = cx + R * Math.sin(rad),
-              py = cy - R * Math.cos(rad);
-            s +=
-              '<use href="#' +
-              d[0] +
-              '" x="' +
-              f(px - d[2] / 2) +
-              '" y="' +
-              f(py - d[2] / 2) +
-              '" width="' +
-              d[2] +
-              '" height="' +
-              d[2] +
-              '"/>';
-          });
+            '<circle cx="' + cx + '" cy="' + cy + '" r="' + R +
+            '" fill="none" stroke="#A8B58A" stroke-width=".47"/>' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="' + f((R * 47) / 49.4) +
+            '" fill="none" stroke="#D9A441" stroke-width=".26" stroke-dasharray=".86 1.2"/>';
+          s +=
+            '<circle cx="' + cx + '" cy="' + (cy - R) + '" r="6.6" fill="#fff"/>' +
+            '<use href="#sf" x="' + (cx - 5.9) + '" y="' + (cy - R - 5.9) +
+            '" width="11.8" height="11.8"/>';
           s +=
             '<text x="' +
             cx +
             '" y="' +
-            (cy + 9) +
-            '" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-weight="500" font-size="27" fill="#76543A">' +
+            (cy + 6) +
+            '" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-weight="500" font-size="25" letter-spacing=".4" fill="#76543A">' +
             CFG.initials +
-            ' <tspan font-family="Dancing Script,cursive" font-style="normal" font-weight="700" font-size="20" fill="#D9A441">&amp;</tspan> ' +
+            ' <tspan font-family="Dancing Script,cursive" font-style="normal" font-weight="600" font-size="15.5" fill="#D9A441">&amp;</tspan> ' +
             CFG.initials2 +
             "</text>";
-          s += divider(cx, cy + 18, 12).replace(
-            /stroke-width=".4"/g,
-            'stroke-width=".3"',
-          );
+          s +=
+            '<text x="' +
+            (cx + 0.6) +
+            '" y="' +
+            (cy + 18) +
+            '" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="600" font-size="3.7" letter-spacing="1.2" fill="#68794D">' +
+            esc(CFG.sealDate) +
+            "</text>";
           s +=
             '<text x="' +
             cx +
