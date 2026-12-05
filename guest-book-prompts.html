@@ -262,12 +262,13 @@
       }
       /* ---------- Prompt cards: playful questions instead of one empty wish area ---------- */
       .row.q span {
-        font-family: "Dancing Script", cursive;
-        font-style: normal;
-        font-weight: 700;
-        font-size: 5mm;
-        color: var(--olive);
-        padding-bottom: 0.2mm;
+        /* same as "Dari:" / "Alamat:" for easy reading */
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-weight: 600;
+        font-size: 4.8mm;
+        color: var(--brown);
+        padding-bottom: 0.4mm;
       }
       .row.msg:not(:has(span)) i {
         border-bottom: 0.3mm solid rgba(168, 181, 138, 0.95);
