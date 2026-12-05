@@ -171,17 +171,9 @@
         position: relative;
         min-width: 0;
         min-height: 0;
-        border: 0.35mm solid var(--sage);
+        border: 0.4mm dashed var(--sage); /* coupon-style "cut-out" outline */
         border-radius: 2.5mm;
-        background: #fffcf1; /* very soft butter */
-      }
-      /* soft pastel tints in turn: butter, peach, sage */
-      .pcard:nth-child(3n + 2) {
-        background: #fff7f1;
-        border-color: #efc3a4;
-      }
-      .pcard:nth-child(3n) {
-        background: #f8faf1;
+        background: #fff; /* no colour fill: nothing shows through on double-sided prints */
       }
       /* little sunflower pinned on the top corner of every card */
       .pcard .pin {
