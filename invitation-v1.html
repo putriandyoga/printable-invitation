@@ -680,6 +680,21 @@
         height: 5mm;
         color: #e9a88a;
       }
+      /* Back cover with Turut Mengundang: initials a little higher, list underneath */
+      .back.with-families .bc-min,
+      .back.with-families .bc-quote {
+        height: 74mm;
+        margin-top: 0;
+      }
+      .back.with-families .bc-quote .qcard {
+        scale: 0.8;
+      }
+      .back.with-families .sprigs {
+        display: none;
+      }
+      .back .tm-block {
+        margin-top: 4mm;
+      }
       .made {
         position: absolute;
         left: 0;
@@ -1053,93 +1068,30 @@
         padding: 33mm 15mm 0; /* card starts below the corner sunflowers */
         justify-content: flex-start;
       }
-      /* Location card: text + small QR on the left, drawn map on the right */
-      .fam .postcard {
-        width: 118mm;
-        height: 66mm;
-        border: 0.2mm solid rgba(118, 84, 58, 0.3); /* soft edge so the white stripes do not melt into the paper */
-      }
-      .fam .closing {
-        margin-top: 4mm;
-      }
-      .fam .tm-block {
-        margin-top: 4mm;
-      }
-      .fam .pc-in {
-        grid-template-columns: 41mm minmax(0, 1fr);
-      }
-      .fam .pc-l {
-        padding: 3mm 1.5mm 3mm 3.5mm;
-        justify-content: center;
-      }
-      .fam .pc-l .lok {
-        font-size: 3.8mm;
-        letter-spacing: 0.5mm;
-      }
-      .fam .pc-l .lok svg {
-        width: 4mm;
-        height: 4mm;
-      }
-      .fam .pc-l .venue,
-      .fam .pc-l .venue.wrap {
-        margin-top: 1.4mm;
-        white-space: normal;
-        font-size: 4.4mm !important; /* fixed size, wraps instead of shrinking */
-        line-height: 1.12;
-      }
-      .fam .pc-l .addr {
-        margin-top: 1.2mm;
-        font-size: 4mm;
-        line-height: 1.2;
-      }
-      .fam .qr-row {
-        display: flex;
-        align-items: center;
-        gap: 1.8mm;
-        margin-top: 2.6mm;
-      }
-      .fam .qr-row .qr {
-        width: 18mm;
-        height: 18mm;
-        padding: 0.6mm;
-      }
-      .fam .qr-cap {
-        font-family: var(--f-serif);
-        font-style: italic;
-        font-weight: 600;
-        font-size: 3.1mm;
-        line-height: 1.15;
-        color: var(--olive);
-      }
-      .fam .mapbox {
-        position: relative;
-        margin: 1.2mm;
-        min-height: 0;
-        overflow: hidden;
-        background: #fff;
-        border: 0.25mm solid var(--sage);
-        border-radius: 1mm;
-      }
-      .fam .mapbox svg {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        display: block;
-      }
-      /* Turut Mengundang hidden: bigger card, Lokasi + address + QR across the top, map full width below */
+      /* ★ LOCATION CARD (same in both modes)
+         Lokasi + venue + address across the top with the QR on the right,
+         then the map filling the whole card width. Stripes: peach / cream / sage. */
       .panel.fam.without-families .postcard {
         width: 118mm;
-        height: 106mm;
+        height: 104mm;
         min-height: 0;
         padding: 2.4mm;
-        border: 0.2mm solid rgba(118, 84, 58, 0.3);
+        border: 0;
+        background: repeating-linear-gradient(
+          -45deg,
+          var(--peach) 0 3mm,
+          var(--vanilla) 3mm 6mm,
+          var(--sage) 6mm 9mm,
+          var(--vanilla) 9mm 12mm
+        );
       }
       .panel.fam.without-families .pc-in {
         height: 100%;
         min-height: 0;
+        display: grid;
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto minmax(0, 1fr);
+        background: #fff;
         text-align: left;
       }
       .panel.fam.without-families .pc-l {
@@ -1147,8 +1099,8 @@
         grid-template-columns: minmax(0, 1fr) auto;
         column-gap: 4mm;
         align-items: start;
-        padding: 3.5mm 4mm 1.5mm 4.5mm;
         justify-items: start;
+        padding: 3.5mm 4mm 2.5mm 4.5mm;
         text-align: left;
       }
       .panel.fam.without-families .pc-l > :not(.qr-row) {
@@ -1156,22 +1108,33 @@
       }
       .panel.fam.without-families .pc-l .lok {
         justify-content: flex-start;
+        font-size: 3.8mm;
+        letter-spacing: 0.5mm;
       }
-      .panel.fam.without-families .pc-l .venue {
+      .panel.fam.without-families .pc-l .lok svg {
+        width: 4mm;
+        height: 4mm;
+      }
+      .panel.fam.without-families .pc-l .venue,
+      .panel.fam.without-families .pc-l .venue.wrap {
         margin-top: 1.4mm;
-        font-size: 4.8mm !important;
+        white-space: normal;
+        font-size: 4.8mm !important; /* fixed size, wraps instead of shrinking */
+        line-height: 1.12;
       }
       .panel.fam.without-families .pc-l .addr {
         margin-top: 1.2mm;
-        font-size: 3.8mm;
+        font-size: 4mm;
+        line-height: 1.22;
       }
       .panel.fam.without-families .qr-row {
         grid-column: 2;
         grid-row: 1 / span 3;
+        display: flex;
         flex-direction: column;
+        align-items: center;
         align-self: center;
         gap: 1mm;
-        margin-top: 0;
       }
       .panel.fam.without-families .qr-row .qr {
         width: 20mm;
@@ -1181,13 +1144,34 @@
       .panel.fam.without-families .qr-cap {
         width: 24mm;
         text-align: center;
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-weight: 600;
         font-size: 2.9mm;
+        line-height: 1.15;
+        color: var(--olive);
       }
+      /* the map runs edge to edge inside the stripes */
       .panel.fam.without-families .mapbox {
-        margin: 0 1.2mm 1.2mm;
+        position: relative;
+        margin: 0;
+        min-height: 0;
+        overflow: hidden;
+        background: #fffdf6;
+        border-top: 0.25mm solid var(--sage);
       }
-      /* the big map card leaves less room below: keep only the centre flower art */
-      .panel.fam.without-families .fam-deco .deco {
+      .panel.fam.without-families .mapbox svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .panel.fam.without-families .closing {
+        margin-top: 6mm;
+      }
+      /* keep only the centre flower art under the closing message */
+      .panel.fam .fam-deco .deco {
         display: none;
       }
 
@@ -1694,7 +1678,7 @@
          Schematic map (not to scale), drawn from the hand sketch. -->
     <template id="mapTpl">
       <svg
-        viewBox="0 0 720 634"
+        viewBox="-220 0 1160 634"
         preserveAspectRatio="xMidYMid slice"
         xmlns="http://www.w3.org/2000/svg"
         font-family="'DM Sans',system-ui,sans-serif"
@@ -1702,16 +1686,16 @@
         stroke-linecap="butt"
         stroke-linejoin="round"
       >
-        <rect width="720" height="634" fill="#fffdf6" />
+        <rect x="-220" width="1160" height="634" fill="#fffdf6" />
 
         <!-- ROADS (outlines first, then fills, so the junctions merge) -->
         <g stroke="#bdb398">
-          <path d="M0,215H720" stroke-width="86" />
+          <path d="M-220,215H940" stroke-width="86" />
           <path d="M205,0V634" stroke-width="64" />
           <path d="M520,215V634" stroke-width="50" />
         </g>
         <g stroke="#ece6d5">
-          <path d="M0,215H720" stroke-width="80" />
+          <path d="M-220,215H940" stroke-width="80" />
           <path d="M205,0V634" stroke-width="58" />
           <path d="M520,215V634" stroke-width="44" />
         </g>
@@ -1721,19 +1705,19 @@
              2. from the right edge, lower lane of Jl. A. Yani, right side of Gang 99 -->
         <g stroke-linecap="round" stroke-linejoin="round">
           <path
-            d="M0,224H509V534H556"
+            d="M-220,224H509V534H556"
             stroke="#a8b58a"
             stroke-width="15"
             opacity=".38"
           />
           <path
-            d="M720,246H531V506H556"
+            d="M940,246H531V506H556"
             stroke="#a8b58a"
             stroke-width="15"
             opacity=".38"
           />
-          <path d="M0,224H509V534H556" stroke="#68794d" stroke-width="6" />
-          <path d="M720,246H531V506H556" stroke="#68794d" stroke-width="6" />
+          <path d="M-220,224H509V534H556" stroke="#68794d" stroke-width="6" />
+          <path d="M940,246H531V506H556" stroke="#68794d" stroke-width="6" />
         </g>
 
         <!-- ROAD NAMES -->
@@ -1754,7 +1738,7 @@
           >
             JL. A. YANI
           </text>
-          <text x="6" y="203" font-size="25">BANJARMASIN</text>
+          <text x="-125" y="203" font-size="28">← BANJARMASIN</text>
           <g font-size="28" letter-spacing="0.4" text-anchor="middle">
             <text transform="translate(212,86) rotate(-90)" font-size="24">SUNGAI TABUK</text>
             <text transform="translate(213,470) rotate(-90)">IRIGASI</text>
@@ -2108,6 +2092,12 @@
                     </div>
                   </div>
                   <!-- <p class="date" data-bind="weddingDate"></p> -->
+                  <!-- Turut Mengundang lives on the back cover, under the initials
+                       (the inside right page is for the location card) -->
+                  <div class="tm-block" id="tmBlock">
+                    <p class="tm-head">Turut Mengundang Keluarga Besar</p>
+                    <ul class="tm-list" id="tmList"></ul>
+                  </div>
                   <div class="sprigs">
                     <svg style="rotate: -18deg"><use href="#sprig" /></svg>
                     <svg class="heart"><use href="#heart" /></svg>
@@ -2412,10 +2402,6 @@
                     </svg>
                   </div>
 
-                  <div class="tm-block" id="tmBlock">
-                    <p class="tm-head">Turut Mengundang Keluarga Besar</p>
-                    <ul class="tm-list" id="tmList"></ul>
-                  </div>
                 </div>
               </div>
 
@@ -2500,14 +2486,13 @@
         locationQRCode: "img/location.png", // your own QR image: a URL, a file next to this page (e.g. "images/qr.png"), or a data: URL.
         // Leave as is (or "") to show a placeholder. Use a large image (600 px or more) for a sharp print.
 
-        // ★ INSIDE RIGHT PANEL (location & families)
-        //   showTurutMengundang: true  = location + closing message + "Turut Mengundang" list
-        //   showTurutMengundang: false = list hidden, the panel switches to the spacious decorative layout
-        //   layoutWhenHidden: "expanded" = larger postcard + sunflower finish (the layout used when the list is hidden)
-        //   (an empty turutMengundang list below also switches to the expanded layout automatically)
+        // ★ TURUT MENGUNDANG (on the outside back cover, under the initials)
+        //   showTurutMengundang: true  = list shown on the back cover
+        //   showTurutMengundang: false = back cover shows only the initials
+        //   The inside right page (location card with map + QR, closing message) is the same either way.
+        //   (an empty turutMengundang list below also hides it)
         locationFamilies: {
           showTurutMengundang: true,
-          layoutWhenHidden: "expanded",
         },
 
         // Inviting families ("Turut Mengundang"): add or remove lines freely
@@ -2836,12 +2821,12 @@
         }
 
         /* Back cover design switch + bride's name line (all driven by weddingDetails) */
-        /* Inside map: copy the drawn map, shown whole (no cropping) */
+        /* Inside map: copy the drawn map; it fills the box edge to edge */
         function renderMap() {
           const box = $("#insideMap");
           if (!box) return;
           box.innerHTML = $("#mapTpl").innerHTML;
-          box.firstElementChild.setAttribute("preserveAspectRatio", "xMidYMid meet");
+          box.firstElementChild.setAttribute("preserveAspectRatio", "xMidYMid slice");
         }
         function renderBackCover() {
           const bc = weddingDetails.backCover || {};
@@ -2952,15 +2937,14 @@
           const showFamilies =
             cfg.showTurutMengundang !== false && names.length > 0;
           $("#tmBlock").hidden = !showFamilies;
-          const expanded =
-            !showFamilies &&
-            (cfg.layoutWhenHidden || "expanded") === "expanded";
-          $(".panel.fam").classList.toggle("without-families", expanded);
-          // venue name: in the expanded layout it keeps a bigger fixed size and wraps instead of shrinking
+          // the list sits on the back cover under the initials; the inside right page
+          // always uses the big location card, whether the list is shown or not
+          $(".panel.back").classList.toggle("with-families", showFamilies);
+          $(".panel.fam").classList.add("without-families");
           const venue = $(".panel.fam .venue");
           if (venue) {
-            venue.dataset.max = expanded ? "5" : "5.8";
-            venue.dataset.min = expanded ? "5" : "4.5";
+            venue.dataset.max = "5";
+            venue.dataset.min = "5";
           }
         }
 
@@ -3015,7 +2999,7 @@
         function fitFamilies() {
           const list = $("#tmList");
           if (!list || $("#tmBlock").hidden) return;
-          const LIMIT = 174 * MM; // stay clear of the corner flowers at the bottom
+          const LIMIT = 172 * MM; // back cover: stay clear of "Dengan penuh cinta." and the corner flowers
           list.classList.remove("cols");
           list.style.removeProperty("--tm-size");
           const bottom = () => list.offsetTop + list.offsetHeight; // offsetTop is measured from the positioned .content box
