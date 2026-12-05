@@ -152,14 +152,13 @@
         z-index: 1;
       }
 
-      /* ---------- Postcards / sticky notes grid (--cols, --rows, --gap, --u set by JS) ---------- */
-      .cards,
-      .notes {
+      /* ---------- Postcard grid (--cols, --rows, --gap set by JS; --u stays 1 so text keeps its size) ---------- */
+      .cards {
         position: absolute;
         left: 16mm;
-        top: 31mm;
+        top: 28.5mm;
         width: 265mm;
-        height: 152mm;
+        height: 158mm;
         z-index: 2;
         display: grid;
         grid-template-columns: repeat(var(--cols), 1fr);
@@ -167,186 +166,75 @@
         gap: var(--gap);
       }
 
-      /* --- Postcard: full-width message area, small stamp, name + address at the bottom --- */
+      /* --- Postcard: Dari, Alamat (2 lines), then Ucapan & Doa with writing lines --- */
       .pcard {
         position: relative;
         min-width: 0;
         min-height: 0;
-        padding: calc(2mm * var(--u));
+        padding: 1.7mm;
         background: repeating-linear-gradient(
           -45deg,
-          #f5c6a5 0 calc(3mm * var(--u)),
-          #fff calc(3mm * var(--u)) calc(6mm * var(--u)),
-          var(--sage) calc(6mm * var(--u)) calc(9mm * var(--u)),
-          #fff calc(9mm * var(--u)) calc(12mm * var(--u))
+          #f5c6a5 0 3mm,
+          #fff 3mm 6mm,
+          var(--sage) 6mm 9mm,
+          #fff 9mm 12mm
         );
         box-shadow:
-          0 0 3mm 0.4mm rgba(168, 181, 138, 0.3),
-          0 0.6mm 1.6mm rgba(90, 70, 50, 0.08);
+          0 0 2.6mm 0.3mm rgba(168, 181, 138, 0.3),
+          0 0.5mm 1.4mm rgba(90, 70, 50, 0.08);
       }
       .pc-in {
-        position: relative;
         height: 100%;
         display: flex;
         flex-direction: column;
-        padding: calc(3.2mm * var(--u)) calc(4.5mm * var(--u))
-          calc(3mm * var(--u));
+        padding: 1.6mm 4mm 2mm;
         background: #fff;
         overflow: hidden;
       }
-      .pc-in .ttl {
-        font-family: "Dancing Script", cursive;
-        font-weight: 700;
-        font-size: calc(5.6mm * var(--u));
-        line-height: 1;
-        color: var(--olive);
-      }
-      .pc-in .lines {
-        flex: 1;
-        margin-top: calc(1mm * var(--u));
-        background-image: repeating-linear-gradient(
-          to bottom,
-          transparent 0 calc(6.7mm * var(--u)),
-          rgba(168, 181, 138, 0.95) calc(6.7mm * var(--u))
-            calc(7mm * var(--u))
-        );
-      }
-      .stamp {
-        position: absolute;
-        top: calc(2.6mm * var(--u));
-        right: calc(3.4mm * var(--u));
-        z-index: 1;
-        width: calc(11mm * var(--u));
-        height: calc(13mm * var(--u));
-        padding: calc(1mm * var(--u));
-        background: #fff;
-        border: 0.45mm dotted var(--honey);
-        outline: 0.25mm solid rgba(217, 164, 65, 0.5);
-        outline-offset: -1.2mm;
-      }
-      .stamp svg {
-        display: block;
-        width: 100%;
-        height: 100%;
-      }
-      .pc-head {
-        padding-right: calc(13.5mm * var(--u)); /* keeps the lines clear of the stamp */
-      }
-      .pc-head .fld + .fld {
-        margin-top: calc(1.2mm * var(--u));
-      }
-      .pc-in .ttl {
-        margin-top: calc(2.6mm * var(--u));
-      }
-      .fld {
+      .row {
         display: flex;
         align-items: flex-end;
-        gap: calc(1.6mm * var(--u));
-        height: calc(7mm * var(--u));
+        gap: 1.6mm;
+        height: 7mm;
+        flex: none;
         min-width: 0;
       }
-      .fld span {
+      .row span {
         font-family: var(--f-serif);
         font-style: italic;
         font-weight: 600;
-        font-size: calc(4.8mm * var(--u));
+        font-size: 4.8mm;
         line-height: 1;
         color: var(--brown);
         white-space: nowrap;
+        padding-bottom: 0.4mm;
       }
-      .fld i {
+      .row i {
         flex: 1;
         min-width: 0;
         height: 100%;
         border-bottom: 0.35mm dotted var(--honey);
       }
-
-      /* --- Sticky note --- */
-      .sticky {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        min-height: 0;
-        padding: calc(7mm * var(--u)) calc(6mm * var(--u)) calc(5mm * var(--u));
-        border: 0.2mm solid rgba(118, 84, 58, 0.25);
-        box-shadow: 0.6mm 0.9mm 1.8mm rgba(118, 84, 58, 0.2);
-      }
-      .sticky.c0 {
-        background: #fff1cc;
-      }
-      .sticky.c1 {
-        background: #fbe0cb;
-      }
-      .sticky.c2 {
-        background: #eaf0da;
-      }
-      .sticky .tape {
-        position: absolute;
-        top: calc(-2.6mm * var(--u));
-        left: 50%;
-        width: calc(22mm * var(--u));
-        height: calc(5.5mm * var(--u));
-        translate: -50% 0;
-        background: rgba(168, 181, 138, 0.78);
-        rotate: -3deg;
-      }
-      .sticky:nth-child(even) .tape {
-        rotate: 3deg;
-        background: rgba(217, 164, 65, 0.55);
-      }
-      .sticky .fl {
-        display: flex;
-        align-items: flex-end;
-        gap: calc(2mm * var(--u));
-        height: calc(7.6mm * var(--u));
-      }
-      .sticky .fl + .fl {
-        margin-top: calc(1.4mm * var(--u));
-      }
-      .sticky .fl b {
-        font-family: var(--f-serif);
-        font-style: italic;
-        font-weight: 600;
-        font-size: calc(4.8mm * var(--u));
-        line-height: 1;
-        color: var(--brown);
-        white-space: nowrap;
-      }
-      .sticky .mh {
+      .row.msg span {
         font-family: "Dancing Script", cursive;
+        font-style: normal;
         font-weight: 700;
-        font-size: calc(5.6mm * var(--u));
-        line-height: 1;
+        font-size: 5.6mm;
         color: var(--olive);
-        white-space: nowrap;
+        padding-bottom: 0.2mm;
       }
-      .sticky .fl b {
-        padding-bottom: 0.8mm;
+      .row.msg i {
+        border-bottom: 0.3mm solid rgba(168, 181, 138, 0.95);
       }
-      .sticky .fl i {
-        flex: 1;
-        height: 100%;
-        border-bottom: 0.3mm solid rgba(118, 84, 58, 0.4);
-      }
-      .sticky .mh {
-        margin-top: calc(2.4mm * var(--u));
-      }
-      .sticky .lines {
+      .pc-in .lines {
         flex: 1;
         background-image: repeating-linear-gradient(
           to bottom,
-          transparent 0 calc(7.3mm * var(--u)),
-          rgba(118, 84, 58, 0.4) calc(7.3mm * var(--u)) calc(7.6mm * var(--u))
+          transparent 0 6.7mm,
+          rgba(168, 181, 138, 0.95) 6.7mm 7mm
         );
       }
-      .sticky .dz {
-        position: absolute;
-        right: calc(3mm * var(--u));
-        bottom: calc(3mm * var(--u));
-        width: calc(8mm * var(--u));
-        height: calc(8mm * var(--u));
-      }
+
       .tips {
         margin-top: 6px;
         font-size: 0.86rem;
@@ -424,7 +312,7 @@
             <strong>Buku Tamu lengkap, A4 landscape:</strong> cover depan →
             halaman isi → cover belakang. Cetak dengan kertas A4, Landscape,
             margin None, skala 100%, Background graphics aktif. Jumlah kartu per
-            halaman diatur lewat Kolom × Baris (awalnya 3 × 2 = 6 kartu).
+            halaman diatur lewat Kolom × Baris (awalnya 3 × 3 = 9 kartu).
           </p>
           <p class="tips">
             <strong>Tips cetak:</strong> pakai kertas matte (doff) 120–160 gsm,
@@ -436,24 +324,17 @@
           <div class="opts">
             <label
               >Jumlah halaman isi
-              <input id="pgs" type="number" min="1" max="60" value="15"
+              <input id="pgs" type="number" min="1" max="60" value="10"
             /></label>
-            <label
-              >Gaya halaman isi
-              <select id="sty">
-                <option value="postcard" selected>Kartu pos mini</option>
-                <option value="sticky">Sticky note</option>
-              </select></label
-            >
             <label
               >Kolom <input id="cols" type="number" min="1" max="5" value="3"
             /></label>
             <label
-              >Baris <input id="rws" type="number" min="1" max="6" value="2"
+              >Baris <input id="rws" type="number" min="1" max="6" value="3"
             /></label>
             <label
               >Jarak (mm)
-              <input id="gap" type="number" min="2" max="20" value="8"
+              <input id="gap" type="number" min="2" max="20" value="4"
             /></label>
             <span class="total" id="total"></span>
           </div>
@@ -474,7 +355,7 @@
       (function () {
         /* =====================  CONFIGURATION  ===================== */
         var CFG = {
-          pages: 15, // number of inside pages (6 guests each = 90 guests)
+          pages: 10, // number of inside pages (9 guests each = 90 guests)
           bride: "PUTRI",
           groom: "YOGA",
           initials: "P",
@@ -486,10 +367,9 @@
           tagline: "Wishes & prayers for our happily ever after",
           thanks: "Thank you for being part of our special day",
           insideThanks: "Terima kasih atas doa dan kehadiran Anda",
-          style: "postcard", // "postcard" (kartu pos mini) or "sticky" (kertas catatan)
           cols: 3, // kartu per baris
-          rows: 2, // jumlah baris per halaman
-          gap: 8, // jarak antar kartu (mm)
+          rows: 3, // jumlah baris per halaman (3 x 3 = 9 kartu)
+          gap: 4, // jarak antar kartu (mm)
           cardTitle: "Ucapan & Doa",
           fromLabel: "Dari",
           originLabel: "Alamat",
@@ -750,7 +630,7 @@
         /* ---------------- INSIDE PAGE ---------------- */
         function inside() {
           var cx = 148.5,
-            s = frame() + corners(22, 22);
+            s = frame() + corners(22, 17);
           s += names(cx, 20, 6.4, 7.4, 0.6);
           s +=
             '<path d="M' +
@@ -776,7 +656,7 @@
           s +=
             '<text x="' +
             cx +
-            '" y="193" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="5.2" fill="#76543A">' +
+            '" y="195.4" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="5.2" fill="#76543A">' +
             esc(CFG.insideThanks) +
             "</text>";
           return svgWrap(s);
@@ -784,8 +664,8 @@
         function gridVars() {
           var gap = CFG.gap,
             w = (265 - gap * (CFG.cols - 1)) / CFG.cols,
-            h = (152 - gap * (CFG.rows - 1)) / CFG.rows,
-            u = Math.max(0.45, Math.min(1.5, w / 83, h / 64.5));
+            h = (158 - gap * (CFG.rows - 1)) / CFG.rows,
+            u = 1; // text always keeps its size
           return (
             "--cols:" +
             CFG.cols +
@@ -797,46 +677,18 @@
             u.toFixed(3)
           );
         }
-        function stickies() {
-          var h = "",
-            n = CFG.cols * CFG.rows;
-          for (var i = 0; i < n; i++)
-            h +=
-              '<div class="sticky c' +
-              (i % 3) +
-              '">' +
-              '<i class="tape"></i>' +
-              '<div class="fl"><b>' +
-              esc(CFG.fromLabel) +
-              ":</b><i></i></div>" +
-              '<div class="fl"><b>' +
-              esc(CFG.originLabel) +
-              ":</b><i></i></div>" +
-              '<p class="mh">' +
-              esc(CFG.cardTitle) +
-              '</p><div class="lines"></div>' +
-              '<svg class="dz" viewBox="0 0 100 100"><use href="#dz" x="0" y="0" width="100" height="100"/></svg>' +
-              "</div>";
-          return (
-            '<div class="notes" style="' + gridVars() + '">' + h + "</div>"
-          );
-        }
         function cards() {
           var h = "",
-            n = CFG.cols * CFG.rows;
-          for (var i = 0; i < n; i++)
-            h +=
+            n = CFG.cols * CFG.rows,
+            one =
               '<div class="pcard"><div class="pc-in">' +
-              '<div class="stamp"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sf" x="0" y="0" width="100" height="100"/></svg></div>' +
-              '<div class="pc-head"><div class="fld"><span>' +
-              esc(CFG.fromLabel) +
-              ':</span><i></i></div><div class="fld"><span>' +
-              esc(CFG.originLabel) +
-              ':</span><i></i></div></div>' +
-              '<p class="ttl">' +
-              esc(CFG.cardTitle) +
-              '</p><div class="lines"></div>' +
+              '<div class="row"><span>' + esc(CFG.fromLabel) + ':</span><i></i></div>' +
+              '<div class="row"><span>' + esc(CFG.originLabel) + ':</span><i></i></div>' +
+              '<div class="row"><i></i></div>' +
+              '<div class="row msg"><span>' + esc(CFG.cardTitle) + ':</span><i></i></div>' +
+              '<div class="lines"></div>' +
               "</div></div>";
+          for (var i = 0; i < n; i++) h += one;
           return (
             '<div class="cards" style="' + gridVars() + '">' + h + "</div>"
           );
@@ -906,7 +758,7 @@
             out += sheet(
               "Isi · halaman " + (p + 1) + " dari " + CFG.pages,
               "",
-              inside() + (CFG.style === "postcard" ? cards() : stickies()),
+              inside() + cards(),
             );
           out += sheet("Cover belakang", "cover", back());
           document.getElementById("stage").innerHTML = out;
@@ -930,10 +782,6 @@
             CFG.pages = v;
             render();
           }
-        });
-        document.getElementById("sty").addEventListener("change", function (e) {
-          CFG.style = e.target.value;
-          render();
         });
         [
           ["cols", "cols", 1, 5],
