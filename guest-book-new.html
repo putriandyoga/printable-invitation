@@ -607,27 +607,23 @@
           var cx = 148.5,
             s = frame(16) + corners(56);
           s +=
-            '<use href="#sf" x="' +
-            (cx - 14) +
-            '" y="31" width="28" height="28"/>';
-          s +=
             '<text x="' +
             cx +
-            '" y="97" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="30" fill="#68794D">' +
+            '" y="86" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="30" fill="#68794D">' +
             esc(CFG.title) +
             "</text>";
           s +=
             '<text x="' +
             cx +
-            '" y="109" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="6.6" letter-spacing=".5" fill="#76543A">' +
+            '" y="98" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="6.6" letter-spacing=".5" fill="#76543A">' +
             esc(CFG.tagline) +
             "</text>";
-          s += divider(cx, 119, 40);
-          s += names(cx, 143, 19, 22, 1);
+          s += divider(cx, 108, 40);
+          s += names(cx, 132, 19, 22, 1);
           s +=
             '<text x="' +
             (cx + 0.8) +
-            '" y="158" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="5" letter-spacing="1.6" fill="#76543A">' +
+            '" y="147" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="5" letter-spacing="1.6" fill="#76543A">' +
             CFG.coverDate +
             "</text>";
           return svgWrap(s);
