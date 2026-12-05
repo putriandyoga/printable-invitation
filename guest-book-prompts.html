@@ -743,7 +743,8 @@
             u.toFixed(3)
           );
         }
-        /* Fun "who is more likely" questions: every card gets a different one.
+        /* Fun "who is more likely" questions: 18 questions = 3 pages of 6 cards.
+           Every 3 pages show all 18 once, then the set repeats, so each question is used equally.
            The order is shuffled once with a fixed seed, so every print looks the same. */
         var QUESTIONS = [
           "Siapa yang lebih sabar?",
@@ -762,6 +763,8 @@
           "Siapa yang lebih suka makanan pedas?",
           "Siapa yang lebih pandai menyetir?",
           "Siapa yang lebih suka menonton film?",
+          "Siapa yang lebih suka minum kopi?",
+          "Siapa yang lebih hemat?",
         ];
         (function shuffle() {
           var seed = 17012027;
