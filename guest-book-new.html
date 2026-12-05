@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;700&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;700&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -206,9 +206,9 @@
         margin-top: calc(1mm * var(--u));
         background-image: repeating-linear-gradient(
           to bottom,
-          transparent 0 calc(7.1mm * var(--u)),
-          rgba(168, 181, 138, 0.95) calc(7.1mm * var(--u))
-            calc(7.4mm * var(--u))
+          transparent 0 calc(6.7mm * var(--u)),
+          rgba(168, 181, 138, 0.95) calc(6.7mm * var(--u))
+            calc(7mm * var(--u))
         );
       }
       .stamp {
@@ -229,11 +229,14 @@
         width: 100%;
         height: 100%;
       }
-      .pc-foot {
-        display: grid;
-        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-        gap: calc(4mm * var(--u));
-        margin-top: calc(1.6mm * var(--u));
+      .pc-head {
+        padding-right: calc(13.5mm * var(--u)); /* keeps the lines clear of the stamp */
+      }
+      .pc-head .fld + .fld {
+        margin-top: calc(1.2mm * var(--u));
+      }
+      .pc-in .ttl {
+        margin-top: calc(2.6mm * var(--u));
       }
       .fld {
         display: flex;
@@ -243,11 +246,12 @@
         min-width: 0;
       }
       .fld span {
-        font-family: "Dancing Script", cursive;
-        font-weight: 700;
-        font-size: calc(4.6mm * var(--u));
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-weight: 600;
+        font-size: calc(4.8mm * var(--u));
         line-height: 1;
-        color: var(--olive);
+        color: var(--brown);
         white-space: nowrap;
       }
       .fld i {
@@ -300,13 +304,21 @@
       .sticky .fl + .fl {
         margin-top: calc(1.4mm * var(--u));
       }
-      .sticky .fl b,
-      .sticky .mh {
-        font-family: "Caveat", "Segoe Script", cursive;
-        font-weight: 700;
-        font-size: calc(5.4mm * var(--u));
+      .sticky .fl b {
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-weight: 600;
+        font-size: calc(4.8mm * var(--u));
         line-height: 1;
         color: var(--brown);
+        white-space: nowrap;
+      }
+      .sticky .mh {
+        font-family: "Dancing Script", cursive;
+        font-weight: 700;
+        font-size: calc(5.6mm * var(--u));
+        line-height: 1;
+        color: var(--olive);
         white-space: nowrap;
       }
       .sticky .fl b {
@@ -458,7 +470,7 @@
           gap: 8, // jarak antar kartu (mm)
           cardTitle: "Ucapan & Doa",
           fromLabel: "Dari",
-          originLabel: "Asal / Alamat",
+          originLabel: "Alamat",
         };
         /* ========================================================= */
 
@@ -748,7 +760,7 @@
           s +=
             '<text x="' +
             cx +
-            '" y="193" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="5" fill="#68794D">' +
+            '" y="193" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="5.2" fill="#76543A">' +
             esc(CFG.insideThanks) +
             "</text>";
           return svgWrap(s);
@@ -800,14 +812,14 @@
             h +=
               '<div class="pcard"><div class="pc-in">' +
               '<div class="stamp"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sf" x="0" y="0" width="100" height="100"/></svg></div>' +
+              '<div class="pc-head"><div class="fld"><span>' +
+              esc(CFG.fromLabel) +
+              ':</span><i></i></div><div class="fld"><span>' +
+              esc(CFG.originLabel) +
+              ':</span><i></i></div></div>' +
               '<p class="ttl">' +
               esc(CFG.cardTitle) +
               '</p><div class="lines"></div>' +
-              '<div class="pc-foot"><div class="fld"><span>' +
-              esc(CFG.fromLabel) +
-              '</span><i></i></div><div class="fld"><span>' +
-              esc(CFG.originLabel) +
-              "</span><i></i></div></div>" +
               "</div></div>";
           return (
             '<div class="cards" style="' + gridVars() + '">' + h + "</div>"
