@@ -2534,8 +2534,8 @@
         function buildSymbols() {
           // Sunflower: two rings of petals + seeded centre
           const sf = $("#sf");
-          const back = mk("g", { fill: "#D9A441" }, sf),
-            front = mk("g", { fill: "#F6C945" }, sf);
+          const back = mk("g", { fill: "#F4B731" }, sf),
+            front = mk("g", { fill: "#FFDB3D" }, sf);
           for (let i = 0; i < 14; i++)
             mk(
               "ellipse",
@@ -2565,7 +2565,7 @@
               "path",
               {
                 d: "M0 -20V-42",
-                stroke: "#D9A441",
+                stroke: "#F4B731",
                 "stroke-width": 0.9,
                 opacity: 0.55,
                 "stroke-linecap": "round",
@@ -2585,7 +2585,7 @@
               {
                 r,
                 fill: "none",
-                stroke: "#D9A441",
+                stroke: "#F4B731",
                 "stroke-width": 1.6,
                 "stroke-linecap": "round",
                 "stroke-dasharray": d,
@@ -2614,10 +2614,10 @@
             );
           mk(
             "circle",
-            { r: 12, fill: "#F6C945", stroke: "#D9A441", "stroke-width": 1.5 },
+            { r: 12, fill: "#FFDB3D", stroke: "#F4B731", "stroke-width": 1.5 },
             dz,
           );
-          mk("circle", { r: 5, fill: "#D9A441" }, dz);
+          mk("circle", { r: 5, fill: "#F4B731" }, dz);
 
           // Sun with a happy face and rays
           const sun = $("#sunfull");
@@ -2629,7 +2629,7 @@
                 y1: -34,
                 x2: 0,
                 y2: i % 2 ? -46 : -53,
-                stroke: "#F6C945",
+                stroke: "#FFDB3D",
                 "stroke-width": 5,
                 "stroke-linecap": "round",
                 transform: `rotate(${i * 22.5})`,
@@ -2638,7 +2638,7 @@
             );
           mk(
             "circle",
-            { r: 27, fill: "#F6C945", stroke: "#D9A441", "stroke-width": 3 },
+            { r: 27, fill: "#FFDB3D", stroke: "#F4B731", "stroke-width": 3 },
             sun,
           );
           mk(
@@ -2722,7 +2722,7 @@
             {
               r: 30,
               fill: "none",
-              stroke: "#D9A441",
+              stroke: "#F4B731",
               "stroke-width": 0.5,
               "stroke-dasharray": "1.2 1.8",
             },
