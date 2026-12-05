@@ -166,21 +166,30 @@
         gap: var(--gap);
       }
 
-      /* --- Card: plain white, thin sage outline. Dari, Alamat (2 lines), then Ucapan & Doa --- */
+      /* --- Postcard: Dari, Alamat (2 lines), then Ucapan & Doa with writing lines --- */
       .pcard {
         position: relative;
         min-width: 0;
         min-height: 0;
-        border: 0.35mm solid var(--sage);
-        border-radius: 2.5mm;
-        background: #fff;
-        overflow: hidden;
+        padding: 1.7mm;
+        background: repeating-linear-gradient(
+          -45deg,
+          #f5c6a5 0 3mm,
+          #fff 3mm 6mm,
+          var(--sage) 6mm 9mm,
+          #fff 9mm 12mm
+        );
+        box-shadow:
+          0 0 2.6mm 0.3mm rgba(168, 181, 138, 0.3),
+          0 0.5mm 1.4mm rgba(90, 70, 50, 0.08);
       }
       .pc-in {
         height: 100%;
         display: flex;
         flex-direction: column;
-        padding: 3mm 5mm 2.6mm;
+        padding: 1.6mm 4mm 2mm;
+        background: #fff;
+        overflow: hidden;
       }
       .row {
         display: flex;
