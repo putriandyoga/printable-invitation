@@ -693,7 +693,7 @@
         display: none;
       }
       .back .tm-block {
-        margin-top: 4mm;
+        margin-top: 8mm;
       }
       .made {
         position: absolute;
@@ -1068,6 +1068,19 @@
         padding: 33mm 15mm 0; /* card starts below the corner sunflowers */
         justify-content: flex-start;
       }
+
+      /* ★ Announcement page: larger, easier-to-read text that fills the page
+         (no more big empty gaps above the names and above the date) */
+      .panel.ann .bismillah { font-size: 7.8mm; }
+      .panel.ann .salam { font-size: 5mm; width: 120mm; margin-top: 2.4mm; }
+      .panel.ann .msg { font-size: 5mm; width: 114mm; line-height: 1.32; margin-top: 4mm; }
+      .panel.ann .couple { gap: 4mm; }
+      .panel.ann .parents { font-size: 5.1mm; margin-top: 2mm; }
+      .panel.ann .dengan { font-size: 9.6mm; }
+      .panel.ann .sched { font-size: 5mm; }
+      .panel.ann .times { width: 104mm; margin-top: 6mm; }
+      .panel.ann .times .label { font-size: 5mm !important; }
+      .panel.ann .times .tm { margin-top: 1.8mm; }
       /* ★ LOCATION CARD (same in both modes)
          Lokasi + venue + address across the top with the QR on the right,
          then the map filling the whole card width. Stripes: peach / white / sage, with a soft glow. */
@@ -2110,7 +2123,6 @@
                     </svg>
                   </div>
                 </div>
-                <p class="made hand">Dengan penuh cinta.</p>
               </div>
 
               <!-- FRONT COVER: wedding title, then guest address + guest label area (64 x 32 mm) -->
@@ -2261,7 +2273,7 @@
                     <p
                       class="dt"
                       data-fit
-                      data-max="7.6"
+                      data-max="8.4"
                       data-min="4.5"
                       data-bind="weddingDate"
                     ></p>
@@ -2274,7 +2286,7 @@
                         ><span
                           class="tm"
                           data-fit
-                          data-max="6.4"
+                          data-max="7"
                           data-min="3.5"
                           data-bind="akadTime"
                         ></span>
@@ -2287,7 +2299,7 @@
                         ><span
                           class="tm"
                           data-fit
-                          data-max="6.4"
+                          data-max="7"
                           data-min="3.5"
                           data-bind="receptionTime"
                         ></span>
@@ -2937,7 +2949,7 @@
         function fitFamilies() {
           const list = $("#tmList");
           if (!list || $("#tmBlock").hidden) return;
-          const LIMIT = 172 * MM; // back cover: stay clear of "Dengan penuh cinta." and the corner flowers
+          const LIMIT = 172 * MM; // back cover: stay clear of the bottom corner flowers
           list.classList.remove("cols");
           list.style.removeProperty("--tm-size");
           const bottom = () => list.offsetTop + list.offsetHeight; // offsetTop is measured from the positioned .content box
