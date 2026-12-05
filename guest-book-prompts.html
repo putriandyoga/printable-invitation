@@ -736,6 +736,48 @@
             u.toFixed(3)
           );
         }
+        /* Fun "who is more likely" questions: every card gets a different one.
+           The order is shuffled once with a fixed seed, so every print looks the same. */
+        var QUESTIONS = [
+          "Siapa yang lebih sering ngalah?",
+          "Siapa yang lebih dulu bangun pagi?",
+          "Siapa yang lebih jago masak?",
+          "Siapa yang lebih sering telat?",
+          "Siapa yang lebih romantis?",
+          "Siapa yang lebih hemat?",
+          "Siapa yang lebih gampang ngambek?",
+          "Siapa yang pegang remote TV?",
+          "Siapa yang lebih rajin beres-beres?",
+          "Siapa yang duluan minta maaf?",
+          "Siapa yang lebih suka jajan?",
+          "Siapa yang lebih pelupa?",
+          "Siapa yang lebih cerewet?",
+          "Siapa yang lebih takut kecoa?",
+          "Siapa yang lebih lama dandan?",
+          "Siapa yang lebih jago nyanyi?",
+          "Siapa yang lebih gampang ketiduran?",
+          "Siapa yang pegang dompet?",
+          "Siapa yang lebih sering ngidam?",
+          "Siapa yang lebih jago nyetir?",
+          "Siapa yang lebih sabar?",
+          "Siapa yang lebih sering foto selfie?",
+          "Siapa yang lebih dulu jatuh cinta?",
+          "Siapa yang lebih suka pedas?",
+        ];
+        (function shuffle() {
+          var seed = 17012027;
+          function rnd() {
+            seed = (seed * 1103515245 + 12345) % 2147483648;
+            return seed / 2147483648;
+          }
+          for (var i = QUESTIONS.length - 1; i > 0; i--) {
+            var j = Math.floor(rnd() * (i + 1)),
+              t = QUESTIONS[i];
+            QUESTIONS[i] = QUESTIONS[j];
+            QUESTIONS[j] = t;
+          }
+        })();
+
         function cards(p) {
           var line = function (label, cls) {
               return (
@@ -744,21 +786,24 @@
                 "<i></i></div>"
               );
             },
-            one =
+            n = CFG.cols * CFG.rows,
+            h = "";
+          for (var i = 0; i < n; i++) {
+            var q = QUESTIONS[(p * n + i) % QUESTIONS.length];
+            h +=
               '<div class="pcard"><svg class="dash" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="2.5mm" ry="2.5mm"/></svg><span class="pin"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sf" width="100" height="100"/></svg></span><div class="pc-in">' +
               line("Dari:") +
               line("Alamat:") +
-              line("Kenal Putri / Yoga dari:") +
-              line("Doa untuk kalian:", "msg") +
+              line("Ucapan &amp; Doa:", "msg") +
+              line("", "msg") +
               line("", "msg") +
               line("", "msg") +
               line("Tips pernikahan:", "msg") +
               line("", "msg") +
-              '<div class="row q"><span>Siapa yang lebih sering ngalah?</span></div>' +
+              '<div class="row q"><span>' + esc(q) + "</span></div>" +
               '<div class="row chk"><b></b><em>Putri</em><b></b><em>Yoga</em><b></b><em>Dua-duanya</em></div>' +
-              "</div></div>",
-            h = "";
-          for (var i = 0; i < CFG.cols * CFG.rows; i++) h += one;
+              "</div></div>";
+          }
           return (
             '<div class="cards" style="' + gridVars() + '">' + h + "</div>"
           );
