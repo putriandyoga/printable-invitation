@@ -1128,6 +1128,12 @@
       }
       /* ★ Announcement page: larger, easier-to-read text that fills the page
          (no more big empty gaps above the names and above the date) */
+      /* every number on the announcement page uses tabular (equal-width) lining figures */
+      .panel.ann,
+      .panel.ann * {
+        font-variant-numeric: lining-nums tabular-nums !important;
+        font-feature-settings: "lnum" 1, "tnum" 1 !important;
+      }
       .panel.ann .bismillah { font-size: 7.8mm; }
       .panel.ann .salam { font-size: 5mm; width: 120mm; margin-top: 2.4mm; }
       .panel.ann .msg { font-size: 5mm; width: 114mm; line-height: 1.32; margin-top: 4mm; }
@@ -2989,6 +2995,12 @@
               el.classList.add("wrap");
             }
           });
+          // Akad and Resepsi times always share one size: the smaller of the two fitted sizes
+          const tms = $$(".panel.ann .times .tm");
+          if (tms.length) {
+            const same = Math.min(...tms.map((t) => parseFloat(t.style.fontSize) || 99));
+            tms.forEach((t) => (t.style.fontSize = same + "mm"));
+          }
           // Bride and groom names share the same fixed size (set in CSS on .pname)
           const qt = $("#qText");
           if (qt && !$("#bcQuote").hidden) {
