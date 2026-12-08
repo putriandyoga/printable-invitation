@@ -283,7 +283,7 @@
       }
       .tbl {
         display: grid;
-        grid-template-columns: 10mm minmax(0, 1fr) 31mm 31mm;
+        grid-template-columns: 10mm minmax(0, 1fr) 46mm;
         grid-template-rows: 9mm repeat(var(--rows), minmax(0, 1fr));
         min-width: 0;
       }
@@ -319,32 +319,6 @@
         line-height: 1;
         color: rgba(118, 84, 58, 0.7);
         font-variant-numeric: lining-nums tabular-nums;
-      }
-      /* "Tamu dari": tick Putri or Yoga */
-      .tbl .side {
-        display: flex;
-        align-items: flex-end;
-        justify-content: center;
-        gap: 1.1mm;
-        padding-bottom: 1.3mm;
-      }
-      .tbl .side b {
-        flex: none;
-        width: 3.2mm;
-        height: 3.2mm;
-        border: 0.3mm solid var(--sage);
-        border-radius: 0.7mm;
-      }
-      .tbl .side em {
-        font-family: var(--f-serif);
-        font-style: italic;
-        font-weight: 600;
-        font-size: 3.9mm;
-        line-height: 0.8;
-        color: var(--brown);
-      }
-      .tbl .side em:first-of-type {
-        margin-right: 1.6mm;
       }
 
       .tips {
@@ -424,8 +398,8 @@
             <strong>Buku Tamu lengkap, A4 landscape:</strong> cover depan →
             halaman isi → cover belakang. Cetak dengan kertas A4, Landscape,
             margin None, skala 100%, Background graphics aktif. Buku tamu cepat untuk
-            meja penerima tamu: satu baris per tamu (Nama, Kota / Asal, Tamu dari
-            Putri / Yoga), 30 tamu per halaman, nomor otomatis berlanjut. Untuk
+            meja penerima tamu: satu baris per tamu (Nama dan Kota / Asal),
+            30 tamu per halaman, nomor otomatis berlanjut. Untuk
             ± 1000 undangan, cetak 2–3 buku agar antrean cepat; isi "Buku ke-"
             supaya tiap buku punya label di cover.
           </p>
@@ -812,14 +786,14 @@
         function cards(p) {
           var R = CFG.rowsPerTable,
             head =
-              '<div class="th c1">No</div><div class="th">Nama</div><div class="th">Kota / Asal</div><div class="th">Tamu dari</div>',
+              '<div class="th c1">No</div><div class="th">Nama</div><div class="th">Kota / Asal</div>',
             one = function (start) {
               var h = head;
               for (var r = 0; r < R; r++)
                 h +=
                   '<div class="no c1">' +
                   (start + r + 1) +
-                  '</div><div></div><div></div><div class="side"><b></b><em>Putri</em><b></b><em>Yoga</em></div>';
+                  '</div><div></div><div></div>';
               return '<div class="tbl" style="--rows:' + R + '">' + h + "</div>";
             };
           return (
