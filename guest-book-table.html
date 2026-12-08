@@ -260,7 +260,7 @@
       .opts label:has(#gap) {
         display: none;
       }
-      /* ---------- Classic ruled table: No · Nama · Alamat · Ucapan & Doa ---------- */
+      /* ---------- Classic ruled table: No · Nama · Alamat · Ucapan & Doa · Tanda Tangan ---------- */
       .tbl {
         position: absolute;
         left: 16mm;
@@ -269,7 +269,7 @@
         height: 156mm;
         z-index: 2;
         display: grid;
-        grid-template-columns: 13mm 60mm 66mm minmax(0, 1fr);
+        grid-template-columns: 12mm 56mm 60mm minmax(0, 1fr) 36mm;
         grid-template-rows: 9mm repeat(15, minmax(0, 1fr));
       }
       .tbl > div {
@@ -288,7 +288,7 @@
         font-family: var(--f-ui);
         font-weight: 700;
         font-size: 3.4mm;
-        letter-spacing: 0.5mm;
+        letter-spacing: 0.35mm;
         text-transform: uppercase;
         color: var(--olive);
       }
@@ -381,13 +381,13 @@
           <p>
             <strong>Buku Tamu lengkap, A4 landscape:</strong> cover depan →
             halaman isi → cover belakang. Cetak dengan kertas A4, Landscape,
-            margin None, skala 100%, Background graphics aktif. Halaman isi berupa tabel bergaris (No, Nama, Alamat, Ucapan & Doa), 15 tamu per halaman, nomor otomatis berlanjut.
+            margin None, skala 100%, Background graphics aktif. Halaman isi berupa tabel bergaris (No, Nama, Alamat, Ucapan & Doa, Tanda Tangan), 15 tamu per halaman, nomor otomatis berlanjut.
           </p>
           <p class="tips">
             <strong>Tips cetak:</strong> pakai kertas matte (doff) 120–160 gsm,
             jangan glossy (tinta pulpen mudah luntur). Cetak satu halaman isi
             dulu dan coba tulis dengan pulpen yang akan dipakai. Cetak satu sisi
-            saja; jarak kartu 1,6 cm dari tepi kertas cukup untuk jilid spiral
+            saja; jarak tabel 1,6 cm dari tepi kertas cukup untuk jilid spiral
             atau ring binder.
           </p>
           <div class="opts">
@@ -753,12 +753,12 @@
             h =
               '<div class="th c1">No</div><div class="th">Nama</div><div class="th">Alamat</div><div class="th">' +
               esc(CFG.cardTitle) +
-              "</div>";
+              '</div><div class="th">Tanda Tangan</div>';
           for (var r = 0; r < ROWS; r++)
             h +=
               '<div class="no c1">' +
               (p * ROWS + r + 1) +
-              "</div><div></div><div></div><div></div>";
+              "</div><div></div><div></div><div></div><div></div>";
           return '<div class="tbl">' + h + "</div>";
         }
 
