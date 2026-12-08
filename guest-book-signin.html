@@ -283,7 +283,7 @@
       }
       .tbl {
         display: grid;
-        grid-template-columns: 10mm minmax(0, 1fr) 46mm;
+        grid-template-columns: 10mm minmax(0, 1fr) 40mm 34mm;
         grid-template-rows: 9mm repeat(var(--rows), minmax(0, 1fr));
         min-width: 0;
       }
@@ -303,7 +303,7 @@
         font-family: var(--f-ui);
         font-weight: 700;
         font-size: 3.2mm;
-        letter-spacing: 0.45mm;
+        letter-spacing: 0.35mm;
         text-transform: uppercase;
         color: var(--olive);
         white-space: nowrap;
@@ -398,7 +398,7 @@
             <strong>Buku Tamu lengkap, A4 landscape:</strong> cover depan →
             halaman isi → cover belakang. Cetak dengan kertas A4, Landscape,
             margin None, skala 100%, Background graphics aktif. Buku tamu cepat untuk
-            meja penerima tamu: satu baris per tamu (Nama dan Kota / Asal),
+            meja penerima tamu: satu baris per tamu (Nama, Alamat, Tanda Tangan),
             30 tamu per halaman, nomor otomatis berlanjut. Untuk
             ± 1000 undangan, cetak 2–3 buku agar antrean cepat; isi "Buku ke-"
             supaya tiap buku punya label di cover.
@@ -786,14 +786,14 @@
         function cards(p) {
           var R = CFG.rowsPerTable,
             head =
-              '<div class="th c1">No</div><div class="th">Nama</div><div class="th">Kota / Asal</div>',
+              '<div class="th c1">No</div><div class="th">Nama</div><div class="th">Alamat</div><div class="th">Tanda Tangan</div>',
             one = function (start) {
               var h = head;
               for (var r = 0; r < R; r++)
                 h +=
                   '<div class="no c1">' +
                   (start + r + 1) +
-                  '</div><div></div><div></div>';
+                  '</div><div></div><div></div><div></div>';
               return '<div class="tbl" style="--rows:' + R + '">' + h + "</div>";
             };
           return (
