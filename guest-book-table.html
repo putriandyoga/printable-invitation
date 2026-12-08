@@ -260,7 +260,7 @@
       .opts label:has(#gap) {
         display: none;
       }
-      /* ---------- Classic ruled table: No · Nama · Alamat · Ucapan & Doa · Tanda Tangan ---------- */
+      /* ---------- Classic ruled table: No · Nama · Alamat · Tanda Tangan ---------- */
       .tbl {
         position: absolute;
         left: 16mm;
@@ -269,8 +269,8 @@
         height: 156mm;
         z-index: 2;
         display: grid;
-        grid-template-columns: 12mm 56mm 60mm minmax(0, 1fr) 36mm;
-        grid-template-rows: 9mm repeat(18, minmax(0, 1fr));
+        grid-template-columns: 12mm 84mm minmax(0, 1fr) 52mm;
+        grid-template-rows: 9mm repeat(20, minmax(0, 1fr));
       }
       .tbl > div {
         min-width: 0;
@@ -381,11 +381,11 @@
           <p>
             <strong>Buku Tamu lengkap, A4 landscape:</strong> cover depan →
             halaman isi → cover belakang. Cetak dengan kertas A4, Landscape,
-            margin None, skala 100%, Background graphics aktif. Halaman isi berupa tabel bergaris (No, Nama, Alamat, Ucapan & Doa, Tanda Tangan), 18 tamu per halaman, nomor otomatis berlanjut.
-            Untuk ± 1000 undangan (± 500–600 entri), cetak 3 buku × 12 halaman
-            (= 648 baris) agar antrean cepat; isi "Buku ke-" supaya tiap buku
-            punya label di cover. Kolom Ucapan &amp; Doa cukup untuk satu
-            kalimat singkat; ucapan panjang bisa lewat kartu ucapan.
+            margin None, skala 100%, Background graphics aktif. Halaman isi berupa tabel bergaris (No, Nama, Alamat, Tanda Tangan), 20 tamu per halaman, nomor otomatis berlanjut.
+            Untuk ± 1000 undangan (± 500–600 entri), cetak 3 buku × 10 halaman
+            (= 600 baris) agar antrean cepat; isi "Buku ke-" supaya tiap buku
+            punya label di cover. Ucapan, doa, nasihat &amp; ide kencan ditulis
+            di kartu toples (date-night-cards.html), bukan di buku ini.
           </p>
           <p class="tips">
             <strong>Tips cetak:</strong> pakai kertas matte (doff) 120–160 gsm,
@@ -397,7 +397,7 @@
           <div class="opts">
             <label
               >Jumlah halaman isi
-              <input id="pgs" type="number" min="1" max="60" value="12"
+              <input id="pgs" type="number" min="1" max="60" value="10"
             /></label>
             <label
               >Buku ke-
@@ -432,7 +432,7 @@
       (function () {
         /* =====================  CONFIGURATION  ===================== */
         var CFG = {
-          pages: 12, // number of inside pages (18 guests each)
+          pages: 10, // number of inside pages (20 guests each)
           book: 1, // shown on the front cover as "Book 1"; 0 = no label
           bride: "PUTRI",
           groom: "YOGA",
@@ -765,16 +765,14 @@
           );
         }
         function cards(p) {
-          var ROWS = 18,
+          var ROWS = 20,
             h =
-              '<div class="th c1">No</div><div class="th">Nama</div><div class="th">Alamat</div><div class="th">' +
-              esc(CFG.cardTitle) +
-              '</div><div class="th">Tanda Tangan</div>';
+              '<div class="th c1">No</div><div class="th">Nama</div><div class="th">Alamat</div><div class="th">Tanda Tangan</div>';
           for (var r = 0; r < ROWS; r++)
             h +=
               '<div class="no c1">' +
               (p * ROWS + r + 1) +
-              "</div><div></div><div></div><div></div><div></div>";
+              "</div><div></div><div></div><div></div>";
           return '<div class="tbl">' + h + "</div>";
         }
 
@@ -847,7 +845,7 @@
           out += sheet("Cover belakang", "cover", back());
           document.getElementById("stage").innerHTML = out;
           document.getElementById("total").textContent =
-            "= " + CFG.pages * 18 + " tamu";
+            "= " + CFG.pages * 20 + " tamu";
           fit();
         }
 
