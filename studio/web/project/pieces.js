@@ -138,7 +138,7 @@ function optionsSection(ctx, piece) {
   const paper = chips({
     legend: "Paper",
     value: ctx.paperOf(piece),
-    options: piece.papers.map((p) => ({ value: p.id, label: `${p.id.toUpperCase()} · ${p.w} × ${p.h} mm` })),
+    options: piece.papers.map((p) => ({ value: p.id, label: `${p.id.toUpperCase()}, ${p.w} × ${p.h} mm` })),
     onChange: (v) => {
       ctx.pieceEntry(piece.id).paper = v;
       ctx.refresh.output();

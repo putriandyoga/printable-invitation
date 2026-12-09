@@ -89,6 +89,41 @@ test("a photo uploaded before an edit is still listed after the next save", { ti
   assert.deepEqual(disk.photos, ["location.png"]);
 });
 
+test("a failed save keeps the edit, blocks leaving and can be tried again", { timeout: 120000 }, async () => {
+  const id = await createCouple("Sinta", "Raka");
+  await page.goto(`${base}/web/project.html?id=${id}`);
+  await page.getByRole("heading", { name: "Sinta & Raka" }).waitFor();
+  const url = page.url();
+  const block = (route) => (route.request().method() === "PUT"
+    ? route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "Disk is full" }) })
+    : route.continue());
+  await page.route(`**/api/projects/${id}`, block);
+  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue").fill("Balai Kota");
+  await page.locator("#save-status", { hasText: "Not saved: Disk is full" }).waitFor();
+  assert.ok(await page.getByRole("button", { name: "Try again" }).isVisible());
+
+  await page.getByRole("link", { name: /Couples/ }).click();
+  await page.locator("#save-status", { hasText: "Your changes are still here" }).waitFor();
+  await page.waitForTimeout(300);
+  assert.equal(page.url(), url);
+  assert.equal((await readDisk(id)).events[1].venue, "");
+
+  await page.unroute(`**/api/projects/${id}`, block);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await saved();
+  assert.equal(await page.getByRole("button", { name: "Try again" }).isVisible(), false);
+  assert.equal((await readDisk(id)).events[1].venue, "Balai Kota");
+});
+
+test("copy has no middle-dot joins", async () => {
+  const id = await createCouple("Dewi", "Arif");
+  await page.goto(`${base}/web/project.html?id=${id}`);
+  await page.waitForFunction(() => /sheets?$/.test(document.querySelector(".piece-meta")?.textContent || ""), null, { timeout: 60000 });
+  assert.match(await page.locator(".piece-meta").textContent(), /^F4 paper, \d+ sheets?$/);
+  await page.getByRole("radio", { name: "F4, 215 × 330 mm" }).waitFor();
+  assert.ok(!(await page.locator("body").innerText()).includes("·"));
+});
+
 test("reveal opens only files inside the project's exports folder", async () => {
   const id = await createCouple("Rina", "Dodi");
   const dir = path.join(dataDir, "projects", id, "exports");

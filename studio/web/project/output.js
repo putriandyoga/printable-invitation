@@ -39,7 +39,7 @@ export function initOutput(ctx, root) {
     const piece = ctx.piece();
     title.textContent = piece ? piece.name : "No piece chosen";
     meta.textContent = piece
-      ? [`${paperLabel(piece)} paper`, sheets === null ? "" : `${sheets} ${sheets === 1 ? "sheet" : "sheets"}`].filter(Boolean).join(" · ")
+      ? [`${paperLabel(piece)} paper`, sheets === null ? "" : `${sheets} ${sheets === 1 ? "sheet" : "sheets"}`].filter(Boolean).join(", ")
       : "";
   }
 
@@ -138,6 +138,7 @@ export function initOutput(ctx, root) {
     result.replaceChildren(el("p", { class: "hint" }, "Exporting… this can take half a minute."));
     try {
       await ctx.flush();
+      if (ctx.isDirty()) throw new Error("the latest changes aren't saved yet. Use Try again at the top, then export");
       const r = await api.post(`/api/projects/${encodeURIComponent(ctx.id)}/export`, { pieceId: piece.id, paper: ctx.paperOf(piece), bleed, cmyk });
       drawResult(r);
     } catch (e) {

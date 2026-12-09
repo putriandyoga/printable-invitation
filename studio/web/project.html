@@ -13,7 +13,10 @@
     <a class="back" id="back" href="/web/index.html"><span aria-hidden="true">←</span> Couples</a>
     <h1 id="couple-name"></h1>
     <a class="jump" href="#output">Preview and export</a>
-    <p class="save-status" id="save-status" role="status" aria-live="polite">Loading…</p>
+    <div class="save">
+      <p class="save-status" id="save-status" role="status" aria-live="polite">Loading…</p>
+      <button type="button" class="btn small" id="save-retry" hidden>Try again</button>
+    </div>
   </header>
 
   <p class="error load-error" id="load-error" role="alert" hidden></p>

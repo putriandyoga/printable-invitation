@@ -57,15 +57,25 @@ function setStatus(text, isError = false) {
   const s = $("save-status");
   s.textContent = text;
   s.classList.toggle("is-error", isError);
+  $("save-retry").hidden = !isError;
+  s.parentElement.classList.toggle("has-error", isError);
 }
+const reasonOf = (message) => String(message || "Something went wrong").replace(/[.\s]+$/, "");
 
 /* ---------- autosave: one PUT at a time, the latest state wins ---------- */
 let timer = null;
 let inFlight = false;
 let again = false;
 let idleWaiters = [];
+// Every edit bumps version; savedVersion is the newest version a PUT has stored. Until they
+// match, the edits live only in this page.
+let version = 0;
+let savedVersion = 0;
+let lastError = "";
 
 const busy = () => timer !== null || inFlight;
+const dirty = () => version !== savedVersion;
+ctx.isDirty = dirty;
 function settleIdle() {
   if (busy()) return;
   const waiters = idleWaiters;
@@ -74,6 +84,7 @@ function settleIdle() {
 }
 
 ctx.changed = () => {
+  version++;
   setStatus("Saving…");
   clearTimeout(timer);
   timer = setTimeout(save, SAVE_DELAY);
@@ -89,12 +100,16 @@ async function save() {
   inFlight = true;
   setStatus("Saving…");
   let error = null;
+  const sending = version;
   try {
     // api.put serialises the project before its first await, so later edits wait for the next PUT
     const out = await api.put(`/api/projects/${encodeURIComponent(ctx.id)}`, ctx.project);
     ctx.project.updatedAt = out.updatedAt;
+    savedVersion = Math.max(savedVersion, sending);
+    lastError = "";
   } catch (e) {
     error = e.message;
+    lastError = error;
   }
   inFlight = false;
   if (again) {
@@ -103,7 +118,8 @@ async function save() {
     return;
   }
   if (timer === null) {
-    if (error) setStatus(`Not saved: ${error}`, true);
+    if (error) setStatus(`Not saved: ${reasonOf(error)}.`, true);
+    else if (dirty()) save();
     else {
       setStatus("Saved");
       ctx.refresh.preview && ctx.refresh.preview();
@@ -112,9 +128,10 @@ async function save() {
   settleIdle();
 }
 
-// Saves now if anything is waiting and resolves once nothing is in flight.
+// Saves now if anything is waiting or unsaved, and resolves once nothing is in flight.
+// It resolves after a failed save too: check ctx.isDirty() afterwards.
 ctx.flush = () => {
-  if (timer !== null) save();
+  if (timer !== null || (dirty() && !inFlight)) save();
   if (!busy()) return Promise.resolve();
   return new Promise((resolve) => idleWaiters.push(resolve));
 };
@@ -135,8 +152,10 @@ ctx.mergePhotos = async (added = []) => {
   ctx.changed();
 };
 
+$("save-retry").addEventListener("click", () => save());
+
 window.addEventListener("beforeunload", (e) => {
-  if (!busy()) return;
+  if (!busy() && !dirty()) return;
   e.preventDefault();
   e.returnValue = "";
 });
@@ -165,12 +184,16 @@ ctx.refresh.names = () => {
   document.title = `${name} · Print studio`;
 };
 
-// Leaving for the couples list waits for the last save.
+// Leaving for the couples list waits for the last save; if it can't be saved, stay.
 $("back").addEventListener("click", async (e) => {
-  if (!busy()) return;
+  if (!busy() && !dirty()) return;
   e.preventDefault();
   await ctx.flush();
-  location.href = $("back").href;
+  if (!dirty()) {
+    location.href = $("back").href;
+    return;
+  }
+  setStatus(`Not saved: ${reasonOf(lastError)}. Your changes are still here — try again when the studio is running.`, true);
 });
 
 async function main() {

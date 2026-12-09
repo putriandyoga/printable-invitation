@@ -8,6 +8,7 @@
 .bar h1 { font-size: 1.7rem; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .back { color: var(--ink); font-weight: 600; text-decoration: none; padding: 0.3rem 0.1rem; white-space: nowrap; }
 .back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.save { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; }
 .save-status { margin: 0; color: var(--muted); min-height: 1.45em; text-align: right; }
 .save-status.is-error { color: var(--error); font-weight: 600; }
 .load-error { padding: 1.5rem 1.25rem; }
@@ -176,7 +177,10 @@ button.piece-name:hover { text-decoration: underline; text-underline-offset: 3px
     grid-template-areas: "back status" "name jump"; align-items: baseline;
   }
   .back { grid-area: back; justify-self: start; }
-  .save-status { grid-area: status; max-width: 14rem; }
+  .save { grid-area: status; max-width: 16rem; }
+  .save.has-error { grid-area: auto; grid-column: 1 / -1; grid-row: 3; max-width: none; justify-content: space-between; flex-wrap: nowrap; }
+  .save.has-error .save-status { text-align: left; }
+  .save.has-error .btn { flex: none; white-space: nowrap; }
   .bar h1 { grid-area: name; font-size: 1.4rem; }
   .bar .jump { grid-area: jump; }
   .panel { padding: 0 1rem 2rem; }
