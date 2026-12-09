@@ -1,9 +1,9 @@
 {
   "id": "sunflower",
   "name": "Sunflower Romance",
-  "description": "Mahogany and warm ivory with bright sunflowers and gold foil",
+  "description": "White card with sage frames and flat sunflower bouquets, like the invitation, and a few pieces on mahogany",
   "stocks": [
-    { "id": "ivory", "label": "Warm ivory card", "color": "#F5EFE3" },
+    { "id": "ivory", "label": "White card", "color": "#FFFFFF" },
     { "id": "mahogany", "label": "Mahogany card", "color": "#542B2B" }
   ],
   "fonts": "fonts.css",

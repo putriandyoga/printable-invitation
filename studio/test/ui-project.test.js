@@ -65,7 +65,7 @@ test("edit Putri & Yoga, preview the keepsake set, export a PDF", { timeout: 240
   await page.getByText("Install Ghostscript to export CMYK").waitFor();
   // the keepsake set has no bleed
   assert.equal(await page.getByLabel("Bleed 3 mm").isDisabled(), true);
-  await page.getByText("Print on: Warm ivory card, Mahogany card").waitFor();
+  await page.getByText("Print on: White card, Mahogany card").waitFor();
 
   await page.getByRole("button", { name: "Export PDF" }).click();
   const files = page.locator("#export-files li");

@@ -104,9 +104,9 @@ test("parity: page 1 matches collection/keepsake-print.html", { timeout: 120000,
     });
     await page.goto("file://" + path.join(repoRoot, "collection", "keepsake-print.html"));
     await page.evaluate(() => document.fonts.ready);
-    // check() is also true when no face of that family exists, so require a loaded script face too
-    await page.waitForFunction(() => document.fonts.check('40px "Pinyon Script"') && document.fonts.check('16px "Cormorant Garamond"')
-      && [...document.fonts].some((f) => /Pinyon Script/.test(f.family) && f.status === "loaded"));
+    // the card fonts: wait for a loaded face of each family the sheets use
+    await page.waitForFunction(() => ["Playfair Display", "Dancing Script", "DM Sans", "Cormorant Garamond"].every((fam) =>
+      [...document.fonts].some((f) => f.family.replace(/"/g, "") === fam && f.status === "loaded")));
     // the page re-renders its sheets once fonts are ready; let that frame paint
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     assert.deepEqual(offline, []);

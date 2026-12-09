@@ -1,15 +1,15 @@
 // Pure ES module: usable from Node and the browser.
 // The Sunflower keepsake set: 24 printable pieces packed several to a sheet, the vow booklets
-// printed both sides, and a sheet of envelope liner paper. Moved from
-// collection/keepsake-print.html (the drawing from keepsake-collection.html).
+// printed both sides, and a sheet of envelope liner paper, drawn in the style of the invitation
+// (invitation-v1.html). cardsFor() is copied as it is into collection/keepsake-print.html and
+// keepsake-collection.html, so keep it free of anything they do not have (only art.js, D and cf).
 import { dateWords } from "../../../shared/dates.js";
 import { firstDate } from "../../../shared/events.js";
 import { pack } from "../../../shared/pack.js";
 import SAMPLES from "../texts.js";
 import {
-  K, r, esc, tx, rr, arch, scallop, label, bookmarkShape, tagShape, ellipseP, petalDie, wavyOval, deckle,
-  paper as paperArt, deboss as debossArt, foilLine, line, buildDefs, use, sprig, divider, monoPY, icon, wreath, vine,
-  seal, photo as photoArt,
+  K, r, esc, tx, txFit, bigName, couple, coupleLines, rr, arch, bookmarkShape, bookmarkInset, tagShape, ellipseP, paper, line, frame, frameLines,
+  buildDefs, use, bouquet, bouquets, bfly, star, heart, orn, underline, monogram, ring, icon, pin, seal, photo as photoArt,
 } from "../art.js";
 
 const PAPERS = [
@@ -153,401 +153,416 @@ function details(ctx) {
 
 /* ---------- the pieces (each { w, h, svg, die } in mm) ---------- */
 function cardsFor(cf) {
-  // print sheets are plain: real paper, no simulated grain or texture
-  const paper = (d, fill, tex) => paperArt(d, fill, tex, true);
-  const deboss = (d, w) => debossArt(d, w, true);
-  let uid = 0; // photo clip ids, counted per render
-  const photo = (x, y, w, h, idx, shapeD) => photoArt(x, y, w, h, cf.photos[idx], "ph" + ++uid, shapeD, true);
-  const DT = D(cf.date);
-  const RB = D(cf.rsvpBy);
-  const INI = cf.initials;
+  var uid = 0; // photo clip ids, counted per render
+  var photo = function (x, y, w, h, idx, shapeD) {
+    return photoArt(x, y, w, h, cf.photos[idx], "ph" + ++uid, shapeD);
+  };
+  var DT = D(cf.date);
+  var RB = D(cf.rsvpBy);
+  var INI = cf.initials;
+  var DOTS = DT.dots ? DT.dots.split(".").join(" · ") : "";
+  var NAMES = cf.bride + " &amp; " + cf.groom;
   var P = {};
-
-
-  // 1. Main invitation: arch, mahogany, foil border, hand-coloured sunflower
-  P.invitation = function () {
-    var w = 127, h = 178, cx = w / 2, d = DT,
-      s = paper(arch(0, 0, w, h, 2.5), K.mah);
-    s += foilLine(arch(5, 5, w - 10, h - 10, 1.5), 0.6);
-    s += foilLine(arch(7, 7, w - 14, h - 14, 0.8), 0.18);
-    s += '<g color="' + K.lg + '">';
-    s += use("lMf", cx - 19, 53, 30, { rot: 196 }) + use("lMf", cx + 19, 51, 28, { rot: -18 });
-    s += '<path d="M' + (cx + 4) + ' 46Q' + (cx + 16) + " 40 " + (cx + 22) + ' 30" fill="none" stroke="' + K.stem + '" stroke-width=".4"/>' + use("bMf", cx + 23, 26, 11, { rot: 28 });
-    s += use("hWf", cx, 38, 42);
-    s += "</g>";
-    s += tx(cx, 74, "Together with their families", { it: 1, s: 4, c: K.ivo, op: 0.9 });
-    s += tx(cx, 95, cf.bride, { f: "s", s: 17, c: K.ivo });
-    s += tx(cx, 104.5, "&amp;", { it: 1, s: 7, c: "url(#foil)" });
-    s += tx(cx, 121, cf.groom, { f: "s", s: 17, c: K.ivo });
-    s += tx(cx, 130.5, "invite you to celebrate their marriage", { it: 1, s: 4, c: K.ivo, op: 0.9 });
-    s += divider(cx, 137, 22, K.ant, "hWs");
-    s += tx(cx, 146, d.dayWords, { s: 4.6, c: K.ivo, w: 500 });
-    s += tx(cx, 152, d.yearWords, { s: 4.6, c: K.ivo, w: 500 });
-    var when = cf.akad ? "Akad nikah at " + esc(cf.akad) + ", resepsi at " + esc(cf.resepsi) : "Resepsi at " + esc(cf.resepsi);
-    s += tx(cx, 160, when, { it: 1, s: 3.6, c: K.ivo, op: 0.85 });
-    s += tx(cx, 165.5, esc(cf.venue), { it: 1, s: 3.6, c: K.ivo, op: 0.85 });
-    return { w: w, h: h, svg: s, die: arch(0, 0, w, h, 2.5) };
+  // the invitation's type
+  var LABEL = function (s, c, ls) {
+    return { f: "u", up: 1, s: s, c: c || K.olive, ls: ls == null ? r(s * 0.2) : ls };
   };
 
-  // 2. Save the date: scalloped ivory calendar
-  P.saveDate = function () {
-    var w = 105, h = 148, cx = w / 2, d = DT, die = scallop(1.4, 1.4, w - 2.8, h - 2.8, 2.6),
-      s = paper(die, K.ivo, "linen");
-    s += line(rr(7, 7, w - 14, h - 14, 1), K.mah, 0.3);
-    s += line(rr(8.4, 8.4, w - 16.8, h - 16.8, 0.6), K.ant, 0.15);
-    s += tx(cx, 30, "Save the date", { f: "s", s: 12.5, c: K.mah });
-    s += tx(cx, 40, d.month, { it: 1, s: 5, c: K.ink });
-    var gx = 16, cw = (w - 32) / 7, letters = ["S", "M", "T", "W", "T", "F", "S"];
-    letters.forEach(function (l, i) {
-      s += tx(gx + cw * (i + 0.5), 51, l, { it: 1, s: 3.4, c: K.ink, op: 0.7 });
-    });
-    s += line("M" + gx + " 54H" + (w - gx), K.ant, 0.2);
-    for (var n = 1; n <= d.dim; n++) {
-      var k = d.first + n - 1, col = k % 7, row = Math.floor(k / 7), x = gx + cw * (col + 0.5), y = 62.5 + row * 9;
-      if (n === d.d) {
-        s += '<ellipse cx="' + r(x) + '" cy="' + r(y - 1.3) + '" rx="4.4" ry="3.9" fill="none" stroke="' + K.sun + '" stroke-width=".5" transform="rotate(-12 ' + r(x) + " " + r(y - 1.3) + ')"/>';
-        s += use("hWs", x + 4.2, y - 5.2, 5);
-        s += tx(x, y, n, { s: 4.2, c: K.mah, w: 600 });
-      } else s += tx(x, y, n, { s: 3.9, c: K.ink, op: col === 0 ? 1 : 0.82 });
-    }
-    s += divider(cx, 119, 18, K.ant);
-    s += tx(cx, 131, cf.bride + " &amp; " + cf.groom, { f: "s", s: 9, c: K.mah });
-    s += tx(cx, 139, "Formal invitation to follow", { it: 1, s: 3.4, c: K.ink, op: 0.75 });
+  // 1. Main invitation: the front of the invitation, on a card
+  P.invitation = function () {
+    var w = 127, h = 178, cx = w / 2, d = DT, die = rr(0, 0, w, h, 2),
+      s = paper(die) + frame(w, h);
+    s += bouquets(w, h, [["tl", 40], ["tr", 28], ["bl", 28], ["br", 34]]);
+    s += bfly(105, 58, 8, 14) + bfly(20, 122, 7, -14, K.sage) + star(18, 100, 3) + star(110, 104, 2.6) + heart(109, 124, 3.2);
+    s += tx(cx, 49, "The wedding of", LABEL(3.6));
+    s += bigName(cx, 63, cf.bride, 86, { f: "d", up: 1, s: 15, c: K.brown });
+    s += tx(cx, 82, "&amp;", { f: "s", s: 10, c: K.honey });
+    s += bigName(cx, 94, cf.groom, 86, { f: "d", up: 1, s: 15, c: K.brown });
+    s += tx(cx, 111, "invite you to celebrate their marriage", { it: 1, w: 600, s: 4.2, c: K.olive });
+    s += txFit(cx, 120, d.dayWords, 92, { f: "d", w: 700, s: 4.6, c: K.brown });
+    s += tx(cx, 126.5, d.yearWords, { it: 1, w: 600, s: 4.2, c: K.brown });
+    s += underline(cx, 129, 22);
+    var when = cf.akad ? "Akad nikah at " + esc(cf.akad) + ", resepsi at " + esc(cf.resepsi) : "Resepsi at " + esc(cf.resepsi);
+    s += txFit(cx, 137.5, when, 84, { w: 600, s: 4, c: K.ink });
+    s += txFit(cx, 143, esc(cf.venue), 62, { it: 1, s: 3.8, c: K.ink });
     return { w: w, h: h, svg: s, die: die };
   };
 
-  // 3. Our love story: scrapbook page
+  // 2. Save the date: calendar page
+  P.saveDate = function () {
+    var w = 105, h = 148, cx = w / 2, d = DT, die = rr(0, 0, w, h, 2),
+      s = paper(die) + frame(w, h);
+    s += bouquets(w, h, [["tl", 30], ["br", 30]]);
+    s += bfly(88, 24, 7, 16) + star(15, 120, 2.6) + heart(87, 36, 2.6);
+    s += tx(cx + 4, 25, "Save the date", LABEL(3.4));
+    s += tx(cx, 36, d.month, { f: "d", it: 1, s: 6.4, c: K.brown });
+    var gx = 15, cw = (w - 30) / 7, letters = ["S", "M", "T", "W", "T", "F", "S"];
+    letters.forEach(function (l, i) {
+      s += tx(gx + cw * (i + 0.5), 46, l, { f: "u", s: 3.2, c: K.olive });
+    });
+    s += line("M" + gx + " 48.6H" + (w - gx), K.sage, 0.3);
+    for (var n = 1; n <= d.dim; n++) {
+      var k = d.first + n - 1, col = k % 7, row = Math.floor(k / 7), x = gx + cw * (col + 0.5), y = 56 + row * 8.2;
+      if (n === d.d) {
+        s += '<circle cx="' + r(x) + '" cy="' + r(y - 1.4) + '" r="3.7" fill="' + K.peach + '"/>';
+        s += use("sf", x + 3.4, y - 4.9, 4.2);
+        s += tx(x, y, n, { f: "d", w: 700, s: 4.2, c: K.brown });
+      } else s += tx(x, y, n, { w: 600, s: 4.2, c: K.ink });
+    }
+    var nm = { f: "d", up: 1, s: 5.4, c: K.brown }, more = (coupleLines(cf.bride, cf.groom, 60, nm).lines.length - 1) * 5.6;
+    s += orn(cx, 106 - more / 2, 22);
+    s += couple(cx - 6, 117 - more / 2, cf.bride, cf.groom, 60, nm, 5.6);
+    s += tx(cx - 6, 124 + more / 2, "Formal invitation to follow", { it: 1, w: 600, s: 3.8, c: K.olive });
+    return { w: w, h: h, svg: s, die: die };
+  };
+
+  // 3. Our love story: photo and timeline
   P.loveStory = function () {
-    var w = 148, h = 105, d = DT, s = paper(rr(0, 0, w, h, 1.5), K.ivo, "linen");
-    s += '<g transform="rotate(-3 36 44)">';
-    s += '<path d="' + rr(10, 11, 52, 66, 0.4) + '" fill="#FCF9F2" stroke="#D8CBB5" stroke-width=".15"/>';
-    s += photo(13, 14, 46, 50, 0);
-    s += tx(36, 72.5, "where it all began", { f: "s", s: 4.6, c: K.mah });
+    var w = 148, h = 105, d = DT, die = rr(0, 0, w, h, 2), s = paper(die) + frame(w, h);
+    s += bouquets(w, h, [["tr", 24], ["bl", 22]]);
+    s += '<g transform="rotate(-3 38 44)">';
+    s += '<path d="' + rr(14, 12, 48, 63, 0.5) + '" fill="#FFFFFF" stroke="' + K.sage + '" stroke-width=".3"/>';
+    s += photo(17, 15, 42, 46, 0);
+    s += tx(38, 70.5, "where it all began", { f: "s", s: 5, c: K.honey });
     s += "</g>";
-    s += '<rect x="4" y="9" width="18" height="6" fill="' + K.mus + '" opacity=".42" transform="rotate(-38 13 12)"/>';
-    s += '<rect x="50" y="5" width="18" height="6" fill="' + K.mus + '" opacity=".42" transform="rotate(32 59 8)"/>';
-    s += use("hWs", 22, 92, 10, { sy: 0.55 });
-    s += tx(106, 22, "Our love story", { f: "s", s: 11, c: K.mah });
-    s += tx(106, 31, "Two paths, one sunrise. Every chapter", { it: 1, s: 3.6, c: K.ink });
-    s += tx(106, 36, "of ours has led to this page", { it: 1, s: 3.6, c: K.ink });
-    s += line("M80 45V93", K.ant, 0.25);
+    s += '<rect x="30" y="8.5" width="16" height="5" fill="' + K.peach + '" opacity=".75" transform="rotate(-6 38 11)"/>';
+    s += bfly(66, 84, 7, -12) + heart(64, 16, 2.8);
+    s += tx(103, 22, "Our love story", LABEL(3.4));
+    s += tx(103, 30, "Two paths, one sunrise. Every chapter", { it: 1, w: 600, s: 3.6, c: K.ink });
+    s += tx(103, 35, "of ours has led to this page", { it: 1, w: 600, s: 3.6, c: K.ink });
+    s += line("M80 45V91", K.sage, 0.3, "1 1");
     // the timeline lines come from texts.loveStory; the last one carries the wedding date
     var story = cf.loveStory.slice(0, 4), last = story.length - 1;
     var items = story.map(function (t, i) {
       return i === last ? [esc(t), d.short] : [esc(t)];
     });
     items.forEach(function (it, i) {
-      var y = 48 + i * 14.5;
-      s += '<circle cx="80" cy="' + (y - 1.3) + '" r="2.2" fill="' + K.ivo + '"/>' + use(i === last ? "hWs" : "hIs", 80, y - 1.3, 5.2, { c: K.mah });
-      s += tx(86, y, it[0], { s: 4.3, c: K.ink, a: "start", w: 500 });
-      if (it[1]) s += tx(138, y, it[1], { it: 1, s: 3.6, c: K.mah, a: "end" });
-      else s += tx(122.5, y, "20", { it: 1, s: 3.6, c: K.ink, op: 0.7, a: "end" }) + line("M123.5 " + (y + 0.6) + "H138", K.ant, 0.2);
-      if (i < last) s += tx(86, y + 5, "written by hand", { it: 1, s: 2.9, c: K.ink, op: 0.55, a: "start" });
+      var y = 48 + i * 13.5;
+      s += '<circle cx="80" cy="' + (y - 1.3) + '" r="2.6" fill="' + K.paper + '"/>' + (i === last ? use("sf", 80, y - 1.3, 5.6) : heart(80, y - 1.3, 3.4));
+      s += tx(86, y, it[0], { w: 700, s: 4.2, c: K.brown, a: "start" });
+      if (it[1]) s += tx(86, y + 5.4, it[1], { f: "d", it: 1, s: 3.4, c: K.olive, a: "start" });
+      else s += tx(86, y + 5.4, "written by hand", { f: "h", w: 500, s: 3.8, c: K.honey, a: "start" }) + line("M113 " + (y + 5.8) + "H130", K.sage, 0.25);
     });
-    return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+    return { w: w, h: h, svg: s, die: die };
   };
 
-  // 4. Wedding details: debossed linen card
+  // 4. Wedding details
   P.details = function () {
-    var w = 127, h = 178, cx = w / 2, d = DT, rb = RB, s = paper(rr(0, 0, w, h, 2), K.ivo, "linen");
-    s += deboss(rr(7, 7, w - 14, h - 14, 1), 0.5);
-    s += sprig(cx, 41, 0.44, 0, { head: "hI", c: K.mah, bud: false });
-    s += tx(cx, 50, "The details", { f: "s", s: 11, c: K.mah });
-    s += tx(cx, 63, "When", { it: 1, s: 3.6, c: K.mah });
-    s += tx(cx, 70, d.long, { s: 5, c: K.ink, w: 500 });
+    var w = 127, h = 178, cx = w / 2, d = DT, rb = RB, die = rr(0, 0, w, h, 2),
+      s = paper(die) + frame(w, h);
+    // long names take more lines at the bottom: everything under the title moves up by half of that
+    var nm = { f: "d", up: 1, s: 4.4, c: K.brown }, more = (coupleLines(cf.bride, cf.groom, 60, nm).lines.length - 1) * 4.8, u = more / 2;
+    s += bouquets(w, h, [["tl", 32], ["tr", 22], ["bl", 22], ["br", 32]]);
+    s += star(18, 76, 2.8) + bfly(108, 90, 7, 12) + heart(19, 128, 3);
+    s += tx(cx, 42, "The details", { f: "s", s: 10, c: K.olive });
+    s += tx(cx, 55 - u, "When", LABEL(3.2));
+    s += txFit(cx, 63 - u, d.long, 90, { f: "d", w: 700, s: 4.8, c: K.brown });
+    s += underline(cx, 65.6 - u, 24);
     if (cf.akad) {
-      s += tx(cx - 24, 82, "Akad nikah", { it: 1, s: 3.6, c: K.mah }) + tx(cx - 24, 91, esc(cf.akad), { s: 7, c: K.ink, w: 500 });
-      s += tx(cx + 24, 82, "Resepsi", { it: 1, s: 3.6, c: K.mah }) + tx(cx + 24, 91, esc(cf.resepsi), { s: 7, c: K.ink, w: 500 });
-      s += line("M" + cx + " 78V93", K.ant, 0.2);
+      s += tx(cx - 22, 77 - u, "Akad nikah", LABEL(3.2)) + tx(cx - 22, 86 - u, esc(cf.akad), { w: 700, s: 6.4, c: K.brown });
+      s += tx(cx + 22, 77 - u, "Resepsi", LABEL(3.2)) + tx(cx + 22, 86 - u, esc(cf.resepsi), { w: 700, s: 6.4, c: K.brown });
+      s += line("M" + cx + " " + (73 - u) + "V" + (89 - u), K.sage, 0.3);
     } else {
       // resepsi only: one centred column where the two used to sit
-      s += tx(cx, 82, "Resepsi", { it: 1, s: 3.6, c: K.mah }) + tx(cx, 91, esc(cf.resepsi), { s: 7, c: K.ink, w: 500 });
+      s += tx(cx, 77 - u, "Resepsi", LABEL(3.2)) + tx(cx, 86 - u, esc(cf.resepsi), { w: 700, s: 6.4, c: K.brown });
     }
     var addr = String(cf.address), cut = addr.indexOf(", ", Math.min(18, addr.length - 1));
-    s += tx(cx, 106, "Where", { it: 1, s: 3.6, c: K.mah });
-    s += tx(cx, 113, esc(cf.venue), { s: 4.8, c: K.ink, w: 500 });
-    s += tx(cx, 119.5, esc(cut > 0 ? addr.slice(0, cut) : addr), { it: 1, s: 4, c: K.ink });
-    if (cut > 0) s += tx(cx, 125, esc(addr.slice(cut + 2)), { it: 1, s: 4, c: K.ink });
-    s += tx(cx, 139, "Kindly reply by", { it: 1, s: 3.6, c: K.mah });
-    s += tx(cx, 146, rb.long, { s: 4.6, c: K.ink, w: 500 });
-    s += divider(cx, 156, 16, K.ant);
-    s += tx(cx, 166, cf.bride + " &amp; " + cf.groom, { f: "s", s: 7, c: K.mah });
-    return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 2) };
+    s += tx(cx, 101 - u, "Where", LABEL(3.2));
+    s += txFit(cx, 108.5 - u, esc(cf.venue), 88, { f: "d", s: 4.4, c: K.brown });
+    s += txFit(cx, 115 - u, esc(cut > 0 ? addr.slice(0, cut) : addr), 84, { it: 1, w: 600, s: 4, c: K.ink });
+    if (cut > 0) s += txFit(cx, 120.5 - u, esc(addr.slice(cut + 2)), 84, { it: 1, w: 600, s: 4, c: K.ink });
+    s += tx(cx, 133 - u, "Kindly reply by", LABEL(3.2));
+    s += tx(cx, 140.5 - u, rb.long, { w: 700, s: 4.6, c: K.brown });
+    s += orn(cx, 148 - u, 16);
+    s += couple(cx, 157 - u, cf.bride, cf.groom, 60, nm, 4.8);
+    return { w: w, h: h, svg: s, die: die };
   };
 
   // 5. Order of the day: tall card with icon timeline
   P.order = function () {
-    var w = 99, h = 210, d = DT, s = paper(rr(0, 0, w, h, 1.5), K.ivo);
-    s += line(rr(5, 5, w - 10, h - 10, 0.8), K.ant, 0.2);
-    s += use("hWs", w / 2, 19, 9);
-    s += tx(w / 2, 34, "Order of the day", { f: "s", s: 10, c: K.mah });
-    s += tx(w / 2, 42, d.long, { it: 1, s: 3.6, c: K.ink, op: 0.8 });
-    var list = cf.schedule.slice(0, 6), step = Math.min(29, 138 / Math.max(1, list.length)), y0 = 62;
-    s += line("M33 " + (y0 - 6) + "V" + r(y0 + step * (list.length - 1) + 6), K.ant, 0.22);
+    var w = 99, h = 210, d = DT, die = rr(0, 0, w, h, 2), s = paper(die) + frame(w, h);
+    s += bouquets(w, h, [["tl", 30], ["tr", 30], ["bl", 24], ["br", 24]]);
+    s += bfly(84, 44, 6, 14) + star(14, 52, 2.6);
+    s += tx(w / 2, 41, "Order of the day", { f: "s", s: 9, c: K.olive });
+    s += txFit(w / 2, 49, d.long, 70, LABEL(3.2, K.olive, 0.4));
+    var list = cf.schedule.slice(0, 6), step = Math.min(26, 116 / Math.max(1, list.length)), y0 = 64;
+    s += line("M33 " + (y0 - 6) + "V" + r(y0 + step * (list.length - 1) + 6), K.sage, 0.3);
     list.forEach(function (it, i) {
       var y = y0 + i * step;
-      s += '<circle cx="33" cy="' + y + '" r="4.6" fill="' + K.ivo + '" stroke="' + K.ant + '" stroke-width=".22"/>';
-      s += icon(i % 5, 33, y, K.mah);
-      s += tx(25, y + 1.4, esc(it[0]), { s: 4.4, c: K.ink, a: "end", w: 500 });
-      s += tx(41, y + 0.4, esc(it[1]), { s: 4.4, c: K.ink, a: "start", w: 500 });
-      if (it[2]) s += tx(41, y + 5.6, esc(it[2]), { it: 1, s: 3.2, c: K.ink, a: "start", op: 0.72 });
+      s += '<circle cx="33" cy="' + y + '" r="4.6" fill="' + K.paper + '" stroke="' + K.sage + '" stroke-width=".35"/>';
+      s += icon(i % 5, 33, y, K.olive);
+      s += tx(26, y + 1.4, esc(it[0]), { f: "d", w: 700, s: 3.8, c: K.brown, a: "end" });
+      s += tx(41, y + 0.6, esc(it[1]), { w: 700, s: 4.6, c: K.brown, a: "start" });
+      if (it[2]) s += tx(41, y + 5.6, esc(it[2]), { it: 1, w: 600, s: 3.4, c: K.ink, a: "start" });
     });
-    s += divider(w / 2, 197, 14, K.ant);
-    return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+    s += orn(w / 2, 186, 12, { mid: "heart" });
+    return { w: w, h: h, svg: s, die: die };
   };
 
   // 6. RSVP
   P.rsvp = function () {
-    var w = 127, h = 89, cx = w / 2, rb = RB, s = paper(rr(0, 0, w, h, 2), K.ivo, "linen");
-    s += deboss(rr(5, 5, w - 10, h - 10, 1), 0.45);
-    s += tx(cx, 22, "Kindly reply", { f: "s", s: 10, c: K.mah });
-    s += tx(cx, 30, "by " + rb.long, { it: 1, s: 3.6, c: K.ink, op: 0.8 });
-    s += tx(16, 45, "Name", { it: 1, s: 3.8, c: K.mah, a: "start" }) + line("M30 45.5H111", K.ant, 0.22);
-    s += '<circle cx="18" cy="56.4" r="1.6" fill="none" stroke="' + K.mah + '" stroke-width=".28"/>' + tx(22, 57.6, "Joyfully accepts", { s: 4.2, c: K.ink, a: "start" });
-    s += '<circle cx="66" cy="56.4" r="1.6" fill="none" stroke="' + K.mah + '" stroke-width=".28"/>' + tx(70, 57.6, "Regretfully declines", { s: 4.2, c: K.ink, a: "start" });
-    s += tx(16, 70, "Number of guests", { it: 1, s: 3.8, c: K.mah, a: "start" }) + line("M44 70.5H62", K.ant, 0.22);
-    s += sprig(110, 82, 0.34, -28, { head: "hW", c: K.mah, bud: false });
-    return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 2) };
+    var w = 127, h = 89, cx = w / 2, rb = RB, die = rr(0, 0, w, h, 2), s = paper(die) + frame(w, h);
+    s += bouquets(w, h, [["tl", 24], ["br", 24]]);
+    s += star(106, 16, 2.6) + heart(20, 72, 2.8);
+    s += tx(cx, 22, "Kindly reply", { f: "s", s: 8.5, c: K.olive });
+    s += tx(cx, 30, "by " + rb.long, { it: 1, w: 600, s: 3.8, c: K.ink });
+    s += tx(16, 45, "Name", { f: "u", up: 1, s: 3, c: K.olive, ls: 0.5, a: "start" }) + line("M31 45.5H111", K.sage, 0.3);
+    s += '<circle cx="18" cy="56.4" r="1.7" fill="none" stroke="' + K.olive + '" stroke-width=".3"/>' + tx(22, 57.7, "Joyfully accepts", { w: 600, s: 4.2, c: K.brown, a: "start" });
+    s += '<circle cx="64" cy="56.4" r="1.7" fill="none" stroke="' + K.olive + '" stroke-width=".3"/>' + tx(68, 57.7, "Regretfully declines", { w: 600, s: 4.2, c: K.brown, a: "start" });
+    s += tx(30, 70, "Number of guests", { f: "u", up: 1, s: 3, c: K.olive, ls: 0.5, a: "start" }) + line("M69 70.5H88", K.sage, 0.3);
+    return { w: w, h: h, svg: s, die: die };
   };
 
-  // 7. Venue & directions: burgundy, fine-line map, QR
+  // 7. Venue and directions: the invitation's airmail location card
   P.venue = function () {
-    var w = 105, h = 148, cx = w / 2, L = "#EADFC9", s = paper(rr(0, 0, w, h, 2), K.bur);
-    s += line(rr(5, 5, w - 10, h - 10, 1), K.ant, 0.25);
-    s += tx(cx, 23, "Finding us", { f: "s", s: 11, c: K.ivo });
-    s += tx(cx, 31, esc(cf.venue), { it: 1, s: 3.6, c: K.ivo, op: 0.85 });
-    // map
-    s += '<path d="' + rr(10, 37, 85, 64, 1) + '" fill="#66332F" stroke="' + K.ant + '" stroke-width=".2"/>';
-    s += '<g fill="none" stroke="' + L + '" stroke-linecap="round">';
-    s += '<path d="M10 55C30 54 60 57 95 53M10 61C30 60 60 63 95 59" stroke-width=".35"/>';
-    s += '<path d="M60.5 59.8V96M64.5 59.4V96" stroke-width=".3"/>';
-    s += '<path d="M10 82C25 80 40 84 58 82M24 37C26 46 25 50 24 55M84 37C82 44 83 49 84 53M68 78C76 77 86 80 95 78" stroke-width=".18" opacity=".55"/>';
-    s += '<path d="' + rr(68, 64, 14, 8, 0.4) + '" stroke-width=".22" stroke-dasharray=".8 .5"/>';
-    s += '<path d="M89 41V47M87.6 43L89 41L90.4 43" stroke-width=".25"/></g>';
-    s += tx(89, 50.5, "N", { s: 2.8, c: L });
+    var w = 105, h = 148, cx = w / 2, die = rr(0, 0, w, h, 2), s = paper(die) + frame(w, h);
+    s += bouquets(w, h, [["tl", 24], ["tr", 24], ["br", 22]]);
+    s += pin(cx - 17.5, 23.2, 4.2) + tx(cx + 2, 22, "Finding us", LABEL(3.4));
+    s += txFit(cx, 31, esc(cf.venue), 76, { f: "d", s: 4.2, c: K.brown });
+    // map, inside an airmail border
+    s += '<path d="' + rr(11, 36, 83, 66, 1) + '" fill="url(#airmail)"/>';
+    s += '<path d="' + rr(13.5, 38.5, 78, 61, 0.5) + '" fill="#FBF7EC"/>';
+    var M = "#E8E0CB", O = "#D6CBB0";
+    s += '<g fill="none" stroke-linecap="round">';
+    s += '<path d="M13.5 57C33 56 60 59 91.5 55" stroke="' + O + '" stroke-width="5"/><path d="M62.5 58V99.5" stroke="' + O + '" stroke-width="4.4"/>';
+    s += '<path d="M13.5 57C33 56 60 59 91.5 55" stroke="' + M + '" stroke-width="4.2"/><path d="M62.5 58V99.5" stroke="' + M + '" stroke-width="3.6"/>';
+    s += '<path d="M13.5 83C26 81 40 85 59 83M26 38.5C28 46 27 50 26 55M84 38.5C82 44 83 49 84 54M66 79C75 78 84 81 91.5 79" stroke="' + M + '" stroke-width="1.8"/>';
+    s += '<path d="M20 57.4H62.5V91" stroke="' + K.olive + '" stroke-width=".7"/>';
+    s += '<path d="' + rr(70, 64, 14, 8, 0.6) + '" stroke="' + K.sage + '" stroke-width=".3" stroke-dasharray=".8 .6"/>';
+    s += '<path d="M87 41V47M85.6 43L87 41L88.4 43" stroke="' + K.olive + '" stroke-width=".3"/></g>';
+    s += tx(87, 50.5, "N", { f: "u", s: 2.8, c: K.olive });
     // street labels from texts.venueMap, slots in order: main road, its km, the lane, a landmark
-    var ml = cf.venueMap;
-    if (ml[0]) s += tx(30, 59.4, esc(ml[0]), { it: 1, s: 3, c: L });
-    if (ml[1]) s += tx(16, 66, esc(ml[1]), { it: 1, s: 2.6, c: L, a: "start", op: 0.8 });
-    if (ml[3]) s += tx(75, 76.5, esc(ml[3]), { it: 1, s: 2.6, c: L });
-    if (ml[2]) s += tx(58.5, 80, esc(ml[2]), { it: 1, s: 2.8, c: L, a: "end" });
-    s += '<circle cx="62.5" cy="92" r="3.4" fill="#66332F"/>' + use("hWs", 62.5, 92, 9);
-    s += tx(67.5, 93, "We are here", { it: 1, s: 3, c: K.ivo, a: "start" });
+    var ml = cf.venueMap, L = { f: "u", w: 500, s: 3, c: "#7A6A55" };
+    var at = function (o) {
+      var p = {};
+      for (var k in L) p[k] = L[k];
+      for (var k2 in o) p[k2] = o[k2];
+      return p;
+    };
+    if (ml[0]) s += tx(34, 53, esc(ml[0]), at({}));
+    if (ml[1]) s += tx(17, 64, esc(ml[1]), at({ a: "start", s: 2.8 }));
+    if (ml[3]) s += tx(77, 76.5, esc(ml[3]), at({ s: 2.8 }));
+    if (ml[2]) s += tx(60, 76, esc(ml[2]), at({ a: "end" }));
+    s += pin(62.5, 92.4, 5.4) + tx(66.5, 92, "We are here", { f: "u", s: 3, c: K.olive, a: "start" });
     // QR
-    s += '<path d="' + rr(10, 108, 28, 28, 1.5) + '" fill="' + K.ivo + '"/>';
-    s += '<rect x="12.5" y="110.5" width="23" height="23" fill="none" stroke="#CDBFA6" stroke-width=".2" stroke-dasharray="1 .8"/>';
-    if (cf.qr) s += '<image href="' + esc(cf.qr) + '" x="12" y="110" width="24" height="24" preserveAspectRatio="xMidYMid meet"/>';
-    else s += tx(24, 123.4, "QR", { s: 4, c: "#B8A383", ls: 0.4 }); // no QR photo yet: the dashed box stays, labelled
-    s += tx(44, 115, "Scan for directions", { it: 1, s: 3.8, c: K.ivo, a: "start" });
+    s += '<path d="' + rr(12, 108, 27, 27, 1.5) + '" fill="#FFFFFF" stroke="' + K.sage + '" stroke-width=".3"/>';
+    s += '<rect x="14" y="110" width="23" height="23" fill="none" stroke="' + K.honey + '" stroke-width=".25" stroke-dasharray=".9 .7"/>';
+    if (cf.qr) s += '<image href="' + esc(cf.qr) + '" x="13.5" y="109.5" width="24" height="24" preserveAspectRatio="xMidYMid meet"/>';
+    else s += tx(25.5, 123.4, "QR", { f: "u", s: 4, c: K.sage, ls: 0.4 }); // no QR photo yet: the dashed box stays, labelled
+    s += tx(44, 113.5, "Scan for directions", { it: 1, w: 600, s: 3.8, c: K.olive, a: "start" });
     var addr = String(cf.address).split(", ");
     addr.slice(0, 3).forEach(function (l, i) {
-      s += tx(44, 122 + i * 5, esc(l), { s: 3.3, c: K.ivo, a: "start", op: 0.85 });
+      s += txFit(44, 120 + i * 5, esc(l), 36, { s: 3.6, c: K.ink, a: "start" });
     });
-    return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 2) };
+    return { w: w, h: h, svg: s, die: die };
   };
 
-  // 8 / 9. Vows booklets: folded 95 x 135, cover shown
+  // 8 / 9. Vows booklets: folded 95 x 135, cover shown. His on mahogany, hers on white.
+  var vowCover = function (title, from, to, dark) {
+    var w = 95, h = 135, cx = w / 2 + 1.5, die = rr(0, 0, w, h, 1.5),
+      fg = dark ? K.cream : K.brown, s = paper(die, dark ? K.mah : K.paper) + frame(w, h, dark);
+    s += bouquets(w, h, dark ? [["tr", 30], ["bl", 30]] : [["tl", 30], ["br", 30]]);
+    s += dark ? star(20, 42, 2.6) + star(76, 96, 2.2) + heart(74, 104, 2.6) : bfly(76, 44, 7, 14) + star(20, 96, 2.6);
+    s += tx(cx, 60, title, { f: "s", s: 14, c: K.honey });
+    s += bigName(cx, 74, from, 64, { f: "d", up: 1, s: 6.4, c: fg });
+    s += tx(cx, 84.5, "to", { f: "s", w: 600, s: 5, c: K.honey });
+    s += bigName(cx, 92, to, 64, { f: "d", up: 1, s: 6.4, c: fg });
+    s += tx(cx, 106, DOTS, LABEL(3.2, dark ? K.honey : K.olive, 0.8));
+    return { w: w, h: h, svg: s, die: die };
+  };
   P.hisVows = function () {
-    var w = 95, h = 135, cx = w / 2 + 1.5, d = DT, s = paper(rr(0, 0, w, h, 1.5), K.mah);
-    s += '<rect x="0" y="0" width="3" height="' + h + '" fill="url(#fold)"/>';
-    s += foilLine(rr(7, 6, w - 12, h - 12, 0.8), 0.45) + foilLine(rr(9, 8, w - 16, h - 16, 0.5), 0.15);
-    s += '<g color="' + K.lg + '">' + use("lMfs", cx - 11, 41, 19, { rot: 200 }) + use("lMfs", cx + 11, 40, 18, { rot: -20 }) + use("hMfs", cx, 31, 24) + "</g>";
-    s += tx(cx, 75, "His vows", { f: "s", s: 15, c: "url(#foil)" });
-    s += tx(cx, 86, cf.groom + ", to " + cf.bride, { it: 1, s: 4, c: K.ivo, op: 0.9 });
-    s += divider(cx, 108, 16, K.ant, "hMfs");
-    s += tx(cx, 118, d.short, { s: 3.6, c: K.ivo, op: 0.85 });
-    return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+    return vowCover("His vows", cf.groom, cf.bride, true);
   };
   P.herVows = function () {
-    var w = 95, h = 135, cx = w / 2 + 1.5, d = DT, s = paper(rr(0, 0, w, h, 1.5), K.ivo);
-    s += '<rect x="0" y="0" width="3" height="' + h + '" fill="url(#fold)" opacity=".5"/>';
-    s += line(rr(7, 6, w - 12, h - 12, 0.8), K.ant, 0.25);
-    s += sprig(78, 128, 0.62, -14, { head: "hW", c: K.mah });
-    s += sprig(16, 126, 0.36, 18, { head: "hW", c: K.mah, bud: false });
-    s += tx(cx, 40, "Her vows", { f: "s", s: 15, c: K.mah });
-    s += tx(cx, 51, cf.bride + ", to " + cf.groom, { it: 1, s: 4, c: K.ink, op: 0.85 });
-    s += tx(cx, 60, d.short, { s: 3.6, c: K.ink, op: 0.7 });
-    return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+    return vowCover("Her vows", cf.bride, cf.groom, false);
   };
   P.vowsOutside = function (cover, darkCard) {
-    var w = 190, h = 135, bg = darkCard ? K.mah : K.ivo, d = DT, s = paper(rr(0, 0, w, h, 1.5), bg);
+    var w = 190, h = 135, bg = darkCard ? K.mah : K.paper, s = paper(rr(0, 0, w, h, 1.5), bg);
+    s += frame(95, h, darkCard);
+    s += ring(47.5, 64, 17, { dark: darkCard, bg: bg, flower: 8 });
+    s += monogram(47.5, 63, 9, INI, darkCard ? { c: K.cream } : {});
+    s += tx(47.5, 92, DOTS, LABEL(3.2, darkCard ? K.honey : K.olive, 0.8));
     s += '<g transform="translate(95 0)">' + cover.svg + "</g>";
-    s += darkCard ? '<g color="' + K.lg + '">' + use("hMfs", 47.5, 62, 9) + "</g>" : use("hWs", 47.5, 62, 9);
-    s += tx(47.5, 74, d.dots, { s: 3.2, c: darkCard ? K.ivo : K.ink, op: 0.7, ls: 0.3 });
-    s += line("M95 -4V-1M95 " + (h + 1) + "V" + (h + 4), "#9A8F84", 0.15);
+    s += line("M95 -4V-1M95 " + (h + 1) + "V" + (h + 4), K.cut, 0.15);
     return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
   };
   P.vowsInside = function (who, to) {
-    var w = 190, h = 135, s = paper(rr(0, 0, w, h, 1.5), K.ivo);
-    s += '<rect x="' + (w / 2 - 6) + '" y="0" width="6" height="' + h + '" fill="url(#fold)" opacity=".25" transform="scale(-1 1) translate(' + -w + ' 0)"/>';
-    s += '<rect x="' + w / 2 + '" y="0" width="5" height="' + h + '" fill="url(#fold)" opacity=".3"/>';
-    s += tx(14, 24, "My promises to you,", { f: "s", s: 8, c: K.mah, a: "start" });
-    s += tx(14, 31, who + ", for " + to, { it: 1, s: 3.4, c: K.ink, op: 0.7, a: "start" });
-    for (var y = 42; y <= 122; y += 8) {
-      s += line("M14 " + y + "H82", K.ant, 0.18);
-      s += line("M108 " + (y - 16) + "H176", K.ant, 0.18);
-    }
-    s += tx(176, 124, "always", { f: "s", s: 6, c: K.mah, a: "end" });
+    var w = 190, h = 135, s = paper(rr(0, 0, w, h, 1.5));
+    s += frame(95, h) + '<g transform="translate(95 0)">' + frame(95, h) + "</g>";
+    s += bouquets(95, h, [["bl", 22]]) + '<g transform="translate(95 0)">' + bouquets(95, h, [["br", 22]]) + "</g>";
+    s += tx(15, 27, "My promises to you,", { f: "s", s: 7.5, c: K.olive, a: "start" });
+    s += tx(15, 34, who + ", for " + to, { it: 1, w: 600, s: 3.8, c: K.ink, a: "start" });
+    for (var y = 44; y <= 108; y += 8) s += line("M15 " + y + "H80", K.sage, 0.25);
+    for (var y2 = 26; y2 <= 98; y2 += 8) s += line("M110 " + y2 + "H175", K.sage, 0.25);
+    s += tx(172, 111, "always", { f: "s", s: 7, c: K.honey, a: "end" });
+    s += heart(62, 120, 3) + star(128, 112, 2.6);
     return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
   };
 
-  // 10. A letter to my love: laid paper, deckled edge
+  // 10. A letter to my love
   P.letter = function () {
-    var w = 148, h = 105, die = deckle(w, h, 41), s = paper(die, "#F8F3E8", "laid");
-    s += tx(12, 15, "A letter to my love", { it: 1, s: 3.4, c: K.mah, a: "start" });
-    s += tx(12, 28, "My dearest,", { f: "s", s: 9, c: K.mah, a: "start" });
-    for (var y = 39; y <= 88; y += 7) s += line("M12 " + y + "H132", K.ant, 0.18);
-    s += tx(132, 98, "Forever yours", { f: "s", s: 6.5, c: K.mah, a: "end" });
-    s += sprig(132, 24, 0.3, 32, { head: "hW", c: K.mah, bud: false });
+    var w = 148, h = 105, die = rr(0, 0, w, h, 2), s = paper(die) + frame(w, h);
+    s += bouquets(w, h, [["tr", 26], ["bl", 24]]);
+    s += bfly(110, 15, 6, 12);
+    s += tx(15, 19, "A letter to my love", { f: "u", up: 1, s: 3.2, c: K.olive, ls: 0.6, a: "start" });
+    s += tx(15, 31, "My dearest,", { f: "s", s: 8, c: K.olive, a: "start" });
+    for (var y = 40; y <= 75; y += 7) s += line("M15 " + y + "H133", K.sage, 0.25);
+    s += tx(133, 87, "Forever yours", { f: "s", s: 6.5, c: K.honey, a: "end" });
+    s += line("M100 95H133", K.sage, 0.25) + heart(94, 94.5, 2.6);
     return { w: w, h: h, svg: s, die: die };
   };
 
   // 11. Our promise: tall mahogany list
   P.promise = function () {
-    var w = 99, h = 210, cx = w / 2, d = DT, s = paper(rr(0, 0, w, h, 2), K.mah);
-    s += foilLine(rr(5, 5, w - 10, h - 10, 1), 0.35);
-    s += tx(cx, 31, "Our promise", { f: "s", s: 13, c: "url(#foil)" });
-    s += tx(cx, 41, cf.bride + " &amp; " + cf.groom + ", to each other", { it: 1, s: 3.8, c: K.ivo, op: 0.85 });
-    var y = 60;
+    var w = 99, h = 210, cx = w / 2, die = rr(0, 0, w, h, 2), s = paper(die, K.mah) + frame(w, h, true);
+    s += bouquets(w, h, [["tl", 30], ["tr", 30], ["bl", 24], ["br", 24]]);
+    s += tx(cx, 43, "Our promise", { f: "s", s: 11, c: K.honey });
+    s += txFit(cx, 51, NAMES + ", to each other", 72, { it: 1, w: 600, s: 3.8, c: K.cream });
+    var y = 64;
     cf.promises.slice(0, 6).forEach(function (p, i) {
-      if (i) s += use("hMfs", cx, y - 9.5, 4);
-      s += tx(cx, y, esc(p[0]), { s: 4.3, c: K.ivo, w: 500 });
-      s += tx(cx, y + 5.6, esc(p[1]), { it: 1, s: 4.1, c: K.ivo, op: 0.88 });
-      y += 22;
+      if (i) s += i % 2 ? star(cx, y - 8.6, 2.4) : heart(cx, y - 8.6, 2.6);
+      s += txFit(cx, y, esc(p[0]), 76, { w: 700, s: 4.4, c: K.cream });
+      s += txFit(cx, y + 5.4, esc(p[1]), 76, { it: 1, w: 600, s: 4, c: K.cream, op: 0.88 });
+      y += 19.5;
     });
-    s += tx(cx, 196, d.dots, { s: 3.4, c: K.ivo, op: 0.75, ls: 0.4 });
-    return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 2) };
-  };
-
-  // 12. Thank you: square, foil wreath
-  P.thanks = function () {
-    var w = 105, h = 105, cx = w / 2, s = paper(rr(0, 0, w, h, 3), K.mah);
-    s += '<g color="' + K.lg + '">' + wreath(cx, 44, 33, "lMfs", null, 140, 400, 24) + "</g>";
-    s += use("hWf", cx - 14, 74, 12) + use("hWf", cx + 14, 74, 12) + use("hWf", cx, 78, 15);
-    s += tx(cx, 48, "Thank you", { f: "s", s: 12, c: "url(#foil)" });
-    s += tx(cx, 92, "for being part of our day, and of our story", { it: 1, s: 3.8, c: K.ivo, op: 0.9 });
-    return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 3) };
-  };
-
-  // 13. Couple monogram: round cotton coaster
-  P.monogram = function () {
-    var w = 80, h = 80, c = 40, d = DT, die = ellipseP(c, c, 40, 40), s = paper(die, K.ivo);
-    s += deboss(ellipseP(c, c, 35.5, 35.5), 0.45);
-    s += '<g color="' + K.mah + '">' + wreath(c, c, 29.5, "lIs", null, 25, 155, 13) + "</g>";
-    s += use("hWs", c, c + 30, 9) + use("hWs", c - 11, c + 27.4, 6) + use("hWs", c + 11, c + 27.4, 6);
-    s += monoPY(c, c - 1, 34, "url(#foil)", "#8F6E3E", INI);
-    s += tx(c, 13.5, d.dots, { s: 3, c: K.ink, op: 0.7, ls: 0.3 });
+    s += tx(cx, 186, DOTS, LABEL(3.2, K.honey, 0.8));
     return { w: w, h: h, svg: s, die: die };
   };
 
-  // 14 / 15. Name cards: vintage label shape
-  P.nameCard = function (who, role, darkCard) {
-    var w = 90, h = 50, bg = darkCard ? K.mah : K.ivo, fg = darkCard ? K.ivo : K.mah, die = label(0, 0, w, h, 7), s = paper(die, bg);
-    s += darkCard ? foilLine(label(3, 3, w - 6, h - 6, 5.2), 0.3) : line(label(3, 3, w - 6, h - 6, 5.2), K.ant, 0.28);
-    s += darkCard ? '<g color="' + K.lg + '">' + use("hMf", 18, 25, 15) + "</g>" : use("hW", 18, 25, 15);
-    s += tx(54, 28, who, { f: "s", s: 15, c: darkCard ? "url(#foil)" : fg });
-    s += tx(54, 38, role, { it: 1, s: 4, c: fg, op: 0.85 });
+  // 12. Thank you: square, mahogany
+  P.thanks = function () {
+    var w = 105, h = 105, cx = w / 2, die = rr(0, 0, w, h, 3), s = paper(die, K.mah) + frame(w, h, true);
+    s += bouquets(w, h, [["tl", 32], ["tr", 18], ["bl", 18], ["br", 32]]);
+    s += star(84, 30, 2.6) + star(20, 76, 2.2) + bfly(80, 42, 6, 14);
+    var nm = { f: "d", up: 1, s: 4.2, c: K.cream, ls: 0.3 }, more = (coupleLines(cf.bride, cf.groom, 54, nm).lines.length - 1) * 4.6;
+    s += tx(cx, 53 - more / 2, "Thank you", { f: "s", s: 14, c: K.honey });
+    s += txFit(cx, 63 - more / 2, "for being part of our day, and of our story", 70, { it: 1, w: 600, s: 3.8, c: K.cream });
+    s += orn(cx, 69.5 - more / 2, 14, { mid: "heart", c: K.honey });
+    s += couple(cx, 78 - more / 2, cf.bride, cf.groom, 54, nm, 4.6);
+    return { w: w, h: h, svg: s, die: die };
+  };
+
+  // 13. Couple monogram: round coaster, the invitation's back cover seal
+  P.monogram = function () {
+    var w = 80, h = 80, c = 40, die = ellipseP(c, c, 40, 40), s = paper(die);
+    s += ring(c, c + 2, 32, { flower: 10 });
+    s += monogram(c, c - 1, 13, INI);
+    s += tx(c, c + 14, DOTS, LABEL(3, K.olive, 0.7));
+    s += heart(c, c + 22, 2.6);
+    return { w: w, h: h, svg: s, die: die };
+  };
+
+  // 14 / 15. Name cards
+  P.nameCard = function (who, role) {
+    var w = 90, h = 50, die = rr(0, 0, w, h, 2.5), s = paper(die) + frame(w, h);
+    s += bouquets(w, h, [["tl", 20], ["br", 20]]);
+    s += star(76, 12, 2.2) + heart(13, 38, 2.4);
+    s += tx(45, 17, role, LABEL(3));
+    s += bigName(45, 28.5, who, 50, { f: "d", up: 1, s: 9, c: K.brown });
     return { w: w, h: h, svg: s, die: die };
   };
 
   // 16. Photo frames
   P.polaroid = function () {
-    var w = 88, h = 107, s = paper(rr(0, 0, w, h, 0.8), "#F8F4EB");
-    s += photo(5, 5, 78, 78, 0);
-    s += '<path d="' + rr(5, 5, 78, 78, 0) + '" fill="none" stroke="#000" stroke-opacity=".08" stroke-width=".3"/>';
-    s += tx(w / 2, 97, cf.bride + " &amp; " + cf.groom, { f: "s", s: 8, c: K.mah });
-    return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 0.8) };
+    var w = 88, h = 107, die = rr(0, 0, w, h, 1), s = paper(die, "#FFFFFF");
+    s += photo(6, 6, 76, 76, 0);
+    s += frameLines(rr(6, 6, 76, 76, 0), rr(4.4, 4.4, 79.2, 79.2, 0.6));
+    s += bouquet(84, 86, 22, "br");
+    var nm = { f: "s", s: 7, c: K.olive };
+    s += couple(w / 2 - 6, coupleLines(cf.bride, cf.groom, 58, nm).lines.length > 1 ? 92 : 95, cf.bride, cf.groom, 58, nm, 6);
+    s += heart(15, 93, 2.6);
+    return { w: w, h: h, svg: s, die: die };
   };
   P.archFrame = function () {
-    var w = 90, h = 120, d = DT, win = arch(13, 12, 64, 84, 0.5), s = paper(rr(0, 0, w, h, 1.5), K.mah);
-    s += photo(13, 12, 64, 84, 1, win);
-    s += foilLine(arch(10.5, 9.5, 69, 89, 1), 0.35);
-    s += '<g color="' + K.lg + '">' + use("hMfs", w / 2, 106, 7) + "</g>";
-    s += tx(w / 2, 114.5, d.short, { it: 1, s: 3.4, c: K.ivo, op: 0.85 });
-    return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+    var w = 90, h = 120, die = rr(0, 0, w, h, 2), win = arch(15, 14, 60, 80, 0.5), s = paper(die) + frame(w, h);
+    s += photo(15, 14, 60, 80, 1, win);
+    s += frameLines(arch(12.6, 11.6, 64.8, 84.8, 1), arch(13.8, 12.8, 62.4, 82.4, 0.8));
+    s += bouquets(w, h, [["bl", 22], ["br", 22]]);
+    s += bfly(13, 20, 6, -14) + star(78, 22, 2.4);
+    s += tx(w / 2, 104, DOTS, LABEL(3, K.olive, 0.5));
+    s += use("sf", w / 2, 111, 4.6);
+    return { w: w, h: h, svg: s, die: die };
   };
   P.cameo = function () {
-    var w = 80, h = 100, d = DT, die = wavyOval(40, 50, 37.5, 47.5, 34, 0.03), s = paper(die, K.ivo);
-    s += photo(13, 13, 54, 66, 2, ellipseP(40, 46, 27, 33));
-    s += line(ellipseP(40, 46, 29, 35), K.ant, 0.3);
-    var lv = "";
-    for (var i = 0; i < 18; i++) {
-      var a = (i / 18) * Math.PI * 2;
-      if (Math.sin(a) > 0.86) continue;
-      lv += use("lIs", 40 + 32 * Math.cos(a), 46 + 38.5 * Math.sin(a), 6.5, { rot: r((a * 180) / Math.PI + 90 + (i % 2 ? 30 : -30)), c: K.mah });
-    }
-    s += lv + use("hWs", 40, 84.5, 7);
-    s += tx(40, 93, d.short, { it: 1, s: 3, c: K.mah });
+    var w = 80, h = 100, die = rr(0, 0, w, h, 2), s = paper(die) + frame(w, h);
+    s += photo(13, 13, 54, 66, 2, ellipseP(40, 46, 26, 32));
+    s += frameLines(ellipseP(40, 46, 28.4, 34.4), ellipseP(40, 46, 27.2, 33.2));
+    s += bouquets(w, h, [["tl", 22], ["tr", 22]]);
+    s += tx(40, 89, DOTS, LABEL(3, K.olive, 0.5));
+    s += heart(13, 88, 2.4) + star(67, 88, 2.2);
     return { w: w, h: h, svg: s, die: die };
   };
 
-  // 17. Quote: die-cut sunflower
+  // 17. Quote
   P.quote = function () {
-    var w = 100, h = 100, c = 50, die = petalDie(c, c, 50, 40, 22), s = paper(die, K.ivo);
-    for (var i = 0; i < 22; i++) {
-      var a = (i / 22) * Math.PI * 2;
-      s += line("M" + r(c + 37 * Math.cos(a)) + " " + r(c + 37 * Math.sin(a)) + "L" + r(c + 46 * Math.cos(a)) + " " + r(c + 46 * Math.sin(a)), K.mus, 0.2, null, 0.8);
-    }
-    s += line(ellipseP(c, c, 35, 35), K.ant, 0.25);
-    s += line(ellipseP(c, c, 33.6, 33.6), K.ant, 0.12);
+    var w = 100, h = 100, c = 50, die = rr(0, 0, w, h, 2.5), s = paper(die) + frame(w, h);
+    s += bouquets(w, h, [["tl", 26], ["br", 26]]);
+    s += bfly(80, 20, 6, 14) + star(20, 80, 2.4);
+    var nm = { f: "s", s: 6.5, c: K.honey }, more = (coupleLines(cf.bride, cf.groom, 52, nm).lines.length - 1) * 5.4;
+    s += orn(c, 28 - more / 2, 12, { mid: "heart" });
     cf.quote.forEach(function (l, i) {
-      s += tx(c, 37 + i * 6.4, esc(l), { it: 1, s: 4.4, c: K.ink });
+      s += txFit(c, 39 - more / 2 + i * 6.2, esc(l), 64, { it: 1, w: 600, s: 4.4, c: K.ink });
     });
-    s += tx(c, 70, cf.bride + " &amp; " + cf.groom, { f: "s", s: 6.5, c: K.mah });
-    s += use("hWs", c, 24, 6);
+    s += couple(c, 70 - more / 2, cf.bride, cf.groom, 52, nm, 5.4);
     return { w: w, h: h, svg: s, die: die };
   };
 
-  // 18. Menu: vine borders
+  // 18. Menu
   P.menu = function () {
-    var w = 99, h = 210, cx = w / 2, d = DT, s = paper(rr(0, 0, w, h, 1.5), K.ivo);
-    s += vine(10, 16, 194, K.ant) + vine(89, 16, 194, K.ant);
-    s += tx(cx, 36, "Menu", { f: "s", s: 15, c: K.mah });
-    s += tx(cx, 45, "Resepsi, " + d.short, { it: 1, s: 3.6, c: K.ink, op: 0.8 });
-    var list = cf.menu.slice(0, 5), step = Math.min(32, 130 / Math.max(1, list.length));
+    var w = 99, h = 210, cx = w / 2, d = DT, die = rr(0, 0, w, h, 2), s = paper(die) + frame(w, h);
+    s += bouquets(w, h, [["tl", 30], ["tr", 30], ["bl", 24], ["br", 24]]);
+    s += bfly(16, 176, 6, -12) + star(83, 172, 2.4);
+    s += tx(cx, 44, "Menu", { f: "s", s: 15, c: K.olive });
+    s += txFit(cx, 52, "Resepsi, " + d.short, 70, LABEL(3.2, K.olive, 0.4));
+    var list = cf.menu.slice(0, 5), step = Math.min(30, 118 / Math.max(1, list.length));
     list.forEach(function (m, i) {
-      var y = 66 + i * step;
-      if (i) s += use("hWs", cx, y - 10, 4);
-      s += tx(cx, y, esc(m[0]), { it: 1, s: 3.8, c: K.mah });
+      var y = 70 + i * step;
+      if (i) s += orn(cx, y - 9.5, 9, { mid: "sf", ms: 4 });
+      s += txFit(cx, y, esc(m[0]), 70, LABEL(3.2, K.olive, 0.5));
       String(m[1])
         .split(", ")
         .forEach(function (l, j) {
-          s += tx(cx, y + 7.5 + j * 6, esc(l), { s: 4.6, c: K.ink, w: 500 });
+          s += txFit(cx, y + 7 + j * 5.8, esc(l), 74, { w: 600, s: 4.6, c: K.brown });
         });
     });
-    return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+    return { w: w, h: h, svg: s, die: die };
   };
 
-  // 19. Favor tag
+  // 19. Favor tag (mahogany)
   P.favorTag = function () {
-    var w = 50, h = 90, d = DT, die = tagShape(w, h, 9), s = paper(die, K.mah);
-    s += foilLine("M12 5H38L44 11V83A2 2 0 0 1 42 85H8A2 2 0 0 1 6 83V11Z", 0.25);
-    s += '<circle cx="25" cy="12" r="3.6" fill="url(#foil)"/><circle cx="25" cy="12" r="2.3" fill="#EFE7DA" stroke="#7E5A2E" stroke-width=".2"/>';
-    s += monoPY(25, 41, 22, "url(#foil)", null, INI);
-    s += tx(25, 62, "with love,", { it: 1, s: 3.8, c: K.ivo, op: 0.9 });
-    s += tx(25, 69, d.dots, { s: 3.6, c: K.ivo, ls: 0.3 });
-    s += '<g color="' + K.lg + '">' + use("hMfs", 25, 78, 6) + "</g>";
+    var w = 50, h = 90, c = 9, die = tagShape(w, h, c), s = paper(die, K.mah);
+    var tagIn = function (i) {
+      var e = r(c + i * 0.414);
+      return "M" + e + " " + i + "H" + r(w - e) + "L" + r(w - i) + " " + e + "V" + r(h - i - 1.5) + "A1.5 1.5 0 0 1 " + r(w - i - 1.5) + " " + r(h - i) + "H" + r(i + 1.5) + "A1.5 1.5 0 0 1 " + i + " " + r(h - i - 1.5) + "V" + e + "Z";
+    };
+    s += frameLines(tagIn(3.4), tagIn(4.6), true);
+    s += '<circle cx="25" cy="12" r="3.6" fill="' + K.honey + '"/><circle cx="25" cy="12" r="2.3" fill="#EFE7DA"/>';
+    s += bouquets(w, h, [["bl", 19], ["br", 19]], 2);
+    s += monogram(25, 33, 9, INI, { c: K.cream });
+    s += tx(25, 48, "with love,", { f: "s", s: 5.2, c: K.honey });
+    s += tx(25, 56, DOTS, LABEL(3, K.cream, 0.3));
     return { w: w, h: h, svg: s, die: die, hole: [25, 12] };
   };
 
   // 20. Bookmark
   P.bookmark = function () {
-    var w = 50, h = 180, d = DT, die = bookmarkShape(w, h, 9), s = paper(die, K.ivo);
-    s += line("M4.5 7V" + (h - 7) + "L25 " + (h - 14) + "L45.5 " + (h - 7) + "V7", K.ant, 0.2);
-    s += '<circle cx="25" cy="8" r="1.8" fill="#EFE7DA" stroke="' + K.ant + '" stroke-width=".25"/>';
-    s += '<g color="' + K.mah + '">';
-    s += '<path d="M25 138C21 118 29 96 24 72C22 62 25 54 25 48" fill="none" stroke="' + K.stem + '" stroke-width=".55"/>';
-    s += '<path d="M26 138C22 118 30 96 25 72C23 62 26 54 26 48" fill="none" stroke="' + K.stem + '" stroke-width=".3"/>';
-    s += use("lI", 15, 120, 22, { rot: 205 }) + use("lI", 35, 100, 20, { rot: -25 }) + use("lI", 15, 80, 18, { rot: 200 });
-    s += '<path d="M24.5 90Q32 86 35 76" fill="none" stroke="' + K.stem + '" stroke-width=".4"/>' + use("bW", 35.5, 72, 10, { rot: 20 });
-    s += use("hW", 25, 36, 36) + "</g>";
-    s += tx(25, 151, INI[0] + " &amp; " + INI[1], { f: "s", s: 9, c: K.mah });
-    s += tx(25, 158.5, d.dots, { s: 3, c: K.ink, op: 0.75, ls: 0.3 });
-    return { w: w, h: h, svg: s, die: die, hole: [25, 8] };
+    var w = 50, h = 180, v = 9, die = bookmarkShape(w, h, v), s = paper(die);
+    s += frameLines(bookmarkInset(w, h, v, 3.4), bookmarkInset(w, h, v, 4.6));
+    s += '<circle cx="25" cy="10" r="1.9" fill="#FFFFFF" stroke="' + K.sage + '" stroke-width=".3"/>';
+    s += bouquets(w, h, [["tl", 20], ["tr", 20]], 2);
+    s += bouquet(2, 166, 22, "bl") + bouquet(48, 166, 22, "br");
+    s += ring(25, 62, 17, { flower: 8 });
+    s += monogram(25, 60, 8, INI);
+    s += tx(25, 71, DOTS, LABEL(3, K.olive, 0.25));
+    s += bfly(36, 92, 6, 14) + star(14, 98, 2.4);
+    s += tx(25, 110, "may our hearts", { it: 1, w: 600, s: 4, c: K.ink });
+    s += tx(25, 116, "always turn", { it: 1, w: 600, s: 4, c: K.ink });
+    s += tx(25, 122, "to each other", { it: 1, w: 600, s: 4, c: K.ink });
+    s += heart(25, 131, 2.8);
+    return { w: w, h: h, svg: s, die: die, hole: [25, 10] };
   };
 
-
-  const c = {
+  var c = {
     invitation: P.invitation(),
     saveDate: P.saveDate(),
     loveStory: P.loveStory(),
@@ -563,8 +578,8 @@ function cardsFor(cf) {
     promise: P.promise(),
     thanks: P.thanks(),
     monogram: P.monogram(),
-    bride: P.nameCard(cf.bride, "The bride", false),
-    groom: P.nameCard(cf.groom, "The groom", true),
+    bride: P.nameCard(cf.bride, "The bride"),
+    groom: P.nameCard(cf.groom, "The groom"),
     polaroid: P.polaroid(),
     archFrame: P.archFrame(),
     cameo: P.cameo(),

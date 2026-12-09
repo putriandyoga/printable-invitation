@@ -41,7 +41,7 @@ test("loadThemes loads sunflower without errors", () => {
   assert.equal(theme.name, "Sunflower Romance");
   assert.equal(theme.fonts, "fonts.css");
   assert.deepEqual(theme.stocks, [
-    { id: "ivory", label: "Warm ivory card", color: "#F5EFE3" },
+    { id: "ivory", label: "White card", color: "#FFFFFF" },
     { id: "mahogany", label: "Mahogany card", color: "#542B2B" },
   ]);
   assert.ok(piece, "keepsake-set piece loaded");

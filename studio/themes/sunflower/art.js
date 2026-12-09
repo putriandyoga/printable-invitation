@@ -1,21 +1,32 @@
 // Pure ES module: usable from Node and the browser.
-// Sunflower drawing helpers, moved from collection/keepsake-print.html (all units mm).
-// No module-level mutable state: anything that depended on the old PLAIN global
-// takes `plain` as an argument; photo clip ids come from the caller's counter.
+// Sunflower drawing helpers (all units mm), in the style of invitation-v1.html: white paper,
+// a thin sage frame with a dashed gold line inside it, flat sunflower corner bouquets with big
+// sage leaves and white daisies, small butterflies, stars and hearts, and the invitation's type
+// (Playfair Display names, DM Sans tracked labels, Cormorant Garamond text, Dancing Script words).
+// The same code is copied into collection/keepsake-print.html and keepsake-collection.html.
+// No module-level mutable state: photo clip ids come from the caller's counter.
 
 export const K = {
-  mah: "#542B2B",
-  bur: "#713B37",
-  sun: "#D9A441",
-  mus: "#C69A50",
-  ivo: "#F5EFE3",
-  ant: "#B69A68",
-  ink: "#382722",
-  lg: "#E6D3A3", // light gold line on dark paper
-  stem: "#7E8F5E", // sage stems, as on the invitation
+  paper: "#FFFFFF", // the invitation's white paper
+  sun: "#F6C945",
+  honey: "#D9A441", // gold: dashed frame line, script words, stars
+  sage: "#A8B58A", // frame, rules
+  olive: "#68794D", // small headings
+  brown: "#76543A", // names
+  peach: "#F5C6A5", // date underline, butterflies
+  rose: "#E9A88A", // hearts
+  ink: "#5E4230", // reading text
+  mah: "#542B2B", // mahogany card
+  cream: "#F5EFE3", // text on mahogany
+  creamBg: "#FFF8E7", // envelope liner
+  cut: "#9A8F84",
 };
 export const SERIF = "Cormorant Garamond";
-export const SCRIPT = "Pinyon Script";
+export const DISPLAY = "Playfair Display";
+export const UI = "DM Sans";
+export const SCRIPT = "Dancing Script";
+export const HAND = "Caveat";
+export const SEAL = "Pinyon Script"; // only the wax seal impression
 
 export function r(n) {
   return Math.round(n * 100) / 100;
@@ -30,20 +41,107 @@ export function rng(seed) {
   };
 }
 
-
 /* ---------- text ---------- */
+// capitals of an already escaped string (entities stay as they are)
+export function caps(s) {
+  return String(s).toUpperCase().replace(/&(AMP|LT|GT|QUOT);/g, function (m) {
+    return m.toLowerCase();
+  });
+}
+var FACE = { d: [DISPLAY, 500], u: [UI, 700], s: [SCRIPT, 700], h: [HAND, 700], seal: [SEAL, 400] };
+// o: f font ("d" display, "u" ui, "s" script, "h" hand, default serif), s size, w weight, it italic,
+// a anchor, c colour, ls letter-spacing, op opacity, rot, up capitals
 export function tx(x, y, s, o) {
   o = o || {};
+  var fc = FACE[o.f] || [SERIF, 500],
+    w = o.w || fc[1];
   return (
-    '<text x="' + r(x) + '" y="' + r(y) + '" font-family="' + (o.f === "s" ? SCRIPT : SERIF) + '" font-size="' + (o.s || 3.5) + '"' +
-    (o.w ? ' font-weight="' + o.w + '"' : "") +
+    '<text x="' + r(x) + '" y="' + r(y) + '" font-family="' + fc[0] + '" font-size="' + r(o.s || 3.5) + '"' +
+    (w !== 400 ? ' font-weight="' + w + '"' : "") +
     (o.it ? ' font-style="italic"' : "") +
-    ' text-anchor="' + (o.a || "middle") + '" fill="' + (o.c || K.ink) + '"' +
+    ' text-anchor="' + (o.a || "middle") + '" fill="' + (o.c || K.ink) + '" style="font-variant-numeric:lining-nums"' +
     (o.ls ? ' letter-spacing="' + o.ls + '"' : "") +
     (o.op ? ' opacity="' + o.op + '"' : "") +
     (o.rot ? ' transform="rotate(' + o.rot + " " + r(x) + " " + r(y) + ')"' : "") +
-    ">" + s + "</text>"
+    ">" + (o.up ? caps(s) : s) + "</text>"
   );
+}
+// rough advance widths (in em) so long names can be made to fit without measuring
+var EM = { d: 0.64, du: 0.74, u: 0.6, uu: 0.68, s: 0.42, h: 0.4, "": 0.43, it: 0.4 };
+function plainLen(s) {
+  return String(s).replace(/&[a-z]+;/gi, "&").length;
+}
+export function textW(s, o) {
+  o = o || {};
+  var k = EM[(o.f || "") + (o.up ? "u" : "")] || EM[o.f || ""] || 0.45;
+  var n = plainLen(s);
+  return n * (o.s || 3.5) * k + Math.max(0, n - 1) * (o.ls || 0);
+}
+// the size (<= o.s) at which s fits in maxW
+export function fitS(s, maxW, o) {
+  var w = textW(s, o);
+  return r(w > maxW ? ((o.s || 3.5) * maxW) / w : o.s || 3.5);
+}
+// one line of text shrunk to fit maxW
+export function txFit(x, y, s, maxW, o) {
+  var p = {};
+  for (var k in o) p[k] = o[k];
+  p.s = fitS(s, maxW, o);
+  return tx(x, y, s, p);
+}
+// split a long name into two balanced lines at a space
+export function split2(s) {
+  var words = String(s).split(" ");
+  if (words.length < 2) return [s];
+  var best = null;
+  for (var i = 1; i < words.length; i++) {
+    var a = words.slice(0, i).join(" "),
+      b = words.slice(i).join(" "),
+      d = Math.abs(plainLen(a) - plainLen(b));
+    if (!best || d < best[0]) best = [d, a, b];
+  }
+  return [best[1], best[2]];
+}
+// a name in big Playfair capitals centred on (cx, cy = middle of the block); long names take two lines
+export function bigName(cx, cy, name, maxW, o) {
+  var one = fitS(name, maxW, o);
+  if (one >= o.s * 0.7 || String(name).indexOf(" ") < 0) {
+    var p = {};
+    for (var k in o) p[k] = o[k];
+    p.s = one;
+    return tx(cx, cy + one * 0.36, name, p);
+  }
+  var two = split2(name),
+    s2 = Math.min(o.s * 0.68, fitS(two[0], maxW, o), fitS(two[1], maxW, o)),
+    q = {};
+  for (var k2 in o) q[k2] = o[k2];
+  q.s = r(s2);
+  return tx(cx, cy - s2 * 0.2, two[0], q) + tx(cx, cy + s2 * 0.92, two[1], q);
+}
+// "bride & groom" on one line, or on two or three lines when one line would get too small:
+// a long name is split at a space rather than shrunk below 9 pt. Returns the lines and their size.
+export function coupleLines(bride, groom, maxW, o) {
+  var one = bride + " &amp; " + groom, S = o.s || 3.5;
+  if (fitS(one, maxW, o) >= S * 0.75) return { lines: [one], s: fitS(one, maxW, o) };
+  var lines = [bride + " &amp;"];
+  if (fitS(lines[0], maxW, o) < 3.4) (lines = split2(bride)), (lines[lines.length - 1] += " &amp;");
+  lines = fitS(groom, maxW, o) < 3.4 ? lines.concat(split2(groom)) : lines.concat([groom]);
+  var size = S * 0.9;
+  lines.forEach(function (l) {
+    size = Math.min(size, fitS(l, maxW, o));
+  });
+  return { lines: lines, s: r(size) };
+}
+// the couple's names from baseline y down, lh apart (see coupleLines)
+export function couple(cx, y, bride, groom, maxW, o, lh) {
+  var c = coupleLines(bride, groom, maxW, o), p = {};
+  for (var k in o) p[k] = o[k];
+  p.s = c.s;
+  return c.lines
+    .map(function (l, i) {
+      return tx(cx, y + i * (lh || c.s * 1.25), l, p);
+    })
+    .join("");
 }
 
 /* ---------- shapes (all in mm) ---------- */
@@ -56,24 +154,16 @@ export function arch(x, y, w, h, c) {
   c = c || 0.01;
   return "M" + x + " " + r(y + h - c) + "V" + r(y + a) + "A" + r(a) + " " + r(a) + " 0 0 1 " + r(x + w) + " " + r(y + a) + "V" + r(y + h - c) + "A" + c + " " + c + " 0 0 1 " + r(x + w - c) + " " + r(y + h) + "H" + r(x + c) + "A" + c + " " + c + " 0 0 1 " + x + " " + r(y + h - c) + "Z";
 }
-export function scallop(x, y, w, h, s) {
-  var nx = Math.round(w / (2 * s)),
-    ny = Math.round(h / (2 * s)),
-    sx = w / nx,
-    sy = h / ny,
-    d = "M" + x + " " + y,
-    i;
-  for (i = 1; i <= nx; i++) d += "A" + r(sx / 2) + " " + r(sx / 2) + " 0 0 1 " + r(x + i * sx) + " " + y;
-  for (i = 1; i <= ny; i++) d += "A" + r(sy / 2) + " " + r(sy / 2) + " 0 0 1 " + r(x + w) + " " + r(y + i * sy);
-  for (i = nx - 1; i >= 0; i--) d += "A" + r(sx / 2) + " " + r(sx / 2) + " 0 0 1 " + r(x + i * sx) + " " + r(y + h);
-  for (i = ny - 1; i >= 0; i--) d += "A" + r(sy / 2) + " " + r(sy / 2) + " 0 0 1 " + x + " " + r(y + i * sy);
-  return d + "Z";
-}
-export function label(x, y, w, h, c) {
-  return "M" + r(x + c) + " " + y + "H" + r(x + w - c) + "A" + c + " " + c + " 0 0 0 " + r(x + w) + " " + r(y + c) + "V" + r(y + h - c) + "A" + c + " " + c + " 0 0 0 " + r(x + w - c) + " " + r(y + h) + "H" + r(x + c) + "A" + c + " " + c + " 0 0 0 " + x + " " + r(y + h - c) + "V" + r(y + c) + "A" + c + " " + c + " 0 0 0 " + r(x + c) + " " + y + "Z";
-}
 export function bookmarkShape(w, h, v) {
   return "M0 3A3 3 0 0 1 3 0H" + (w - 3) + "A3 3 0 0 1 " + w + " 3V" + h + "L" + r(w / 2) + " " + (h - v) + "L0 " + h + "Z";
+}
+// the same outline inset by i (for frame lines inside a bookmark)
+export function bookmarkInset(w, h, v, i) {
+  var k = (2 * v) / w,
+    q = i * Math.sqrt(1 + k * k),
+    side = r(h - k * i - q);
+  return "M" + i + " " + r(i + 2) + "A2 2 0 0 1 " + r(i + 2) + " " + i + "H" + r(w - i - 2) + "A2 2 0 0 1 " + r(w - i) + " " + r(i + 2) +
+    "V" + side + "L" + r(w / 2) + " " + r(h - v - q) + "L" + i + " " + side + "Z";
 }
 export function tagShape(w, h, c) {
   return "M" + c + " 0H" + (w - c) + "L" + w + " " + c + "V" + (h - 2) + "A2 2 0 0 1 " + (w - 2) + " " + h + "H2A2 2 0 0 1 0 " + (h - 2) + "V" + c + "Z";
@@ -81,72 +171,34 @@ export function tagShape(w, h, c) {
 export function ellipseP(cx, cy, rx, ry) {
   return "M" + r(cx - rx) + " " + cy + "A" + rx + " " + ry + " 0 1 0 " + r(cx + rx) + " " + cy + "A" + rx + " " + ry + " 0 1 0 " + r(cx - rx) + " " + cy + "Z";
 }
-export function petalDie(cx, cy, R, Rv, n) {
-  var d = "",
-    i;
-  for (i = 0; i < n; i++) {
-    var a0 = ((i - 0.5) / n) * Math.PI * 2,
-      a1 = ((i + 0.5) / n) * Math.PI * 2,
-      am = (i / n) * Math.PI * 2,
-      p0 = [cx + Rv * Math.cos(a0), cy + Rv * Math.sin(a0)],
-      p1 = [cx + Rv * Math.cos(a1), cy + Rv * Math.sin(a1)],
-      c0 = [cx + R * 1.02 * Math.cos(am - 0.09), cy + R * 1.02 * Math.sin(am - 0.09)],
-      c1 = [cx + R * 1.02 * Math.cos(am + 0.09), cy + R * 1.02 * Math.sin(am + 0.09)];
-    d += (i ? "" : "M" + r(p0[0]) + " " + r(p0[1])) + "C" + r(c0[0]) + " " + r(c0[1]) + " " + r(c1[0]) + " " + r(c1[1]) + " " + r(p1[0]) + " " + r(p1[1]);
-  }
-  return d + "Z";
-}
-export function wavyOval(cx, cy, rx, ry, n, amp) {
-  var d = "";
-  for (var i = 0; i <= 240; i++) {
-    var a = (i / 240) * Math.PI * 2,
-      k = 1 + amp * Math.abs(Math.sin((a * n) / 2));
-    d += (i ? "L" : "M") + r(cx + rx * k * Math.cos(a)) + " " + r(cy + ry * k * Math.sin(a));
-  }
-  return d + "Z";
-}
-export function deckle(w, h, seed) {
-  var R = rng(seed),
-    d = "M0 1.5A1.5 1.5 0 0 1 1.5 0H" + (w - 1.2),
-    y;
-  for (y = 0.8; y < h; y += 0.7) d += "L" + r(w - 0.2 - R() * 1.1) + " " + r(y);
-  return d + "L" + (w - 1) + " " + h + "H1.5A1.5 1.5 0 0 1 0 " + (h - 1.5) + "Z";
-}
 
-/* ---------- paper & finishes ---------- */
-function dark(fill) {
-  return fill === K.mah || fill === K.bur || fill === "#4A2424";
-}
-// plain: real paper, no simulated grain or texture (what prints)
-export function paper(d, fill, tex, plain) {
-  if (plain) return '<path d="' + d + '" fill="' + fill + '"/>';
-  var s = '<path d="' + d + '" fill="' + fill + '" filter="url(#' + (dark(fill) ? "grainD" : "grain") + ')"/>';
-  if (tex === "linen") s += '<path d="' + d + '" fill="url(#linen)"/>';
-  if (tex === "laid") s += '<path d="' + d + '" fill="url(#laid)"/>';
-  s += '<path d="' + d + '" fill="none" stroke="' + (dark(fill) ? "#2A1414" : "#CBBBA2") + '" stroke-width=".18" opacity=".7"/>';
-  return s;
-}
-export function foilLine(d, w) {
-  return '<path d="' + d + '" fill="none" stroke="url(#foil)" stroke-width="' + (w || 0.35) + '"/>';
-}
-export function deboss(d, w, plain) {
-  w = w || 0.35;
-  if (plain) return '<path d="' + d + '" fill="none" stroke="' + K.ant + '" stroke-width=".2"/>';
-  return (
-    '<path d="' + d + '" fill="none" stroke="#FFFDF8" stroke-width="' + w + '" opacity=".9" transform="translate(.16 .16)"/>' +
-    '<path d="' + d + '" fill="none" stroke="#7B6248" stroke-width="' + w + '" opacity=".38" transform="translate(-.12 -.12)"/>'
-  );
+/* ---------- paper and lines ---------- */
+// flat paper, as it prints: white, or mahogany for the special cards
+export function paper(d, fill) {
+  return '<path d="' + d + '" fill="' + (fill || K.paper) + '"/>';
 }
 export function line(d, c, w, dash, op) {
   return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + (op ? ' opacity="' + op + '"' : "") + ' stroke-linecap="round"/>';
 }
+// the invitation's frame: a thin sage line and a dashed gold line just inside it
+// (on mahogany: a gold line and a dashed cream line). d1 outer path, d2 inner path.
+export function frameLines(d1, d2, dark) {
+  return (
+    '<path d="' + d1 + '" fill="none" stroke="' + (dark ? K.honey : K.sage) + '" stroke-width=".35"/>' +
+    '<path d="' + d2 + '" fill="none" stroke="' + (dark ? K.cream : K.honey) + '" stroke-width=".2" stroke-dasharray=".9 .7" opacity="' + (dark ? ".6" : ".85") + '"/>'
+  );
+}
+// rectangular frame for a w x h card; inset scales with the card like the invitation's (8 mm on 148.5)
+export function frame(w, h, dark, inset) {
+  var i = inset || r(Math.max(4, Math.min(8, Math.min(w, h) * 0.054))),
+    g = r(i * 0.3);
+  return frameLines(rr(i, i, w - 2 * i, h - 2 * i, r(i * 0.38)), rr(i + g, i + g, w - 2 * (i + g), h - 2 * (i + g), r(i * 0.25)), dark);
+}
 
-/* ---------- engraved botanicals (symbols) ---------- */
-// head: wash = hand-coloured gold; paint = line paint ("currentColor" or foil); fill = paper colour behind lines
-// The sunflower from the invitation (invitation-v1.html): two rings of 14 petals,
-// faint petal veins and a seeded brown centre. viewBox -50 -50 100 100.
-function headSymbol(id) {
-  var s = '<symbol id="' + id + '" viewBox="-50 -50 100 100" overflow="visible">', i;
+/* ---------- the invitation's flat flowers (symbols) ---------- */
+// sunflower: two rings of 14 petals, faint veins, seeded brown centre. viewBox -50 -50 100 100
+function sunflowerSymbol() {
+  var s = '<symbol id="sf" viewBox="-50 -50 100 100" overflow="visible">', i;
   s += '<g fill="#F4B731">';
   for (i = 0; i < 14; i++) s += '<ellipse cx="0" cy="-33" rx="8.2" ry="17" transform="rotate(' + r((i * 360) / 14) + ')"/>';
   s += '</g><g fill="#FFDB3D">';
@@ -159,146 +211,153 @@ function headSymbol(id) {
   });
   return s + "</symbol>";
 }
-// leaf pointing right, viewBox 0 0 60 30: the invitation's flat sage leaf
-function leafSymbol(id, fill, vein) {
-  return '<symbol id="' + id + '" viewBox="0 0 60 30" overflow="visible">' +
-    '<path d="M1 15C14 -1 43 -1 59 15C43 31 14 31 1 15Z" fill="' + fill + '"/>' +
-    '<path d="M4 15H54" stroke="' + vein + '" stroke-width="1.6" stroke-linecap="round" opacity=".6"/></symbol>';
-}
-// the invitation's white daisy, viewBox -20 -20 40 40
-function budSymbol(id) {
-  var s = '<symbol id="' + id + '" viewBox="-20 -20 40 40" overflow="visible">';
-  for (var i = 0; i < 10; i++) s += '<ellipse cx="0" cy="-12" rx="2.9" ry="6.8" fill="#FFFDF5" stroke="#E0CE9A" stroke-width=".5" transform="rotate(' + i * 36 + ')"/>';
-  return s + '<circle r="4.8" fill="#FFDB3D" stroke="#F4B731" stroke-width=".6"/><circle r="2" fill="#F4B731"/></symbol>';
+// white daisy, viewBox -50 -50 100 100
+function daisySymbol() {
+  var s = '<symbol id="dz" viewBox="-50 -50 100 100" overflow="visible">';
+  for (var i = 0; i < 10; i++) s += '<ellipse cx="0" cy="-30" rx="7.2" ry="17" fill="#FFFDF5" stroke="#E0CE9A" stroke-width="1.2" transform="rotate(' + i * 36 + ')"/>';
+  return s + '<circle r="12" fill="#FFDB3D" stroke="#F4B731" stroke-width="1.5"/><circle r="5" fill="#F4B731"/></symbol>';
 }
 
-// The <defs> every sheet carries: foil gradients, botanical symbols, the liner pattern.
+// The <defs> every sheet carries: the flowers, small accents, wax for the seal, the liner pattern.
 export function buildDefs() {
-  var foilStops =
-    '<stop offset="0" stop-color="#8F6E3E"/><stop offset=".22" stop-color="#D8BE84"/><stop offset=".42" stop-color="#B69A68"/><stop offset=".6" stop-color="#F1E1B0"/><stop offset=".8" stop-color="#A4834F"/><stop offset="1" stop-color="#CDB077"/>';
   var s =
-    '<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">' + foilStops + "</linearGradient>" +
-    '<linearGradient id="foilU" gradientUnits="userSpaceOnUse" x1="-50" y1="-50" x2="50" y2="50">' + foilStops + "</linearGradient>" +
-    '<linearGradient id="foilL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="30">' + foilStops + "</linearGradient>" +
-    '<radialGradient id="petalW" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="50"><stop offset=".26" stop-color="#9C6127"/><stop offset=".42" stop-color="#C98E36"/><stop offset=".7" stop-color="#DDAA4E"/><stop offset="1" stop-color="#EBCB86"/></radialGradient>' +
-    '<radialGradient id="discW" gradientUnits="userSpaceOnUse" cx="-4" cy="-5" r="18"><stop offset="0" stop-color="#7A4A2C"/><stop offset="1" stop-color="#3A2018"/></radialGradient>' +
     '<radialGradient id="wax" cx=".38" cy=".34" r=".72"><stop offset="0" stop-color="#EBC777"/><stop offset=".45" stop-color="#CF9A3E"/><stop offset=".85" stop-color="#A06E24"/><stop offset="1" stop-color="#7E5419"/></radialGradient>' +
     '<radialGradient id="waxIn" cx=".6" cy=".62" r=".7"><stop offset="0" stop-color="#D9A64B"/><stop offset="1" stop-color="#A97425"/></radialGradient>' +
     '<linearGradient id="satin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B99A68"/><stop offset=".35" stop-color="#F3E3BE"/><stop offset=".55" stop-color="#D9C08E"/><stop offset="1" stop-color="#A88A58"/></linearGradient>' +
-    '<linearGradient id="fold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>' +
     '<linearGradient id="pocket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>' +
-    '<filter id="grain" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">' +
-    '<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="7" result="n"/>' +
-    '<feColorMatrix in="n" type="matrix" values="0 0 0 0 .32  0 0 0 0 .24  0 0 0 0 .18  .42 0 0 0 -.21" result="d"/>' +
-    '<feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="m"/>' +
-    '<feColorMatrix in="m" type="matrix" values="0 0 0 0 .55  0 0 0 0 .44  0 0 0 0 .32  .14 0 0 0 -.05" result="mm"/>' +
-    '<feMerge result="t"><feMergeNode in="mm"/><feMergeNode in="d"/></feMerge>' +
-    '<feComposite in="t" in2="SourceAlpha" operator="in" result="tt"/>' +
-    '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="tt"/></feMerge></filter>' +
-    '<filter id="grainD" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">' +
-    '<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="9" result="n"/>' +
-    '<feColorMatrix in="n" type="matrix" values="0 0 0 0 .85  0 0 0 0 .7  0 0 0 0 .62  .28 0 0 0 -.15" result="d"/>' +
-    '<feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="5" result="m"/>' +
-    '<feColorMatrix in="m" type="matrix" values="0 0 0 0 .12  0 0 0 0 .05  0 0 0 0 .05  .16 0 0 0 -.06" result="mm"/>' +
-    '<feMerge result="t"><feMergeNode in="mm"/><feMergeNode in="d"/></feMerge>' +
-    '<feComposite in="t" in2="SourceAlpha" operator="in" result="tt"/>' +
-    '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="tt"/></feMerge></filter>' +
     '<filter id="lift" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx=".8" dy="1.4" stdDeviation="1.4" flood-color="#1E0D0D" flood-opacity=".35"/></filter>' +
-    '<filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".9"/></filter>' +
-    '<pattern id="linen" patternUnits="userSpaceOnUse" width=".7" height=".7"><path d="M0 .1H.7M.1 0V.7" stroke="#6E5A45" stroke-width=".08" opacity=".22"/></pattern>' +
-    '<pattern id="laid" patternUnits="userSpaceOnUse" width="24" height=".9"><path d="M0 .45H24" stroke="#7A6650" stroke-width=".07" opacity=".22"/><path d="M12 0V.9" stroke="#7A6650" stroke-width=".12" opacity=".14"/></pattern>';
-  // sunflower heads
-  s += headSymbol("hW");
-  s += headSymbol("hWs");
-  s += headSymbol("hWf");
-  s += headSymbol("hI");
-  s += headSymbol("hIs");
-  s += headSymbol("hMf");
-  s += headSymbol("hMfs");
-  s += headSymbol("hBs");
-  // leaves and buds
-  s += leafSymbol("lI", "#A8B58A", "#68794D");
-  s += leafSymbol("lIs", "#8E9E6E", "#5A6A42");
-  s += leafSymbol("lMf", "#A8B58A", "#68794D");
-  s += leafSymbol("lMfs", "#8E9E6E", "#5A6A42");
-  s += budSymbol("bW");
-  s += budSymbol("bMf");
-  // envelope liner pattern
-  s += '<pattern id="liner" patternUnits="userSpaceOnUse" width="26" height="24"><rect width="26" height="24" fill="#F3EBDC"/>' +
-    '<g color="#A9793A">' +
-    '<use href="#hIs" x="1" y="1" width="10" height="10" transform="rotate(12 6 6)"/>' +
-    '<use href="#lIs" x="10" y="8" width="8" height="4" transform="rotate(-30 14 10)"/>' +
-    '<use href="#hIs" x="15" y="13" width="7" height="7"/>' +
-    '<use href="#lIs" x="2" y="16" width="7" height="3.5" transform="rotate(25 5.5 17.75)"/>' +
-    '<use href="#bW" x="20" y="1" width="5" height="5"/>' +
-    '</g><circle cx="12" cy="21" r=".35" fill="#B4894A"/></pattern>';
+    '<filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".9"/></filter>';
+  // the airmail border of the invitation's location card
+  s += '<pattern id="airmail" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)"><rect width="7" height="7" fill="#FFFDF5"/><rect width="1.75" height="7" fill="#F5C6A5"/><rect x="3.5" width="1.75" height="7" fill="#A8B58A"/></pattern>';
+  s += sunflowerSymbol() + daisySymbol();
+  s += '<symbol id="leaf" viewBox="0 0 40 28" overflow="visible"><path d="M0 14C9 -2 28 -2 40 14 28 30 9 30 0 14Z" fill="#A8B58A"/><path d="M2 14H36" stroke="#68794D" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></symbol>';
+  s += '<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.5 3 5 6.4 5c2 0 3.5 1.1 5.6 3.2C14.1 6.1 15.6 5 17.6 5 21 5 23 8.5 21.6 11.8 19.5 16.4 12 21 12 21z" fill="currentColor"/></symbol>';
+  s += '<symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z" fill="currentColor"/></symbol>';
+  s += '<symbol id="bfly" viewBox="0 0 60 40"><path d="M30 20C22 4 6 2 4 12c-1 8 8 12 16 10-6 2-12 6-9 12 3 5 14 2 19-14z" fill="currentColor"/><path d="M30 20C38 4 54 2 56 12c1 8-8 12-16 10 6 2 12 6 9 12-3 5-14 2-19-14z" fill="currentColor"/>' +
+    '<circle cx="14" cy="13" r="3" fill="#FFF8E7" opacity=".85"/><circle cx="46" cy="13" r="3" fill="#FFF8E7" opacity=".85"/><path d="M30 12v18" stroke="#76543A" stroke-width="2.4" stroke-linecap="round"/><path d="M30 12q-4-7-8-8M30 12q4-7 8-8" fill="none" stroke="#76543A" stroke-width="1.2" stroke-linecap="round"/></symbol>';
+  // envelope liner: scattered flat sunflowers, leaves and daisies on cream (each motif is repeated
+  // across the tile edges so nothing is cut off where tiles meet)
+  var TW = 56, TH = 52, items = [
+    ["leaf", 4, 9, 13, -35], ["leaf", 13, 1, 12, 35], ["sf", 1, 0, 15, 0], ["dz", 17, 13, 5, 0],
+    ["leaf", 37, 21, 13, 160], ["leaf", 28, 27, 12, 110], ["sf", 30, 17, 11, 0], ["dz", 41, 31, 6, 0],
+    ["leaf", 8, 38, 11, 20], ["sf", 13, 34, 9, 0], ["dz", 5, 31, 5, 0],
+    ["leaf", 46, 0, 11, -60], ["sf", 47, 43, 13, 0], ["dz", 26, 45, 5, 0], ["dz", 44, 6, 5, 0],
+    ["star", 24, 9, 2.4, 0], ["star", 3, 23, 2, 0], ["heart", 21, 26, 2.6, 0], ["heart", 36, 4, 2.4, 0], ["star", 38, 40, 2.2, 0],
+  ];
+  s += '<pattern id="liner" patternUnits="userSpaceOnUse" width="' + TW + '" height="' + TH + '"><rect width="' + TW + '" height="' + TH + '" fill="' + K.creamBg + '"/>';
+  items.forEach(function (it) {
+    [-1, 0, 1].forEach(function (i) {
+      [-1, 0, 1].forEach(function (j) {
+        var x = it[1] + i * TW, y = it[2] + j * TH, w = it[3];
+        if (x > TW || y > TH || x + w * 1.3 < 0 || y + w * 1.3 < 0) return;
+        s += it[0] === "star" || it[0] === "heart" ? '<use href="#' + it[0] + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + w + '" color="' + (it[0] === "star" ? K.honey : K.rose) + '"/>' : useBox(it[0], x, y, w, it[4]);
+      });
+    });
+  });
+  s += "</pattern>";
   return "<defs>" + s + "</defs>";
 }
+// a symbol in a box at (x, y), w wide, turned about its centre
+function useBox(id, x, y, w, rot) {
+  var h = id === "leaf" ? (w * 28) / 40 : id === "bfly" ? (w * 2) / 3 : w;
+  return '<use href="#' + id + '" x="' + r(x) + '" y="' + r(y) + '" width="' + r(w) + '" height="' + r(h) + '"' + (rot ? ' transform="rotate(' + rot + " " + r(x + w / 2) + " " + r(y + h / 2) + ')"' : "") + "/>";
+}
 
-/* ---------- placing botanicals ---------- */
+/* ---------- placing the flowers ---------- */
+// a symbol centred on (cx, cy), size wide; o: rot, c colour
 export function use(id, cx, cy, size, o) {
   o = o || {};
-  var h = /^l/.test(id) ? size / 2 : size;
+  var h = id === "leaf" ? (size * 28) / 40 : id === "bfly" ? (size * 2) / 3 : size;
   return (
-    '<use href="#' + id + '" x="' + r(-size / 2) + '" y="' + r(-h / 2) + '" width="' + size + '" height="' + r(h) + '"' +
-    ' transform="translate(' + r(cx) + " " + r(cy) + ")" + (o.rot ? " rotate(" + o.rot + ")" : "") + (o.sx || o.sy ? " scale(" + (o.sx || 1) + " " + (o.sy || 1) + ")" : "") + '"' +
+    '<use href="#' + id + '" x="' + r(-size / 2) + '" y="' + r(-h / 2) + '" width="' + r(size) + '" height="' + r(h) + '"' +
+    ' transform="translate(' + r(cx) + " " + r(cy) + ")" + (o.rot ? " rotate(" + o.rot + ")" : "") + '"' +
     (o.c ? ' color="' + o.c + '"' : "") + "/>"
   );
 }
-// a short sprig: stem, two leaves, one head, optional bud
-export function sprig(x, y, s, rot, o) {
-  o = o || {};
-  var c = o.c || K.ink,
-    head = o.head || "hW",
-    lf = o.leaf || "lI",
-    g = '<g transform="translate(' + r(x) + " " + r(y) + ") rotate(" + (rot || 0) + ") scale(" + s + ')" color="' + c + '">';
-  g += '<path d="M0 0C-2 -14 1 -26 0 -38" fill="none" stroke="' + K.stem + '" stroke-width=".7"/>';
-  g += '<path d="M1.2 0C-.6 -14 2.2 -26 1.2 -38" fill="none" stroke="' + K.stem + '" stroke-width=".4"/>';
-  g += use(lf, -13, -16, 28, { rot: 200 });
-  g += use(lf, 13, -24, 26, { rot: -24 });
-  if (o.bud !== false) g += '<path d="M.6 -28Q8 -32 13 -42" fill="none" stroke="' + K.stem + '" stroke-width=".55"/>' + use(o.budId || "bW", 13.5, -47, 12, { rot: 22 });
-  g += use(head, 0, -50, 34, { sy: o.turn || 1 });
+// The invitation's corner bouquet (fillBouquets() and the .bq CSS): three leaves, a big, a middle
+// and a small sunflower and two daisies in a square S mm wide. (x, y) is the outer corner of the
+// square; corner "tl" | "tr" | "bl" | "br" mirrors it like the invitation does.
+export function bouquet(x, y, S, corner) {
+  var fx = corner === "tr" || corner === "br" ? -1 : 1,
+    fy = corner === "bl" || corner === "br" ? -1 : 1,
+    k = S / 100,
+    g = '<g transform="translate(' + r(x) + " " + r(y) + ") scale(" + r(fx * k) + " " + r(fy * k) + ')">';
+  g += useBox("leaf", 46, 2, 34, 25) + useBox("leaf", 2, 50, 34, 75) + useBox("leaf", 42, 52, 34, -20);
+  g += useBox("sf", 0, 0, 62) + useBox("sf", 48, 30, 38) + useBox("sf", 12, 58, 26);
+  g += useBox("dz", 62, 6, 15) + useBox("dz", 36, 70, 15);
   return g + "</g>";
 }
-export function divider(cx, y, half, c, head) {
-  return line("M" + r(cx - half) + " " + y + "H" + r(cx - 4), c, 0.22) + line("M" + r(cx + 4) + " " + y + "H" + r(cx + half), c, 0.22) + use(head || "hWs", cx, y, 6);
+// bouquets in the corners of a w x h card: list of [corner, size]; m = margin from the cut edge
+export function bouquets(w, h, list, m) {
+  m = m == null ? r(Math.max(2, Math.min(3.5, Math.min(w, h) * 0.024))) : m;
+  return list
+    .map(function (b) {
+      var c = b[0];
+      return bouquet(c === "tr" || c === "br" ? w - m : m, c === "bl" || c === "br" ? h - m : m, b[1], c);
+    })
+    .join("");
 }
-// ini: the couple's initials, [bride, groom], already escaped
-export function monoPY(cx, cy, size, fill, stroke, ini) {
+// small accents, as scattered on the invitation
+export function bfly(x, y, w, rot, c) {
+  return use("bfly", x, y, w, { rot: rot, c: c || K.peach });
+}
+export function star(x, y, w, c) {
+  return use("star", x, y, w, { c: c || K.honey });
+}
+export function heart(x, y, w, c) {
+  return use("heart", x, y, w, { c: c || K.rose });
+}
+// the invitation's ornament: dashed gold rules either side of a small flower
+export function orn(cx, y, half, o) {
+  o = o || {};
+  var c = o.c || K.honey,
+    gap = o.gap || 3.2,
+    mid = o.mid === "heart" ? heart(cx, y, 3, o.mc) : o.mid === "star" ? star(cx, y, 2.8, o.mc) : use(o.mid || "sf", cx, y, o.ms || 5.2);
+  return line("M" + r(cx - half) + " " + y + "H" + r(cx - gap), c, 0.3, "1.3 1.2") + line("M" + r(cx + gap) + " " + y + "H" + r(cx + half), c, 0.3, "1.3 1.2") + mid;
+}
+// date with the invitation's soft peach underline
+export function underline(cx, y, half) {
+  return '<path d="' + rr(r(cx - half), y, r(half * 2), 1, 0.5) + '" fill="' + K.peach + '"/>';
+}
+// the invitation's monogram: initials ini = [bride, groom] (escaped) in Playfair italic with a
+// Dancing Script "&" in gold; o: c colour, amp colour
+export function monogram(cx, cy, size, ini, o) {
+  o = o || {};
   return (
-    '<g font-family="' + SCRIPT + '" font-size="' + size + '" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + r(size * 0.006) + '"' : "") + ">" +
-    '<text x="' + r(cx - size * 0.2) + '" y="' + r(cy + size * 0.05) + '" text-anchor="middle">' + ini[0] + '</text>' +
-    '<text x="' + r(cx + size * 0.18) + '" y="' + r(cy + size * 0.3) + '" text-anchor="middle">' + ini[1] + '</text></g>'
+    tx(cx - size * 0.7, cy + size * 0.34, ini[0], { f: "d", it: 1, s: size, c: o.c || K.brown }) +
+    tx(cx - size * 0.02, cy + size * 0.3, "&amp;", { f: "s", w: 600, s: r(size * 0.72), c: o.amp || K.honey }) +
+    tx(cx + size * 0.66, cy + size * 0.34, ini[1], { f: "d", it: 1, s: size, c: o.c || K.brown })
   );
 }
+// sage ring with a dashed gold ring inside and one small sunflower on top (the back cover seal)
+export function ring(cx, cy, R, o) {
+  o = o || {};
+  var s = '<circle cx="' + r(cx) + '" cy="' + r(cy) + '" r="' + r(R) + '" fill="none" stroke="' + (o.dark ? K.honey : K.sage) + '" stroke-width="' + (o.w || 0.45) + '"/>';
+  s += '<circle cx="' + r(cx) + '" cy="' + r(cy) + '" r="' + r(R * 0.95) + '" fill="none" stroke="' + (o.dark ? K.cream : K.honey) + '" stroke-width=".25" stroke-dasharray=".9 1.1"' + (o.dark ? ' opacity=".6"' : "") + "/>";
+  if (o.flower !== false) {
+    var f = o.flower || R * 0.27;
+    s += '<circle cx="' + r(cx) + '" cy="' + r(cy - R) + '" r="' + r(f * 0.62) + '" fill="' + (o.bg || K.paper) + '"/>' + use("sf", cx, cy - R, f);
+  }
+  return s;
+}
 
+/* ---------- small line icons for the order of the day ---------- */
 export function icon(name, x, y, c) {
   var g = '<g fill="none" stroke="' + c + '" stroke-width=".32" stroke-linecap="round" stroke-linejoin="round">';
   if (name === 0) g += '<circle cx="' + (x - 1) + '" cy="' + (y + 0.6) + '" r="1.7"/><circle cx="' + (x + 1) + '" cy="' + (y + 0.6) + '" r="1.7"/><path d="M' + (x + 1) + " " + (y - 1.1) + "l-.7 -.8 .7 -.7 .7 .7Z" + '"/>';
-  if (name === 1) g += "</g>" + use("hWs", x, y, 6.6) + '<g fill="none">';
+  if (name === 1) g += "</g>" + use("sf", x, y, 6) + '<g fill="none">';
   if (name === 2) g += '<path d="' + rr(x - 2.8, y - 1.6, 5.6, 3.8, 0.6) + '"/><circle cx="' + x + '" cy="' + (y + 0.3) + '" r="1.1"/><path d="M' + (x - 1) + " " + (y - 1.6) + "l.5 -.8h1l.5 .8" + '"/>';
   if (name === 3) g += '<circle cx="' + x + '" cy="' + y + '" r="2.1"/><circle cx="' + x + '" cy="' + y + '" r="1.3"/><path d="M' + (x - 3.2) + " " + (y - 2) + "v4M" + (x + 3.2) + " " + (y - 1.2) + "v3.2" + '"/><ellipse cx="' + (x + 3.2) + '" cy="' + (y - 1.6) + '" rx=".45" ry=".7"/>';
   if (name === 4) g += '<path d="M' + (x + 0.8) + " " + (y - 2.4) + "A2.6 2.6 0 1 0 " + (x + 0.8) + " " + (y + 2.4) + "A2 2 0 1 1 " + (x + 0.8) + " " + (y - 2.4) + 'Z"/><path d="M' + (x + 2) + " " + (y - 1.6) + "l.3 .6 .6 .1 -.45 .4 .1 .6 -.55 -.3 -.55 .3 .1 -.6 -.45 -.4 .6 -.1Z" + '"/>';
   return g + "</g>";
 }
-export function wreath(cx, cy, R, leaf, head, arcFrom, arcTo, count) {
-  var s = "";
-  for (var i = 0; i < count; i++) {
-    var a = arcFrom + ((arcTo - arcFrom) * i) / (count - 1),
-      rad = (a * Math.PI) / 180,
-      out = i % 2 ? 2.4 : -2.4;
-    s += use(leaf, cx + (R + out) * Math.cos(rad), cy + (R + out) * Math.sin(rad), 9, { rot: r(a + 90 + (i % 2 ? 28 : -28)) });
-  }
-  return s;
+// map pin, as on the invitation's location card
+export function pin(x, y, s, c) {
+  var k = s / 24;
+  return '<g transform="translate(' + r(x - s / 2) + " " + r(y - s) + ") scale(" + r(k) + ')"><path d="M12 2C7.6 2 4 5.5 4 9.9 4 15.8 12 22 12 22s8-6.2 8-12.1C20 5.5 16.4 2 12 2z" fill="' + (c || "#E9A88A") + '" stroke="#76543A" stroke-width="1.2" stroke-linejoin="round"/><circle cx="12" cy="10" r="3" fill="#FFFDF5"/></g>';
 }
-export function vine(x, y0, y1, c) {
-  var s = '<path d="M' + x + " " + y0;
-  for (var y = y0; y < y1; y += 12) s += "Q" + (x + (((y - y0) / 12) % 2 ? -2 : 2)) + " " + (y + 6) + " " + x + " " + Math.min(y + 12, y1);
-  s += '" fill="none" stroke="' + K.stem + '" stroke-width=".25"/>';
-  for (var k = 0, yy = y0 + 6; yy < y1 - 4; yy += 9, k++) s += use("lIs", x + (k % 2 ? -3 : 3), yy, 6, { rot: k % 2 ? 210 : -30, c: c });
-  return s + use("hIs", x, y0 - 1, 6, { c: c }) + use("hIs", x, y1 + 1, 6, { c: c });
-}
-// wax seal stamped with the initials ini = [bride, groom], already escaped
+
+// wax seal stamped with the initials ini = [bride, groom], already escaped (unchanged gold wax)
 export function seal(cx, cy, D0, seed, ini) {
   var R = rng(seed || 3), rad = D0 / 2, d = "";
   for (var i = 0; i <= 64; i++) {
@@ -316,22 +375,21 @@ export function seal(cx, cy, D0, seed, ini) {
     s += '<g transform="translate(' + cx + " " + cy + ") rotate(" + an + ')"><path d="M0 ' + r(-rad * 0.26) + "Q" + r(rad * 0.09) + " " + r(-rad * 0.45) + " 0 " + r(-rad * 0.6) + "Q" + r(-rad * 0.09) + " " + r(-rad * 0.45) + " 0 " + r(-rad * 0.26) + 'Z" fill="none" stroke="#7A520F" stroke-width=".3" opacity=".6"/><path d="M.25 ' + r(-rad * 0.26 + 0.2) + "Q" + r(rad * 0.09 + 0.25) + " " + r(-rad * 0.45 + 0.2) + " .25 " + r(-rad * 0.6 + 0.2) + '" fill="none" stroke="#F6DB9A" stroke-width=".25" opacity=".7"/></g>';
   }
   s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r(rad * 0.24) + '" fill="#B98430" stroke="#6E4A14" stroke-width=".3" opacity=".9"/>';
-  s += '<text x="' + r(cx + 0.2) + '" y="' + r(cy + rad * 0.1 + 0.2) + '" font-family="' + SCRIPT + '" font-size="' + r(rad * 0.32) + '" text-anchor="middle" fill="#F2D592">' + ini[0] + ini[1] + '</text>';
-  s += '<text x="' + cx + '" y="' + r(cy + rad * 0.1) + '" font-family="' + SCRIPT + '" font-size="' + r(rad * 0.32) + '" text-anchor="middle" fill="#6E4A14">' + ini[0] + ini[1] + '</text>';
+  s += '<text x="' + r(cx + 0.2) + '" y="' + r(cy + rad * 0.1 + 0.2) + '" font-family="' + SEAL + '" font-size="' + r(rad * 0.32) + '" text-anchor="middle" fill="#F2D592">' + ini[0] + ini[1] + '</text>';
+  s += '<text x="' + cx + '" y="' + r(cy + rad * 0.1) + '" font-family="' + SEAL + '" font-size="' + r(rad * 0.32) + '" text-anchor="middle" fill="#6E4A14">' + ini[0] + ini[1] + '</text>';
   s += '<path d="' + d + '" fill="none" stroke="#6B4612" stroke-width=".3" opacity=".5"/>';
   return s;
 }
 
 // A photo clipped to shapeD (default: the rectangle). src: an already resolved URL or "" for the
 // placeholder; clipId: unique within the sheet (the caller counts).
-export function photo(x, y, w, h, src, clipId, shapeD, plain) {
+export function photo(x, y, w, h, src, clipId, shapeD) {
   var id = clipId,
     s = '<clipPath id="' + id + '"><path d="' + (shapeD || rr(x, y, w, h, 0)) + '"/></clipPath><g clip-path="url(#' + id + ')">';
   if (src) s += '<image href="' + esc(src) + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMid slice"/>';
   else {
-    s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#E4D8C4"' + (plain ? '' : ' filter="url(#grain)"') + '/>';
-    s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#000" opacity=".03"/>';
-    s += use("hIs", x + w / 2, y + h / 2, Math.min(w, h) * 0.42, { c: "#B8A383" });
+    s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#F3EEDD"/>';
+    s += '<g opacity=".55">' + use("sf", x + w / 2, y + h / 2, Math.min(w, h) * 0.3) + "</g>";
   }
   return s + "</g>";
 }
