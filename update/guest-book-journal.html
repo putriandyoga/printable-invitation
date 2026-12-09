@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Buku Tamu Jurnal — Putri &amp; Yoga (A4 Landscape)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;700&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream: #fff8e7;
+        --vanilla: #fff1cc;
+        --honey: #d9a441;
+        --sage: #a8b58a;
+        --olive: #68794d;
+        --brown: #76543a;
+        --f-serif: "Cormorant Garamond", Georgia, serif;
+        --f-display: "Playfair Display", Georgia, serif;
+        --f-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --s: 1;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: #efe9df;
+        color: var(--brown);
+        font-family: var(--f-ui);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      p {
+        margin: 0;
+      }
+
+      /* ---------- Screen-only controls ---------- */
+      .ui {
+        --linen: #efe9df;
+        --panel: #fdfbf7;
+        --ink: #1f1b16;
+        --ink-2: #5e554a;
+        --ink-3: #7b7266;
+        --line: rgba(31, 27, 22, 0.1);
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 24px 16px 0;
+        color: var(--ink);
+        font-size: 15px;
+      }
+      .ui h1,
+      .ui ul {
+        margin: 0;
+      }
+      .ui-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 20px 32px;
+        align-items: start;
+        background: var(--panel);
+        border: 1px solid #d9d0c2;
+        border-radius: 12px;
+        padding: 20px 24px;
+      }
+      .ui-head h1 {
+        font: 500 18px/24px var(--f-ui);
+      }
+      .ui-head p {
+        margin-top: 4px;
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--ink-2);
+        max-width: 64ch;
+      }
+      .settings {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .settings span {
+        font-size: 13px;
+        line-height: 20px;
+        padding: 2px 8px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--ink-2);
+      }
+      .opts {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px 16px;
+      }
+      .opts label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 13px;
+        line-height: 16px;
+        color: var(--ink-2);
+      }
+      .opts label.check {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        font-size: 14px;
+        color: var(--ink);
+      }
+      .opts input[type="number"],
+      .opts select {
+        height: 36px;
+        width: 88px;
+        padding: 0 8px;
+        border: 1px solid rgba(31, 27, 22, 0.16);
+        border-radius: 8px;
+        font: 14px var(--f-ui);
+        color: var(--ink);
+        background: #fff;
+        font-variant-numeric: tabular-nums;
+        transition: border-color 160ms var(--ease);
+      }
+      .opts select {
+        width: auto;
+      }
+      .opts input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: #5a6a42;
+      }
+      .opts input:hover,
+      .opts select:hover {
+        border-color: rgba(31, 27, 22, 0.3);
+      }
+      .opts input:focus-visible,
+      .opts select:focus-visible {
+        outline: 2px solid #5a6a42;
+        outline-offset: 1px;
+      }
+      .total {
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        margin-left: auto;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 20px;
+        font: 500 14px var(--f-ui);
+        background: #5a6a42;
+        color: #fbf3e4;
+        border: 1px solid #5a6a42;
+        border-radius: 10px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background-color 160ms var(--ease),
+          transform 120ms var(--ease);
+      }
+      .btn:hover {
+        background: #4a5836;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn:focus-visible {
+        outline: 2px solid #5a6a42;
+        outline-offset: 2px;
+      }
+      .tips {
+        grid-column: 1 / -1;
+        padding: 16px 0 0;
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 8px 32px;
+        list-style: none;
+      }
+      .tips li {
+        font-size: 13px;
+        line-height: 20px;
+        color: var(--ink-2);
+      }
+      .tips b {
+        font-weight: 500;
+        color: var(--ink);
+      }
+      .tips code {
+        font-size: 12px;
+      }
+      @media (max-width: 720px) {
+        .ui-card {
+          grid-template-columns: 1fr;
+        }
+        .btn {
+          width: 100%;
+        }
+        .total {
+          margin-left: 0;
+        }
+      }
+
+      /* ---------- Preview ---------- */
+      #stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 32px;
+        padding: 32px 16px 48px;
+      }
+      .cap {
+        font: 500 13px/20px var(--f-ui);
+        color: #7b7266;
+        margin: 0 0 8px;
+      }
+      .scaler {
+        position: relative;
+        width: calc(297mm * var(--s));
+        height: calc(210mm * var(--s));
+        background: #fff;
+        box-shadow:
+          0 1px 2px rgba(31, 27, 22, 0.06),
+          0 8px 24px rgba(31, 27, 22, 0.08);
+      }
+      .page {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 297mm;
+        height: 210mm;
+        overflow: hidden;
+        transform-origin: 0 0;
+        transform: scale(var(--s));
+        background: #fff;
+      }
+      .art {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 297mm;
+        height: 210mm;
+        display: block;
+        z-index: 1;
+      }
+
+      /* ---------- Postcard grid (--cols, --rows, --gap set by JS; --u stays 1 so text keeps its size) ---------- */
+      .cards {
+        position: absolute;
+        left: 16mm;
+        top: 28.5mm;
+        width: 265mm;
+        height: 158mm;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: repeat(var(--cols), 1fr);
+        grid-template-rows: repeat(var(--rows), 1fr);
+        gap: var(--gap);
+      }
+
+      /* --- Card: plain white, thin sage outline. Dari, Alamat (2 lines), then Ucapan & Doa --- */
+      .pcard {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        background: #fff; /* no colour fill: nothing shows through on double-sided prints */
+      }
+      /* dashed outline drawn exactly like the page's inner dashed frame:
+         gold, 0.2 mm thick, 0.9 mm dash / 0.7 mm gap */
+      .pcard .dash {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .pcard .dash rect {
+        fill: none;
+        stroke: rgba(217, 164, 65, 0.8);
+        stroke-width: 0.2mm;
+        stroke-dasharray: 0.9mm 0.7mm;
+      }
+      /* little sunflower pinned on the top corner of every card */
+      .pcard .pin {
+        position: absolute;
+        top: -3.2mm;
+        right: 4mm;
+        width: 8.6mm;
+        height: 8.6mm;
+        padding: 0.5mm;
+        border-radius: 50%;
+        background: #fff;
+      }
+      .pcard .pin svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .pc-in {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 3mm 5mm 2.6mm;
+      }
+      .row {
+        display: flex;
+        align-items: flex-end;
+        gap: 1.6mm;
+        height: 7mm;
+        flex: none;
+        min-width: 0;
+      }
+      .row span {
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-weight: 600;
+        font-size: 4.8mm;
+        line-height: 1;
+        color: var(--brown);
+        white-space: nowrap;
+        padding-bottom: 0.4mm;
+      }
+      .row i {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        border-bottom: 0.35mm dotted var(--honey);
+      }
+      .row.msg span {
+        font-family: "Dancing Script", cursive;
+        font-style: normal;
+        font-weight: 700;
+        font-size: 5mm;
+        color: var(--olive);
+        padding-bottom: 0.2mm;
+      }
+      .row.msg i {
+        border-bottom: 0.3mm solid rgba(168, 181, 138, 0.95);
+      }
+      .pc-in .lines {
+        flex: 1;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0 6.7mm,
+          rgba(168, 181, 138, 0.95) 6.7mm 7mm
+        );
+      }
+
+      .opts label:has(#cols),
+      .opts label:has(#rws),
+      .opts label:has(#gap) {
+        display: none;
+      }
+      /* ---------- Notebook journal: two ruled columns, guests write one after another ---------- */
+      .jr {
+        position: absolute;
+        left: 16mm;
+        top: 28.5mm;
+        width: 265mm;
+        height: 158mm;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 16mm;
+      }
+      .jr::before {
+        /* the notebook's centre fold: same gold dash as the page frame */
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 2mm;
+        bottom: 2mm;
+        border-left: 0.2mm dashed rgba(217, 164, 65, 0.8);
+      }
+      .jcol {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .jhint {
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-weight: 600;
+        font-size: 4.2mm;
+        line-height: 1.2;
+        color: var(--brown);
+        text-align: center;
+      }
+      .jhint b {
+        font-family: "Dancing Script", cursive;
+        font-style: normal;
+        font-weight: 700;
+        font-size: 5mm;
+        color: var(--olive);
+      }
+      .jlines {
+        flex: 1;
+        margin-top: 1mm;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0 7.2mm,
+          rgba(168, 181, 138, 0.9) 7.2mm 7.5mm
+        );
+      }
+
+
+      /* ---------- Print ---------- */
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      @media print {
+        :root {
+          --s: 1 !important;
+        }
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+          background: #fff !important;
+          width: 297mm;
+        }
+        .ui,
+        .cap {
+          display: none !important;
+        }
+        #stage {
+          display: block;
+          padding: 0;
+          gap: 0;
+        }
+        .side {
+          display: block;
+        }
+        .scaler {
+          width: 297mm;
+          height: 209.6mm;
+          box-shadow: none;
+          overflow: hidden;
+          break-after: page;
+          page-break-after: always;
+          break-inside: avoid;
+        }
+        .side:last-child .scaler {
+          break-after: auto;
+          page-break-after: auto;
+        }
+        .page {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="ui">
+      <div class="ui-card">
+        <div class="ui-head">
+          <h1>Buku tamu · jurnal bergaris</h1>
+          <p>Cover depan, halaman isi, lalu cover belakang. Halaman isi seperti buku catatan bergaris: tamu menulis berurutan, panjang pendek ucapan bebas, kira-kira 10 tamu per halaman.</p>
+          <div class="settings" aria-label="Pengaturan cetak">
+            <span>A4 landscape</span>
+            <span>Margin: None</span>
+            <span>Skala 100%</span>
+            <span>Background graphics aktif</span>
+          </div>
+        </div>
+        <button class="btn" id="printBtn" type="button">Cetak / Simpan PDF</button>
+        <div class="opts">
+          <label>Jumlah halaman isi<input id="pgs" type="number" min="1" max="60" value="10" /></label>
+          <label>Kolom<input id="cols" type="number" min="1" max="5" value="3" /></label>
+          <label>Baris<input id="rws" type="number" min="1" max="6" value="3" /></label>
+          <label>Jarak (mm)<input id="gap" type="number" min="2" max="20" value="4" /></label>
+          <span class="total" id="total"></span>
+        </div>
+        <ul class="tips">
+          <li><b>Kertas</b> · matte (doff) 120–160 gsm, jangan glossy karena tinta pulpen mudah luntur</li>
+          <li><b>Coba dulu</b> · cetak satu halaman isi dan tulis dengan pulpen yang akan dipakai</li>
+          <li><b>Jilid</b> · cetak satu sisi saja; jarak 1,6 cm dari tepi cukup untuk spiral atau ring binder</li>
+        </ul>
+      </div>
+    </header>
+
+    <main id="stage"></main>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs id="defs"></defs>
+    </svg>
+
+    <script>
+      (function () {
+        /* =====================  CONFIGURATION  ===================== */
+        var CFG = {
+          pages: 10, // number of inside pages (~10 guests each)
+          bride: "PUTRI",
+          groom: "YOGA",
+          initials: "P",
+          initials2: "Y",
+          date: "17 JANUARI 2027", // inside pages (Indonesian, like the cards)
+          coverDate: "17 JANUARY 2027", // front and back cover (English)
+          sealDate: "17 \u00b7 01 \u00b7 2027", // date inside the ring on the back cover
+          title: "Guest Book",
+          tagline: "Wishes & prayers for our happily ever after",
+          thanks: "Thank you for being part of our special day",
+          insideThanks: "Terima kasih atas doa dan kehadiran Anda",
+          cols: 3, // kartu per baris
+          rows: 3, // jumlah baris per halaman (3 x 3 = 9 kartu)
+          gap: 4, // jarak antar kartu (mm)
+          cardTitle: "Ucapan & Doa",
+          fromLabel: "Dari",
+          originLabel: "Alamat",
+        };
+        /* ========================================================= */
+
+        var f = function (n) {
+          return Math.round(n * 100) / 100;
+        };
+        var esc = function (t) {
+          return String(t).replace(/&/g, "&amp;");
+        };
+
+        /* ---- Vector symbols (same as all other designs) ---- */
+        function sunflower() {
+          var s =
+              '<symbol id="sf" viewBox="-50 -50 100 100"><g fill="#F4B731">',
+            i;
+          for (i = 0; i < 14; i++)
+            s +=
+              '<ellipse cx="0" cy="-33" rx="8.2" ry="17" transform="rotate(' +
+              (i * 360) / 14 +
+              ')"/>';
+          s += '</g><g fill="#FFDB3D">';
+          for (i = 0; i < 14; i++)
+            s +=
+              '<ellipse cx="0" cy="-31" rx="7.6" ry="15.5" transform="rotate(' +
+              ((i + 0.5) * 360) / 14 +
+              ')"/>';
+          s += "</g>";
+          for (i = 0; i < 14; i++)
+            s +=
+              '<path d="M0 -20V-42" stroke="#F4B731" stroke-width=".9" opacity=".55" stroke-linecap="round" fill="none" transform="rotate(' +
+              ((i + 0.5) * 360) / 14 +
+              ')"/>';
+          s +=
+            '<circle r="18" fill="#76543A"/><circle r="14.5" fill="#5E4230"/>';
+          [
+            [5, "1.3 3.8"],
+            [9, "1.7 4.0"],
+            [12.5, "2 4.4"],
+          ].forEach(function (a) {
+            s +=
+              '<circle r="' +
+              a[0] +
+              '" fill="none" stroke="#F4B731" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="' +
+              a[1] +
+              '" opacity=".9"/>';
+          });
+          return s + "</symbol>";
+        }
+        function daisy() {
+          var s = '<symbol id="dz" viewBox="-50 -50 100 100">',
+            i;
+          for (i = 0; i < 10; i++)
+            s +=
+              '<ellipse cx="0" cy="-30" rx="7.2" ry="17" fill="#FFFDF5" stroke="#E0CE9A" stroke-width="1.2" transform="rotate(' +
+              i * 36 +
+              ')"/>';
+          return (
+            s +
+            '<circle r="12" fill="#FFDB3D" stroke="#F4B731" stroke-width="1.5"/><circle r="5" fill="#F4B731"/></symbol>'
+          );
+        }
+        document.getElementById("defs").innerHTML =
+          sunflower() +
+          daisy() +
+          '<symbol id="leaf" viewBox="0 0 40 28"><path d="M0 14C9 -2 28 -2 40 14 28 30 9 30 0 14Z" fill="#A8B58A"/><path d="M2 14H36" stroke="#68794D" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></symbol>' +
+          '<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.5 3 5 6.4 5c2 0 3.5 1.1 5.6 3.2C14.1 6.1 15.6 5 17.6 5 21 5 23 8.5 21.6 11.8 19.5 16.4 12 21 12 21z" fill="currentColor"/></symbol>' +
+          '<symbol id="bfly" viewBox="0 0 60 40"><path d="M30 20C22 4 6 2 4 12c-1 8 8 12 16 10-6 2-12 6-9 12 3 5 14 2 19-14z" fill="currentColor"/><path d="M30 20C38 4 54 2 56 12c1 8-8 12-16 10 6 2 12 6 9 12-3 5-14 2-19-14z" fill="currentColor"/><circle cx="14" cy="13" r="3" fill="#FFF8E7" opacity=".85"/><circle cx="46" cy="13" r="3" fill="#FFF8E7" opacity=".85"/><path d="M30 12v18" stroke="#76543A" stroke-width="2.4" stroke-linecap="round"/><path d="M30 12q-4-7-8-8M30 12q4-7 8-8" fill="none" stroke="#76543A" stroke-width="1.2" stroke-linecap="round"/></symbol>';
+
+        function bouquet(ax, ay, sx, sy, S) {
+          function p(v) {
+            return f((v / 100) * S);
+          }
+          function leaf(l, t, r) {
+            var w = (34 / 100) * S,
+              h = (w * 28) / 40;
+            return (
+              '<use href="#leaf" x="' +
+              p(l) +
+              '" y="' +
+              p(t) +
+              '" width="' +
+              f(w) +
+              '" height="' +
+              f(h) +
+              '" transform="rotate(' +
+              r +
+              " " +
+              f(p(l) + w / 2) +
+              " " +
+              f(p(t) + h / 2) +
+              ')"/>'
+            );
+          }
+          function box(sym, l, t, w) {
+            return (
+              '<use href="#' +
+              sym +
+              '" x="' +
+              p(l) +
+              '" y="' +
+              p(t) +
+              '" width="' +
+              p(w) +
+              '" height="' +
+              p(w) +
+              '"/>'
+            );
+          }
+          return (
+            '<g transform="translate(' +
+            ax +
+            " " +
+            ay +
+            ") scale(" +
+            sx +
+            " " +
+            sy +
+            ')">' +
+            leaf(46, 2, 25) +
+            leaf(2, 50, 75) +
+            leaf(42, 52, -20) +
+            box("sf", 0, 0, 62) +
+            box("sf", 48, 30, 38) +
+            box("sf", 12, 58, 26) +
+            box("dz", 62, 6, 15) +
+            box("dz", 36, 70, 15) +
+            "</g>"
+          );
+        }
+        function corners(S, Sb) {
+          Sb = Sb || S;
+          return (
+            bouquet(6.5, 6.5, 1, 1, S) +
+            bouquet(290.5, 6.5, -1, 1, S) +
+            bouquet(6.5, 203.5, 1, -1, Sb) +
+            bouquet(290.5, 203.5, -1, -1, Sb)
+          );
+        }
+        function deco(sym, x, y, w, rot, color) {
+          var h = sym === "bfly" ? f((w * 2) / 3) : w;
+          return (
+            '<use href="#' +
+            sym +
+            '" x="' +
+            x +
+            '" y="' +
+            y +
+            '" width="' +
+            w +
+            '" height="' +
+            h +
+            '" style="color:' +
+            color +
+            '" transform="rotate(' +
+            rot +
+            " " +
+            f(x + w / 2) +
+            " " +
+            f(y + h / 2) +
+            ')"/>'
+          );
+        }
+        function divider(cx, cy, half) {
+          return (
+            '<path d="M' +
+            (cx - half) +
+            " " +
+            cy +
+            "H" +
+            (cx - 7) +
+            "M" +
+            (cx + 7) +
+            " " +
+            cy +
+            "H" +
+            (cx + half) +
+            '" stroke="#D9A441" stroke-width=".4" stroke-linecap="round" opacity=".85"/>' +
+            '<circle cx="' +
+            (cx - half - 4) +
+            '" cy="' +
+            cy +
+            '" r=".9" fill="#A8B58A"/>' +
+            '<circle cx="' +
+            (cx + half + 4) +
+            '" cy="' +
+            cy +
+            '" r=".9" fill="#A8B58A"/>' +
+            '<use href="#sf" x="' + (cx - 3.4) + '" y="' + (cy - 3.4) + '" width="6.8" height="6.8"/>'
+          );
+        }
+        // m = distance of the frame from the paper edge (mm). The covers use a larger m so the
+        // frame corners run underneath the sunflower bunches, like the invitation.
+        function frame(m) {
+          m = m || 8;
+          var n = m + 2.4;
+          return (
+            '<rect x="' + m + '" y="' + m + '" width="' + (297 - 2 * m) + '" height="' + (210 - 2 * m) +
+            '" rx="3" fill="none" stroke="#A8B58A" stroke-width=".35"/>' +
+            '<rect x="' + n + '" y="' + n + '" width="' + f(297 - 2 * n) + '" height="' + f(210 - 2 * n) +
+            '" rx="2" fill="none" stroke="rgba(217,164,65,.8)" stroke-width=".2" stroke-dasharray=".9 .7"/>'
+          );
+        }
+        function svgWrap(inner) {
+          return (
+            '<svg class="art" viewBox="0 0 297 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            inner +
+            "</svg>"
+          );
+        }
+        function names(x, y, size, amp, ls) {
+          return (
+            '<text x="' +
+            x +
+            '" y="' +
+            y +
+            '" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="500" font-size="' +
+            size +
+            '" letter-spacing="' +
+            ls +
+            '" fill="#76543A">' +
+            CFG.bride +
+            ' <tspan font-family="Dancing Script,cursive" font-weight="700" font-size="' +
+            amp +
+            '" letter-spacing="0" fill="#D9A441">&amp;</tspan> ' +
+            CFG.groom +
+            "</text>"
+          );
+        }
+
+        /* ---------------- FRONT COVER ---------------- */
+        function front() {
+          var cx = 148.5,
+            s = frame(16) + corners(56);
+          s +=
+            '<text x="' +
+            cx +
+            '" y="86" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="30" fill="#68794D">' +
+            esc(CFG.title) +
+            "</text>";
+          s +=
+            '<text x="' +
+            cx +
+            '" y="98" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="6.6" letter-spacing=".5" fill="#76543A">' +
+            esc(CFG.tagline) +
+            "</text>";
+          s += divider(cx, 108, 40);
+          s += names(cx, 132, 19, 22, 1);
+          s +=
+            '<text x="' +
+            (cx + 0.8) +
+            '" y="147" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="5" letter-spacing="1.6" fill="#76543A">' +
+            CFG.coverDate +
+            "</text>";
+          return svgWrap(s);
+        }
+
+        /* ---------------- INSIDE PAGE ---------------- */
+        function inside() {
+          var cx = 148.5,
+            s = frame() + corners(22, 17);
+          s += names(cx, 18.6, 6.4, 7.4, 0.6);
+          s +=
+            '<path d="M' +
+            (cx - 46) +
+            " 23.6H" +
+            (cx - 26) +
+            "M" +
+            (cx + 26) +
+            " 23.6H" +
+            (cx + 46) +
+            '" stroke="#D9A441" stroke-width=".3" stroke-linecap="round" opacity=".85"/>' +
+            '<circle cx="' +
+            (cx - 49.5) +
+            '" cy="23.6" r=".6" fill="#A8B58A"/><circle cx="' +
+            (cx + 49.5) +
+            '" cy="23.6" r=".6" fill="#A8B58A"/>';
+          s +=
+            '<text x="' +
+            (cx + 0.45) +
+            '" y="24.8" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="3.2" letter-spacing=".9" fill="#76543A">' +
+            CFG.date +
+            "</text>";
+          s +=
+            '<text x="' +
+            cx +
+            '" y="195.4" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="5.2" fill="#76543A">' +
+            esc(CFG.insideThanks) +
+            "</text>";
+          return svgWrap(s);
+        }
+        function gridVars() {
+          var gap = CFG.gap,
+            w = (265 - gap * (CFG.cols - 1)) / CFG.cols,
+            h = (158 - gap * (CFG.rows - 1)) / CFG.rows,
+            u = 1; // text always keeps its size
+          return (
+            "--cols:" +
+            CFG.cols +
+            ";--rows:" +
+            CFG.rows +
+            ";--gap:" +
+            gap +
+            "mm;--u:" +
+            u.toFixed(3)
+          );
+        }
+        function cards(p) {
+          var col =
+            '<div class="jcol"><p class="jhint"><b>Ucapan &amp; Doa</b> \u00b7 tulis nama &amp; alamat, lalu ucapan &amp; doa Anda</p><div class="jlines"></div></div>';
+          return '<div class="jr">' + col + col + "</div>";
+        }
+
+        /* ---------------- BACK COVER ---------------- */
+        function back() {
+          var cx = 148.5,
+            cy = 80,
+            R = 38,
+            s = frame(14) + corners(44);
+          // Monogram seal, same as the invitation back cover:
+          // thin sage ring, dotted gold inner ring, one sunflower on top, P & Y + date inside
+          s +=
+            '<circle cx="' + cx + '" cy="' + cy + '" r="' + R +
+            '" fill="none" stroke="#A8B58A" stroke-width=".47"/>' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="' + f((R * 47) / 49.4) +
+            '" fill="none" stroke="#D9A441" stroke-width=".26" stroke-dasharray=".86 1.2"/>';
+          s +=
+            '<circle cx="' + cx + '" cy="' + (cy - R) + '" r="6.6" fill="#fff"/>' +
+            '<use href="#sf" x="' + (cx - 5.9) + '" y="' + (cy - R - 5.9) +
+            '" width="11.8" height="11.8"/>';
+          s +=
+            '<text x="' +
+            cx +
+            '" y="' +
+            (cy + 6) +
+            '" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-weight="500" font-size="25" letter-spacing=".4" fill="#76543A">' +
+            CFG.initials +
+            ' <tspan font-family="Dancing Script,cursive" font-style="normal" font-weight="600" font-size="15.5" fill="#D9A441">&amp;</tspan> ' +
+            CFG.initials2 +
+            "</text>";
+          s +=
+            '<text x="' +
+            (cx + 0.6) +
+            '" y="' +
+            (cy + 18) +
+            '" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="600" font-size="3.7" letter-spacing="1.2" fill="#68794D">' +
+            esc(CFG.sealDate) +
+            "</text>";
+          s +=
+            '<text x="' +
+            cx +
+            '" y="141" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="9" fill="#76543A">' +
+            esc(CFG.thanks) +
+            "</text>";
+          s += divider(cx, 152, 40);
+          s += names(cx, 168, 6.4, 7.6, 0.6);
+          return svgWrap(s);
+        }
+
+        /* ---------------- assemble: front, inside x N, back ---------------- */
+        function sheet(cap, cls, inner) {
+          return (
+            '<section class="side"><p class="cap">' +
+            cap +
+            '</p><div class="scaler"><div class="page ' +
+            cls +
+            '">' +
+            inner +
+            "</div></div></section>"
+          );
+        }
+        function render() {
+          var out = sheet("Cover depan", "cover", front());
+          for (var p = 0; p < CFG.pages; p++)
+            out += sheet(
+              "Isi · halaman " + (p + 1) + " dari " + CFG.pages,
+              "",
+              inside() + cards(p),
+            );
+          out += sheet("Cover belakang", "cover", back());
+          document.getElementById("stage").innerHTML = out;
+          document.getElementById("total").textContent =
+            "± " + CFG.pages * 10 + " tamu";
+          fit();
+        }
+
+        var MM = 96 / 25.4,
+          root = document.documentElement;
+        function fit() {
+          var avail = Math.max(240, window.innerWidth - 32);
+          root.style.setProperty(
+            "--s",
+            Math.min(1, avail / (297 * MM)).toFixed(4),
+          );
+        }
+        document.getElementById("pgs").addEventListener("input", function (e) {
+          var v = parseInt(e.target.value, 10);
+          if (v >= 1 && v <= 60) {
+            CFG.pages = v;
+            render();
+          }
+        });
+        [
+          ["cols", "cols", 1, 5],
+          ["rws", "rows", 1, 6],
+          ["gap", "gap", 2, 20],
+        ].forEach(function (a) {
+          document.getElementById(a[0]).addEventListener("input", function (e) {
+            var v = parseInt(e.target.value, 10);
+            if (v >= a[2] && v <= a[3]) {
+              CFG[a[1]] = v;
+              render();
+            }
+          });
+        });
+        window.addEventListener("resize", fit);
+        window.addEventListener("beforeprint", function () {
+          root.style.setProperty("--s", "1");
+        });
+        window.addEventListener("afterprint", fit);
+        document
+          .getElementById("printBtn")
+          .addEventListener("click", function () {
+            window.print();
+          });
+        render();
+      })();
+    </script>
+  </body>
+</html>
