@@ -199,6 +199,9 @@ Object.assign(TEXTS.id, {
   "invitation.wassalam": "Wassalamualaikum Warrahmatullahi Wabarakatuh",
   "invitation.location": "Lokasi",
   "invitation.families": "Turut Mengundang Keluarga Besar",
+  // the folded invitation's QR: caption, and the placeholder printed when there is no QR image (one line each)
+  "invitation.qrCaption": "Scan untuk petunjuk arah",
+  "invitation.qrPlaceholder": ["Insert", "location", "QR code", "here"],
 });
 Object.assign(TEXTS.en, {
   "invitation.weddingOf": "The wedding of",
@@ -224,6 +227,8 @@ Object.assign(TEXTS.en, {
   "invitation.wassalam": "Wassalamualaikum Warrahmatullahi Wabarakatuh",
   "invitation.location": "Location",
   "invitation.families": "Also inviting, our families",
+  "invitation.qrCaption": "Scan for directions",
+  "invitation.qrPlaceholder": ["Insert", "location", "QR code", "here"],
 });
 
 export default TEXTS;

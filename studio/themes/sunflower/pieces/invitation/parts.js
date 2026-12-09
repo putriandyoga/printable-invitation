@@ -5,6 +5,7 @@
 // filled with fill() and escaped here; callers pass raw texts (resolved theme texts) and vars
 // (textVars of the project).
 import { fill, escHtml } from "../../../../shared/text.js";
+import { bouquetHtml } from "../../flora.js";
 
 const clean = (s) => String(s == null ? "" : s).trim();
 
@@ -113,6 +114,34 @@ export const PIN_SYMBOL =
   '<defs><symbol id="pin" viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.5 4 9.9 4 15.8 12 22 12 22s8-6.2 8-12.1C20 5.5 16.4 2 12 2z" fill="#E9A88A" stroke="#76543A" stroke-width="1.2" stroke-linejoin="round"/><circle cx="12" cy="10" r="3.3" fill="#FFF8E7" stroke="#76543A" stroke-width="1"/></symbol></defs>';
 
 export const NICKNAME_STYLES = ["sticky", "hand", "below", "inline", "hidden"];
+// The nicknameStyle option both pieces offer, with labelled choices.
+const NICKNAME_LABELS = { sticky: "Sticky note", hand: "Handwritten with an arrow", below: "Below the name", inline: "In brackets after the name", hidden: "Not shown" };
+export const NICKNAME_OPTION = {
+  key: "nicknameStyle", label: "Nickname style", type: "choice", default: "sticky",
+  choices: NICKNAME_STYLES.map((value) => ({ value, label: NICKNAME_LABELS[value] })),
+};
+
+// The front cover's decorations (the same on both pages).
+const FRONT_DECOS =
+  '<svg class="deco bfly" style="left: 114mm; top: 60mm; width: 9mm; rotate: 14deg"><use href="#bfly"/></svg>' +
+  '<svg class="deco bfly" style="left: 15mm; top: 128mm; width: 8mm; rotate: -14deg; color: var(--sage)"><use href="#bfly"/></svg>' +
+  '<svg class="deco" style="left: 20mm; top: 100mm; width: 4mm; color: var(--honey)"><use href="#star"/></svg>' +
+  '<svg class="deco" style="left: 124mm; top: 132mm; width: 4mm; color: #e9a88a"><use href="#heart"/></svg>' +
+  '<svg class="deco" style="left: 122mm; top: 106mm; width: 3.4mm; color: var(--honey)"><use href="#star"/></svg>';
+
+// The front cover (guest label) panel, the same markup on both pages. t: filled texts weddingOf,
+// amp, kepada, addressee, apology; v: textVars; guestLabelNumber printed in the label when given.
+export function frontCover(t, v, guestLabelNumber) {
+  const p = (cls, text, style) => (text ? `<p class="${cls}"${style ? ` style="${style}"` : ""}>${escHtml(text)}</p>` : "");
+  return `<div class="panel front">` +
+    bouquetHtml("md", "tl") + bouquetHtml("sm", "br") + bouquetHtml("sm", "tr") + bouquetHtml("sm", "bl") + FRONT_DECOS +
+    `<div class="content">` +
+    p("label wedof", t.weddingOf) + p("cname", v.BRIDE) + p("camp", t.amp) + p("cname", v.GROOM, "margin-top: 0") + p("cdate", v.dayDate) +
+    p("kepada", t.kepada) + p("addressee", t.addressee) +
+    `<div class="guest-label">${guestLabelNumber ? `<span class="gl-no">${escHtml(guestLabelNumber)}</span>` : ""}</div>` +
+    p("apology", t.apology) +
+    `</div></div>`;
+}
 
 // "07.00" -> "07:00 AM", "13.30" -> "01:30 PM" (the source's time format); anything else as typed.
 export function clock(t) {
@@ -183,8 +212,10 @@ export function families(list, texts, vars) {
 
 // The times block: one column per event (akad, resepsi), labels from invitation.akad / .resepsi.
 // Times: invitation.timeRange when the event has an end, invitation.timeOpen for the last event
-// ("{start} - Selesai"), else invitation.time. lang is the project language (kept for the folded piece).
-export function times(events, lang, texts, vars = {}) {
+// ("{start} - Selesai"), else invitation.time. lang is unused (the texts carry the language).
+// opts: the label's inline style and the times' fit range (the flat card's by default; the folded
+// page uses 4.5 mm / 0.5 mm labels and 7..3.5 mm times).
+export function times(events, lang, texts, vars = {}, { labelStyle = "font-size: 3.2mm; letter-spacing: 0.4mm", max = "4.6", min = "3.4" } = {}) {
   const list = (events || []).filter((e) => e && (e.type === "akad" || e.type === "resepsi"));
   if (!list.length) return "";
   const cols = list.map((e, i) => {
@@ -193,19 +224,20 @@ export function times(events, lang, texts, vars = {}) {
     const end = clock(e.end);
     const tpl = end ? texts["invitation.timeRange"] : i === list.length - 1 ? texts["invitation.timeOpen"] : texts["invitation.time"];
     const time = start ? fill(tpl, { ...vars, start, end }) : "";
-    return `<div><span class="label" style="font-size: 3.2mm; letter-spacing: 0.4mm">${escHtml(label)}</span>` +
-      (time ? `<span class="tm" data-fit data-max="4.6" data-min="3.4">${escHtml(time)}</span>` : "") + `</div>`;
+    return `<div><span class="label" style="${labelStyle}">${escHtml(label)}</span>` +
+      (time ? `<span class="tm" data-fit data-max="${max}" data-min="${min}">${escHtml(time)}</span>` : "") + `</div>`;
   });
   return `<div class="times${cols.length === 1 ? " one" : ""}">${cols.join("")}</div>`;
 }
 
 // The location text column: the "Lokasi" label, venue (fitted) and address. withFamilies picks the
-// venue's fit range as the page does (3.8..3.2 mm beside the families, 4.4..3.6 mm alone).
-export function locationText(event, texts, vars, { withFamilies = true } = {}) {
+// venue's fit range as the flat card does (3.8..3.2 mm beside the families, 4.4..3.6 mm alone);
+// venueFit ([max, min]) overrides it (the folded page fixes it at 5..5).
+export function locationText(event, texts, vars, { withFamilies = true, venueFit } = {}) {
   const e = event || {};
   const venue = clean(e.venue);
   const addr = clean(e.address);
-  const [max, min] = withFamilies ? ["3.8", "3.2"] : ["4.4", "3.6"];
+  const [max, min] = venueFit || (withFamilies ? ["3.8", "3.2"] : ["4.4", "3.6"]);
   return `<p class="label lok"><svg aria-hidden="true"><use href="#pin"/></svg>${escHtml(fill(texts["invitation.location"], vars))}</p>` +
     (venue ? `<span class="venue" data-fit data-max="${max}" data-min="${min}">${escHtml(venue)}</span>` : "") +
     (addr ? `<p class="addr">${escHtml(addr)}</p>` : "");
@@ -220,9 +252,32 @@ export function mapBox(event, assetUrl) {
   return `<div class="mapbox"><img src="${escHtml(src)}" alt=""></div>`;
 }
 
-// Location card content: { text, map } for the event (the location column and the map box).
-export function location(event, assetUrl, texts, vars, opts) {
-  return { text: locationText(event, texts, vars, opts), map: mapBox(event, assetUrl) };
+// The QR row (the folded page's renderQR()): the event's own QR image (event.qr, a photo file),
+// never a generated one, and the caption; the page's placeholder box when there is no QR.
+// texts["invitation.qrPlaceholder"] holds the placeholder's lines.
+export function qrRow(event, assetUrl, texts, vars) {
+  const file = clean(event && event.qr);
+  let box;
+  if (file) {
+    const src = typeof assetUrl === "function" ? assetUrl(file) : file;
+    box = `<img src="${escHtml(src)}" alt="Location QR code">`;
+  } else {
+    const ph = texts["invitation.qrPlaceholder"];
+    const lines = (Array.isArray(ph) ? ph : [ph]).map((l) => escHtml(fill(l, vars)));
+    box = `<div class="qr-ph" style="width:100%;height:100%">${lines.join("<br>")}</div>`;
+  }
+  const cap = clean(fill(texts["invitation.qrCaption"], vars));
+  return `<div class="qr-row"><div class="qr">${box}</div>${cap ? `<span class="qr-cap">${escHtml(cap)}</span>` : ""}</div>`;
+}
+
+// Location card content: { text, map, qr } for the event (the location column, the map box and,
+// with opts.qr, the QR row; "" without it).
+export function location(event, assetUrl, texts, vars, opts = {}) {
+  return {
+    text: locationText(event, texts, vars, opts),
+    map: mapBox(event, assetUrl),
+    qr: opts.qr ? qrRow(event, assetUrl, texts, vars) : "",
+  };
 }
 
 // The religious and opening lines. bismillah only with religious.bismillah; the salam, the

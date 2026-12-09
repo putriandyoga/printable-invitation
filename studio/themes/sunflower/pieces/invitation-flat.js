@@ -6,7 +6,7 @@
 // are copied verbatim (shared rules in invitation/parts.js); all css is scoped under .ivf / .inv.
 import { fill, textVars, escHtml } from "../../../shared/text.js";
 import { SYMBOLS, bouquetHtml } from "../flora.js";
-import { css as partsCss, PIN_SYMBOL, NICKNAME_STYLES, people, families, times, location, greeting } from "./invitation/parts.js";
+import { css as partsCss, PIN_SYMBOL, NICKNAME_STYLES, NICKNAME_OPTION, frontCover, people, families, times, location, greeting } from "./invitation/parts.js";
 import { fitText, placeNotes, fitFamilies, fitBack } from "./invitation/fit.js";
 
 const PAPERS = [
@@ -15,9 +15,8 @@ const PAPERS = [
   { id: "a5", w: 148, h: 210 },
 ];
 
-const STYLE_LABELS = { sticky: "Sticky note", hand: "Handwritten with an arrow", below: "Below the name", inline: "In brackets after the name", hidden: "Not shown" };
 const OPTIONS = [
-  { key: "nicknameStyle", label: "Nickname style", type: "choice", default: "sticky", choices: NICKNAME_STYLES.map((value) => ({ value, label: STYLE_LABELS[value] })) },
+  NICKNAME_OPTION,
   { key: "guestLabelNumber", label: "Number on the guest label (optional)", type: "text", default: "" },
 ];
 
@@ -113,25 +112,6 @@ const pieceCss = `
 
 export const css = partsCss + pieceCss;
 
-const DECOS =
-  '<svg class="deco bfly" style="left: 114mm; top: 60mm; width: 9mm; rotate: 14deg"><use href="#bfly"/></svg>' +
-  '<svg class="deco bfly" style="left: 15mm; top: 128mm; width: 8mm; rotate: -14deg; color: var(--sage)"><use href="#bfly"/></svg>' +
-  '<svg class="deco" style="left: 20mm; top: 100mm; width: 4mm; color: var(--honey)"><use href="#star"/></svg>' +
-  '<svg class="deco" style="left: 124mm; top: 132mm; width: 4mm; color: #e9a88a"><use href="#heart"/></svg>' +
-  '<svg class="deco" style="left: 122mm; top: 106mm; width: 3.4mm; color: var(--honey)"><use href="#star"/></svg>';
-
-function frontCard(t, v, opt) {
-  const p = (cls, text, style) => (text ? `<p class="${cls}"${style ? ` style="${style}"` : ""}>${escHtml(text)}</p>` : "");
-  return `<div class="panel front">` +
-    bouquetHtml("md", "tl") + bouquetHtml("sm", "br") + bouquetHtml("sm", "tr") + bouquetHtml("sm", "bl") + DECOS +
-    `<div class="content">` +
-    p("label wedof", t.weddingOf) + p("cname", v.BRIDE) + p("camp", t.amp) + p("cname", v.GROOM, "margin-top: 0") + p("cdate", v.dayDate) +
-    p("kepada", t.kepada) + p("addressee", t.addressee) +
-    `<div class="guest-label">${opt.guestLabelNumber ? `<span class="gl-no">${escHtml(opt.guestLabelNumber)}</span>` : ""}</div>` +
-    p("apology", t.apology) +
-    `</div></div>`;
-}
-
 function backCard(ctx, t, v, opt) {
   const { project, texts } = ctx;
   const g = greeting(project, texts, v);
@@ -173,7 +153,7 @@ function render(ctx) {
     `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${SYMBOLS}${PIN_SYMBOL}</svg>` +
     `<div class="sheet">${card.repeat(cards)}${cut}</div></div>`;
   const pages = [
-    { w: paper.w, h: paper.h, html: sheet(frontCard(t, v, opt)), label: "Front (guest label)" },
+    { w: paper.w, h: paper.h, html: sheet(frontCover(t, v, opt.guestLabelNumber)), label: "Front (guest label)" },
     { w: paper.w, h: paper.h, html: sheet(backCard({ ...ctx, texts }, t, v, opt)), label: "Back (print flipping on the short edge)", duplex: "short" },
   ];
   return { pages, warnings };

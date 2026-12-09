@@ -2,7 +2,8 @@
 // The invitation pages' text fitting, ported from aa-undangan-bigger.html: fitText (data-fit
 // elements shrink to one line, else wrap; the times share one size), placeNotes (the nickname note
 // over the name), fitFamilies (the family list stays inside its column) and fitBack (the back
-// announcement scales down to fit its area). Each takes the page's root (a ShadowRoot or element).
+// announcement scales down to fit its area); the folded invitation (invitation-v1.html) adds
+// fitFamiliesFolded and fitQuote. Each takes the page's root (a ShadowRoot or element).
 const MM = 96 / 25.4;
 const all = (root, sel) => Array.from(root.querySelectorAll(sel));
 
@@ -83,6 +84,60 @@ export function fitBack(root, { panel = ".bk", top = ".bk-top", minGap = 2, minK
     const fits = () =>
       kids.reduce((a, c) => a + c.offsetHeight, 0) + (kids.length - 1) * MIN_GAP <= area.clientHeight &&
       area.scrollHeight <= area.clientHeight + 1;
+    while (!fits() && k > minK) {
+      k = Math.round((k - 0.02) * 100) / 100;
+      p.style.setProperty("--k", k);
+    }
+  }
+}
+
+// The folded page's family list (on the back cover, under the initials): its bottom stays above
+// limit mm from the top of the panel's .content (clear of the bottom corner flowers). It shrinks
+// from 4.8 mm by 0.2 mm down to 4.2 mm, then falls back to two columns (class "cols").
+export function fitFamiliesFolded(root, { panel = ".panel.back", limit = 172 } = {}) {
+  for (const p of all(root, panel)) {
+    const block = p.querySelector(".tm-block");
+    const list = p.querySelector(".tm-list");
+    if (!block || !list || block.hidden) continue;
+    const LIMIT = limit * MM;
+    list.classList.remove("cols");
+    list.style.removeProperty("--tm-size");
+    const bottom = () => list.offsetTop + list.offsetHeight; // offsetTop from the positioned .content box
+    let size = 4.8;
+    while (bottom() > LIMIT && size > 4.2) {
+      size = Math.round((size - 0.2) * 10) / 10;
+      list.style.setProperty("--tm-size", size + "mm");
+    }
+    if (bottom() > LIMIT) list.classList.add("cols");
+  }
+}
+
+// The folded page's back cover quote: from 9 mm down by 0.3 mm (not below 4 mm) while it is
+// taller or wider than its box.
+export function fitQuote(root, { selector = ".qtext" } = {}) {
+  for (const qt of all(root, selector)) {
+    let qs = 9;
+    qt.style.fontSize = qs + "mm";
+    while ((qt.scrollHeight > qt.clientHeight + 1 || qt.scrollWidth > qt.clientWidth + 1) && qs > 4) {
+      qs -= 0.3;
+      qt.style.fontSize = qs + "mm";
+    }
+  }
+}
+
+// Not in the folded page, which lets a long announcement run off the panel: when the announcement's
+// groups plus minGap mm gaps are taller than the .content box (inside its padding), --k on the panel
+// (the css zooms the groups by it) goes down by 0.02 steps, not below minK. At --k 1 nothing changes.
+export function fitAnnouncement(root, { panel = ".panel.ann", minGap = 2, minK = 0.7 } = {}) {
+  for (const p of all(root, panel)) {
+    const area = p.querySelector(".content");
+    if (!area) continue;
+    const kids = Array.from(area.children);
+    const cs = getComputedStyle(area);
+    const room = () => area.getBoundingClientRect().height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const fits = () => kids.reduce((a, c) => a + c.getBoundingClientRect().height, 0) + (kids.length - 1) * minGap * MM <= room() + 0.5;
+    let k = 1;
+    p.style.setProperty("--k", k);
     while (!fits() && k > minK) {
       k = Math.round((k - 0.02) * 100) / 100;
       p.style.setProperty("--k", k);
