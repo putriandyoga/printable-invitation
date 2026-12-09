@@ -39,8 +39,9 @@ export function findGhostscript({ env = process.env, platform = process.platform
 export function toCmyk(gsPath, inFile, outFile) {
   const args = ["-dSAFER", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pdfwrite", "-sColorConversionStrategy=CMYK", "-sProcessColorModel=DeviceCMYK", "-dCompatibilityLevel=1.6", "-o", outFile, inFile];
   return new Promise((resolve, reject) => {
-    execFile(gsPath, args, { timeout: 120000 }, (err, stdout, stderr) => {
+    execFile(gsPath, args, { timeout: 120000, maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
       if (!err) return resolve();
+      if (err.killed) return reject(new Error("Ghostscript took longer than 2 minutes"));
       const first = String(stderr || stdout || "").split(/\r?\n/).find((l) => l.trim()) || err.message;
       reject(new Error(first.trim()));
     });

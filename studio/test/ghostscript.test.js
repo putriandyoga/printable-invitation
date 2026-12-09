@@ -95,3 +95,22 @@ test("cmyk export without the flag writes only the RGB file", { timeout: 120000 
   const body = await (await exportReq(real, id, { pieceId: "keepsake-set", paper: "f4", bleed: 0 })).json();
   assert.equal(body.files.length, 1);
 });
+
+test("a failing ghostscript leaves no partial CMYK file", { timeout: 120000, skip: process.platform === "win32" }, async () => {
+  const stub = path.join(dataDir, "fake-gs.sh");
+  await fs.writeFile(stub, '#!/bin/sh\nwhile [ "$1" != "-o" ]; do shift; done\nprintf partial > "$2"\necho "Error: boom" >&2\nexit 1\n');
+  await fs.chmod(stub, 0o755);
+  const srv = await startServer({ port: 0, dataDir: path.join(dataDir, "c"), themesDir: realThemes, onThemeErrors: () => {}, ghostscript: stub });
+  try {
+    const id = await makeProject(srv, "sunflower", true);
+    const r = await exportReq(srv, id, { pieceId: "keepsake-set", paper: "f4", bleed: 0, cmyk: true });
+    assert.equal(r.status, 200);
+    const body = await r.json();
+    assert.equal(body.files.length, 1);
+    assert.ok(body.warnings.includes("CMYK conversion failed: Error: boom"), JSON.stringify(body.warnings));
+    const left = await fs.readdir(path.join(dataDir, "c", "projects", id, "exports"));
+    assert.ok(!left.some((f) => f.endsWith("-cmyk.pdf")), left.join());
+  } finally {
+    await srv.close();
+  }
+});

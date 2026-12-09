@@ -112,6 +112,7 @@ export async function createApi({ dataDir, themesDir, baseUrl, ghostscript }) {
             await toCmyk(gs, path.join(dir, name), path.join(dir, cmykName));
             files.push(`exports/${cmykName}`);
           } catch (e) {
+            await fs.rm(path.join(dir, cmykName), { force: true });
             warnings.push(`CMYK conversion failed: ${e.message}`);
           }
         }
