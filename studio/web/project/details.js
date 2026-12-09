@@ -313,6 +313,7 @@ function photosSection(ctx) {
     if (added.length) {
       render();
       ctx.refresh.events && ctx.refresh.events();
+      ctx.refresh.pieces && ctx.refresh.pieces(); // photo choices list the photos
     }
   }, { multiple: true });
   render();

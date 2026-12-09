@@ -231,4 +231,89 @@ Object.assign(TEXTS.en, {
   "invitation.qrPlaceholder": ["Insert", "location", "QR code", "here"],
 });
 
+// photo-shoot keepsake props (keepsake-props.html): the source wording in id, English bits and all.
+// Religious lines print only when the project turns them on (bismillah: the Arabic line; islamic:
+// the verse, SAH! and Alhamdulillah); the *Plain lines stand in for them otherwise.
+const PROPS_COMMON = {
+  "props.weddingOf": "THE WEDDING OF",
+  "props.longDate": "{dayDateEn}",
+  "props.invite1": "Together with our families, we joyfully celebrate",
+  "props.invite2": "the beginning of our forever",
+  "props.saveTheDate": "Save the Date",
+  "props.calendarMonth": "{MONTH_EN} {year}",
+  "props.weekdays": ["S", "M", "T", "W", "T", "F", "S"],
+  "props.roles": ["The Bride", "The Groom"],
+  // the vows booklet cover: whose, then the title
+  "props.vows": ["{name}’s", "Vows"],
+  "props.quoteTitle": "Under the Same Sun",
+  "props.quote": ["Like a sunflower", "that always turns to the sun,", "may our hearts always", "turn to each other."],
+  "props.ribbonText": "A little love, a lifetime promise",
+  "props.bismillah": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+  "props.thanks": ["Thank", "you"],
+  "props.sah": "SAH!",
+  "props.sahPlain": "I DO!",
+  "props.justMarried": ["Just", "Married"],
+  "props.alhamdulillah": "Alhamdulillah",
+  "props.alhamdulillahPlain": "Happily ever after",
+};
+Object.assign(TEXTS.id, PROPS_COMMON, {
+  "props.times": ["AKAD", "RESEPSI"],
+  "props.parents": ["{relation} dari", "Bapak {name}", "Ibu {name}", "&"],
+  "props.akad": "Akad Nikah",
+  "props.resepsi": "Resepsi",
+  // an earlier event's time, the last event's time, an event with an end time
+  "props.time": "{start}",
+  "props.timeOpen": "{start} - Selesai",
+  "props.timeRange": "{start} - {end}",
+  "props.rsvp": ["Konfirmasi Kehadiran", "Hadir", "Berhalangan"],
+  "props.rsvpFields": ["Nama:", "Jumlah tamu:"],
+  "props.verse": [
+    "Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan",
+    "pasangan-pasangan untukmu dari jenismu sendiri, agar kamu",
+    "cenderung dan merasa tenteram kepadanya, dan Dia menjadikan",
+    "di antaramu rasa kasih dan sayang.",
+  ],
+  "props.verseRef": "QS. AR-RUM : 21",
+  "props.versePlain": [
+    "Cinta bukan hanya saling memandang,",
+    "tetapi bersama memandang ke arah yang sama,",
+    "berjalan berdampingan dalam suka dan duka,",
+    "hari ini, esok, dan selamanya.",
+  ],
+  "props.verseRefPlain": "{BRIDE} & {GROOM}",
+  "props.wife": "Istri",
+  "props.husband": "Suami",
+  "props.photoHint": "pilih foto di atas, atau tempel foto di sini",
+});
+Object.assign(TEXTS.en, PROPS_COMMON, {
+  "props.longDate": "{dayDate}",
+  "props.calendarMonth": "{MONTH} {year}",
+  "props.times": ["VOWS", "RECEPTION"],
+  "props.parents": ["{relation} of", "Mr. {name}", "Mrs. {name}", "&"],
+  "props.akad": "Wedding Vows",
+  "props.resepsi": "Reception",
+  "props.time": "{start}",
+  "props.timeOpen": "{start} until finish",
+  "props.timeRange": "{start} - {end}",
+  "props.rsvp": ["Kindly Reply", "Attending", "Unable to attend"],
+  "props.rsvpFields": ["Name:", "Guests:"],
+  "props.verse": [
+    "And among His signs is that He created for you",
+    "spouses from among yourselves, that you may",
+    "find tranquillity in them, and He placed",
+    "between you affection and mercy.",
+  ],
+  "props.verseRef": "QS. AR-RUM : 21",
+  "props.versePlain": [
+    "Love is not only looking at each other,",
+    "but looking together in the same direction,",
+    "walking side by side in joy and in sorrow,",
+    "today, tomorrow and always.",
+  ],
+  "props.verseRefPlain": "{BRIDE} & {GROOM}",
+  "props.wife": "Wife",
+  "props.husband": "Husband",
+  "props.photoHint": "choose a photo in the studio, or stick a photo here",
+});
+
 export default TEXTS;

@@ -167,7 +167,9 @@ function optionsSection(ctx, piece) {
     const value = optionValue(opt, piece.options, own);
     if (opt.type === "counts") return countsEditor(ctx, piece, opt);
     if (opt.type === "choice") {
-      return chips({ legend: opt.label, value, options: (opt.choices || []).map((c) => ({ value: choiceValue(c), label: choiceLabel(c) })), onChange: set(opt.key) });
+      // choicesFrom "photos": the fixed choices, then each of the project's photos by file name
+      const extra = opt.choicesFrom === "photos" ? ctx.project.photos.filter((f) => !(opt.choices || []).some((c) => choiceValue(c) === f)) : [];
+      return chips({ legend: opt.label, value, options: [...(opt.choices || []), ...extra].map((c) => ({ value: choiceValue(c), label: choiceLabel(c) })), onChange: set(opt.key) });
     }
     if (opt.type === "bool") return checkbox({ label: opt.label, checked: !!value, onChange: set(opt.key) });
     if (opt.type === "number") {
