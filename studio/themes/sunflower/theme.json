@@ -8,5 +8,5 @@
   ],
   "fonts": "fonts.css",
   "pieces": ["keepsake-set"],
-  "preview": "preview.svg"
+  "preview": "preview.png"
 }

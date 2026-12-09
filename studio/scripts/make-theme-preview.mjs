@@ -1,13 +1,16 @@
-// Builds themes/sunflower/preview.svg from the real keepsake-set piece: the invitation card,
-// a bookmark and the RSVP card on a linen background with soft shadows.
+// Builds themes/sunflower/preview.png from the real keepsake-set piece: the invitation card,
+// a bookmark and the RSVP card on a linen background with soft shadows. The composition is
+// rendered in Chromium with the theme fonts loaded (an <img> SVG cannot load web fonts) at 2x.
 // Run: node studio/scripts/make-theme-preview.mjs
 import fs from "node:fs/promises";
+import { chromium } from "playwright";
 import { fileURLToPath } from "node:url";
 import { loadThemes } from "../server/themes.js";
 import { defaultProject, resolveTexts } from "../shared/project.js";
 
 const themesDir = fileURLToPath(new URL("../themes", import.meta.url));
-const out = fileURLToPath(new URL("../themes/sunflower/preview.svg", import.meta.url));
+const themeDir = fileURLToPath(new URL("../themes/sunflower/", import.meta.url));
+const out = themeDir + "preview.png";
 const { themes } = await loadThemes(themesDir);
 const theme = themes.find((t) => t.id === "sunflower");
 const piece = theme.pieces.find((p) => p.id === "keepsake-set");
@@ -42,12 +45,9 @@ for (let i = 0; i < body.length;) {
   i = j;
 }
 const strip = (g) => g.replace(/^<g transform="[^"]*">/, "<g>"); // placement comes from us
-const size = (g) => ({ w: 0, h: 0, g: strip(g) });
 if (groups.length !== 3) throw new Error("expected 3 pieces, got " + groups.length);
-const [bookmark, invitation, rsvp] = groups.map(size);
+const [bookmark, invitation, rsvp] = groups.map((g) => ({ g: strip(g) }));
 
-// piece sizes in mm: bookmark 50x180, invitation 127x178; rsvp measured below
-const rsvpBox = (/translate\(([\d.]+) ([\d.]+)\)/.exec(groups[2]) || []);
 const place = (g, x, y, s, rot) =>
   `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" filter="url(#lift)">` + g.g + "</g>";
 
@@ -64,5 +64,20 @@ ${place(invitation, 160, 38, 1.85, 0)}
 ${place(rsvp, 408, 150, 1.45, 5)}
 </svg>
 `;
-await fs.writeFile(out, doc);
-console.log("wrote", out, (doc.length / 1024).toFixed(0) + " KB", "rsvp", rsvpBox[0]);
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
+  await page.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0}svg{display:block}</style>${doc}`);
+  let css = await fs.readFile(themeDir + "fonts.css", "utf8");
+  for (const [, file] of [...css.matchAll(/url\("(fonts\/[^"]+)"\)/g)]) {
+    const b64 = (await fs.readFile(themeDir + file)).toString("base64");
+    css = css.replace(`url("${file}")`, `url(data:font/woff2;base64,${b64})`);
+  }
+  await page.addStyleTag({ content: css });
+  await page.evaluate(() => Promise.all(["Cormorant Garamond", "Pinyon Script"].map((f) => document.fonts.load(`16px "${f}"`))));
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator("svg").first().screenshot({ path: out });
+} finally {
+  await browser.close();
+}
+console.log("wrote", out, ((await fs.stat(out)).size / 1024).toFixed(0) + " KB");
