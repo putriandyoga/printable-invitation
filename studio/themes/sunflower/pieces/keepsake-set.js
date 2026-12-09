@@ -172,7 +172,7 @@ function cardsFor(cf) {
     s += foilLine(arch(7, 7, w - 14, h - 14, 0.8), 0.18);
     s += '<g color="' + K.lg + '">';
     s += use("lMf", cx - 19, 53, 30, { rot: 196 }) + use("lMf", cx + 19, 51, 28, { rot: -18 });
-    s += '<path d="M' + (cx + 4) + ' 46Q' + (cx + 16) + " 40 " + (cx + 22) + ' 30" fill="none" stroke="url(#foil)" stroke-width=".4"/>' + use("bMf", cx + 23, 26, 11, { rot: 28 });
+    s += '<path d="M' + (cx + 4) + ' 46Q' + (cx + 16) + " 40 " + (cx + 22) + ' 30" fill="none" stroke="' + K.stem + '" stroke-width=".4"/>' + use("bMf", cx + 23, 26, 11, { rot: 28 });
     s += use("hWf", cx, 38, 42);
     s += "</g>";
     s += tx(cx, 74, "Together with their families", { it: 1, s: 4, c: K.ivo, op: 0.9 });
@@ -536,10 +536,10 @@ function cardsFor(cf) {
     s += line("M4.5 7V" + (h - 7) + "L25 " + (h - 14) + "L45.5 " + (h - 7) + "V7", K.ant, 0.2);
     s += '<circle cx="25" cy="8" r="1.8" fill="#EFE7DA" stroke="' + K.ant + '" stroke-width=".25"/>';
     s += '<g color="' + K.mah + '">';
-    s += '<path d="M25 138C21 118 29 96 24 72C22 62 25 54 25 48" fill="none" stroke="' + K.mah + '" stroke-width=".55"/>';
-    s += '<path d="M26 138C22 118 30 96 25 72C23 62 26 54 26 48" fill="none" stroke="' + K.mah + '" stroke-width=".3"/>';
+    s += '<path d="M25 138C21 118 29 96 24 72C22 62 25 54 25 48" fill="none" stroke="' + K.stem + '" stroke-width=".55"/>';
+    s += '<path d="M26 138C22 118 30 96 25 72C23 62 26 54 26 48" fill="none" stroke="' + K.stem + '" stroke-width=".3"/>';
     s += use("lI", 15, 120, 22, { rot: 205 }) + use("lI", 35, 100, 20, { rot: -25 }) + use("lI", 15, 80, 18, { rot: 200 });
-    s += '<path d="M24.5 90Q32 86 35 76" fill="none" stroke="' + K.mah + '" stroke-width=".4"/>' + use("bW", 35.5, 72, 10, { rot: 20 });
+    s += '<path d="M24.5 90Q32 86 35 76" fill="none" stroke="' + K.stem + '" stroke-width=".4"/>' + use("bW", 35.5, 72, 10, { rot: 20 });
     s += use("hW", 25, 36, 36) + "</g>";
     s += tx(25, 151, INI[0] + " &amp; " + INI[1], { f: "s", s: 9, c: K.mah });
     s += tx(25, 158.5, d.dots, { s: 3, c: K.ink, op: 0.75, ls: 0.3 });

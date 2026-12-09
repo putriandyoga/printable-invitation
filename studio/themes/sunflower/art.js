@@ -12,6 +12,7 @@ export const K = {
   ant: "#B69A68",
   ink: "#382722",
   lg: "#E6D3A3", // light gold line on dark paper
+  stem: "#7E8F5E", // sage stems, as on the invitation
 };
 export const SERIF = "Cormorant Garamond";
 export const SCRIPT = "Pinyon Script";
@@ -158,31 +159,17 @@ function headSymbol(id) {
   });
   return s + "</symbol>";
 }
-// leaf pointing right, viewBox 0 0 60 30
-function leafSymbol(id, o) {
-  var paint = o.paint || "currentColor",
-    sw = o.sw,
-    out = "M1 15C9 4 27 0 59 13C31 30 11 28 1 15Z",
-    s = '<symbol id="' + id + '" viewBox="0 0 60 30" overflow="visible">';
-  s += '<path d="' + out + '" fill="' + o.fill + '" stroke="' + paint + '" stroke-width="' + sw + '"/>';
-  s += '<path d="M2 15Q30 15 58 13" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.8) + '"/>';
-  for (var i = 0; i < 6; i++) {
-    var x = 8 + i * 8;
-    s += '<path d="M' + x + " " + r(15 - x * 0.03) + "Q" + (x + 4) + " " + r(10 - i * 0.2) + " " + (x + 9) + " " + r(6.2 + i * 0.5) + '" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.6) + '"/>';
-    s += '<path d="M' + x + " " + r(15 - x * 0.03) + "Q" + (x + 4) + " " + r(20 + i * 0.1) + " " + (x + 8) + " " + r(24 - i * 0.6) + '" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.6) + '"/>';
-  }
-  if (o.detail) for (var j = 0; j < 14; j++) s += '<path d="M' + (8 + j * 3.2) + " " + r(18 + Math.sin(j / 4) * 1.2) + "l1.6 " + r(5 - Math.abs(7 - j) * 0.45) + '" stroke="' + paint + '" stroke-width="' + r(sw * 0.45) + '"/>';
-  return s + "</symbol>";
+// leaf pointing right, viewBox 0 0 60 30: the invitation's flat sage leaf
+function leafSymbol(id, fill, vein) {
+  return '<symbol id="' + id + '" viewBox="0 0 60 30" overflow="visible">' +
+    '<path d="M1 15C14 -1 43 -1 59 15C43 31 14 31 1 15Z" fill="' + fill + '"/>' +
+    '<path d="M4 15H54" stroke="' + vein + '" stroke-width="1.6" stroke-linecap="round" opacity=".6"/></symbol>';
 }
-// closed bud, viewBox -20 -20 40 40
-function budSymbol(id, o) {
-  var paint = o.paint || "currentColor",
-    sw = o.sw,
-    s = '<symbol id="' + id + '" viewBox="-20 -20 40 40" overflow="visible">';
-  for (var i = 0; i < 5; i++) s += '<path d="M' + (-6 + i * 3) + ' -6Q' + (-5 + i * 2.5) + " -15 " + (-2.5 + i * 1.3) + ' -17Q' + (-1 + i * 1.6) + ' -12 ' + (-3 + i * 3) + ' -6Z" fill="' + (o.wash ? "#E1B45E" : o.fill) + '" stroke="' + paint + '" stroke-width="' + sw + '"/>';
-  s += '<path d="M-9 -4C-9 6 9 6 9 -4C6 -8 -6 -8 -9 -4Z" fill="' + o.fill + '" stroke="' + paint + '" stroke-width="' + sw + '"/>';
-  for (var j = 0; j < 7; j++) s += '<path d="M' + (-8 + j * 2.6) + ' -3Q' + (-7 + j * 2.3) + " 4 " + (-6 + j * 2) + ' 6" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.6) + '"/>';
-  return s + '<path d="M0 5V20" stroke="' + paint + '" stroke-width="' + sw + '"/></symbol>';
+// the invitation's white daisy, viewBox -20 -20 40 40
+function budSymbol(id) {
+  var s = '<symbol id="' + id + '" viewBox="-20 -20 40 40" overflow="visible">';
+  for (var i = 0; i < 10; i++) s += '<ellipse cx="0" cy="-12" rx="2.9" ry="6.8" fill="#FFFDF5" stroke="#E0CE9A" stroke-width=".5" transform="rotate(' + i * 36 + ')"/>';
+  return s + '<circle r="4.8" fill="#FFDB3D" stroke="#F4B731" stroke-width=".6"/><circle r="2" fill="#F4B731"/></symbol>';
 }
 
 // The <defs> every sheet carries: foil gradients, botanical symbols, the liner pattern.
@@ -230,12 +217,12 @@ export function buildDefs() {
   s += headSymbol("hMfs");
   s += headSymbol("hBs");
   // leaves and buds
-  s += leafSymbol("lI", { fill: K.ivo, sw: 0.5, detail: true });
-  s += leafSymbol("lIs", { fill: K.ivo, sw: 0.9 });
-  s += leafSymbol("lMf", { fill: K.mah, sw: 0.55, detail: true, paint: "url(#foilL)" });
-  s += leafSymbol("lMfs", { fill: K.mah, sw: 0.9, paint: "url(#foilL)" });
-  s += budSymbol("bW", { wash: true, fill: K.ivo, sw: 0.6 });
-  s += budSymbol("bMf", { wash: true, fill: K.mah, sw: 0.7, paint: "url(#foilU)" });
+  s += leafSymbol("lI", "#A8B58A", "#68794D");
+  s += leafSymbol("lIs", "#8E9E6E", "#5A6A42");
+  s += leafSymbol("lMf", "#A8B58A", "#68794D");
+  s += leafSymbol("lMfs", "#8E9E6E", "#5A6A42");
+  s += budSymbol("bW");
+  s += budSymbol("bMf");
   // envelope liner pattern
   s += '<pattern id="liner" patternUnits="userSpaceOnUse" width="26" height="24"><rect width="26" height="24" fill="#F3EBDC"/>' +
     '<g color="#A9793A">' +
@@ -265,11 +252,11 @@ export function sprig(x, y, s, rot, o) {
     head = o.head || "hW",
     lf = o.leaf || "lI",
     g = '<g transform="translate(' + r(x) + " " + r(y) + ") rotate(" + (rot || 0) + ") scale(" + s + ')" color="' + c + '">';
-  g += '<path d="M0 0C-2 -14 1 -26 0 -38" fill="none" stroke="' + (o.paint || c) + '" stroke-width=".7"/>';
-  g += '<path d="M1.2 0C-.6 -14 2.2 -26 1.2 -38" fill="none" stroke="' + (o.paint || c) + '" stroke-width=".4"/>';
+  g += '<path d="M0 0C-2 -14 1 -26 0 -38" fill="none" stroke="' + K.stem + '" stroke-width=".7"/>';
+  g += '<path d="M1.2 0C-.6 -14 2.2 -26 1.2 -38" fill="none" stroke="' + K.stem + '" stroke-width=".4"/>';
   g += use(lf, -13, -16, 28, { rot: 200 });
   g += use(lf, 13, -24, 26, { rot: -24 });
-  if (o.bud !== false) g += '<path d="M.6 -28Q8 -32 13 -42" fill="none" stroke="' + (o.paint || c) + '" stroke-width=".55"/>' + use(o.budId || "bW", 13.5, -47, 12, { rot: 22 });
+  if (o.bud !== false) g += '<path d="M.6 -28Q8 -32 13 -42" fill="none" stroke="' + K.stem + '" stroke-width=".55"/>' + use(o.budId || "bW", 13.5, -47, 12, { rot: 22 });
   g += use(head, 0, -50, 34, { sy: o.turn || 1 });
   return g + "</g>";
 }
@@ -307,7 +294,7 @@ export function wreath(cx, cy, R, leaf, head, arcFrom, arcTo, count) {
 export function vine(x, y0, y1, c) {
   var s = '<path d="M' + x + " " + y0;
   for (var y = y0; y < y1; y += 12) s += "Q" + (x + (((y - y0) / 12) % 2 ? -2 : 2)) + " " + (y + 6) + " " + x + " " + Math.min(y + 12, y1);
-  s += '" fill="none" stroke="' + c + '" stroke-width=".25"/>';
+  s += '" fill="none" stroke="' + K.stem + '" stroke-width=".25"/>';
   for (var k = 0, yy = y0 + 6; yy < y1 - 4; yy += 9, k++) s += use("lIs", x + (k % 2 ? -3 : 3), yy, 6, { rot: k % 2 ? 210 : -30, c: c });
   return s + use("hIs", x, y0 - 1, 6, { c: c }) + use("hIs", x, y1 + 1, 6, { c: c });
 }
