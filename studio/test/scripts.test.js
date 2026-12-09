@@ -20,7 +20,7 @@ for (const f of ["setup.bat", "start.bat"]) {
 test("start.bat runs the server with a title", async () => {
   const s = await read("start.bat");
   assert.ok(s.includes("node server\\main.js"));
-  assert.ok(s.includes("title Print studio — keep this open"));
+  assert.ok(s.includes("title Print studio - keep this open"));
   assert.ok(s.includes("Run setup.bat first."));
 });
 

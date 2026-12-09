@@ -27,7 +27,8 @@ You do this once, on the Windows computer you will use.
 3. Fill in the details: dates, times, venues and addresses. Pick the events (akad and resepsi, or resepsi only) and the language.
 4. Choose the pieces you want, such as the invitation, venue card and thank-you card.
 5. Look at the "Check before printing" list. Fix anything it warns about.
-6. Export. The studio saves the PDF files in the couple's folder.
+6. Tick CMYK if you also want a CMYK file, then click Export PDF.
+7. Click Open folder to see the files. They are saved in `studio-data\projects\<couple>\exports`.
 
 ## Printing
 
@@ -43,7 +44,7 @@ To back up, copy the whole `studio-data` folder to a USB drive or cloud drive. D
 
 ## If something goes wrong
 
-- The black window says the port is already in use. The studio is probably already open. Close the other studio window and double-click `start.bat` again. Or choose another port: type `set STUDIO_PORT=4180` in Command Prompt, then run `start.bat` from the same window.
+- The black window says "Could not start" and "address already in use". The studio is probably already open in another black window. Close that window and double-click `start.bat` again.
 - The studio says "Install Ghostscript to export CMYK". CMYK export needs Ghostscript. Follow step 4 of the one-time setup, then restart the studio. You can still export the RGB file meanwhile.
 - A warning appears in "Check before printing". The studio found a piece it cannot print correctly, for example a language or event the piece does not support. Read the warning and change the details, or leave that piece out.
 - `start.bat` says "Run setup.bat first." Double-click `setup.bat` and wait for it to finish.
