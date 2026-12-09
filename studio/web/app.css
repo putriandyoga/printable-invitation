@@ -1,0 +1,87 @@
+:root {
+  --ivory: #fbf7ee;
+  --linen: #efe8d8;
+  --ink: #2f2622;
+  --muted: #6f625a;
+  --line: #d9cfbb;
+  --mahogany: #542b2b;
+  --error: #8a2a22;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--ivory);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2 { font-weight: 600; line-height: 1.15; margin: 0; }
+h1 { font-size: 2.1rem; }
+h2 { font-size: 1.6rem; margin-bottom: 0.75rem; }
+.muted { color: var(--muted); margin: 0 0 1rem; }
+.page { max-width: 62rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+.top { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.top-actions { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; }
+.check { display: inline-flex; gap: 0.5rem; align-items: center; cursor: pointer; }
+.check input { width: 1.1rem; height: 1.1rem; accent-color: var(--mahogany); }
+
+.btn {
+  font: inherit; font-weight: 600; color: var(--ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 6px; padding: 0.45rem 1rem; min-height: 2.5rem;
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: var(--linen); }
+.btn.primary { background: var(--mahogany); border-color: var(--mahogany); color: #fff; }
+.btn.primary:hover { background: #442222; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 3px solid #1f5fbf; outline-offset: 2px; }
+
+.couples { list-style: none; margin: 0; padding: 0; min-height: 12rem; border-top: 1px solid var(--line); }
+.row {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) auto; gap: 0.5rem 1.5rem; align-items: center;
+  padding: 1rem 0.25rem; border-bottom: 1px solid var(--line);
+}
+.who { display: flex; gap: 0.75rem; align-items: baseline; flex-wrap: wrap; }
+.names { font-size: 1.35rem; font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; color: var(--muted); }
+.row-actions { display: flex; gap: 0.5rem; }
+.tag { font-size: 0.9rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 0.6rem; }
+.row.archived .names, .row.archived .meta { color: var(--muted); font-weight: 500; }
+.empty { padding: 2.5rem 0.25rem; }
+.empty p { font-size: 1.25rem; margin: 0 0 1rem; }
+.empty[hidden], [hidden] { display: none !important; }
+.error { color: var(--error); font-weight: 600; margin: 0.75rem 0 0; }
+
+dialog {
+  width: min(60rem, calc(100vw - 1.5rem)); max-height: calc(100vh - 1.5rem); overflow: auto;
+  border: 1px solid var(--line); border-radius: 10px; padding: 1.5rem; background: var(--ivory); color: var(--ink);
+  box-shadow: 0 18px 48px rgba(47, 38, 34, 0.25);
+}
+#dup-dialog { width: min(28rem, calc(100vw - 1.5rem)); }
+dialog::backdrop { background: rgba(47, 38, 34, 0.4); }
+.actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; }
+.field { display: block; margin-bottom: 1rem; font-weight: 600; max-width: 26rem; }
+.field input, .field select {
+  display: block; width: 100%; margin-top: 0.25rem; font: inherit; font-weight: 400; color: var(--ink);
+  padding: 0.45rem 0.6rem; min-height: 2.6rem; background: #fff; border: 1px solid #b9ab94; border-radius: 6px;
+}
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+.card {
+  font: inherit; color: inherit; text-align: left; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.6rem 0.9rem;
+  background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+}
+.card:hover { border-color: var(--mahogany); }
+.card img { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 4px; display: block; background: var(--linen); }
+.card-name { font-size: 1.3rem; font-weight: 600; margin-top: 0.25rem; }
+.card-desc { color: var(--muted); }
+
+@media (max-width: 40rem) {
+  .row { grid-template-columns: 1fr; }
+  .row-actions { flex-wrap: wrap; }
+  .page { padding-top: 1.25rem; }
+  dialog { padding: 1rem; }
+  .actions { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .card { transition: background-color 0.15s, border-color 0.15s; }
+}

@@ -1,5 +1,68 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Print studio</title></head>
-<body><h1>Print studio</h1></body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Couples · Print studio</title>
+  <link rel="stylesheet" href="/themes/sunflower/fonts.css">
+  <link rel="stylesheet" href="/web/app.css">
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <h1>Couples</h1>
+      <div class="top-actions">
+        <label class="check"><input type="checkbox" id="show-archived"> Show archived</label>
+        <button type="button" class="btn primary" data-new>New couple</button>
+      </div>
+    </header>
+
+    <p class="muted" id="list-error" role="alert" hidden></p>
+    <ul class="couples" id="list" aria-live="polite"></ul>
+    <div class="empty" id="empty" hidden>
+      <p>No couples yet. Start with the first one.</p>
+      <button type="button" class="btn primary" data-new>New couple</button>
+    </div>
+  </main>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <form method="dialog" id="new-form" novalidate>
+      <section id="step-theme">
+        <h2 id="new-title">Choose a theme</h2>
+        <div class="gallery" id="gallery"></div>
+      </section>
+      <section id="step-couple" hidden>
+        <h2>The couple</h2>
+        <p class="muted" id="chosen-theme"></p>
+        <label class="field">Bride's name<input id="new-bride" autocomplete="off" required></label>
+        <label class="field">Groom's name<input id="new-groom" autocomplete="off" required></label>
+        <label class="field">Language
+          <select id="new-lang"><option value="en">English</option><option value="id">Indonesian</option></select>
+        </label>
+      </section>
+      <p class="error" id="new-error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn" id="new-back" hidden>Back</button>
+        <button type="button" class="btn" id="new-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="new-create" hidden>Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dup-dialog" aria-labelledby="dup-title">
+    <form method="dialog" id="dup-form" novalidate>
+      <h2 id="dup-title">Duplicate</h2>
+      <p class="muted" id="dup-from"></p>
+      <label class="field">Bride's name<input id="dup-bride" autocomplete="off" required></label>
+      <label class="field">Groom's name<input id="dup-groom" autocomplete="off" required></label>
+      <p class="error" id="dup-error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn" id="dup-cancel">Cancel</button>
+        <button type="submit" class="btn primary">Duplicate</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/web/couples.js"></script>
+</body>
 </html>
