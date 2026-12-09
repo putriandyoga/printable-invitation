@@ -46,6 +46,8 @@ h2 { font-size: 1.6rem; margin-bottom: 0.75rem; }
 .row-actions { display: flex; gap: 0.5rem; }
 .tag { font-size: 0.9rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 0.6rem; }
 .row.archived .names, .row.archived .meta { color: var(--muted); font-weight: 500; }
+.row.broken { grid-template-columns: 1fr; }
+.row.broken .names { margin: 0; color: var(--muted); font-weight: 500; }
 .empty { padding: 2.5rem 0.25rem; }
 .empty p { font-size: 1.25rem; margin: 0 0 1rem; }
 .empty[hidden], [hidden] { display: none !important; }

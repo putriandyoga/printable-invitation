@@ -102,8 +102,10 @@ async function save() {
   let error = null;
   const sending = version;
   try {
-    // api.put serialises the project before its first await, so later edits wait for the next PUT
-    const out = await api.put(`/api/projects/${encodeURIComponent(ctx.id)}`, ctx.project);
+    // api.put serialises the project before its first await, so later edits wait for the next PUT.
+    // baseUpdatedAt is the updatedAt this page last loaded or saved: if the couple changed since
+    // (another window, an archive), the server answers 409 and the edits stay here, unsaved.
+    const out = await api.put(`/api/projects/${encodeURIComponent(ctx.id)}`, { ...ctx.project, baseUpdatedAt: ctx.project.updatedAt });
     ctx.project.updatedAt = out.updatedAt;
     savedVersion = Math.max(savedVersion, sending);
     lastError = "";

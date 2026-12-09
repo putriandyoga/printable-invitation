@@ -26,11 +26,41 @@ test("start.bat runs the server with a title", async () => {
 
 test("setup.bat installs, checks node and ghostscript", async () => {
   const s = await read("setup.bat");
-  for (const part of ["where node", "npm install", "npx playwright install chromium", "gswin64c",
+  for (const part of ["where node", "npm install", "npx playwright install chromium",
     "Optional: install Ghostscript for CMYK", "winget install ArtifexSoftware.GhostScript",
     "Setup finished. Double-click start.bat to open the studio."]) {
     assert.ok(s.includes(part), part);
   }
+});
+
+test("setup.bat needs Node 22 or newer", async () => {
+  const s = await read("setup.bat");
+  assert.ok(s.includes(">= 22 ? 0 : 1"));
+  assert.ok(s.includes("Node.js 22 or newer is needed"));
+  assert.ok(!/>= 20\b|Node\.js 20\b/.test(s));
+});
+
+test("setup.bat asks the studio's own findGhostscript, not a folder check", async () => {
+  const s = await read("setup.bat");
+  assert.ok(s.includes(`node -e "import('./server/ghostscript.js').then((m) => process.exit(m.findGhostscript() ? 0 : 1))"`));
+  assert.ok(!s.includes("where gswin64c"));
+  assert.ok(!s.includes("Program Files\\gs"));
+});
+
+test("the Ghostscript check line in setup.bat runs and answers with an exit code", async () => {
+  const s = await read("setup.bat");
+  const line = s.split("\r\n").find((l) => l.startsWith("node -e \"import('./server/ghostscript.js')"));
+  const code = /^node -e "(.*)"$/.exec(line)[1];
+  const { spawnSync } = await import("node:child_process");
+  const run = spawnSync(process.execPath, ["-e", code], { cwd: root, encoding: "utf8" });
+  const { findGhostscript } = await import("../server/ghostscript.js");
+  assert.equal(run.status, findGhostscript() ? 0 : 1, run.stderr);
+});
+
+test("README doesn't promise pieces v1 doesn't have", async () => {
+  const s = await read("README.md");
+  assert.ok(s.includes("Choose the pieces you want. For now the Sunflower keepsake set is ready; more pieces come later."));
+  assert.ok(!s.includes("such as the invitation, venue card and thank-you card"));
 });
 
 test(".gitattributes keeps bat files CRLF", async () => {

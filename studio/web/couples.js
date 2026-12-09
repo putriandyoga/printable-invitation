@@ -28,7 +28,13 @@ function renderList() {
   const list = $("list");
   list.replaceChildren();
   $("empty").hidden = projects.length > 0;
+  $("all-archived").hidden = !(projects.length > 0 && rows.length === 0);
   for (const p of rows) {
+    if (p.error) {
+      // project.json can't be read: show it so it isn't lost from sight, but offer nothing to do with it
+      list.append(el("li", { class: "row broken" }, el("p", { class: "names" }, `${p.id} can't be opened: ${p.error}`)));
+      continue;
+    }
     const theme = themes.find((t) => t.id === p.themeId);
     const when = p.firstDate ? dateWords(p.firstDate, "en") : null;
     const name = `${p.bride} & ${p.groom}`;
@@ -129,12 +135,17 @@ function openDuplicate(p) {
 $("dup-cancel").addEventListener("click", () => $("dup-dialog").close());
 $("dup-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const btn = $("dup-create");
+  if (btn.disabled) return;
+  btn.disabled = true;
   try {
     await api.post(`/api/projects/${dupSource.id}/duplicate`, { bride: $("dup-bride").value.trim(), groom: $("dup-groom").value.trim() });
     $("dup-dialog").close();
     await refresh();
   } catch (err) {
     showError($("dup-error"), err.message);
+  } finally {
+    btn.disabled = false;
   }
 });
 

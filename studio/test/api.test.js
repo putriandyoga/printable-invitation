@@ -192,3 +192,50 @@ test("broken project.json is 422 and the server keeps serving", async () => {
   assert.match((await r.json()).error, /^project\.json for broken-one can't be read: /);
   assert.equal((await fetch(base + "/api/projects")).status, 200);
 });
+
+test("PUT with a stale baseUpdatedAt is 409; the response's updatedAt is the next base", async () => {
+  const c = await (await post("/api/projects", { themeId: "mini", bride: "Stale", groom: "Tab" })).json();
+  const put = (body) => fetch(base + `/api/projects/${c.id}`, { method: "PUT", headers: J, body: JSON.stringify(body) });
+  const ok = await put({ ...c, rsvpBy: "2027-01-01", baseUpdatedAt: c.updatedAt });
+  assert.equal(ok.status, 200);
+  const saved = await ok.json();
+  assert.equal(saved.baseUpdatedAt, undefined);
+  assert.ok(saved.updatedAt > c.updatedAt);
+  const stale = await put({ ...c, rsvpBy: "2027-09-09", baseUpdatedAt: c.updatedAt });
+  assert.equal(stale.status, 409);
+  assert.deepEqual(await stale.json(), { error: "This couple was changed in another window. Reload to see the latest." });
+  assert.equal((await put({ ...saved, rsvpBy: "2027-02-02", baseUpdatedAt: saved.updatedAt })).status, 200);
+  const disk = JSON.parse(await fs.readFile(path.join(dataDir, "projects", c.id, "project.json"), "utf8"));
+  assert.equal(disk.rsvpBy, "2027-02-02");
+  assert.equal(disk.baseUpdatedAt, undefined);
+  // archiving from the couples list makes the open tab's base stale too
+  const latest = await (await fetch(base + `/api/projects/${c.id}`)).json();
+  await post(`/api/projects/${c.id}/archive`, { archived: true });
+  assert.equal((await put({ ...latest, archived: false, baseUpdatedAt: latest.updatedAt })).status, 409);
+  assert.equal((await (await fetch(base + `/api/projects/${c.id}`)).json()).archived, true);
+});
+
+test("PUT keeps stored photos and appends new names", async () => {
+  const c = await (await post("/api/projects", { themeId: "mini", bride: "Photo", groom: "Union" })).json();
+  await fetch(base + `/api/projects/${c.id}/photos?name=a.jpg`, { method: "POST", body: JPEG });
+  const r = await fetch(base + `/api/projects/${c.id}`, { method: "PUT", headers: J, body: JSON.stringify({ ...c, photos: ["z.jpg"], baseUpdatedAt: c.updatedAt }) });
+  assert.equal(r.status, 200);
+  assert.deepEqual((await r.json()).photos, ["a.jpg", "z.jpg"]);
+});
+
+test("the list shows an unreadable project with its reason", async () => {
+  await fs.mkdir(path.join(dataDir, "projects", "listed-broken"), { recursive: true });
+  await fs.writeFile(path.join(dataDir, "projects", "listed-broken", "project.json"), "{ nope");
+  const list = await (await fetch(base + "/api/projects")).json();
+  assert.deepEqual(list.find((x) => x.id === "listed-broken"), { id: "listed-broken", error: "project.json is damaged" });
+});
+
+test("parallel creates with the same names get different ids", async () => {
+  const res = await Promise.all([1, 2].map(() => post("/api/projects", { themeId: "mini", bride: "Twin", groom: "Click" }).then((r) => r.json())));
+  assert.notEqual(res[0].id, res[1].id);
+});
+
+test("JSON and files are sent with Cross-Origin-Resource-Policy: same-origin", async () => {
+  assert.equal((await fetch(base + "/api/projects")).headers.get("cross-origin-resource-policy"), "same-origin");
+  assert.equal((await fetch(base + "/web/index.html")).headers.get("cross-origin-resource-policy"), "same-origin");
+});

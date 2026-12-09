@@ -26,7 +26,7 @@ function explorerReveal(file) {
   });
 }
 
-const STATUS = { not_found: 404, unreadable: 422, too_large: 413, invalid: 400 };
+const STATUS = { not_found: 404, unreadable: 422, too_large: 413, invalid: 400, conflict: 409 };
 
 function readBody(req, limit, tooLarge = "Request is too large") {
   return new Promise((resolve, reject) => {
@@ -86,10 +86,14 @@ export async function createApi({ dataDir, themesDir, baseUrl, ghostscript, reve
     }],
     ["GET", /^\/api\/projects\/([^/]+)$/, async (req, id) => [200, await store.read(id)]],
     ["PUT", /^\/api\/projects\/([^/]+)$/, async (req, id) => {
-      const b = await readJson(req);
+      // The body is the project plus `baseUpdatedAt`: the updatedAt the page last loaded or saved.
+      // A stale one is refused with 409 so an old tab can't overwrite newer edits. Callers that
+      // leave it out (scripts, tests) save without the check.
+      const { baseUpdatedAt, ...b } = await readJson(req);
       if (b.id !== undefined && b.id !== id) throw new HttpError(400, "Project id in the body doesn't match the URL");
+      if (baseUpdatedAt !== undefined && typeof baseUpdatedAt !== "string") throw new HttpError(400, "baseUpdatedAt must be text");
       checkTheme(b.themeId);
-      return [200, await store.save({ ...normalizeProject(b), id })];
+      return [200, await store.save({ ...normalizeProject(b), id }, { baseUpdatedAt })];
     }],
     ["POST", /^\/api\/projects\/([^/]+)\/duplicate$/, async (req, id) => [201, await store.duplicate(id, await readJson(req))]],
     ["POST", /^\/api\/projects\/([^/]+)\/archive$/, async (req, id) => [200, await store.archive(id, !!(await readJson(req)).archived)]],

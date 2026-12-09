@@ -5,12 +5,12 @@ echo.
 
 where node >nul 2>nul
 if errorlevel 1 goto nonode
-node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 20 ? 0 : 1)"
+node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 22 ? 0 : 1)"
 if errorlevel 1 goto nonode
 goto nodeok
 
 :nonode
-echo Node.js 20 or newer is needed, and it was not found.
+echo Node.js 22 or newer is needed, and it was not found.
 echo Install the LTS version from https://nodejs.org, then run setup.bat again.
 pause
 exit /b 1
@@ -39,9 +39,9 @@ if errorlevel 1 (
 )
 
 echo.
-where gswin64c >nul 2>nul
+rem The studio's own finder decides, so setup and export always agree.
+node -e "import('./server/ghostscript.js').then((m) => process.exit(m.findGhostscript() ? 0 : 1))"
 if not errorlevel 1 goto gsok
-if exist "C:\Program Files\gs\" goto gsok
 echo Optional: install Ghostscript for CMYK
 echo   winget install ArtifexSoftware.GhostScript
 echo Without it, the studio still makes RGB files, but not CMYK ones.

@@ -19,6 +19,7 @@
 
     <p class="muted" id="list-error" role="alert" hidden></p>
     <ul class="couples" id="list" aria-live="polite"></ul>
+    <p class="muted" id="all-archived" hidden>All couples are archived. Tick Show archived to see them.</p>
     <div class="empty" id="empty" hidden>
       <p>No couples yet. Start with the first one.</p>
       <button type="button" class="btn primary" data-new>New couple</button>
@@ -58,7 +59,7 @@
       <p class="error" id="dup-error" role="alert" hidden></p>
       <div class="actions">
         <button type="button" class="btn" id="dup-cancel">Cancel</button>
-        <button type="submit" class="btn primary">Duplicate</button>
+        <button type="submit" class="btn primary" id="dup-create">Duplicate</button>
       </div>
     </form>
   </dialog>

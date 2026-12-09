@@ -21,9 +21,13 @@ export async function makeProject(srv, themeId, withQr) {
   let r = await fetch(base + "/api/projects", { method: "POST", headers: J, body: JSON.stringify({ themeId, lang: "en", bride: "Putri", groom: "Yoga" }) });
   const created = await r.json();
   if (withQr) {
-    const bytes = await fs.readFile(path.join(repoRoot, "img", "location.png"));
-    r = await fetch(base + `/api/projects/${created.id}/photos?name=location.png`, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: bytes });
-    p.events[1].qr = (await r.json()).file;
+    // Copy the QR file straight into the photos folder (ruling R6): an upload would also add it
+    // to the photo list, and saves never drop listed photos, so it would fill a photo frame.
+    const { dataDir } = await (await fetch(base + "/api/system")).json();
+    const photos = path.join(dataDir, "projects", created.id, "photos");
+    await fs.mkdir(photos, { recursive: true });
+    await fs.copyFile(path.join(repoRoot, "img", "location.png"), path.join(photos, "location.png"));
+    p.events[1].qr = "location.png";
   }
   r = await fetch(base + `/api/projects/${created.id}`, { method: "PUT", headers: J, body: JSON.stringify({ ...p, id: created.id }) });
   assert.equal(r.status, 200);

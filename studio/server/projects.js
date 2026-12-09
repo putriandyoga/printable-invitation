@@ -15,14 +15,57 @@ function sniffImage(b) {
 }
 const EXT_KIND = { ".jpg": "jpg", ".jpeg": "jpg", ".png": "png", ".webp": "webp" };
 
+// Windows briefly locks files that antivirus, indexing or backup tools are reading; a rename
+// over such a file fails with one of these and works a moment later.
+const BUSY = new Set(["EPERM", "EACCES", "EBUSY"]);
+const RENAME_TRIES = 10;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 let tmpCounter = 0;
-async function writeJsonAtomic(file, data) {
+// Write to a tmp file, flush it to disk, keep the previous version as .bak (best effort), then
+// rename over the real file, retrying while Windows holds it (about 1 s in all). On failure the
+// tmp file is removed and the old file is left as it was.
+async function writeJsonAtomic(io, file, data) {
   const tmp = `${file}.${process.pid}.${++tmpCounter}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(data, null, 2));
-  await fs.rename(tmp, file);
+  let renamed = false;
+  try {
+    const fh = await io.open(tmp, "w");
+    try {
+      await fh.writeFile(JSON.stringify(data, null, 2));
+      await fh.sync();
+    } finally {
+      await fh.close();
+    }
+    await io.copyFile(file, `${file}.bak`).catch(() => {});
+    for (let i = 1; ; i++) {
+      try {
+        await io.rename(tmp, file);
+        renamed = true;
+        return;
+      } catch (e) {
+        if (!BUSY.has(e.code) || i >= RENAME_TRIES) throw e;
+        await sleep(20 * i);
+      }
+    }
+  } finally {
+    if (!renamed) await io.rm(tmp, { force: true }).catch(() => {});
+  }
 }
 
-export function createStore(dataDir) {
+const CONFLICT = "This couple was changed in another window. Reload to see the latest.";
+
+// A stamp strictly later than the stored one, so two saves in the same millisecond still differ.
+function nextStamp(prev) {
+  const now = Date.now();
+  const last = Date.parse(prev);
+  return new Date(Number.isFinite(last) && last >= now ? last + 1 : now).toISOString();
+}
+
+// Stored photos first, then any new names; there is no delete-photo feature, so a save never drops one.
+const unionPhotos = (stored, given) => [...stored, ...given.filter((f) => !stored.includes(f))];
+
+// `options.fs` replaces node:fs/promises for project.json writes (tests use it to fake a locked file).
+export function createStore(dataDir, { fs: io = fs } = {}) {
   const file = (id) => path.join(projectDir(dataDir, id), "project.json");
 
   async function ids() {
@@ -33,6 +76,9 @@ export function createStore(dataDir) {
     }
   }
 
+  // An unreadable project carries a short `reason` for the couples list.
+  const unreadable = (id, e, reason) => Object.assign(new ProjectError(`project.json for ${id} can't be read: ${e.message}`, "unreadable"), { reason });
+
   async function read(id) {
     if (!isSafeId(id)) throw new ProjectError("Unknown project", "not_found");
     let text;
@@ -40,12 +86,18 @@ export function createStore(dataDir) {
       text = await fs.readFile(file(id), "utf8");
     } catch (e) {
       if (e.code === "ENOENT") throw new ProjectError("Unknown project", "not_found");
-      throw new ProjectError(`project.json for ${id} can't be read: ${e.message}`, "unreadable");
+      throw unreadable(id, e, `project.json can't be read (${e.code || e.message})`);
+    }
+    let raw;
+    try {
+      raw = JSON.parse(text);
+    } catch (e) {
+      throw unreadable(id, e, "project.json is damaged");
     }
     try {
-      return { ...normalizeProject(JSON.parse(text)), id };
+      return { ...normalizeProject(raw), id };
     } catch (e) {
-      throw new ProjectError(`project.json for ${id} can't be read: ${e.message}`, "unreadable");
+      throw unreadable(id, e, "project.json has no theme");
     }
   }
 
@@ -61,69 +113,103 @@ export function createStore(dataDir) {
   }
   async function writeNow(project) {
     await fs.mkdir(path.join(projectDir(dataDir, project.id), "photos"), { recursive: true });
-    await writeJsonAtomic(file(project.id), project);
+    await writeJsonAtomic(io, file(project.id), project);
     return project;
   }
   const write = (project) => enqueue(project.id, () => writeNow(project));
 
   // Read the latest project and add a stored photo name, all inside the write queue.
+  // updatedAt is left alone: it is the edit token an open project tab sends back with its next
+  // save, and photos are merged on save anyway, so an upload must not turn that save into a conflict.
   function appendPhoto(id, name) {
     return enqueue(id, async () => {
       const p = await read(id);
       if (!p.photos.includes(name)) p.photos = [...p.photos, name];
-      p.updatedAt = new Date().toISOString();
       return writeNow(p);
     });
   }
 
-  async function save(project) {
+  // `baseUpdatedAt` is the updatedAt the caller last saw. When given, the save is refused with
+  // code "conflict" if the project changed since (another tab, an archive from the couples list).
+  // It is compared inside the write queue, so two saves from the same base can't both land.
+  async function save(project, { baseUpdatedAt } = {}) {
     if (!project || !isSafeId(project.id)) throw new ProjectError("Unknown project", "not_found");
-    await read(project.id);
     const p = normalizeProject(project);
-    p.updatedAt = new Date().toISOString();
-    return write(p);
+    return enqueue(p.id, async () => {
+      const stored = await read(p.id);
+      if (baseUpdatedAt !== undefined && baseUpdatedAt !== stored.updatedAt) throw new ProjectError(CONFLICT, "conflict");
+      p.photos = unionPhotos(stored.photos, p.photos);
+      p.updatedAt = nextStamp(stored.updatedAt);
+      return writeNow(p);
+    });
+  }
+
+  // Claim a fresh project folder: mkdir without `recursive` fails with EEXIST if another
+  // create got there first, and then the next slug is tried.
+  async function claimId(bride, groom) {
+    await fs.mkdir(projectsDir(dataDir), { recursive: true });
+    const taken = new Set(await ids());
+    for (;;) {
+      const id = slugFor(bride, groom, taken);
+      try {
+        await fs.mkdir(projectDir(dataDir, id));
+        return id;
+      } catch (e) {
+        if (e.code !== "EEXIST") throw e;
+        taken.add(id);
+      }
+    }
   }
 
   async function create({ themeId, lang, bride, groom } = {}) {
     if (!themeId) throw new ProjectError("Project has no theme");
     const p = defaultProject({ themeId, lang, bride, groom });
-    p.id = slugFor(bride, groom, new Set(await ids()));
+    p.id = await claimId(bride, groom);
     return write(p);
   }
 
+  // Readable projects first, newest first; unreadable ones follow as { id, error }.
   async function list() {
     const out = [];
+    const broken = [];
     for (const id of await ids()) {
       try {
         const p = await read(id);
         out.push({ id, bride: p.couple.bride.short, groom: p.couple.groom.short, themeId: p.themeId, firstDate: firstDate(p.events), archived: !!p.archived, updatedAt: p.updatedAt });
-      } catch {
-        // unreadable project: skip
+      } catch (e) {
+        broken.push({ id, error: e.code === "not_found" ? "project.json is missing" : e.reason || "project.json can't be read" });
       }
     }
-    return out.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
+    out.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
+    broken.sort((a, b) => (a.id < b.id ? -1 : 1));
+    return [...out, ...broken];
   }
 
+  // Only the order setup is copied: theme, language, pieces with their options and the generic
+  // texts. Everything about the couple, their dates and places, and their photos starts blank.
+  const PERSONAL_TEXTS = ["loveStory", "quote", "venueMap"];
   async function duplicate(id, { bride, groom } = {}) {
     const src = await read(id);
-    const now = new Date().toISOString();
-    const p = structuredClone(src);
-    if (bride) p.couple.bride.short = bride;
-    if (groom) p.couple.groom.short = groom;
-    p.id = slugFor(p.couple.bride.short, p.couple.groom.short, new Set(await ids()));
-    p.createdAt = p.updatedAt = now;
-    p.archived = false;
+    const p = defaultProject({ themeId: src.themeId, lang: src.lang, bride: bride || src.couple.bride.short, groom: groom || src.couple.groom.short });
+    const blank = defaultProject({ themeId: src.themeId }).events[0];
+    p.events = src.events.map((e) => ({ ...structuredClone(e), date: blank.date, venue: blank.venue, address: blank.address, mapUrl: blank.mapUrl, qr: blank.qr }));
+    p.texts = structuredClone(src.texts);
+    for (const k of PERSONAL_TEXTS) delete p.texts[k];
+    p.pieces = structuredClone(src.pieces);
     for (const piece of Object.values(p.pieces)) piece.inOrder = false;
-    await fs.cp(path.join(projectDir(dataDir, id), "photos"), path.join(projectDir(dataDir, p.id), "photos"), { recursive: true }).catch((e) => {
-      if (e.code !== "ENOENT") throw e;
-    });
+    p.id = await claimId(p.couple.bride.short, p.couple.groom.short);
     return write(p);
   }
 
-  async function archive(id, archived) {
-    const p = await read(id);
-    p.archived = !!archived;
-    return save(p);
+  // Archive and restore bump updatedAt, so a project tab still open on the old state gets a conflict.
+  function archive(id, archived) {
+    if (!isSafeId(id)) return Promise.reject(new ProjectError("Unknown project", "not_found"));
+    return enqueue(id, async () => {
+      const p = await read(id);
+      p.archived = !!archived;
+      p.updatedAt = nextStamp(p.updatedAt);
+      return writeNow(p);
+    });
   }
 
   async function addPhoto(id, name, bytes) {

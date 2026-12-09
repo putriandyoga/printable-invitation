@@ -87,9 +87,29 @@ test("parity: page 1 matches collection/keepsake-print.html", { timeout: 120000,
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
+    // Hermetic: the reference page links Google Fonts. Serve its CSS and font files from the
+    // theme's local copies (the same faces) and refuse every other network request.
+    const fontsDir = path.join(realThemes, "sunflower");
+    const localCss = (await fs.readFile(path.join(fontsDir, "fonts.css"), "utf8")).replace(/url\("fonts\//g, 'url("https://fonts.gstatic.com/local/');
+    const offline = [];
+    await page.route(/^https?:\/\//, async (route) => {
+      const url = new URL(route.request().url());
+      if (url.host === "fonts.googleapis.com") return route.fulfill({ contentType: "text/css", body: localCss });
+      if (url.host === "fonts.gstatic.com" && url.pathname.startsWith("/local/")) {
+        const body = await fs.readFile(path.join(fontsDir, "fonts", path.basename(url.pathname)));
+        return route.fulfill({ contentType: "font/woff2", headers: { "Access-Control-Allow-Origin": "*" }, body });
+      }
+      offline.push(url.href);
+      return route.abort();
+    });
     await page.goto("file://" + path.join(repoRoot, "collection", "keepsake-print.html"));
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(1500);
+    // check() is also true when no face of that family exists, so require a loaded script face too
+    await page.waitForFunction(() => document.fonts.check('40px "Pinyon Script"') && document.fonts.check('16px "Cormorant Garamond"')
+      && [...document.fonts].some((f) => /Pinyon Script/.test(f.family) && f.status === "loaded"));
+    // the page re-renders its sheets once fonts are ready; let that frame paint
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.deepEqual(offline, []);
     await page.emulateMedia({ media: "print" });
     await page.pdf({ path: oldPdf, preferCSSPageSize: true, printBackground: true });
   } finally {

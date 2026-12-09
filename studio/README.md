@@ -25,7 +25,7 @@ You do this once, on the Windows computer you will use.
 1. Add a new couple. Type the bride and groom names.
 2. Choose a theme. The theme sets the colours, fonts and style.
 3. Fill in the details: dates, times, venues and addresses. Pick the events (akad and resepsi, or resepsi only) and the language.
-4. Choose the pieces you want, such as the invitation, venue card and thank-you card.
+4. Choose the pieces you want. For now the Sunflower keepsake set is ready; more pieces come later.
 5. Look at the "Check before printing" list. Fix anything it warns about.
 6. Tick CMYK if you also want a CMYK file, then click Export PDF.
 7. Click Open folder to see the files. They are saved in `studio-data\projects\<couple>\exports`.

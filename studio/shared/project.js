@@ -3,7 +3,7 @@ export class ProjectError extends Error {
   constructor(message, code = "invalid") {
     super(message);
     this.name = "ProjectError";
-    this.code = code; // "invalid" | "not_found" | "unreadable" | "too_large"
+    this.code = code; // "invalid" | "not_found" | "unreadable" | "too_large" | "conflict"
   }
 }
 

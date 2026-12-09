@@ -102,9 +102,12 @@ test("a failed save keeps the edit, blocks leaving and can be tried again", { ti
   await page.locator("#save-status", { hasText: "Not saved: Disk is full" }).waitFor();
   assert.ok(await page.getByRole("button", { name: "Try again" }).isVisible());
 
+  await page.evaluate(() => { window.stillHere = true; });
   await page.getByRole("link", { name: /Couples/ }).click();
   await page.locator("#save-status", { hasText: "Your changes are still here" }).waitFor();
-  await page.waitForTimeout(300);
+  // The click handler shows this message only on the branch that doesn't navigate, and the
+  // link's own navigation was prevented before it: same document, same URL.
+  assert.equal(await page.evaluate(() => window.stillHere), true);
   assert.equal(page.url(), url);
   assert.equal((await readDisk(id)).events[1].venue, "");
 
@@ -113,6 +116,31 @@ test("a failed save keeps the edit, blocks leaving and can be tried again", { ti
   await saved();
   assert.equal(await page.getByRole("button", { name: "Try again" }).isVisible(), false);
   assert.equal((await readDisk(id)).events[1].venue, "Balai Kota");
+});
+
+test("a save refused because another window changed the couple keeps the edit and says so", { timeout: 120000 }, async () => {
+  const id = await createCouple("Lala", "Bima");
+  await page.goto(`${base}/web/project.html?id=${id}`);
+  await page.getByRole("heading", { name: "Lala & Bima" }).waitFor();
+  // another window archives the couple, so this page's copy is now stale
+  assert.equal((await fetch(`${base}/api/projects/${id}/archive`, { method: "POST", headers: J, body: JSON.stringify({ archived: true }) })).status, 200);
+  const venue = page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue");
+  await venue.fill("Gedung Lama");
+  await page.locator("#save-status", { hasText: "Not saved: This couple was changed in another window. Reload to see the latest." }).waitFor();
+  assert.equal(await venue.inputValue(), "Gedung Lama");
+  const disk = await readDisk(id);
+  assert.equal(disk.events[1].venue, "");
+  assert.equal(disk.archived, true);
+
+  // after a reload the page has the latest copy and saves normally again
+  await page.reload();
+  await page.getByRole("heading", { name: "Lala & Bima" }).waitFor();
+  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue").fill("Gedung Baru");
+  await saved();
+  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue").fill("Gedung Baru 2");
+  await saved();
+  assert.equal((await readDisk(id)).events[1].venue, "Gedung Baru 2");
+  assert.equal((await readDisk(id)).archived, true);
 });
 
 test("copy has no middle-dot joins", async () => {
