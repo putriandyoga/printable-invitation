@@ -81,3 +81,30 @@ test("broken project.json", async () => {
   await assert.rejects(store.read("putri-yoga"), (e) => e instanceof ProjectError && e.message.startsWith("project.json for putri-yoga can't be read: "));
   assert.deepEqual((await store.list()).map((x) => x.id), ["a-b"]);
 });
+
+test("addPhoto never overwrites: same and case-different names get -2, -3", async () => {
+  const p = await mk();
+  const a = Buffer.concat([jpeg, Buffer.from("a")]);
+  const b = Buffer.concat([jpeg, Buffer.from("b")]);
+  assert.equal(await store.addPhoto(p.id, "IMG_0001.jpg", a), "IMG_0001.jpg");
+  assert.equal(await store.addPhoto(p.id, "IMG_0001.jpg", b), "IMG_0001-2.jpg");
+  assert.equal(await store.addPhoto(p.id, "img_0001.JPG", jpeg), "img_0001-3.JPG");
+  assert.ok((await fs.readFile(store.photoPath(p.id, "IMG_0001.jpg"))).equals(a));
+  const same = await Promise.all([1, 2, 3].map(() => store.addPhoto(p.id, "r.jpg", jpeg)));
+  assert.equal(new Set(same).size, 3);
+});
+
+test("20 concurrent saves resolve and leave valid JSON", async () => {
+  const p = await mk();
+  await Promise.all(Array.from({ length: 20 }, (_, i) => store.save({ ...p, texts: { n: String(i) } })));
+  const raw = await fs.readFile(path.join(dir, "projects", p.id, "project.json"), "utf8");
+  assert.equal(JSON.parse(raw).texts.n, "19");
+  const files = await fs.readdir(path.join(dir, "projects", p.id));
+  assert.deepEqual(files.filter((f) => f.endsWith(".tmp")), []);
+});
+
+test("Windows reserved photo names", async () => {
+  const p = await mk();
+  assert.equal(await store.addPhoto(p.id, "NUL.jpg", jpeg), "photo-NUL.jpg");
+  assert.equal(await store.addPhoto(p.id, "a.jpg.", jpeg), "a.jpg");
+});

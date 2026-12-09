@@ -12,8 +12,9 @@ function sniffImage(b) {
   return b.length >= 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP";
 }
 
+let tmpCounter = 0;
 async function writeJsonAtomic(file, data) {
-  const tmp = `${file}.tmp`;
+  const tmp = `${file}.${process.pid}.${++tmpCounter}.tmp`;
   await fs.writeFile(tmp, JSON.stringify(data, null, 2));
   await fs.rename(tmp, file);
 }
@@ -45,10 +46,20 @@ export function createStore(dataDir) {
     }
   }
 
-  async function write(project) {
-    await fs.mkdir(path.join(projectDir(dataDir, project.id), "photos"), { recursive: true });
-    await writeJsonAtomic(file(project.id), project);
-    return project;
+  // Writes to one project land in order, one at a time.
+  const queues = new Map();
+  function write(project) {
+    const run = async () => {
+      await fs.mkdir(path.join(projectDir(dataDir, project.id), "photos"), { recursive: true });
+      await writeJsonAtomic(file(project.id), project);
+      return project;
+    };
+    const prev = queues.get(project.id) || Promise.resolve();
+    const next = prev.then(run, run);
+    const tail = next.catch(() => {});
+    queues.set(project.id, tail);
+    tail.then(() => queues.get(project.id) === tail && queues.delete(project.id));
+    return next;
   }
 
   async function save(project) {
@@ -109,8 +120,21 @@ export function createStore(dataDir) {
     if (!sniffImage(bytes)) throw new ProjectError("Photo must be a JPEG, PNG or WebP image");
     const dir = path.join(projectDir(dataDir, id), "photos");
     await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(path.join(dir, clean), bytes);
-    return clean;
+    const taken = new Set((await fs.readdir(dir)).map((n) => n.toLowerCase()));
+    const dot = clean.lastIndexOf(".");
+    const stem = dot > 0 ? clean.slice(0, dot) : clean;
+    const ext = dot > 0 ? clean.slice(dot) : "";
+    for (let n = 1; ; n++) {
+      const candidate = n === 1 ? clean : `${stem}-${n}${ext}`;
+      if (taken.has(candidate.toLowerCase())) continue;
+      try {
+        await fs.writeFile(path.join(dir, candidate), bytes, { flag: "wx" });
+        return candidate;
+      } catch (e) {
+        if (e.code !== "EEXIST") throw e;
+        taken.add(candidate.toLowerCase());
+      }
+    }
   }
 
   function photoPath(id, name) {

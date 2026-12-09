@@ -27,3 +27,16 @@ test("defaultProject events and unknown keys kept", () => {
   assert.equal(p.couple.bride.short, "Putri");
   assert.equal(normalizeProject({ themeId: "t", extra: 1 }).extra, 1);
 });
+
+import { isSafeId, safeFileName } from "../server/paths.js";
+
+test("reserved Windows names", () => {
+  assert.equal(isSafeId("con"), false);
+  assert.equal(isSafeId("COM1"), false);
+  assert.equal(isSafeId("putri-yoga"), true);
+  assert.equal(safeFileName("nul.txt.jpg"), "photo-nul.txt.jpg");
+  assert.equal(safeFileName("a.jpg. . "), "a.jpg");
+  assert.equal(safeFileName("..."), null);
+  assert.equal(slugFor("Con", "", new Set()), "con-couple");
+  assert.equal(isSafeId(slugFor("Nul", "", new Set())), true);
+});

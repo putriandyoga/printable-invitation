@@ -51,6 +51,10 @@ export function resolveTexts(themeTexts, lang, overrides) {
   return { ...en, ...own, ...(overrides || {}) };
 }
 
+// Windows device names that can't be file or folder names (any case, any extension).
+const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+export const isReservedName = (stem) => RESERVED.test(String(stem));
+
 export function slugFor(bride, groom, taken) {
   const clean = (s) =>
     String(s || "")
@@ -59,7 +63,8 @@ export function slugFor(bride, groom, taken) {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "");
-  const base = [clean(bride), clean(groom)].filter(Boolean).join("-").slice(0, 56).replace(/-+$/, "") || "project";
+  let base = [clean(bride), clean(groom)].filter(Boolean).join("-").slice(0, 56).replace(/-+$/, "") || "project";
+  if (isReservedName(base)) base = `${base}-couple`;
   let slug = base;
   for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
   return slug;
