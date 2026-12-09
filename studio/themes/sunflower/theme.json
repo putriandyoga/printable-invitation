@@ -7,6 +7,6 @@
     { "id": "mahogany", "label": "Mahogany card", "color": "#542B2B" }
   ],
   "fonts": "fonts.css",
-  "pieces": ["keepsake-set"],
+  "pieces": ["keepsake-set", "wish-cards"],
   "preview": "preview.png"
 }

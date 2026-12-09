@@ -150,12 +150,27 @@ export function initOutput(ctx, root) {
     if (btn) btn.focus();
   }
 
+  // HTML pages are laid out at their real size inside a shadow root; scale that box to the page's width.
+  const MM_PX = 96 / 25.4;
+  const scaler = new ResizeObserver((entries) => {
+    for (const e of entries) {
+      const box = e.target.shadowRoot && e.target.shadowRoot.querySelector(".page-box");
+      if (box) box.style.transform = `scale(${e.contentRect.width / (Number(e.target.dataset.w) * MM_PX)})`;
+    }
+  });
+
   function fit() {
     preview.classList.toggle("fit", !actualSize);
+    scaler.disconnect();
     for (const div of preview.querySelectorAll(".page")) {
       const w = Number(div.dataset.w);
       const h = Number(div.dataset.h);
       const svg = div.querySelector("svg");
+      const box = div.shadowRoot && div.shadowRoot.querySelector(".page-box");
+      if (box) {
+        if (actualSize) box.style.transform = "";
+        else scaler.observe(div);
+      }
       if (actualSize) {
         div.style.width = `${w}mm`;
         div.style.height = `${h}mm`;

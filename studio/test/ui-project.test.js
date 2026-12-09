@@ -238,3 +238,34 @@ test("a location QR upload is not added to the photos", { timeout: 120000 }, asy
   assert.equal(disk.events[1].qr, "location.png");
   assert.deepEqual(disk.photos, []);
 });
+
+test("an HTML page (wish cards) scales to the preview width and shows full size on request", { timeout: 120000 }, async () => {
+  const id = await createCouple("Nia", "Dimas");
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto(`${base}/web/project.html?id=${id}`);
+  await page.getByRole("heading", { name: "Nia & Dimas" }).waitFor();
+  await page.getByRole("button", { name: "Wish cards" }).click();
+  await page.waitForFunction(() => document.querySelectorAll("#preview .page").length === 46, null, { timeout: 60000 });
+  const measure = () => page.evaluate(() => {
+    const preview = document.querySelector("#preview").getBoundingClientRect();
+    const div = document.querySelector("#preview .page");
+    const inner = div.shadowRoot.querySelector(".wc-page").getBoundingClientRect();
+    const outer = div.getBoundingClientRect();
+    return { preview: preview.width, outer: outer.width, outerH: outer.height, innerW: inner.width, innerH: inner.height, innerRight: inner.right, outerRight: outer.right };
+  });
+  await page.waitForTimeout(300);
+  const fitted = await measure();
+  const MMPX = 96 / 25.4;
+  assert.ok(fitted.outer < 297 * MMPX && fitted.outer <= fitted.preview, `page ${fitted.outer} in preview ${fitted.preview}`);
+  assert.ok(Math.abs(fitted.innerW - fitted.outer) < 1.5, `content ${fitted.innerW} vs page ${fitted.outer}`);
+  assert.ok(Math.abs(fitted.innerH - fitted.outerH) < 1.5, `content ${fitted.innerH} vs page ${fitted.outerH}`);
+  assert.ok(fitted.innerRight <= fitted.outerRight + 1);
+
+  await page.getByLabel("Preview at actual size").check();
+  const full = await measure();
+  assert.ok(Math.abs(full.innerW - 297 * MMPX) < 1.5, `actual size ${full.innerW}`);
+  assert.ok(Math.abs(full.outer - 297 * MMPX) < 1.5);
+  await page.getByLabel("Preview at actual size").uncheck();
+  assert.ok(Math.abs((await measure()).innerW - fitted.innerW) < 1.5);
+  await page.setViewportSize({ width: 1440, height: 900 });
+});

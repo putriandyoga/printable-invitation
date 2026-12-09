@@ -102,7 +102,8 @@ export async function renderInto(el, { project: projectOrId, piece: pieceId, pap
       // Each HTML page gets its own shadow root: the piece css and svg ids stay per page.
       // The theme's fonts.css is linked in the document and its @font-face rules apply inside.
       const root = div.attachShadow({ mode: "open" });
-      root.innerHTML = `<style>${piece.css || ""}</style>${p.html}`;
+      // .page-box is the page's own size; the project screen scales it to the preview (output.js fit).
+      root.innerHTML = `<style>${piece.css || ""}</style><div class="page-box" style="width:${p.w}mm; height:${p.h}mm; transform-origin:0 0">${p.html}</div>`;
       roots.push(root);
     } else {
       div.innerHTML = p.svg;
