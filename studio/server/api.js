@@ -3,6 +3,7 @@ import { loadThemes, publicTheme, pieceWarnings } from "./themes.js";
 import { normalizeProject, ProjectError } from "../shared/project.js";
 import { isSafeId, safeFileName } from "./paths.js";
 import { sendJson } from "./http.js";
+import { findGhostscript, toCmyk } from "./ghostscript.js";
 import { exportPdf, closeBrowser } from "./export.js";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -55,7 +56,8 @@ async function readJson(req) {
   }
 }
 
-export async function createApi({ dataDir, themesDir, baseUrl }) {
+export async function createApi({ dataDir, themesDir, baseUrl, ghostscript }) {
+  const gs = ghostscript === undefined ? findGhostscript() : ghostscript || null;
   const store = createStore(dataDir);
   const { themes, errors } = await loadThemes(themesDir);
   const publicThemes = themes.map(publicTheme);
@@ -65,7 +67,7 @@ export async function createApi({ dataDir, themesDir, baseUrl }) {
 
   const routes = [
     ["GET", /^\/api\/themes$/, async () => [200, publicThemes]],
-    ["GET", /^\/api\/system$/, async () => [200, { ghostscript: null, dataDir }]],
+    ["GET", /^\/api\/system$/, async () => [200, { ghostscript: gs, dataDir }]],
     ["GET", /^\/api\/projects$/, async () => [200, await store.list()]],
     ["POST", /^\/api\/projects$/, async (req) => {
       const b = await readJson(req);
@@ -100,7 +102,21 @@ export async function createApi({ dataDir, themesDir, baseUrl }) {
       for (let n = 2; await fs.access(path.join(dir, name)).then(() => true, () => false); n++) name = `${stem}-${n}.pdf`;
       const q = new URLSearchParams({ project: id, piece: piece.id, paper: paper.id, bleed: bleed ? "1" : "0" });
       const result = await exportPdf({ url: `${baseUrl()}/web/print.html?${q}`, outFile: path.join(dir, name) });
-      return [200, { files: [`exports/${name}`], warnings: [...pieceWarnings(piece, project), ...result.warnings] }];
+      const files = [`exports/${name}`];
+      const warnings = [...pieceWarnings(piece, project), ...result.warnings];
+      if (b.cmyk === true || b.cmyk === 1 || b.cmyk === "1") {
+        if (!gs) warnings.push("CMYK needs Ghostscript, which isn't installed. The RGB PDF was saved.");
+        else {
+          const cmykName = name.replace(/\.pdf$/, "-cmyk.pdf");
+          try {
+            await toCmyk(gs, path.join(dir, name), path.join(dir, cmykName));
+            files.push(`exports/${cmykName}`);
+          } catch (e) {
+            warnings.push(`CMYK conversion failed: ${e.message}`);
+          }
+        }
+      }
+      return [200, { files, warnings }];
     }],
     ["POST", /^\/api\/projects\/([^/]+)\/photos$/, async (req, id, url) => {
       const name = url.searchParams.get("name");

@@ -24,7 +24,7 @@ function rawGet(p, headers) {
 
 before(async () => {
   dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "studio-api-"));
-  srv = await startServer({ port: 0, dataDir, themesDir, onThemeErrors: () => {} });
+  srv = await startServer({ port: 0, dataDir, themesDir, onThemeErrors: () => {}, ghostscript: false });
   base = srv.url.replace(/\/$/, "");
   port = srv.server.address().port;
 });
