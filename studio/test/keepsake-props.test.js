@@ -332,7 +332,7 @@ test("the photo choices list the project's photos", { timeout: 120000 }, async (
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(`${baseOf(srv)}/web/project.html?id=${id}`);
     await page.getByRole("heading", { name: "Putri & Yoga" }).waitFor();
-    await page.getByRole("button", { name: "Keepsake props" }).click();
+    await page.getByRole("button", { name: "Keepsake props", exact: true }).click();
     const group = page.getByRole("group", { name: "Photo frame 1" });
     await group.waitFor();
     const labels = await group.getByRole("radio").evaluateAll((els) => els.map((e) => e.parentElement.textContent));

@@ -316,4 +316,68 @@ Object.assign(TEXTS.en, PROPS_COMMON, {
   "props.photoHint": "choose a photo in the studio, or stick a photo here",
 });
 
+// gold keepsake props (keepsake-props-gold.html): the source wording in id is English, as the page's own.
+// The dates come from dateWords: id keeps the page's English words, en uses the project's language.
+const GOLD_COMMON = {
+  "propsGold.together": "together with their families",
+  "propsGold.and": "and",
+  "propsGold.invite": "joyfully invite you to celebrate their marriage",
+  "propsGold.times": "Akad at {akad}, reception from {resepsi}",
+  "propsGold.timesResepsi": "Reception from {resepsi}",
+  "propsGold.timesAkad": "Akad at {akad}",
+  "propsGold.saveTheDate": "Save the date",
+  "propsGold.weekdays": ["S", "M", "T", "W", "T", "F", "S"],
+  "propsGold.roles": ["the bride", "the groom"],
+  "propsGold.vows": ["{name}\u2019s", "Vows"],
+  "propsGold.verseRef": "QS. Ar-Rum: 21",
+  "propsGold.verseRefPlain": "{BRIDE} & {GROOM}",
+};
+Object.assign(TEXTS.id, GOLD_COMMON, {
+  "propsGold.dateLine1": "{dayWordsEn}",
+  "propsGold.dateLine2": "{yearWordsEn}",
+  "propsGold.calendarMonth": "{monthEn} {year}",
+  "propsGold.verse": [
+    "Dan di antara tanda-tanda",
+    "kebesaran-Nya ialah Dia menciptakan",
+    "pasangan-pasangan untukmu",
+    "dari jenismu sendiri, agar kamu",
+    "merasa tenteram kepadanya, dan",
+    "Dia menjadikan di antaramu",
+    "rasa kasih dan sayang.",
+  ],
+  // religious off: neutral wording in the same seven-line slot
+  "propsGold.versePlain": [
+    "Cinta bukan hanya",
+    "saling memandang,",
+    "tetapi bersama memandang",
+    "ke arah yang sama,",
+    "berjalan berdampingan",
+    "dalam suka dan duka,",
+    "hari ini, esok, dan selamanya.",
+  ],
+});
+Object.assign(TEXTS.en, GOLD_COMMON, {
+  "propsGold.dateLine1": "{dayWords}",
+  "propsGold.dateLine2": "{yearWords}",
+  "propsGold.calendarMonth": "{month} {year}",
+  "propsGold.verse": [
+    "And among His signs",
+    "is that He created for you",
+    "spouses from among yourselves,",
+    "that you may find",
+    "tranquillity in them, and",
+    "He placed between you",
+    "affection and mercy.",
+  ],
+  "propsGold.versePlain": [
+    "Love is not only",
+    "looking at each other,",
+    "but looking together",
+    "in the same direction,",
+    "walking side by side",
+    "in joy and in sorrow,",
+    "today, tomorrow and always.",
+  ],
+});
+
 export default TEXTS;
