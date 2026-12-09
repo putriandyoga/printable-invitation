@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Couple · Print studio</title>
+  <link rel="stylesheet" href="/themes/sunflower/fonts.css">
+  <link rel="stylesheet" href="/web/app.css">
+  <link rel="stylesheet" href="/web/project.css">
+</head>
+<body class="project-screen">
+  <header class="bar">
+    <a class="back" id="back" href="/web/index.html"><span aria-hidden="true">←</span> Couples</a>
+    <h1 id="couple-name"></h1>
+    <a class="jump" href="#output">Preview and export</a>
+    <p class="save-status" id="save-status" role="status" aria-live="polite">Loading…</p>
+  </header>
+
+  <p class="error load-error" id="load-error" role="alert" hidden></p>
+
+  <div class="layout" id="layout" hidden>
+    <aside class="panel" aria-label="Details">
+      <div id="details"></div>
+      <div id="pieces"></div>
+    </aside>
+    <main class="output" id="output" aria-labelledby="piece-title" tabindex="-1"></main>
+  </div>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-body"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="confirm-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="confirm-ok" value="ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/web/project.js"></script>
+</body>
+</html>

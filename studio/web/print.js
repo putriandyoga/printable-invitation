@@ -53,9 +53,13 @@ async function loadFontsInUse() {
 }
 
 // Renders every page of a piece into el. Returns { pages (framed), warnings }.
-export async function renderInto(el, { project: projectId, piece: pieceId, paper: paperId, bleed = false }) {
-  const project = await getJson(`/api/projects/${encodeURIComponent(projectId)}`);
-  const themes = await getJson("/api/themes");
+// project is a project id (fetched from the API) or an already-loaded project object;
+// themes is the /api/themes list when the caller already has it.
+export async function renderInto(el, { project: projectOrId, piece: pieceId, paper: paperId, bleed = false, themes: knownThemes }) {
+  const project = typeof projectOrId === "object" && projectOrId
+    ? projectOrId
+    : await getJson(`/api/projects/${encodeURIComponent(projectOrId)}`);
+  const themes = knownThemes || await getJson("/api/themes");
   const themeInfo = themes.find((t) => t.id === project.themeId);
   if (!themeInfo) throw new Error(`Unknown theme ${project.themeId}`);
   const base = `/themes/${encodeURIComponent(themeInfo.id)}`;

@@ -1,0 +1,115 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { startServer } from "../server/http.js";
+import { J, repoRoot } from "./helpers.js";
+
+const themesDir = fileURLToPath(new URL("../themes", import.meta.url));
+let srv, browser, page, dataDir, base;
+const revealed = [];
+
+before(async () => {
+  dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "studio-ui-project-"));
+  srv = await startServer({
+    port: 0, dataDir, themesDir, onThemeErrors: () => {}, ghostscript: false,
+    reveal: async (file) => { revealed.push(file); },
+  });
+  base = srv.url.replace(/\/$/, "");
+  browser = await chromium.launch();
+  page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+});
+after(async () => {
+  if (browser) await browser.close();
+  if (srv) await srv.close();
+  if (dataDir) await fs.rm(dataDir, { recursive: true, force: true });
+});
+
+async function createCouple(bride, groom) {
+  const r = await fetch(base + "/api/projects", { method: "POST", headers: J, body: JSON.stringify({ themeId: "sunflower", lang: "en", bride, groom }) });
+  assert.equal(r.status, 201);
+  return (await r.json()).id;
+}
+const readDisk = async (id) => JSON.parse(await fs.readFile(path.join(dataDir, "projects", id, "project.json"), "utf8"));
+const saved = () => page.locator("#save-status", { hasText: /^Saved$/ }).waitFor();
+
+test("edit Putri & Yoga, preview the keepsake set, export a PDF", { timeout: 240000 }, async () => {
+  const id = await createCouple("Putri", "Yoga");
+  await page.goto(`${base}/web/project.html?id=${id}`);
+  await page.getByRole("heading", { name: "Putri & Yoga" }).waitFor();
+
+  await page.getByRole("group", { name: /Akad nikah/ }).getByLabel("Date").fill("2027-01-17");
+  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Date").fill("2027-01-17");
+  await saved();
+  await page.reload();
+  await page.getByRole("heading", { name: "Putri & Yoga" }).waitFor();
+  assert.equal(await page.getByRole("group", { name: /Akad nikah/ }).getByLabel("Date").inputValue(), "2027-01-17");
+  assert.equal(await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Date").inputValue(), "2027-01-17");
+  assert.equal((await readDisk(id)).events[1].date, "2027-01-17");
+
+  await page.waitForFunction(() => document.querySelectorAll("#preview .page").length === 9, null, { timeout: 60000 });
+
+  await page.getByLabel("Menu (course | dish)").fill("To begin | Soto Banjar\nSomething sweet | Es buah");
+  await saved();
+  await page.waitForFunction(() => document.querySelector("#preview").textContent.includes("Es buah"), null, { timeout: 60000 });
+  assert.deepEqual((await readDisk(id)).texts.menu, [["To begin", "Soto Banjar"], ["Something sweet", "Es buah"]]);
+
+  await page.getByLabel("Language").selectOption("id");
+  await page.getByText("Keepsake set isn't available in Indonesian yet").waitFor({ timeout: 60000 });
+
+  // no Ghostscript in this server: CMYK is off and says why
+  assert.equal(await page.getByLabel("CMYK").isDisabled(), true);
+  await page.getByText("Install Ghostscript to export CMYK").waitFor();
+  // the keepsake set has no bleed
+  assert.equal(await page.getByLabel("Bleed 3 mm").isDisabled(), true);
+  await page.getByText("Print on: Warm ivory card, Mahogany card").waitFor();
+
+  await page.getByRole("button", { name: "Export PDF" }).click();
+  const files = page.locator("#export-files li");
+  await files.first().waitFor({ timeout: 120000 });
+  assert.equal(await files.count(), 1);
+  assert.match(await files.first().textContent(), /keepsake-set-f4-\d{8}-\d{4}\.pdf/);
+  // Open folder is Windows only; this server isn't on Windows
+  if (process.platform !== "win32") assert.equal(await page.getByRole("button", { name: /Open folder/ }).count(), 0);
+});
+
+test("a photo uploaded before an edit is still listed after the next save", { timeout: 120000 }, async () => {
+  const id = await createCouple("Ayu", "Bagus");
+  await page.goto(`${base}/web/project.html?id=${id}`);
+  await page.getByRole("heading", { name: "Ayu & Bagus" }).waitFor();
+  await page.getByLabel("Add photos").setInputFiles(path.join(repoRoot, "img", "location.png"));
+  await page.locator("#photos img").first().waitFor();
+  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue").fill("Gedung Serbaguna");
+  await saved();
+  const disk = await readDisk(id);
+  assert.equal(disk.events[1].venue, "Gedung Serbaguna");
+  assert.deepEqual(disk.photos, ["location.png"]);
+});
+
+test("reveal opens only files inside the project's exports folder", async () => {
+  const id = await createCouple("Rina", "Dodi");
+  const dir = path.join(dataDir, "projects", id, "exports");
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, "a.pdf"), "%PDF");
+  const reveal = (file) => fetch(`${base}/api/projects/${id}/reveal`, { method: "POST", headers: J, body: JSON.stringify({ file }) });
+
+  let r = await reveal("../project.json");
+  assert.equal(r.status, 400);
+  r = await reveal("exports/../project.json");
+  assert.equal(r.status, 400);
+  r = await reveal(path.join(dataDir, "projects", id, "project.json"));
+  assert.equal(r.status, 400);
+  r = await reveal("exports/missing.pdf");
+  assert.equal(r.status, 404);
+  assert.deepEqual(revealed, []);
+
+  r = await reveal("exports/a.pdf");
+  assert.equal(r.status, 200);
+  assert.deepEqual(revealed, [path.join(dir, "a.pdf")]);
+
+  const sys = await (await fetch(`${base}/api/system`)).json();
+  assert.equal(sys.platform, process.platform);
+});

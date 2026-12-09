@@ -7,6 +7,7 @@ import { findGhostscript, toCmyk } from "./ghostscript.js";
 import { exportPdf, closeBrowser } from "./export.js";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { execFile } from "node:child_process";
 import { projectDir } from "./paths.js";
 
 class HttpError extends Error {
@@ -14,6 +15,15 @@ class HttpError extends Error {
     super(message);
     this.status = status;
   }
+}
+
+// Shows a file selected in Windows Explorer. Explorer exits with 1 even when it worked, so
+// its exit code is ignored. Quoting by hand: Explorer wants /select,"C:\path with spaces".
+function explorerReveal(file) {
+  if (process.platform !== "win32") return Promise.reject(new HttpError(400, "Open folder only works on Windows"));
+  return new Promise((resolve) => {
+    execFile("explorer.exe", [`/select,"${file}"`], { windowsVerbatimArguments: true }, () => resolve());
+  });
 }
 
 const STATUS = { not_found: 404, unreadable: 422, too_large: 413, invalid: 400 };
@@ -56,7 +66,7 @@ async function readJson(req) {
   }
 }
 
-export async function createApi({ dataDir, themesDir, baseUrl, ghostscript }) {
+export async function createApi({ dataDir, themesDir, baseUrl, ghostscript, reveal = explorerReveal }) {
   const gs = ghostscript === undefined ? findGhostscript() : ghostscript || null;
   const store = createStore(dataDir);
   const { themes, errors } = await loadThemes(themesDir);
@@ -67,7 +77,7 @@ export async function createApi({ dataDir, themesDir, baseUrl, ghostscript }) {
 
   const routes = [
     ["GET", /^\/api\/themes$/, async () => [200, publicThemes]],
-    ["GET", /^\/api\/system$/, async () => [200, { ghostscript: gs, dataDir }]],
+    ["GET", /^\/api\/system$/, async () => [200, { ghostscript: gs, dataDir, platform: process.platform }]],
     ["GET", /^\/api\/projects$/, async () => [200, await store.list()]],
     ["POST", /^\/api\/projects$/, async (req) => {
       const b = await readJson(req);
@@ -118,6 +128,21 @@ export async function createApi({ dataDir, themesDir, baseUrl, ghostscript }) {
         }
       }
       return [200, { files, warnings }];
+    }],
+    ["POST", /^\/api\/projects\/([^/]+)\/reveal$/, async (req, id) => {
+      const b = await readJson(req);
+      await store.read(id);
+      const dir = path.join(projectDir(dataDir, id), "exports");
+      const rel = typeof b.file === "string" ? b.file : "";
+      // only "exports/<name>" with a plain file name: no other folders, no way out
+      const m = /^exports[\\/]([^\\/:]+)$/.exec(rel);
+      if (!m || m[1] === "." || m[1] === ".." || path.isAbsolute(rel)) throw new HttpError(400, "That file isn't one of this couple's exports");
+      const full = path.join(dir, m[1]);
+      if (path.dirname(full) !== dir) throw new HttpError(400, "That file isn't one of this couple's exports");
+      const st = await fs.stat(full).catch(() => null);
+      if (!st || !st.isFile()) throw new HttpError(404, "That export isn't there any more");
+      await reveal(full);
+      return [200, { ok: true }];
     }],
     ["POST", /^\/api\/projects\/([^/]+)\/photos$/, async (req, id, url) => {
       const name = url.searchParams.get("name");

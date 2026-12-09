@@ -1,6 +1,9 @@
-async function call(method, path, body) {
+async function call(method, path, body, file) {
   const init = { method, headers: {} };
-  if (body !== undefined) {
+  if (file) {
+    init.headers["Content-Type"] = file.type || "application/octet-stream";
+    init.body = file;
+  } else if (body !== undefined) {
     init.headers["Content-Type"] = "application/json";
     init.body = JSON.stringify(body);
   }
@@ -24,4 +27,6 @@ export const api = {
   get: (path) => call("GET", path),
   post: (path, body = {}) => call("POST", path, body),
   put: (path, body) => call("PUT", path, body),
+  // raw bytes of a File or Blob
+  upload: (path, file) => call("POST", path, undefined, file),
 };

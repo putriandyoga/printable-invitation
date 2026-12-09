@@ -65,7 +65,7 @@ test("themes and system", async () => {
   assert.ok(themes.find((t) => t.id === "mini").pieces.some((x) => x.id === "card"));
   assert.ok(!themes.some((t) => t.id === "broken"));
   const sys = await (await fetch(base + "/api/system")).json();
-  assert.deepEqual(sys, { ghostscript: null, dataDir });
+  assert.deepEqual(sys, { ghostscript: null, dataDir, platform: process.platform });
 });
 
 test("duplicate and archive", async () => {

@@ -2,7 +2,6 @@
 import { readdir, readFile, access } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { eventCombo } from "../shared/events.js";
 
 const exists = (p) => access(p).then(() => true, () => false);
 const load = async (file) => (await import(pathToFileURL(file).href)).default;
@@ -70,22 +69,7 @@ export async function loadThemes(themesDir) {
   return { themes, errors };
 }
 
-const COMBO_WORDS = { "akad+resepsi": "akad and resepsi", resepsi: "resepsi only" };
-const LANG_NAMES = { id: "Indonesian", en: "English" };
-
-export function pieceWarnings(piece, project) {
-  const out = [];
-  const supports = piece.supports || {};
-  if (Array.isArray(supports.events) && !supports.events.includes(eventCombo(project.events))) {
-    const list = supports.events.map((c) => COMBO_WORDS[c] || c).join(" and ");
-    const couple = (project.events || []).map((e) => e.type).join(" and ");
-    out.push(`${piece.name} supports ${list} events; this couple has ${couple}`);
-  }
-  if (Array.isArray(supports.langs) && !supports.langs.includes(project.lang)) {
-    out.push(`${piece.name} isn't available in ${LANG_NAMES[project.lang] || project.lang} yet`);
-  }
-  return out;
-}
+export { pieceWarnings } from "../shared/warnings.js";
 
 export function publicTheme(theme) {
   const { texts, pieces, dir, ...manifest } = theme;

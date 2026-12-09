@@ -40,8 +40,8 @@ function inside(root, rel) {
   return full.startsWith(base + path.sep) ? full : null;
 }
 
-export async function startServer({ port = 4173, dataDir, themesDir, openBrowser = false, onThemeErrors, ghostscript } = {}) {
-  const api = await createApi({ dataDir, themesDir, ghostscript, baseUrl: () => `http://127.0.0.1:${actualPort}` });
+export async function startServer({ port = 4173, dataDir, themesDir, openBrowser = false, onThemeErrors, ghostscript, reveal } = {}) {
+  const api = await createApi({ dataDir, themesDir, ghostscript, reveal, baseUrl: () => `http://127.0.0.1:${actualPort}` });
   for (const e of api.themeErrors) (onThemeErrors || ((m) => console.error(m)))(e);
   let actualPort = port;
 
