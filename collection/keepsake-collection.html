@@ -539,7 +539,7 @@
 
       /* ---------- Print: only the cut sheets ---------- */
       @page {
-        size: A4 portrait;
+        size: 215mm 330mm;
         margin: 0;
       }
       @media print {
@@ -553,8 +553,8 @@
           display: block;
         }
         .sheet {
-          width: 210mm;
-          height: 296.8mm;
+          width: 215mm;
+          height: 329.8mm;
           overflow: hidden;
           break-after: page;
         }
@@ -563,8 +563,8 @@
         }
         .sheet svg {
           display: block;
-          width: 210mm;
-          height: 297mm;
+          width: 215mm;
+          height: 330mm;
         }
       }
     </style>
@@ -706,7 +706,7 @@
       </section>
 
       <footer>
-        Print the cut sheets on A4 at 100% with margins set to None and
+        Print the cut sheets on F4 (215 × 330 mm) at 100% with margins set to None and
         background graphics on. Sheets 8 and 9 are the vow booklets: print them
         double-sided, flipping on the long edge, then fold. Ivory pieces print best on 300–350 gsm cotton or
         linen card; mahogany pieces on a matte coated card, with the gold lines
@@ -1628,8 +1628,8 @@
           return { w: EW, h: EH, svg: s, die: rr(0, 0, EW, EH, 1) };
         };
         P.linerSheet = function () {
-          var s = '<rect width="210" height="297" fill="url(#liner)"/>';
-          return { w: 210, h: 297, svg: s, die: "" };
+          var s = '<rect width="215" height="330" fill="url(#liner)"/>';
+          return { w: 215, h: 330, svg: s, die: "" };
         };
         function ribbon(len, seed) {
           // a loose length of satin ribbon, drawn along a gentle S
@@ -1931,18 +1931,18 @@
             lens(bm, -4, -14, 58, 49, "Bookmark crown with eyelet and a satin tie", '<g transform="translate(25 8) rotate(-104) translate(0 -15)">' + tie.svg + "</g>");
         }
 
-        /* ---------- print sheets: shelf packing on A4 ---------- */
+        /* ---------- print sheets: F4 paper (215 × 330 mm) ---------- */
         function renderPrint() {
           PLAIN = true;
           var cards = cardList();
-          PLAIN = false;
-          // hand-planned A4 sheets: [card, x mm, y mm]; vows spreads are printed double-sided, flip on the long edge
+          // hand-planned sheets, A4 layout centred on F4: [card, x mm, y mm]; vows spreads are printed double-sided, flip on the long edge
           var hisOut = P.vowsOutside(cards.hisVows, true),
             herOut = P.vowsOutside(cards.herVows, false),
             seals = { w: 202, h: 170, svg: "", die: "" };
           for (var i = 0; i < 5; i++)
             for (var j = 0; j < 4; j++)
               seals.svg += '<g transform="translate(' + (14 + i * 38) + " " + (6 + j * 40) + ')">' + seal(16, 16, 30, 3 + i * 5 + j) + '<path d="' + ellipseP(16, 16, 15.8, 15.8) + '" fill="none" stroke="#9A8F84" stroke-width=".12"/></g>';
+          PLAIN = false;
           var SHEETS = [
             [[cards.invitation, 4, 4], [cards.bookmark, 135, 4], [cards.rsvp, 4, 186], [cards.favorTag, 135, 188]],
             [[cards.details, 4, 4], [cards.favorTag, 135, 4], [cards.favorTag, 135, 98], [cards.loveStory, 4, 186], [cards.favorTag, 156, 194]],
@@ -1956,16 +1956,16 @@
           ];
           var html = SHEETS.map(function (sh) {
             return (
-              '<div class="sheet"><svg viewBox="0 0 210 297">' +
+              '<div class="sheet"><svg viewBox="0 0 215 330"><g transform="translate(2.5 16.5)">' +
               sh
                 .map(function (p) {
                   return '<g transform="translate(' + p[1] + " " + p[2] + ')">' + p[0].svg + (p[0].die ? '<path d="' + p[0].die + '" fill="none" stroke="#9A8F84" stroke-width=".12"/>' : "") + "</g>";
                 })
                 .join("") +
-              "</svg></div>"
+              "</g></svg></div>"
             );
           }).join("");
-          html += '<div class="sheet"><svg viewBox="0 0 210 297">' + P.linerSheet().svg + "</svg></div>";
+          html += '<div class="sheet"><svg viewBox="0 0 215 330">' + P.linerSheet().svg + "</svg></div>";
           document.getElementById("print-sheets").innerHTML = html;
         }
 
