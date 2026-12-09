@@ -891,49 +891,20 @@
 
         /* ---------- engraved botanicals (symbols) ---------- */
         // head: wash = hand-coloured gold; paint = line paint ("currentColor" or foil); fill = paper colour behind lines
-        function headSymbol(id, o) {
-          var R = rng(o.seed || 11),
-            sw = o.sw,
-            paint = o.paint || "currentColor",
-            pf = o.wash ? "url(#petalW)" : o.fill,
-            s = '<symbol id="' + id + '" viewBox="-50 -50 100 100" overflow="visible">',
-            i;
-          function petal(ang, r0, L, w, back) {
-            var c = (R() - 0.5) * 3.4,
-              p =
-                "M" + r(-w * 0.32) + " " + -r0 +
-                "C" + r(-w * 0.8) + " " + r(-r0 - L * 0.3) + " " + r(-w * 0.62 + c) + " " + r(-r0 - L * 0.82) + " " + r(c) + " " + r(-r0 - L) +
-                "C" + r(w * 0.62 + c) + " " + r(-r0 - L * 0.82) + " " + r(w * 0.8) + " " + r(-r0 - L * 0.3) + " " + r(w * 0.32) + " " + -r0 + "Z",
-              g = '<g transform="rotate(' + r(ang) + ')">';
-            g += '<path d="' + p + '" fill="' + pf + '"/>';
-            g += '<path d="' + p + '" fill="none" stroke="' + paint + '" stroke-width="' + sw + '"/>';
-            g += '<path d="M0 ' + r(-r0 - 1.5) + "Q" + r(c * 0.4) + " " + r(-r0 - L * 0.5) + " " + r(c * 0.75) + " " + r(-r0 - L * 0.8) + '" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.7) + '"/>';
-            if (o.detail) {
-              g += '<path d="M' + r(-w * 0.2) + " " + r(-r0 - 2) + "Q" + r(-w * 0.32 + c * 0.3) + " " + r(-r0 - L * 0.45) + " " + r(-w * 0.12 + c * 0.6) + " " + r(-r0 - L * 0.66) + '" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.55) + '"/>';
-              g += '<path d="M' + r(w * 0.2) + " " + r(-r0 - 2) + "Q" + r(w * 0.32 + c * 0.3) + " " + r(-r0 - L * 0.45) + " " + r(w * 0.12 + c * 0.6) + " " + r(-r0 - L * 0.66) + '" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.55) + '"/>';
-              if (back) {
-                for (var k = 0; k < 3; k++)
-                  g += '<path d="M' + r(-w * 0.34 + k * 0.9) + " " + r(-r0 - 1 - k * 0.4) + "l" + r(0.3) + " " + r(-L * 0.22 + k) + '" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.5) + '"/>';
-              }
-            }
-            return g + "</g>";
-          }
-          var nb = o.n || 21;
-          for (i = 0; i < nb; i++) s += petal((i * 360) / nb + (R() - 0.5) * 5, 14.5, 31 + (R() - 0.5) * 6, 7.2, true);
-          for (i = 0; i < nb; i++) s += petal(((i + 0.5) * 360) / nb + (R() - 0.5) * 5, 13.5, 26 + (R() - 0.5) * 6, 6.4, false);
-          // disc
-          s += '<circle r="16.2" fill="' + (o.wash ? "url(#discW)" : o.fill) + '" stroke="' + paint + '" stroke-width="' + sw + '"/>';
-          for (i = 0; i < 48; i++) {
-            var a = (i / 48) * Math.PI * 2;
-            s += '<path d="M' + r(16.2 * Math.cos(a)) + " " + r(16.2 * Math.sin(a)) + "L" + r(18 * Math.cos(a + 0.03)) + " " + r(18 * Math.sin(a + 0.03)) + '" stroke="' + paint + '" stroke-width="' + r(sw * 0.6) + '"/>';
-          }
-          var N = o.florets || 170,
-            fc = o.wash ? "#E9C77C" : paint;
-          for (i = 1; i <= N; i++) {
-            var rr0 = 14.6 * Math.sqrt(i / N),
-              an = i * 2.39996;
-            s += '<circle cx="' + r(rr0 * Math.cos(an)) + '" cy="' + r(rr0 * Math.sin(an)) + '" r="' + r(0.28 + 0.5 * (rr0 / 14.6)) + '" fill="' + fc + '"' + (o.wash ? ' opacity="' + r(0.45 + 0.5 * (rr0 / 14.6)) + '"' : "") + "/>";
-          }
+        // The sunflower from the invitation (invitation-v1.html): two rings of 14 petals,
+        // faint petal veins and a seeded brown centre. viewBox -50 -50 100 100.
+        function headSymbol(id) {
+          var s = '<symbol id="' + id + '" viewBox="-50 -50 100 100" overflow="visible">', i;
+          s += '<g fill="#F4B731">';
+          for (i = 0; i < 14; i++) s += '<ellipse cx="0" cy="-33" rx="8.2" ry="17" transform="rotate(' + r((i * 360) / 14) + ')"/>';
+          s += '</g><g fill="#FFDB3D">';
+          for (i = 0; i < 14; i++) s += '<ellipse cx="0" cy="-31" rx="7.6" ry="15.5" transform="rotate(' + r(((i + 0.5) * 360) / 14) + ')"/>';
+          s += "</g>";
+          for (i = 0; i < 14; i++) s += '<path d="M0 -20V-42" stroke="#F4B731" stroke-width=".9" opacity=".55" stroke-linecap="round" transform="rotate(' + r(((i + 0.5) * 360) / 14) + ')"/>';
+          s += '<circle r="18" fill="#76543A"/><circle r="14.5" fill="#5E4230"/>';
+          [[5, "1.3 3.8"], [9, "1.7 4.0"], [12.5, "2 4.4"]].forEach(function (c) {
+            s += '<circle r="' + c[0] + '" fill="none" stroke="#F4B731" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="' + c[1] + '" opacity=".9"/>';
+          });
           return s + "</symbol>";
         }
         // leaf pointing right, viewBox 0 0 60 30
@@ -998,14 +969,14 @@
             '<pattern id="linen" patternUnits="userSpaceOnUse" width=".7" height=".7"><path d="M0 .1H.7M.1 0V.7" stroke="#6E5A45" stroke-width=".08" opacity=".22"/></pattern>' +
             '<pattern id="laid" patternUnits="userSpaceOnUse" width="24" height=".9"><path d="M0 .45H24" stroke="#7A6650" stroke-width=".07" opacity=".22"/><path d="M12 0V.9" stroke="#7A6650" stroke-width=".12" opacity=".14"/></pattern>';
           // sunflower heads
-          s += headSymbol("hW", { wash: true, sw: 0.45, detail: true, paint: K.ink });
-          s += headSymbol("hWs", { wash: true, sw: 0.8, paint: K.ink, florets: 90 });
-          s += headSymbol("hWf", { wash: true, sw: 0.5, detail: true, paint: "url(#foilU)", seed: 23 });
-          s += headSymbol("hI", { fill: K.ivo, sw: 0.5, detail: true });
-          s += headSymbol("hIs", { fill: K.ivo, sw: 0.9, florets: 80, seed: 5 });
-          s += headSymbol("hMf", { fill: K.mah, sw: 0.6, detail: true, paint: "url(#foilU)", seed: 31 });
-          s += headSymbol("hMfs", { fill: K.mah, sw: 1, florets: 70, paint: "url(#foilU)", seed: 17 });
-          s += headSymbol("hBs", { fill: K.bur, sw: 1, florets: 70, paint: K.lg, seed: 19 });
+          s += headSymbol("hW");
+          s += headSymbol("hWs");
+          s += headSymbol("hWf");
+          s += headSymbol("hI");
+          s += headSymbol("hIs");
+          s += headSymbol("hMf");
+          s += headSymbol("hMfs");
+          s += headSymbol("hBs");
           // leaves and buds
           s += leafSymbol("lI", { fill: K.ivo, sw: 0.5, detail: true });
           s += leafSymbol("lIs", { fill: K.ivo, sw: 0.9 });

@@ -1,7 +1,7 @@
 {
   "id": "sunflower",
   "name": "Sunflower Romance",
-  "description": "Mahogany and warm ivory with engraved sunflowers and gold foil",
+  "description": "Mahogany and warm ivory with bright sunflowers and gold foil",
   "stocks": [
     { "id": "ivory", "label": "Warm ivory card", "color": "#F5EFE3" },
     { "id": "mahogany", "label": "Mahogany card", "color": "#542B2B" }
