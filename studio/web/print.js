@@ -2,7 +2,7 @@ import { resolveTexts } from "../shared/project.js";
 import { frame } from "../shared/page.js";
 
 const LOAD_CAP_MS = 15000;
-const capped = (promise, ms = LOAD_CAP_MS) => Promise.race([promise, new Promise((r) => setTimeout(r, ms))]);
+const capped = (promise, ms = LOAD_CAP_MS, onTimeout) => Promise.race([promise, new Promise((r) => setTimeout(() => r(onTimeout), ms))]);
 
 async function getJson(url) {
   const r = await fetch(url);
@@ -36,12 +36,15 @@ async function settle(el, warnings) {
     const src = node.getAttribute("href") || node.getAttribute("xlink:href") || node.getAttribute("src");
     if (src) srcs.add(src);
   }
-  await Promise.all([...srcs].map((src) => capped(new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve();
-    img.onerror = () => { warnings.push(`An image didn't load: ${decodeURIComponent(src.split("/").pop())}`); resolve(); };
-    img.src = src;
-  }))));
+  await Promise.all([...srcs].map(async (src) => {
+    const loaded = await capped(new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = src;
+    }), LOAD_CAP_MS, false);
+    if (!loaded) warnings.push(`A photo didn't load: ${decodeURIComponent(src.split("/").pop())}`);
+  }));
 }
 
 async function loadFontsInUse() {

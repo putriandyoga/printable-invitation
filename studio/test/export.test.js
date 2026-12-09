@@ -146,3 +146,17 @@ print(sum(1 for v in d.getdata() if v) / (x.size[0] * x.size[1]))
   console.log(`parity: ${(frac * 100).toFixed(3)}% pixels differ by > 16 levels; page counts ${run.stdout.trim().split("\n").join(" vs ")}`);
   assert.ok(frac <= 0.01, `${(frac * 100).toFixed(2)}% of pixels differ`);
 });
+
+test("a photo that fails to load is reported in warnings", { timeout: 120000 }, async () => {
+  const id = await makeProject(real, "sunflower", false);
+  const base = baseOf(real);
+  const p = await (await fetch(base + `/api/projects/${id}`)).json();
+  p.photos = ["missing.jpg"];
+  const counts = Object.fromEntries(["invitation", "polaroid"].map((k) => [k, k === "polaroid" ? 1 : 0]));
+  p.pieces = { "keepsake-set": { inOrder: true, paper: "f4", options: { counts: Object.fromEntries(Object.keys(p.pieces["keepsake-set"]?.options?.counts || {}).map((k) => [k, 0])) } } };
+  p.pieces["keepsake-set"].options.counts = { ...p.pieces["keepsake-set"].options.counts, ...counts };
+  assert.equal((await fetch(base + `/api/projects/${id}`, { method: "PUT", headers: J, body: JSON.stringify(p) })).status, 200);
+  const r = await exportReq(real, id, { pieceId: "keepsake-set", paper: "f4", bleed: 0, cmyk: false });
+  assert.equal(r.status, 200);
+  assert.ok((await r.json()).warnings.includes("A photo didn't load: missing.jpg"));
+});
