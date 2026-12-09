@@ -1,0 +1,2145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Print the keepsakes for Putri &amp; Yoga</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --mahogany: #542b2b;
+        --burgundy: #713b37;
+        --sunflower: #d9a441;
+        --ivory: #f5efe3;
+        --antique: #b69a68;
+        --ink: #382722;
+        --linen: #ece3d4;
+        --desk: #e3d8c6;
+        --ink-2: #5f4a41;
+        --ink-3: #7a665a;
+        --line: rgba(56, 39, 34, 0.14);
+        --serif: "Cormorant Garamond", Georgia, serif;
+        --script: "Pinyon Script", "Snell Roundhand", cursive;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --pw: 215mm;
+        --ph: 330mm;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--linen);
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: 18px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      :focus-visible {
+        outline: 2px solid var(--mahogany);
+        outline-offset: 3px;
+      }
+      .defs {
+        position: absolute;
+      }
+
+      /* ---------- Top bar ---------- */
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 20px 32px;
+        border-bottom: 1px solid var(--line);
+      }
+      .bar-title {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .mark {
+        font-family: var(--script);
+        font-size: 32px;
+        line-height: 1;
+        color: var(--mahogany);
+        text-decoration: none;
+      }
+      .bar h1 {
+        font-weight: 500;
+        font-size: 24px;
+        line-height: 1.2;
+      }
+      .bar-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 20px;
+        font: 500 17px var(--serif);
+        border-radius: 10px;
+        border: 1px solid var(--mahogany);
+        background: var(--mahogany);
+        color: var(--ivory);
+        cursor: pointer;
+        text-decoration: none;
+        transition:
+          background-color 160ms var(--ease),
+          transform 120ms var(--ease);
+      }
+      .btn:hover {
+        background: #43201f;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--mahogany);
+      }
+      .btn.ghost:hover {
+        background: rgba(84, 43, 43, 0.06);
+      }
+
+      /* ---------- Workspace ---------- */
+      .work {
+        display: grid;
+        grid-template-columns: 360px minmax(0, 1fr);
+        align-items: start;
+      }
+      .panel {
+        position: sticky;
+        top: 0;
+        max-height: 100vh;
+        overflow-y: auto;
+        padding: 24px 24px 48px 32px;
+        border-right: 1px solid var(--line);
+      }
+      .group + .group {
+        margin-top: 28px;
+      }
+      .group h2 {
+        font-weight: 600;
+        font-size: 18px;
+        line-height: 1.3;
+        color: var(--ink);
+      }
+      .group .note {
+        margin-top: 2px;
+        font-size: 15px;
+        color: var(--ink-3);
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .chips button {
+        min-height: 40px;
+        padding: 0 16px;
+        font: 500 16px var(--serif);
+        color: var(--ink-2);
+        background: transparent;
+        border: 1px solid rgba(56, 39, 34, 0.22);
+        border-radius: 999px;
+        cursor: pointer;
+        transition:
+          background-color 160ms var(--ease),
+          color 160ms var(--ease);
+      }
+      .chips button:hover {
+        background: rgba(84, 43, 43, 0.06);
+      }
+      .chips button[aria-pressed="true"] {
+        background: var(--mahogany);
+        border-color: var(--mahogany);
+        color: var(--ivory);
+      }
+      .chips small {
+        font-size: 14px;
+        opacity: 0.75;
+      }
+
+      .pieces {
+        list-style: none;
+        margin: 12px 0 0;
+        padding: 0;
+      }
+      .pieces li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 0;
+        border-top: 1px solid var(--line);
+      }
+      .pieces li:last-child {
+        border-bottom: 1px solid var(--line);
+      }
+      .pieces .name {
+        font-size: 17px;
+        line-height: 1.25;
+      }
+      .pieces .size {
+        display: block;
+        font-size: 14px;
+        font-style: italic;
+        color: var(--ink-3);
+        font-variant-numeric: lining-nums;
+      }
+      .pieces li.off .name {
+        color: var(--ink-3);
+      }
+      .sub-head {
+        margin-top: 16px;
+        font-size: 15px;
+        font-style: italic;
+        color: var(--ink-3);
+      }
+      .step {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid rgba(56, 39, 34, 0.22);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .step button {
+        width: 36px;
+        height: 36px;
+        font: 500 20px/1 var(--serif);
+        color: var(--mahogany);
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+      }
+      .step button:hover {
+        background: rgba(84, 43, 43, 0.06);
+      }
+      .step input {
+        width: 44px;
+        height: 36px;
+        font: 500 17px var(--serif);
+        font-variant-numeric: lining-nums tabular-nums;
+        text-align: center;
+        color: var(--ink);
+        background: #fbf8f2;
+        border: 0;
+        border-left: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+        -moz-appearance: textfield;
+      }
+      .step input::-webkit-inner-spin-button,
+      .step input::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      .quick {
+        display: flex;
+        gap: 16px;
+        margin-top: 12px;
+      }
+      .link {
+        font: 500 16px var(--serif);
+        color: var(--mahogany);
+        background: none;
+        border: 0;
+        padding: 0;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+      }
+
+      .checks {
+        display: grid;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .checks label {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 17px;
+        line-height: 1.35;
+        cursor: pointer;
+      }
+      .checks input {
+        width: 18px;
+        height: 18px;
+        margin: 2px 0 0;
+        accent-color: var(--mahogany);
+        flex: none;
+      }
+      .checks small {
+        display: block;
+        font-size: 14px;
+        color: var(--ink-3);
+      }
+
+      .howto {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+      }
+      .howto summary {
+        font-weight: 600;
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .howto ol {
+        margin: 12px 0 0;
+        padding-left: 20px;
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--ink-2);
+      }
+      .howto li + li {
+        margin-top: 8px;
+      }
+
+      /* ---------- Preview ---------- */
+      .preview {
+        min-width: 0;
+        padding: 24px 32px 96px;
+        background: var(--desk);
+        min-height: 100vh;
+      }
+      .summary {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .summary h2 {
+        font-weight: 500;
+        font-size: 28px;
+        line-height: 1.2;
+        font-variant-numeric: lining-nums;
+      }
+      .summary p {
+        font-size: 16px;
+        color: var(--ink-2);
+      }
+      .sheets {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(var(--tile, 300px), 1fr));
+        gap: 32px 24px;
+        margin-top: 24px;
+      }
+      .sheets.actual {
+        grid-template-columns: 1fr;
+        justify-items: start;
+        overflow-x: auto;
+      }
+      .sheet-wrap figcaption {
+        margin-top: 8px;
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--ink-2);
+      }
+      .sheet-wrap figcaption b {
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .sheet-wrap {
+        margin: 0;
+        min-width: 0;
+      }
+      .sheet {
+        background: #fff;
+        box-shadow:
+          0 1px 2px rgba(56, 39, 34, 0.12),
+          0 8px 24px rgba(56, 39, 34, 0.12);
+      }
+      .sheet svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .sheets.actual .sheet svg {
+        width: var(--pw);
+        height: var(--ph);
+      }
+      .safe {
+        fill: none;
+        stroke: #c9a7a0;
+        stroke-width: 0.25;
+        stroke-dasharray: 1.5 1.5;
+      }
+      .empty {
+        margin-top: 24px;
+        padding: 32px;
+        border: 1px dashed rgba(56, 39, 34, 0.3);
+        border-radius: 12px;
+        font-size: 18px;
+        color: var(--ink-2);
+      }
+
+      @media (max-width: 900px) {
+        .work {
+          grid-template-columns: 1fr;
+        }
+        .panel {
+          position: static;
+          max-height: none;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          padding: 24px 16px;
+        }
+        .preview {
+          padding: 24px 16px 64px;
+          min-height: 0;
+        }
+        .bar {
+          padding: 16px;
+        }
+      }
+      @media (max-width: 600px) {
+        .fields {
+          grid-template-columns: 1fr;
+        }
+        .bar-actions,
+        .bar-actions .btn {
+          width: 100%;
+        }
+        .bar-actions .btn {
+          flex: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+
+      /* ---------- Print: only the sheets ---------- */
+      @media print {
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+          background: #fff !important;
+        }
+        .bar,
+        .panel,
+        .summary,
+        .sheet-wrap figcaption,
+        .safe,
+        dialog {
+          display: none !important;
+        }
+        .work,
+        .preview {
+          display: block;
+          padding: 0;
+          margin: 0;
+          min-height: 0;
+          background: #fff;
+        }
+        .sheets,
+        .sheets.actual {
+          display: block;
+          margin: 0;
+        }
+        .sheet-wrap {
+          break-after: page;
+        }
+        .sheet-wrap:last-child {
+          break-after: auto;
+        }
+        .sheet {
+          box-shadow: none;
+          width: var(--pw);
+          height: calc(var(--ph) - 0.2mm);
+          overflow: hidden;
+        }
+        .sheet svg,
+        .sheets.actual .sheet svg {
+          width: var(--pw);
+          height: var(--ph);
+        }
+      }
+
+      /* ---------- Edit dialog ---------- */
+      dialog {
+        width: min(560px, calc(100vw - 32px));
+        max-height: calc(100vh - 32px);
+        border: 1px solid rgba(56, 39, 34, 0.16);
+        border-radius: 14px;
+        padding: 0;
+        background: #fbf8f2;
+        color: var(--ink);
+        font-family: var(--serif);
+        box-shadow: 0 24px 64px rgba(56, 39, 34, 0.24);
+      }
+      dialog::backdrop {
+        background: rgba(56, 39, 34, 0.32);
+      }
+      dialog form {
+        padding: 24px;
+      }
+      dialog h2 {
+        font-weight: 500;
+        font-size: 30px;
+        line-height: 1.2;
+        color: var(--mahogany);
+      }
+      dialog .hint {
+        margin-top: 4px;
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--ink-3);
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 20px;
+      }
+      .fields label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 15px;
+        line-height: 1.3;
+        color: var(--ink-2);
+      }
+      .fields .full {
+        grid-column: 1 / -1;
+      }
+      .fields input,
+      .fields textarea {
+        font: 17px var(--serif);
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid rgba(56, 39, 34, 0.2);
+        border-radius: 8px;
+        padding: 8px 12px;
+        min-height: 40px;
+        font-variant-numeric: lining-nums;
+      }
+      .fields textarea {
+        min-height: 96px;
+        resize: vertical;
+        line-height: 1.4;
+      }
+      .fields input:focus-visible,
+      .fields textarea:focus-visible {
+        outline: 2px solid var(--mahogany);
+        outline-offset: 1px;
+      }
+      .dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 24px;
+      }
+
+    </style>
+  </head>
+  <body>
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs id="defs"></defs>
+    </svg>
+
+    <header class="bar">
+      <div class="bar-title">
+        <a class="mark" href="keepsake-collection.html" title="Back to the collection">P &amp; Y</a>
+        <h1>Print the keepsakes</h1>
+      </div>
+      <div class="bar-actions">
+        <button class="btn ghost" type="button" id="editBtn">Edit details</button>
+        <button class="btn" type="button" id="printBtn">Print sheets</button>
+      </div>
+    </header>
+
+    <div class="work">
+      <aside class="panel" aria-label="Print settings">
+        <section class="group">
+          <h2>Paper</h2>
+          <div class="chips" id="paperChips" role="group" aria-label="Paper size">
+            <button type="button" data-paper="a4" aria-pressed="false">A4 <small>210 × 297</small></button>
+            <button type="button" data-paper="f4" aria-pressed="true">F4 <small>215 × 330</small></button>
+            <button type="button" data-paper="a3" aria-pressed="false">A3 <small>297 × 420</small></button>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2>Space between pieces</h2>
+          <div class="chips" id="gapChips" role="group" aria-label="Space between pieces">
+            <button type="button" data-gap="2" aria-pressed="false">2 mm</button>
+            <button type="button" data-gap="4" aria-pressed="true">4 mm</button>
+            <button type="button" data-gap="8" aria-pressed="false">8 mm</button>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2>How many of each</h2>
+          <p class="note">Set a piece to 0 to leave it out</p>
+          <div id="pieceList"></div>
+          <div class="quick">
+            <button class="link" type="button" id="setOne">One of each</button>
+            <button class="link" type="button" id="setNone">Clear all</button>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2>Options</h2>
+          <div class="checks">
+            <label><input type="checkbox" id="optCut" checked /><span>Cut lines<small>A thin grey line around each piece</small></span></label>
+            <label><input type="checkbox" id="optRotate" /><span>Turn pieces sideways to save paper</span></label>
+            <label><input type="checkbox" id="optMargin" checked /><span>Keep 5 mm from the paper edge<small>Most home printers can’t print to the edge</small></span></label>
+            <label><input type="checkbox" id="optSafe" /><span>Show the margin on screen</span></label>
+            <label><input type="checkbox" id="optActual" /><span>Preview at actual size</span></label>
+          </div>
+        </section>
+
+        <details class="howto" open>
+          <summary>How to print</summary>
+          <ol>
+            <li>Click <b>Print sheets</b>. Choose the same paper size as here, scale <b>100%</b> or <b>Actual size</b>, margins <b>None</b>, and turn on <b>Background graphics</b>.</li>
+            <li>To get a PDF, choose <b>Save as PDF</b> as the printer.</li>
+            <li>Vow booklets come as a pair of sheets. Print that pair double-sided, flipping on the <b>long edge</b>, then fold each booklet in half.</li>
+            <li>Ivory pieces print best on 250–350 gsm cotton or linen card, mahogany pieces on matte card.</li>
+          </ol>
+        </details>
+      </aside>
+
+      <main class="preview">
+        <div class="summary">
+          <h2 id="sumTitle">Sheets</h2>
+          <p id="sumNote"></p>
+        </div>
+        <div class="sheets" id="sheets"></div>
+      </main>
+    </div>
+
+    <dialog id="editor" aria-labelledby="editorTitle">
+      <form method="dialog" id="editorForm">
+        <h2 id="editorTitle">Wedding details</h2>
+        <p class="hint">Saved in this browser, so they’re still here next time you open the page</p>
+        <div class="fields">
+          <label>Wedding date<input type="date" name="date" /></label>
+          <label>Reply by<input type="date" name="rsvpBy" /></label>
+          <label>Akad nikah<input type="text" name="akad" /></label>
+          <label>Resepsi<input type="text" name="resepsi" /></label>
+          <label class="full">Venue<input type="text" name="venue" /></label>
+          <label class="full">Address<input type="text" name="address" /></label>
+          <label class="full"
+            >Order of the day, one line each as time | event | note
+            <textarea name="schedule"></textarea
+          ></label>
+          <label class="full"
+            >Menu, one line each as course | dish
+            <textarea name="menu"></textarea
+          ></label>
+          <label class="full"
+            >Our promises, one line each as first line | second line
+            <textarea name="promises"></textarea
+          ></label>
+          <label class="full"
+            >Wedding quote, one line per line on the card
+            <textarea name="quote"></textarea
+          ></label>
+          <label>Photo 1<input type="file" accept="image/*" data-photo="0" /></label>
+          <label>Photo 2<input type="file" accept="image/*" data-photo="1" /></label>
+          <label>Photo 3<input type="file" accept="image/*" data-photo="2" /></label>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn ghost" value="reset" type="submit" id="resetBtn">Reset to original</button>
+          <button class="btn ghost" value="cancel" type="submit">Close</button>
+          <button class="btn" value="save" type="submit">Apply</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script>
+      (function () {
+        /* ======================= EDITABLE DETAILS ======================= */
+        var CFG = {
+          bride: "Putri",
+          groom: "Yoga",
+          date: "2027-01-17",
+          rsvpBy: "2027-01-03",
+          akad: "07.00",
+          resepsi: "08.00",
+          venue: "Kediaman Keluarga Mempelai Wanita",
+          address: "Jl. A. Yani KM 14.400, Gang 99, samping DHL Express",
+          qr: "../img/location.png",
+          schedule: [
+            ["07.00", "Akad nikah", "The vows, before our families"],
+            ["08.00", "Resepsi", "Welcome, and the first greetings"],
+            ["09.30", "Photographs", "With family and friends"],
+            ["10.30", "Lunch", "Dishes from home, shared"],
+            ["12.00", "Doa penutup", "A closing prayer together"],
+          ],
+          menu: [
+            ["To begin", "Soto Banjar with lontong"],
+            ["Main course", "Nasi kuning, ayam masak habang"],
+            ["Something sweet", "Bingka kentang, amparan tatak"],
+            ["To drink", "Teh manis, es jeruk"],
+          ],
+          promises: [
+            ["To choose each other,", "on easy days and on hard ones"],
+            ["To turn toward each other,", "the way sunflowers find the sun"],
+            ["To pray together,", "and for one another"],
+            ["To listen first,", "and answer gently"],
+            ["To keep laughing", "at the small things"],
+            ["To build a home where", "both our families belong"],
+          ],
+          quote: ["Like a sunflower", "that always turns to the sun,", "may our hearts always", "turn to each other"],
+          photos: ["", "", ""],
+        };
+        /* ================================================================ */
+
+        var K = {
+          mah: "#542B2B",
+          bur: "#713B37",
+          sun: "#D9A441",
+          mus: "#C69A50",
+          ivo: "#F5EFE3",
+          ant: "#B69A68",
+          ink: "#382722",
+          lg: "#E6D3A3", // light gold line on dark paper
+        };
+        var SERIF = "Cormorant Garamond",
+          SCRIPT = "Pinyon Script";
+        var uid = 0,
+          PLAIN = false; // true while drawing the print sheets: no simulated texture on real paper
+        function r(n) {
+          return Math.round(n * 100) / 100;
+        }
+        function esc(t) {
+          return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+        }
+        function rng(seed) {
+          return function () {
+            seed = (seed * 16807) % 2147483647;
+            return (seed - 1) / 2147483646;
+          };
+        }
+
+        /* ---------- dates in words ---------- */
+        var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        var ORD = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth", "twenty-first", "twenty-second", "twenty-third", "twenty-fourth", "twenty-fifth", "twenty-sixth", "twenty-seventh", "twenty-eighth", "twenty-ninth", "thirtieth", "thirty-first"];
+        var ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+        var TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+        function words(n) {
+          if (n < 20) return ONES[n];
+          return TENS[Math.floor(n / 10)] + (n % 10 ? "-" + ONES[n % 10] : "");
+        }
+        function yearWords(y) {
+          var rest = y - 2000;
+          return "two thousand" + (rest > 0 ? " " + words(rest) : "");
+        }
+        function D(iso) {
+          var p = String(iso || "2027-01-17").split("-").map(Number);
+          var dt = new Date(p[0], p[1] - 1, p[2]);
+          return {
+            y: p[0],
+            m: p[1],
+            d: p[2],
+            wd: dt.getDay(),
+            first: new Date(p[0], p[1] - 1, 1).getDay(),
+            dim: new Date(p[0], p[1], 0).getDate(),
+            long: DAYS[dt.getDay()] + ", " + p[2] + " " + MONTHS[p[1] - 1] + " " + p[0],
+            short: p[2] + " " + MONTHS[p[1] - 1] + " " + p[0],
+            dots: String(p[2]).padStart(2, "0") + "." + String(p[1]).padStart(2, "0") + "." + p[0],
+            month: MONTHS[p[1] - 1] + " " + p[0],
+            dayWords: DAYS[dt.getDay()] + ", the " + ORD[p[2]] + " of " + MONTHS[p[1] - 1],
+            yearWords: yearWords(p[0]),
+          };
+        }
+
+        /* ---------- text ---------- */
+        function tx(x, y, s, o) {
+          o = o || {};
+          return (
+            '<text x="' + r(x) + '" y="' + r(y) + '" font-family="' + (o.f === "s" ? SCRIPT : SERIF) + '" font-size="' + (o.s || 3.5) + '"' +
+            (o.w ? ' font-weight="' + o.w + '"' : "") +
+            (o.it ? ' font-style="italic"' : "") +
+            ' text-anchor="' + (o.a || "middle") + '" fill="' + (o.c || K.ink) + '"' +
+            (o.ls ? ' letter-spacing="' + o.ls + '"' : "") +
+            (o.op ? ' opacity="' + o.op + '"' : "") +
+            (o.rot ? ' transform="rotate(' + o.rot + " " + r(x) + " " + r(y) + ')"' : "") +
+            ">" + s + "</text>"
+          );
+        }
+
+        /* ---------- shapes (all in mm) ---------- */
+        function rr(x, y, w, h, c) {
+          if (!c) return "M" + x + " " + y + "H" + r(x + w) + "V" + r(y + h) + "H" + x + "Z";
+          return "M" + r(x + c) + " " + y + "H" + r(x + w - c) + "A" + c + " " + c + " 0 0 1 " + r(x + w) + " " + r(y + c) + "V" + r(y + h - c) + "A" + c + " " + c + " 0 0 1 " + r(x + w - c) + " " + r(y + h) + "H" + r(x + c) + "A" + c + " " + c + " 0 0 1 " + x + " " + r(y + h - c) + "V" + r(y + c) + "A" + c + " " + c + " 0 0 1 " + r(x + c) + " " + y + "Z";
+        }
+        function arch(x, y, w, h, c) {
+          var a = w / 2;
+          c = c || 0.01;
+          return "M" + x + " " + r(y + h - c) + "V" + r(y + a) + "A" + r(a) + " " + r(a) + " 0 0 1 " + r(x + w) + " " + r(y + a) + "V" + r(y + h - c) + "A" + c + " " + c + " 0 0 1 " + r(x + w - c) + " " + r(y + h) + "H" + r(x + c) + "A" + c + " " + c + " 0 0 1 " + x + " " + r(y + h - c) + "Z";
+        }
+        function scallop(x, y, w, h, s) {
+          var nx = Math.round(w / (2 * s)),
+            ny = Math.round(h / (2 * s)),
+            sx = w / nx,
+            sy = h / ny,
+            d = "M" + x + " " + y,
+            i;
+          for (i = 1; i <= nx; i++) d += "A" + r(sx / 2) + " " + r(sx / 2) + " 0 0 1 " + r(x + i * sx) + " " + y;
+          for (i = 1; i <= ny; i++) d += "A" + r(sy / 2) + " " + r(sy / 2) + " 0 0 1 " + r(x + w) + " " + r(y + i * sy);
+          for (i = nx - 1; i >= 0; i--) d += "A" + r(sx / 2) + " " + r(sx / 2) + " 0 0 1 " + r(x + i * sx) + " " + r(y + h);
+          for (i = ny - 1; i >= 0; i--) d += "A" + r(sy / 2) + " " + r(sy / 2) + " 0 0 1 " + x + " " + r(y + i * sy);
+          return d + "Z";
+        }
+        function label(x, y, w, h, c) {
+          return "M" + r(x + c) + " " + y + "H" + r(x + w - c) + "A" + c + " " + c + " 0 0 0 " + r(x + w) + " " + r(y + c) + "V" + r(y + h - c) + "A" + c + " " + c + " 0 0 0 " + r(x + w - c) + " " + r(y + h) + "H" + r(x + c) + "A" + c + " " + c + " 0 0 0 " + x + " " + r(y + h - c) + "V" + r(y + c) + "A" + c + " " + c + " 0 0 0 " + r(x + c) + " " + y + "Z";
+        }
+        function bookmarkShape(w, h, v) {
+          return "M0 3A3 3 0 0 1 3 0H" + (w - 3) + "A3 3 0 0 1 " + w + " 3V" + h + "L" + r(w / 2) + " " + (h - v) + "L0 " + h + "Z";
+        }
+        function tagShape(w, h, c) {
+          return "M" + c + " 0H" + (w - c) + "L" + w + " " + c + "V" + (h - 2) + "A2 2 0 0 1 " + (w - 2) + " " + h + "H2A2 2 0 0 1 0 " + (h - 2) + "V" + c + "Z";
+        }
+        function ellipseP(cx, cy, rx, ry) {
+          return "M" + r(cx - rx) + " " + cy + "A" + rx + " " + ry + " 0 1 0 " + r(cx + rx) + " " + cy + "A" + rx + " " + ry + " 0 1 0 " + r(cx - rx) + " " + cy + "Z";
+        }
+        function petalDie(cx, cy, R, Rv, n) {
+          var d = "",
+            i;
+          for (i = 0; i < n; i++) {
+            var a0 = ((i - 0.5) / n) * Math.PI * 2,
+              a1 = ((i + 0.5) / n) * Math.PI * 2,
+              am = (i / n) * Math.PI * 2,
+              p0 = [cx + Rv * Math.cos(a0), cy + Rv * Math.sin(a0)],
+              p1 = [cx + Rv * Math.cos(a1), cy + Rv * Math.sin(a1)],
+              c0 = [cx + R * 1.02 * Math.cos(am - 0.09), cy + R * 1.02 * Math.sin(am - 0.09)],
+              c1 = [cx + R * 1.02 * Math.cos(am + 0.09), cy + R * 1.02 * Math.sin(am + 0.09)];
+            d += (i ? "" : "M" + r(p0[0]) + " " + r(p0[1])) + "C" + r(c0[0]) + " " + r(c0[1]) + " " + r(c1[0]) + " " + r(c1[1]) + " " + r(p1[0]) + " " + r(p1[1]);
+          }
+          return d + "Z";
+        }
+        function wavyOval(cx, cy, rx, ry, n, amp) {
+          var d = "";
+          for (var i = 0; i <= 240; i++) {
+            var a = (i / 240) * Math.PI * 2,
+              k = 1 + amp * Math.abs(Math.sin((a * n) / 2));
+            d += (i ? "L" : "M") + r(cx + rx * k * Math.cos(a)) + " " + r(cy + ry * k * Math.sin(a));
+          }
+          return d + "Z";
+        }
+        function deckle(w, h, seed) {
+          var R = rng(seed),
+            d = "M0 1.5A1.5 1.5 0 0 1 1.5 0H" + (w - 1.2),
+            y;
+          for (y = 0.8; y < h; y += 0.7) d += "L" + r(w - 0.2 - R() * 1.1) + " " + r(y);
+          return d + "L" + (w - 1) + " " + h + "H1.5A1.5 1.5 0 0 1 0 " + (h - 1.5) + "Z";
+        }
+
+        /* ---------- paper & finishes ---------- */
+        function dark(fill) {
+          return fill === K.mah || fill === K.bur || fill === "#4A2424";
+        }
+        function paper(d, fill, tex) {
+          if (PLAIN) return '<path d="' + d + '" fill="' + fill + '"/>';
+          var s = '<path d="' + d + '" fill="' + fill + '" filter="url(#' + (dark(fill) ? "grainD" : "grain") + ')"/>';
+          if (tex === "linen") s += '<path d="' + d + '" fill="url(#linen)"/>';
+          if (tex === "laid") s += '<path d="' + d + '" fill="url(#laid)"/>';
+          s += '<path d="' + d + '" fill="none" stroke="' + (dark(fill) ? "#2A1414" : "#CBBBA2") + '" stroke-width=".18" opacity=".7"/>';
+          return s;
+        }
+        function foilLine(d, w) {
+          return '<path d="' + d + '" fill="none" stroke="url(#foil)" stroke-width="' + (w || 0.35) + '"/>';
+        }
+        function deboss(d, w) {
+          w = w || 0.35;
+          if (PLAIN) return '<path d="' + d + '" fill="none" stroke="' + K.ant + '" stroke-width=".2"/>';
+          return (
+            '<path d="' + d + '" fill="none" stroke="#FFFDF8" stroke-width="' + w + '" opacity=".9" transform="translate(.16 .16)"/>' +
+            '<path d="' + d + '" fill="none" stroke="#7B6248" stroke-width="' + w + '" opacity=".38" transform="translate(-.12 -.12)"/>'
+          );
+        }
+        function line(d, c, w, dash, op) {
+          return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + (op ? ' opacity="' + op + '"' : "") + ' stroke-linecap="round"/>';
+        }
+
+        /* ---------- engraved botanicals (symbols) ---------- */
+        // head: wash = hand-coloured gold; paint = line paint ("currentColor" or foil); fill = paper colour behind lines
+        function headSymbol(id, o) {
+          var R = rng(o.seed || 11),
+            sw = o.sw,
+            paint = o.paint || "currentColor",
+            pf = o.wash ? "url(#petalW)" : o.fill,
+            s = '<symbol id="' + id + '" viewBox="-50 -50 100 100" overflow="visible">',
+            i;
+          function petal(ang, r0, L, w, back) {
+            var c = (R() - 0.5) * 3.4,
+              p =
+                "M" + r(-w * 0.32) + " " + -r0 +
+                "C" + r(-w * 0.8) + " " + r(-r0 - L * 0.3) + " " + r(-w * 0.62 + c) + " " + r(-r0 - L * 0.82) + " " + r(c) + " " + r(-r0 - L) +
+                "C" + r(w * 0.62 + c) + " " + r(-r0 - L * 0.82) + " " + r(w * 0.8) + " " + r(-r0 - L * 0.3) + " " + r(w * 0.32) + " " + -r0 + "Z",
+              g = '<g transform="rotate(' + r(ang) + ')">';
+            g += '<path d="' + p + '" fill="' + pf + '"/>';
+            g += '<path d="' + p + '" fill="none" stroke="' + paint + '" stroke-width="' + sw + '"/>';
+            g += '<path d="M0 ' + r(-r0 - 1.5) + "Q" + r(c * 0.4) + " " + r(-r0 - L * 0.5) + " " + r(c * 0.75) + " " + r(-r0 - L * 0.8) + '" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.7) + '"/>';
+            if (o.detail) {
+              g += '<path d="M' + r(-w * 0.2) + " " + r(-r0 - 2) + "Q" + r(-w * 0.32 + c * 0.3) + " " + r(-r0 - L * 0.45) + " " + r(-w * 0.12 + c * 0.6) + " " + r(-r0 - L * 0.66) + '" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.55) + '"/>';
+              g += '<path d="M' + r(w * 0.2) + " " + r(-r0 - 2) + "Q" + r(w * 0.32 + c * 0.3) + " " + r(-r0 - L * 0.45) + " " + r(w * 0.12 + c * 0.6) + " " + r(-r0 - L * 0.66) + '" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.55) + '"/>';
+              if (back) {
+                for (var k = 0; k < 3; k++)
+                  g += '<path d="M' + r(-w * 0.34 + k * 0.9) + " " + r(-r0 - 1 - k * 0.4) + "l" + r(0.3) + " " + r(-L * 0.22 + k) + '" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.5) + '"/>';
+              }
+            }
+            return g + "</g>";
+          }
+          var nb = o.n || 21;
+          for (i = 0; i < nb; i++) s += petal((i * 360) / nb + (R() - 0.5) * 5, 14.5, 31 + (R() - 0.5) * 6, 7.2, true);
+          for (i = 0; i < nb; i++) s += petal(((i + 0.5) * 360) / nb + (R() - 0.5) * 5, 13.5, 26 + (R() - 0.5) * 6, 6.4, false);
+          // disc
+          s += '<circle r="16.2" fill="' + (o.wash ? "url(#discW)" : o.fill) + '" stroke="' + paint + '" stroke-width="' + sw + '"/>';
+          for (i = 0; i < 48; i++) {
+            var a = (i / 48) * Math.PI * 2;
+            s += '<path d="M' + r(16.2 * Math.cos(a)) + " " + r(16.2 * Math.sin(a)) + "L" + r(18 * Math.cos(a + 0.03)) + " " + r(18 * Math.sin(a + 0.03)) + '" stroke="' + paint + '" stroke-width="' + r(sw * 0.6) + '"/>';
+          }
+          var N = o.florets || 170,
+            fc = o.wash ? "#E9C77C" : paint;
+          for (i = 1; i <= N; i++) {
+            var rr0 = 14.6 * Math.sqrt(i / N),
+              an = i * 2.39996;
+            s += '<circle cx="' + r(rr0 * Math.cos(an)) + '" cy="' + r(rr0 * Math.sin(an)) + '" r="' + r(0.28 + 0.5 * (rr0 / 14.6)) + '" fill="' + fc + '"' + (o.wash ? ' opacity="' + r(0.45 + 0.5 * (rr0 / 14.6)) + '"' : "") + "/>";
+          }
+          return s + "</symbol>";
+        }
+        // leaf pointing right, viewBox 0 0 60 30
+        function leafSymbol(id, o) {
+          var paint = o.paint || "currentColor",
+            sw = o.sw,
+            out = "M1 15C9 4 27 0 59 13C31 30 11 28 1 15Z",
+            s = '<symbol id="' + id + '" viewBox="0 0 60 30" overflow="visible">';
+          s += '<path d="' + out + '" fill="' + o.fill + '" stroke="' + paint + '" stroke-width="' + sw + '"/>';
+          s += '<path d="M2 15Q30 15 58 13" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.8) + '"/>';
+          for (var i = 0; i < 6; i++) {
+            var x = 8 + i * 8;
+            s += '<path d="M' + x + " " + r(15 - x * 0.03) + "Q" + (x + 4) + " " + r(10 - i * 0.2) + " " + (x + 9) + " " + r(6.2 + i * 0.5) + '" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.6) + '"/>';
+            s += '<path d="M' + x + " " + r(15 - x * 0.03) + "Q" + (x + 4) + " " + r(20 + i * 0.1) + " " + (x + 8) + " " + r(24 - i * 0.6) + '" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.6) + '"/>';
+          }
+          if (o.detail) for (var j = 0; j < 14; j++) s += '<path d="M' + (8 + j * 3.2) + " " + r(18 + Math.sin(j / 4) * 1.2) + "l1.6 " + r(5 - Math.abs(7 - j) * 0.45) + '" stroke="' + paint + '" stroke-width="' + r(sw * 0.45) + '"/>';
+          return s + "</symbol>";
+        }
+        // closed bud, viewBox -20 -20 40 40
+        function budSymbol(id, o) {
+          var paint = o.paint || "currentColor",
+            sw = o.sw,
+            s = '<symbol id="' + id + '" viewBox="-20 -20 40 40" overflow="visible">';
+          for (var i = 0; i < 5; i++) s += '<path d="M' + (-6 + i * 3) + ' -6Q' + (-5 + i * 2.5) + " -15 " + (-2.5 + i * 1.3) + ' -17Q' + (-1 + i * 1.6) + ' -12 ' + (-3 + i * 3) + ' -6Z" fill="' + (o.wash ? "#E1B45E" : o.fill) + '" stroke="' + paint + '" stroke-width="' + sw + '"/>';
+          s += '<path d="M-9 -4C-9 6 9 6 9 -4C6 -8 -6 -8 -9 -4Z" fill="' + o.fill + '" stroke="' + paint + '" stroke-width="' + sw + '"/>';
+          for (var j = 0; j < 7; j++) s += '<path d="M' + (-8 + j * 2.6) + ' -3Q' + (-7 + j * 2.3) + " 4 " + (-6 + j * 2) + ' 6" fill="none" stroke="' + paint + '" stroke-width="' + r(sw * 0.6) + '"/>';
+          return s + '<path d="M0 5V20" stroke="' + paint + '" stroke-width="' + sw + '"/></symbol>';
+        }
+
+        function buildDefs() {
+          var foilStops =
+            '<stop offset="0" stop-color="#8F6E3E"/><stop offset=".22" stop-color="#D8BE84"/><stop offset=".42" stop-color="#B69A68"/><stop offset=".6" stop-color="#F1E1B0"/><stop offset=".8" stop-color="#A4834F"/><stop offset="1" stop-color="#CDB077"/>';
+          var s =
+            '<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">' + foilStops + "</linearGradient>" +
+            '<linearGradient id="foilU" gradientUnits="userSpaceOnUse" x1="-50" y1="-50" x2="50" y2="50">' + foilStops + "</linearGradient>" +
+            '<linearGradient id="foilL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="30">' + foilStops + "</linearGradient>" +
+            '<radialGradient id="petalW" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="50"><stop offset=".26" stop-color="#9C6127"/><stop offset=".42" stop-color="#C98E36"/><stop offset=".7" stop-color="#DDAA4E"/><stop offset="1" stop-color="#EBCB86"/></radialGradient>' +
+            '<radialGradient id="discW" gradientUnits="userSpaceOnUse" cx="-4" cy="-5" r="18"><stop offset="0" stop-color="#7A4A2C"/><stop offset="1" stop-color="#3A2018"/></radialGradient>' +
+            '<radialGradient id="wax" cx=".38" cy=".34" r=".72"><stop offset="0" stop-color="#EBC777"/><stop offset=".45" stop-color="#CF9A3E"/><stop offset=".85" stop-color="#A06E24"/><stop offset="1" stop-color="#7E5419"/></radialGradient>' +
+            '<radialGradient id="waxIn" cx=".6" cy=".62" r=".7"><stop offset="0" stop-color="#D9A64B"/><stop offset="1" stop-color="#A97425"/></radialGradient>' +
+            '<linearGradient id="satin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B99A68"/><stop offset=".35" stop-color="#F3E3BE"/><stop offset=".55" stop-color="#D9C08E"/><stop offset="1" stop-color="#A88A58"/></linearGradient>' +
+            '<linearGradient id="fold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>' +
+            '<linearGradient id="pocket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>' +
+            '<filter id="grain" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">' +
+            '<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="7" result="n"/>' +
+            '<feColorMatrix in="n" type="matrix" values="0 0 0 0 .32  0 0 0 0 .24  0 0 0 0 .18  .42 0 0 0 -.21" result="d"/>' +
+            '<feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="m"/>' +
+            '<feColorMatrix in="m" type="matrix" values="0 0 0 0 .55  0 0 0 0 .44  0 0 0 0 .32  .14 0 0 0 -.05" result="mm"/>' +
+            '<feMerge result="t"><feMergeNode in="mm"/><feMergeNode in="d"/></feMerge>' +
+            '<feComposite in="t" in2="SourceAlpha" operator="in" result="tt"/>' +
+            '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="tt"/></feMerge></filter>' +
+            '<filter id="grainD" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">' +
+            '<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="9" result="n"/>' +
+            '<feColorMatrix in="n" type="matrix" values="0 0 0 0 .85  0 0 0 0 .7  0 0 0 0 .62  .28 0 0 0 -.15" result="d"/>' +
+            '<feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="5" result="m"/>' +
+            '<feColorMatrix in="m" type="matrix" values="0 0 0 0 .12  0 0 0 0 .05  0 0 0 0 .05  .16 0 0 0 -.06" result="mm"/>' +
+            '<feMerge result="t"><feMergeNode in="mm"/><feMergeNode in="d"/></feMerge>' +
+            '<feComposite in="t" in2="SourceAlpha" operator="in" result="tt"/>' +
+            '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="tt"/></feMerge></filter>' +
+            '<filter id="lift" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx=".8" dy="1.4" stdDeviation="1.4" flood-color="#1E0D0D" flood-opacity=".35"/></filter>' +
+            '<filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".9"/></filter>' +
+            '<pattern id="linen" patternUnits="userSpaceOnUse" width=".7" height=".7"><path d="M0 .1H.7M.1 0V.7" stroke="#6E5A45" stroke-width=".08" opacity=".22"/></pattern>' +
+            '<pattern id="laid" patternUnits="userSpaceOnUse" width="24" height=".9"><path d="M0 .45H24" stroke="#7A6650" stroke-width=".07" opacity=".22"/><path d="M12 0V.9" stroke="#7A6650" stroke-width=".12" opacity=".14"/></pattern>';
+          // sunflower heads
+          s += headSymbol("hW", { wash: true, sw: 0.45, detail: true, paint: K.ink });
+          s += headSymbol("hWs", { wash: true, sw: 0.8, paint: K.ink, florets: 90 });
+          s += headSymbol("hWf", { wash: true, sw: 0.5, detail: true, paint: "url(#foilU)", seed: 23 });
+          s += headSymbol("hI", { fill: K.ivo, sw: 0.5, detail: true });
+          s += headSymbol("hIs", { fill: K.ivo, sw: 0.9, florets: 80, seed: 5 });
+          s += headSymbol("hMf", { fill: K.mah, sw: 0.6, detail: true, paint: "url(#foilU)", seed: 31 });
+          s += headSymbol("hMfs", { fill: K.mah, sw: 1, florets: 70, paint: "url(#foilU)", seed: 17 });
+          s += headSymbol("hBs", { fill: K.bur, sw: 1, florets: 70, paint: K.lg, seed: 19 });
+          // leaves and buds
+          s += leafSymbol("lI", { fill: K.ivo, sw: 0.5, detail: true });
+          s += leafSymbol("lIs", { fill: K.ivo, sw: 0.9 });
+          s += leafSymbol("lMf", { fill: K.mah, sw: 0.55, detail: true, paint: "url(#foilL)" });
+          s += leafSymbol("lMfs", { fill: K.mah, sw: 0.9, paint: "url(#foilL)" });
+          s += budSymbol("bW", { wash: true, fill: K.ivo, sw: 0.6 });
+          s += budSymbol("bMf", { wash: true, fill: K.mah, sw: 0.7, paint: "url(#foilU)" });
+          // envelope liner pattern
+          s += '<pattern id="liner" patternUnits="userSpaceOnUse" width="26" height="24"><rect width="26" height="24" fill="#F3EBDC"/>' +
+            '<g color="#A9793A">' +
+            '<use href="#hIs" x="1" y="1" width="10" height="10" transform="rotate(12 6 6)"/>' +
+            '<use href="#lIs" x="10" y="8" width="8" height="4" transform="rotate(-30 14 10)"/>' +
+            '<use href="#hIs" x="15" y="13" width="7" height="7"/>' +
+            '<use href="#lIs" x="2" y="16" width="7" height="3.5" transform="rotate(25 5.5 17.75)"/>' +
+            '<use href="#bW" x="20" y="1" width="5" height="5"/>' +
+            '</g><circle cx="12" cy="21" r=".35" fill="#B4894A"/></pattern>';
+          document.getElementById("defs").innerHTML = s;
+        }
+
+        /* ---------- placing botanicals ---------- */
+        function use(id, cx, cy, size, o) {
+          o = o || {};
+          var h = /^l/.test(id) ? size / 2 : size;
+          return (
+            '<use href="#' + id + '" x="' + r(-size / 2) + '" y="' + r(-h / 2) + '" width="' + size + '" height="' + r(h) + '"' +
+            ' transform="translate(' + r(cx) + " " + r(cy) + ")" + (o.rot ? " rotate(" + o.rot + ")" : "") + (o.sx || o.sy ? " scale(" + (o.sx || 1) + " " + (o.sy || 1) + ")" : "") + '"' +
+            (o.c ? ' color="' + o.c + '"' : "") + "/>"
+          );
+        }
+        // a short sprig: stem, two leaves, one head, optional bud
+        function sprig(x, y, s, rot, o) {
+          o = o || {};
+          var c = o.c || K.ink,
+            head = o.head || "hW",
+            lf = o.leaf || "lI",
+            g = '<g transform="translate(' + r(x) + " " + r(y) + ") rotate(" + (rot || 0) + ") scale(" + s + ')" color="' + c + '">';
+          g += '<path d="M0 0C-2 -14 1 -26 0 -38" fill="none" stroke="' + (o.paint || c) + '" stroke-width=".7"/>';
+          g += '<path d="M1.2 0C-.6 -14 2.2 -26 1.2 -38" fill="none" stroke="' + (o.paint || c) + '" stroke-width=".4"/>';
+          g += use(lf, -13, -16, 28, { rot: 200 });
+          g += use(lf, 13, -24, 26, { rot: -24 });
+          if (o.bud !== false) g += '<path d="M.6 -28Q8 -32 13 -42" fill="none" stroke="' + (o.paint || c) + '" stroke-width=".55"/>' + use(o.budId || "bW", 13.5, -47, 12, { rot: 22 });
+          g += use(head, 0, -50, 34, { sy: o.turn || 1 });
+          return g + "</g>";
+        }
+        function divider(cx, y, half, c, head) {
+          return line("M" + r(cx - half) + " " + y + "H" + r(cx - 4), c, 0.22) + line("M" + r(cx + 4) + " " + y + "H" + r(cx + half), c, 0.22) + use(head || "hWs", cx, y, 6);
+        }
+        function monoPY(cx, cy, size, fill, stroke) {
+          return (
+            '<g font-family="' + SCRIPT + '" font-size="' + size + '" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + r(size * 0.006) + '"' : "") + ">" +
+            '<text x="' + r(cx - size * 0.2) + '" y="' + r(cy + size * 0.05) + '" text-anchor="middle">P</text>' +
+            '<text x="' + r(cx + size * 0.18) + '" y="' + r(cy + size * 0.3) + '" text-anchor="middle">Y</text></g>'
+          );
+        }
+        function photo(x, y, w, h, idx, shapeD) {
+          var id = "ph" + ++uid,
+            src = CFG.photos[idx],
+            s = '<clipPath id="' + id + '"><path d="' + (shapeD || rr(x, y, w, h, 0)) + '"/></clipPath><g clip-path="url(#' + id + ')">';
+          if (src) s += '<image href="' + src + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMid slice"/>';
+          else {
+            s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#E4D8C4"' + (PLAIN ? '' : ' filter="url(#grain)"') + '/>';
+            s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#000" opacity=".03"/>';
+            s += use("hIs", x + w / 2, y + h / 2, Math.min(w, h) * 0.42, { c: "#B8A383" });
+          }
+          return s + "</g>";
+        }
+
+        /* ================================ PIECES ================================ */
+        var P = {};
+
+        // 1. Main invitation: arch, mahogany, foil border, hand-coloured sunflower
+        P.invitation = function () {
+          var w = 127, h = 178, cx = w / 2, d = D(CFG.date),
+            s = paper(arch(0, 0, w, h, 2.5), K.mah);
+          s += foilLine(arch(5, 5, w - 10, h - 10, 1.5), 0.6);
+          s += foilLine(arch(7, 7, w - 14, h - 14, 0.8), 0.18);
+          s += '<g color="' + K.lg + '">';
+          s += use("lMf", cx - 19, 53, 30, { rot: 196 }) + use("lMf", cx + 19, 51, 28, { rot: -18 });
+          s += '<path d="M' + (cx + 4) + ' 46Q' + (cx + 16) + " 40 " + (cx + 22) + ' 30" fill="none" stroke="url(#foil)" stroke-width=".4"/>' + use("bMf", cx + 23, 26, 11, { rot: 28 });
+          s += use("hWf", cx, 38, 42);
+          s += "</g>";
+          s += tx(cx, 74, "Together with their families", { it: 1, s: 4, c: K.ivo, op: 0.9 });
+          s += tx(cx, 95, CFG.bride, { f: "s", s: 17, c: K.ivo });
+          s += tx(cx, 104.5, "&amp;", { it: 1, s: 7, c: "url(#foil)" });
+          s += tx(cx, 121, CFG.groom, { f: "s", s: 17, c: K.ivo });
+          s += tx(cx, 130.5, "invite you to celebrate their marriage", { it: 1, s: 4, c: K.ivo, op: 0.9 });
+          s += divider(cx, 137, 22, K.ant, "hWs");
+          s += tx(cx, 146, d.dayWords, { s: 4.6, c: K.ivo, w: 500 });
+          s += tx(cx, 152, d.yearWords, { s: 4.6, c: K.ivo, w: 500 });
+          s += tx(cx, 160, "Akad nikah at " + esc(CFG.akad) + ", resepsi at " + esc(CFG.resepsi), { it: 1, s: 3.6, c: K.ivo, op: 0.85 });
+          s += tx(cx, 165.5, esc(CFG.venue), { it: 1, s: 3.6, c: K.ivo, op: 0.85 });
+          return { w: w, h: h, svg: s, die: arch(0, 0, w, h, 2.5) };
+        };
+
+        // 2. Save the date: scalloped ivory calendar
+        P.saveDate = function () {
+          var w = 105, h = 148, cx = w / 2, d = D(CFG.date), die = scallop(1.4, 1.4, w - 2.8, h - 2.8, 2.6),
+            s = paper(die, K.ivo, "linen");
+          s += line(rr(7, 7, w - 14, h - 14, 1), K.mah, 0.3);
+          s += line(rr(8.4, 8.4, w - 16.8, h - 16.8, 0.6), K.ant, 0.15);
+          s += tx(cx, 30, "Save the date", { f: "s", s: 12.5, c: K.mah });
+          s += tx(cx, 40, d.month, { it: 1, s: 5, c: K.ink });
+          var gx = 16, cw = (w - 32) / 7, letters = ["S", "M", "T", "W", "T", "F", "S"];
+          letters.forEach(function (l, i) {
+            s += tx(gx + cw * (i + 0.5), 51, l, { it: 1, s: 3.4, c: K.ink, op: 0.7 });
+          });
+          s += line("M" + gx + " 54H" + (w - gx), K.ant, 0.2);
+          for (var n = 1; n <= d.dim; n++) {
+            var k = d.first + n - 1, col = k % 7, row = Math.floor(k / 7), x = gx + cw * (col + 0.5), y = 62.5 + row * 9;
+            if (n === d.d) {
+              s += '<ellipse cx="' + r(x) + '" cy="' + r(y - 1.3) + '" rx="4.4" ry="3.9" fill="none" stroke="' + K.sun + '" stroke-width=".5" transform="rotate(-12 ' + r(x) + " " + r(y - 1.3) + ')"/>';
+              s += use("hWs", x + 4.2, y - 5.2, 5);
+              s += tx(x, y, n, { s: 4.2, c: K.mah, w: 600 });
+            } else s += tx(x, y, n, { s: 3.9, c: K.ink, op: col === 0 ? 1 : 0.82 });
+          }
+          s += divider(cx, 119, 18, K.ant);
+          s += tx(cx, 131, CFG.bride + " &amp; " + CFG.groom, { f: "s", s: 9, c: K.mah });
+          s += tx(cx, 139, "Formal invitation to follow", { it: 1, s: 3.4, c: K.ink, op: 0.75 });
+          return { w: w, h: h, svg: s, die: die };
+        };
+
+        // 3. Our love story: scrapbook page
+        P.loveStory = function () {
+          var w = 148, h = 105, d = D(CFG.date), s = paper(rr(0, 0, w, h, 1.5), K.ivo, "linen");
+          s += '<g transform="rotate(-3 36 44)">';
+          s += '<path d="' + rr(10, 11, 52, 66, 0.4) + '" fill="#FCF9F2" stroke="#D8CBB5" stroke-width=".15"/>';
+          s += photo(13, 14, 46, 50, 0);
+          s += tx(36, 72.5, "where it all began", { f: "s", s: 4.6, c: K.mah });
+          s += "</g>";
+          s += '<rect x="4" y="9" width="18" height="6" fill="' + K.mus + '" opacity=".42" transform="rotate(-38 13 12)"/>';
+          s += '<rect x="50" y="5" width="18" height="6" fill="' + K.mus + '" opacity=".42" transform="rotate(32 59 8)"/>';
+          s += use("hWs", 22, 92, 10, { sy: 0.55 });
+          s += tx(106, 22, "Our love story", { f: "s", s: 11, c: K.mah });
+          s += tx(106, 31, "Two paths, one sunrise. Every chapter", { it: 1, s: 3.6, c: K.ink });
+          s += tx(106, 36, "of ours has led to this page", { it: 1, s: 3.6, c: K.ink });
+          s += line("M80 45V93", K.ant, 0.25);
+          var items = [["The first hello"], ["The first date"], ["The question"], ["Forever begins", d.short]];
+          items.forEach(function (it, i) {
+            var y = 48 + i * 14.5;
+            s += '<circle cx="80" cy="' + (y - 1.3) + '" r="2.2" fill="' + K.ivo + '"/>' + use(i === 3 ? "hWs" : "hIs", 80, y - 1.3, 5.2, { c: K.mah });
+            s += tx(86, y, it[0], { s: 4.3, c: K.ink, a: "start", w: 500 });
+            if (it[1]) s += tx(138, y, it[1], { it: 1, s: 3.6, c: K.mah, a: "end" });
+            else s += tx(122.5, y, "20", { it: 1, s: 3.6, c: K.ink, op: 0.7, a: "end" }) + line("M123.5 " + (y + 0.6) + "H138", K.ant, 0.2);
+            if (i < 3) s += tx(86, y + 5, "written by hand", { it: 1, s: 2.9, c: K.ink, op: 0.55, a: "start" });
+          });
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+        };
+
+        // 4. Wedding details: debossed linen card
+        P.details = function () {
+          var w = 127, h = 178, cx = w / 2, d = D(CFG.date), rb = D(CFG.rsvpBy), s = paper(rr(0, 0, w, h, 2), K.ivo, "linen");
+          s += deboss(rr(7, 7, w - 14, h - 14, 1), 0.5);
+          s += sprig(cx, 41, 0.44, 0, { head: "hI", c: K.mah, bud: false });
+          s += tx(cx, 50, "The details", { f: "s", s: 11, c: K.mah });
+          s += tx(cx, 63, "When", { it: 1, s: 3.6, c: K.mah });
+          s += tx(cx, 70, d.long, { s: 5, c: K.ink, w: 500 });
+          s += tx(cx - 24, 82, "Akad nikah", { it: 1, s: 3.6, c: K.mah }) + tx(cx - 24, 91, esc(CFG.akad), { s: 7, c: K.ink, w: 500 });
+          s += tx(cx + 24, 82, "Resepsi", { it: 1, s: 3.6, c: K.mah }) + tx(cx + 24, 91, esc(CFG.resepsi), { s: 7, c: K.ink, w: 500 });
+          s += line("M" + cx + " 78V93", K.ant, 0.2);
+          var addr = String(CFG.address), cut = addr.indexOf(", ", Math.min(18, addr.length - 1));
+          s += tx(cx, 106, "Where", { it: 1, s: 3.6, c: K.mah });
+          s += tx(cx, 113, esc(CFG.venue), { s: 4.8, c: K.ink, w: 500 });
+          s += tx(cx, 119.5, esc(cut > 0 ? addr.slice(0, cut) : addr), { it: 1, s: 4, c: K.ink });
+          if (cut > 0) s += tx(cx, 125, esc(addr.slice(cut + 2)), { it: 1, s: 4, c: K.ink });
+          s += tx(cx, 139, "Kindly reply by", { it: 1, s: 3.6, c: K.mah });
+          s += tx(cx, 146, rb.long, { s: 4.6, c: K.ink, w: 500 });
+          s += divider(cx, 156, 16, K.ant);
+          s += tx(cx, 166, CFG.bride + " &amp; " + CFG.groom, { f: "s", s: 7, c: K.mah });
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 2) };
+        };
+
+        // 5. Order of the day: tall card with icon timeline
+        function icon(name, x, y, c) {
+          var g = '<g fill="none" stroke="' + c + '" stroke-width=".32" stroke-linecap="round" stroke-linejoin="round">';
+          if (name === 0) g += '<circle cx="' + (x - 1) + '" cy="' + (y + 0.6) + '" r="1.7"/><circle cx="' + (x + 1) + '" cy="' + (y + 0.6) + '" r="1.7"/><path d="M' + (x + 1) + " " + (y - 1.1) + "l-.7 -.8 .7 -.7 .7 .7Z" + '"/>';
+          if (name === 1) g += "</g>" + use("hWs", x, y, 6.6) + '<g fill="none">';
+          if (name === 2) g += '<path d="' + rr(x - 2.8, y - 1.6, 5.6, 3.8, 0.6) + '"/><circle cx="' + x + '" cy="' + (y + 0.3) + '" r="1.1"/><path d="M' + (x - 1) + " " + (y - 1.6) + "l.5 -.8h1l.5 .8" + '"/>';
+          if (name === 3) g += '<circle cx="' + x + '" cy="' + y + '" r="2.1"/><circle cx="' + x + '" cy="' + y + '" r="1.3"/><path d="M' + (x - 3.2) + " " + (y - 2) + "v4M" + (x + 3.2) + " " + (y - 1.2) + "v3.2" + '"/><ellipse cx="' + (x + 3.2) + '" cy="' + (y - 1.6) + '" rx=".45" ry=".7"/>';
+          if (name === 4) g += '<path d="M' + (x + 0.8) + " " + (y - 2.4) + "A2.6 2.6 0 1 0 " + (x + 0.8) + " " + (y + 2.4) + "A2 2 0 1 1 " + (x + 0.8) + " " + (y - 2.4) + 'Z"/><path d="M' + (x + 2) + " " + (y - 1.6) + "l.3 .6 .6 .1 -.45 .4 .1 .6 -.55 -.3 -.55 .3 .1 -.6 -.45 -.4 .6 -.1Z" + '"/>';
+          return g + "</g>";
+        }
+        P.order = function () {
+          var w = 99, h = 210, d = D(CFG.date), s = paper(rr(0, 0, w, h, 1.5), K.ivo);
+          s += line(rr(5, 5, w - 10, h - 10, 0.8), K.ant, 0.2);
+          s += use("hWs", w / 2, 19, 9);
+          s += tx(w / 2, 34, "Order of the day", { f: "s", s: 10, c: K.mah });
+          s += tx(w / 2, 42, d.long, { it: 1, s: 3.6, c: K.ink, op: 0.8 });
+          var list = CFG.schedule.slice(0, 6), step = Math.min(29, 138 / Math.max(1, list.length)), y0 = 62;
+          s += line("M33 " + (y0 - 6) + "V" + r(y0 + step * (list.length - 1) + 6), K.ant, 0.22);
+          list.forEach(function (it, i) {
+            var y = y0 + i * step;
+            s += '<circle cx="33" cy="' + y + '" r="4.6" fill="' + K.ivo + '" stroke="' + K.ant + '" stroke-width=".22"/>';
+            s += icon(i % 5, 33, y, K.mah);
+            s += tx(25, y + 1.4, esc(it[0]), { s: 4.4, c: K.ink, a: "end", w: 500 });
+            s += tx(41, y + 0.4, esc(it[1]), { s: 4.4, c: K.ink, a: "start", w: 500 });
+            if (it[2]) s += tx(41, y + 5.6, esc(it[2]), { it: 1, s: 3.2, c: K.ink, a: "start", op: 0.72 });
+          });
+          s += divider(w / 2, 197, 14, K.ant);
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+        };
+
+        // 6. RSVP
+        P.rsvp = function () {
+          var w = 127, h = 89, cx = w / 2, rb = D(CFG.rsvpBy), s = paper(rr(0, 0, w, h, 2), K.ivo, "linen");
+          s += deboss(rr(5, 5, w - 10, h - 10, 1), 0.45);
+          s += tx(cx, 22, "Kindly reply", { f: "s", s: 10, c: K.mah });
+          s += tx(cx, 30, "by " + rb.long, { it: 1, s: 3.6, c: K.ink, op: 0.8 });
+          s += tx(16, 45, "Name", { it: 1, s: 3.8, c: K.mah, a: "start" }) + line("M30 45.5H111", K.ant, 0.22);
+          s += '<circle cx="18" cy="56.4" r="1.6" fill="none" stroke="' + K.mah + '" stroke-width=".28"/>' + tx(22, 57.6, "Joyfully accepts", { s: 4.2, c: K.ink, a: "start" });
+          s += '<circle cx="66" cy="56.4" r="1.6" fill="none" stroke="' + K.mah + '" stroke-width=".28"/>' + tx(70, 57.6, "Regretfully declines", { s: 4.2, c: K.ink, a: "start" });
+          s += tx(16, 70, "Number of guests", { it: 1, s: 3.8, c: K.mah, a: "start" }) + line("M44 70.5H62", K.ant, 0.22);
+          s += sprig(110, 82, 0.34, -28, { head: "hW", c: K.mah, bud: false });
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 2) };
+        };
+
+        // 7. Venue & directions: burgundy, fine-line map, QR
+        P.venue = function () {
+          var w = 105, h = 148, cx = w / 2, L = "#EADFC9", s = paper(rr(0, 0, w, h, 2), K.bur);
+          s += line(rr(5, 5, w - 10, h - 10, 1), K.ant, 0.25);
+          s += tx(cx, 23, "Finding us", { f: "s", s: 11, c: K.ivo });
+          s += tx(cx, 31, esc(CFG.venue), { it: 1, s: 3.6, c: K.ivo, op: 0.85 });
+          // map
+          s += '<path d="' + rr(10, 37, 85, 64, 1) + '" fill="#66332F" stroke="' + K.ant + '" stroke-width=".2"/>';
+          s += '<g fill="none" stroke="' + L + '" stroke-linecap="round">';
+          s += '<path d="M10 55C30 54 60 57 95 53M10 61C30 60 60 63 95 59" stroke-width=".35"/>';
+          s += '<path d="M60.5 59.8V96M64.5 59.4V96" stroke-width=".3"/>';
+          s += '<path d="M10 82C25 80 40 84 58 82M24 37C26 46 25 50 24 55M84 37C82 44 83 49 84 53M68 78C76 77 86 80 95 78" stroke-width=".18" opacity=".55"/>';
+          s += '<path d="' + rr(68, 64, 14, 8, 0.4) + '" stroke-width=".22" stroke-dasharray=".8 .5"/>';
+          s += '<path d="M89 41V47M87.6 43L89 41L90.4 43" stroke-width=".25"/></g>';
+          s += tx(89, 50.5, "N", { s: 2.8, c: L });
+          s += tx(30, 59.4, "Jl. A. Yani", { it: 1, s: 3, c: L });
+          s += tx(16, 66, "KM 14.400", { it: 1, s: 2.6, c: L, a: "start", op: 0.8 });
+          s += tx(75, 76.5, "DHL Express", { it: 1, s: 2.6, c: L });
+          s += tx(58.5, 80, "Gang 99", { it: 1, s: 2.8, c: L, a: "end" });
+          s += '<circle cx="62.5" cy="92" r="3.4" fill="#66332F"/>' + use("hWs", 62.5, 92, 9);
+          s += tx(67.5, 93, "We are here", { it: 1, s: 3, c: K.ivo, a: "start" });
+          // QR
+          s += '<path d="' + rr(10, 108, 28, 28, 1.5) + '" fill="' + K.ivo + '"/>';
+          s += '<rect x="12.5" y="110.5" width="23" height="23" fill="none" stroke="#CDBFA6" stroke-width=".2" stroke-dasharray="1 .8"/>';
+          if (CFG.qr) s += '<image href="' + esc(CFG.qr) + '" x="12" y="110" width="24" height="24" preserveAspectRatio="xMidYMid meet"/>';
+          s += tx(44, 115, "Scan for directions", { it: 1, s: 3.8, c: K.ivo, a: "start" });
+          var addr = String(CFG.address).split(", ");
+          addr.slice(0, 3).forEach(function (l, i) {
+            s += tx(44, 122 + i * 5, esc(l), { s: 3.3, c: K.ivo, a: "start", op: 0.85 });
+          });
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 2) };
+        };
+
+        // 8 / 9. Vows booklets: folded 95 x 135, cover shown
+        P.hisVows = function () {
+          var w = 95, h = 135, cx = w / 2 + 1.5, d = D(CFG.date), s = paper(rr(0, 0, w, h, 1.5), K.mah);
+          s += '<rect x="0" y="0" width="3" height="' + h + '" fill="url(#fold)"/>';
+          s += foilLine(rr(7, 6, w - 12, h - 12, 0.8), 0.45) + foilLine(rr(9, 8, w - 16, h - 16, 0.5), 0.15);
+          s += '<g color="' + K.lg + '">' + use("lMfs", cx - 11, 41, 19, { rot: 200 }) + use("lMfs", cx + 11, 40, 18, { rot: -20 }) + use("hMfs", cx, 31, 24) + "</g>";
+          s += tx(cx, 75, "His vows", { f: "s", s: 15, c: "url(#foil)" });
+          s += tx(cx, 86, CFG.groom + ", to " + CFG.bride, { it: 1, s: 4, c: K.ivo, op: 0.9 });
+          s += divider(cx, 108, 16, K.ant, "hMfs");
+          s += tx(cx, 118, d.short, { s: 3.6, c: K.ivo, op: 0.85 });
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+        };
+        P.herVows = function () {
+          var w = 95, h = 135, cx = w / 2 + 1.5, d = D(CFG.date), s = paper(rr(0, 0, w, h, 1.5), K.ivo);
+          s += '<rect x="0" y="0" width="3" height="' + h + '" fill="url(#fold)" opacity=".5"/>';
+          s += line(rr(7, 6, w - 12, h - 12, 0.8), K.ant, 0.25);
+          s += sprig(78, 128, 0.62, -14, { head: "hW", c: K.mah });
+          s += sprig(16, 126, 0.36, 18, { head: "hW", c: K.mah, bud: false });
+          s += tx(cx, 40, "Her vows", { f: "s", s: 15, c: K.mah });
+          s += tx(cx, 51, CFG.bride + ", to " + CFG.groom, { it: 1, s: 4, c: K.ink, op: 0.85 });
+          s += tx(cx, 60, d.short, { s: 3.6, c: K.ink, op: 0.7 });
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+        };
+        P.vowsOutside = function (cover, darkCard) {
+          var w = 190, h = 135, bg = darkCard ? K.mah : K.ivo, d = D(CFG.date), s = paper(rr(0, 0, w, h, 1.5), bg);
+          s += '<g transform="translate(95 0)">' + cover.svg + "</g>";
+          s += darkCard ? '<g color="' + K.lg + '">' + use("hMfs", 47.5, 62, 9) + "</g>" : use("hWs", 47.5, 62, 9);
+          s += tx(47.5, 74, d.dots, { s: 3.2, c: darkCard ? K.ivo : K.ink, op: 0.7, ls: 0.3 });
+          s += line("M95 -4V-1M95 " + (h + 1) + "V" + (h + 4), "#9A8F84", 0.15);
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+        };
+        P.vowsInside = function (who, to) {
+          var w = 190, h = 135, s = paper(rr(0, 0, w, h, 1.5), K.ivo);
+          s += '<rect x="' + (w / 2 - 6) + '" y="0" width="6" height="' + h + '" fill="url(#fold)" opacity=".25" transform="scale(-1 1) translate(' + -w + ' 0)"/>';
+          s += '<rect x="' + w / 2 + '" y="0" width="5" height="' + h + '" fill="url(#fold)" opacity=".3"/>';
+          s += tx(14, 24, "My promises to you,", { f: "s", s: 8, c: K.mah, a: "start" });
+          s += tx(14, 31, who + ", for " + to, { it: 1, s: 3.4, c: K.ink, op: 0.7, a: "start" });
+          for (var y = 42; y <= 122; y += 8) {
+            s += line("M14 " + y + "H82", K.ant, 0.18);
+            s += line("M108 " + (y - 16) + "H176", K.ant, 0.18);
+          }
+          s += tx(176, 124, "always", { f: "s", s: 6, c: K.mah, a: "end" });
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+        };
+
+        // 10. A letter to my love: laid paper, deckled edge
+        P.letter = function () {
+          var w = 148, h = 105, die = deckle(w, h, 41), s = paper(die, "#F8F3E8", "laid");
+          s += tx(12, 15, "A letter to my love", { it: 1, s: 3.4, c: K.mah, a: "start" });
+          s += tx(12, 28, "My dearest,", { f: "s", s: 9, c: K.mah, a: "start" });
+          for (var y = 39; y <= 88; y += 7) s += line("M12 " + y + "H132", K.ant, 0.18);
+          s += tx(132, 98, "Forever yours", { f: "s", s: 6.5, c: K.mah, a: "end" });
+          s += sprig(132, 24, 0.3, 32, { head: "hW", c: K.mah, bud: false });
+          return { w: w, h: h, svg: s, die: die };
+        };
+
+        // 11. Our promise: tall mahogany list
+        P.promise = function () {
+          var w = 99, h = 210, cx = w / 2, d = D(CFG.date), s = paper(rr(0, 0, w, h, 2), K.mah);
+          s += foilLine(rr(5, 5, w - 10, h - 10, 1), 0.35);
+          s += tx(cx, 31, "Our promise", { f: "s", s: 13, c: "url(#foil)" });
+          s += tx(cx, 41, CFG.bride + " &amp; " + CFG.groom + ", to each other", { it: 1, s: 3.8, c: K.ivo, op: 0.85 });
+          var y = 60;
+          CFG.promises.slice(0, 6).forEach(function (p, i) {
+            if (i) s += use("hMfs", cx, y - 9.5, 4);
+            s += tx(cx, y, esc(p[0]), { s: 4.3, c: K.ivo, w: 500 });
+            s += tx(cx, y + 5.6, esc(p[1]), { it: 1, s: 4.1, c: K.ivo, op: 0.88 });
+            y += 22;
+          });
+          s += tx(cx, 196, d.dots, { s: 3.4, c: K.ivo, op: 0.75, ls: 0.4 });
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 2) };
+        };
+
+        // 12. Thank you: square, foil wreath
+        function wreath(cx, cy, R, leaf, head, arcFrom, arcTo, count) {
+          var s = "";
+          for (var i = 0; i < count; i++) {
+            var a = arcFrom + ((arcTo - arcFrom) * i) / (count - 1),
+              rad = (a * Math.PI) / 180,
+              out = i % 2 ? 2.4 : -2.4;
+            s += use(leaf, cx + (R + out) * Math.cos(rad), cy + (R + out) * Math.sin(rad), 9, { rot: r(a + 90 + (i % 2 ? 28 : -28)) });
+          }
+          return s;
+        }
+        P.thanks = function () {
+          var w = 105, h = 105, cx = w / 2, s = paper(rr(0, 0, w, h, 3), K.mah);
+          s += '<g color="' + K.lg + '">' + wreath(cx, 44, 33, "lMfs", null, 140, 400, 24) + "</g>";
+          s += use("hWf", cx - 14, 74, 12) + use("hWf", cx + 14, 74, 12) + use("hWf", cx, 78, 15);
+          s += tx(cx, 48, "Thank you", { f: "s", s: 12, c: "url(#foil)" });
+          s += tx(cx, 92, "for being part of our day, and of our story", { it: 1, s: 3.8, c: K.ivo, op: 0.9 });
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 3) };
+        };
+
+        // 13. Couple monogram: round cotton coaster
+        P.monogram = function () {
+          var w = 80, h = 80, c = 40, d = D(CFG.date), die = ellipseP(c, c, 40, 40), s = paper(die, K.ivo);
+          s += deboss(ellipseP(c, c, 35.5, 35.5), 0.45);
+          s += '<g color="' + K.mah + '">' + wreath(c, c, 29.5, "lIs", null, 25, 155, 13) + "</g>";
+          s += use("hWs", c, c + 30, 9) + use("hWs", c - 11, c + 27.4, 6) + use("hWs", c + 11, c + 27.4, 6);
+          s += monoPY(c, c - 1, 34, "url(#foil)", "#8F6E3E");
+          s += tx(c, 13.5, d.dots, { s: 3, c: K.ink, op: 0.7, ls: 0.3 });
+          return { w: w, h: h, svg: s, die: die };
+        };
+
+        // 14 / 15. Name cards: vintage label shape
+        P.nameCard = function (who, role, darkCard) {
+          var w = 90, h = 50, bg = darkCard ? K.mah : K.ivo, fg = darkCard ? K.ivo : K.mah, die = label(0, 0, w, h, 7), s = paper(die, bg);
+          s += darkCard ? foilLine(label(3, 3, w - 6, h - 6, 5.2), 0.3) : line(label(3, 3, w - 6, h - 6, 5.2), K.ant, 0.28);
+          s += darkCard ? '<g color="' + K.lg + '">' + use("hMf", 18, 25, 15) + "</g>" : use("hW", 18, 25, 15);
+          s += tx(54, 28, who, { f: "s", s: 15, c: darkCard ? "url(#foil)" : fg });
+          s += tx(54, 38, role, { it: 1, s: 4, c: fg, op: 0.85 });
+          return { w: w, h: h, svg: s, die: die };
+        };
+
+        // 16. Photo frames
+        P.polaroid = function () {
+          var w = 88, h = 107, s = paper(rr(0, 0, w, h, 0.8), "#F8F4EB");
+          s += photo(5, 5, 78, 78, 0);
+          s += '<path d="' + rr(5, 5, 78, 78, 0) + '" fill="none" stroke="#000" stroke-opacity=".08" stroke-width=".3"/>';
+          s += tx(w / 2, 97, CFG.bride + " &amp; " + CFG.groom, { f: "s", s: 8, c: K.mah });
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 0.8) };
+        };
+        P.archFrame = function () {
+          var w = 90, h = 120, d = D(CFG.date), win = arch(13, 12, 64, 84, 0.5), s = paper(rr(0, 0, w, h, 1.5), K.mah);
+          s += photo(13, 12, 64, 84, 1, win);
+          s += foilLine(arch(10.5, 9.5, 69, 89, 1), 0.35);
+          s += '<g color="' + K.lg + '">' + use("hMfs", w / 2, 106, 7) + "</g>";
+          s += tx(w / 2, 114.5, d.short, { it: 1, s: 3.4, c: K.ivo, op: 0.85 });
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+        };
+        P.cameo = function () {
+          var w = 80, h = 100, d = D(CFG.date), die = wavyOval(40, 50, 37.5, 47.5, 34, 0.03), s = paper(die, K.ivo);
+          s += photo(13, 13, 54, 66, 2, ellipseP(40, 46, 27, 33));
+          s += line(ellipseP(40, 46, 29, 35), K.ant, 0.3);
+          var lv = "";
+          for (var i = 0; i < 18; i++) {
+            var a = (i / 18) * Math.PI * 2;
+            if (Math.sin(a) > 0.86) continue;
+            lv += use("lIs", 40 + 32 * Math.cos(a), 46 + 38.5 * Math.sin(a), 6.5, { rot: r((a * 180) / Math.PI + 90 + (i % 2 ? 30 : -30)), c: K.mah });
+          }
+          s += lv + use("hWs", 40, 84.5, 7);
+          s += tx(40, 93, d.short, { it: 1, s: 3, c: K.mah });
+          return { w: w, h: h, svg: s, die: die };
+        };
+
+        // 17. Quote: die-cut sunflower
+        P.quote = function () {
+          var w = 100, h = 100, c = 50, die = petalDie(c, c, 50, 40, 22), s = paper(die, K.ivo);
+          for (var i = 0; i < 22; i++) {
+            var a = (i / 22) * Math.PI * 2;
+            s += line("M" + r(c + 37 * Math.cos(a)) + " " + r(c + 37 * Math.sin(a)) + "L" + r(c + 46 * Math.cos(a)) + " " + r(c + 46 * Math.sin(a)), K.mus, 0.2, null, 0.8);
+          }
+          s += line(ellipseP(c, c, 35, 35), K.ant, 0.25);
+          s += line(ellipseP(c, c, 33.6, 33.6), K.ant, 0.12);
+          CFG.quote.forEach(function (l, i) {
+            s += tx(c, 37 + i * 6.4, esc(l), { it: 1, s: 4.4, c: K.ink });
+          });
+          s += tx(c, 70, CFG.bride + " &amp; " + CFG.groom, { f: "s", s: 6.5, c: K.mah });
+          s += use("hWs", c, 24, 6);
+          return { w: w, h: h, svg: s, die: die };
+        };
+
+        // 18. Menu: vine borders
+        function vine(x, y0, y1, c) {
+          var s = '<path d="M' + x + " " + y0;
+          for (var y = y0; y < y1; y += 12) s += "Q" + (x + (((y - y0) / 12) % 2 ? -2 : 2)) + " " + (y + 6) + " " + x + " " + Math.min(y + 12, y1);
+          s += '" fill="none" stroke="' + c + '" stroke-width=".25"/>';
+          for (var k = 0, yy = y0 + 6; yy < y1 - 4; yy += 9, k++) s += use("lIs", x + (k % 2 ? -3 : 3), yy, 6, { rot: k % 2 ? 210 : -30, c: c });
+          return s + use("hIs", x, y0 - 1, 6, { c: c }) + use("hIs", x, y1 + 1, 6, { c: c });
+        }
+        P.menu = function () {
+          var w = 99, h = 210, cx = w / 2, d = D(CFG.date), s = paper(rr(0, 0, w, h, 1.5), K.ivo);
+          s += vine(10, 16, 194, K.ant) + vine(89, 16, 194, K.ant);
+          s += tx(cx, 36, "Menu", { f: "s", s: 15, c: K.mah });
+          s += tx(cx, 45, "Resepsi, " + d.short, { it: 1, s: 3.6, c: K.ink, op: 0.8 });
+          var list = CFG.menu.slice(0, 5), step = Math.min(32, 130 / Math.max(1, list.length));
+          list.forEach(function (m, i) {
+            var y = 66 + i * step;
+            if (i) s += use("hWs", cx, y - 10, 4);
+            s += tx(cx, y, esc(m[0]), { it: 1, s: 3.8, c: K.mah });
+            String(m[1])
+              .split(", ")
+              .forEach(function (l, j) {
+                s += tx(cx, y + 7.5 + j * 6, esc(l), { s: 4.6, c: K.ink, w: 500 });
+              });
+          });
+          return { w: w, h: h, svg: s, die: rr(0, 0, w, h, 1.5) };
+        };
+
+        // 19. Favor tag
+        P.favorTag = function () {
+          var w = 50, h = 90, d = D(CFG.date), die = tagShape(w, h, 9), s = paper(die, K.mah);
+          s += foilLine("M12 5H38L44 11V83A2 2 0 0 1 42 85H8A2 2 0 0 1 6 83V11Z", 0.25);
+          s += '<circle cx="25" cy="12" r="3.6" fill="url(#foil)"/><circle cx="25" cy="12" r="2.3" fill="#EFE7DA" stroke="#7E5A2E" stroke-width=".2"/>';
+          s += monoPY(25, 41, 22, "url(#foil)");
+          s += tx(25, 62, "with love,", { it: 1, s: 3.8, c: K.ivo, op: 0.9 });
+          s += tx(25, 69, d.dots, { s: 3.6, c: K.ivo, ls: 0.3 });
+          s += '<g color="' + K.lg + '">' + use("hMfs", 25, 78, 6) + "</g>";
+          return { w: w, h: h, svg: s, die: die, hole: [25, 12] };
+        };
+
+        // 20. Bookmark
+        P.bookmark = function () {
+          var w = 50, h = 180, d = D(CFG.date), die = bookmarkShape(w, h, 9), s = paper(die, K.ivo);
+          s += line("M4.5 7V" + (h - 7) + "L25 " + (h - 14) + "L45.5 " + (h - 7) + "V7", K.ant, 0.2);
+          s += '<circle cx="25" cy="8" r="1.8" fill="#EFE7DA" stroke="' + K.ant + '" stroke-width=".25"/>';
+          s += '<g color="' + K.mah + '">';
+          s += '<path d="M25 138C21 118 29 96 24 72C22 62 25 54 25 48" fill="none" stroke="' + K.mah + '" stroke-width=".55"/>';
+          s += '<path d="M26 138C22 118 30 96 25 72C23 62 26 54 26 48" fill="none" stroke="' + K.mah + '" stroke-width=".3"/>';
+          s += use("lI", 15, 120, 22, { rot: 205 }) + use("lI", 35, 100, 20, { rot: -25 }) + use("lI", 15, 80, 18, { rot: 200 });
+          s += '<path d="M24.5 90Q32 86 35 76" fill="none" stroke="' + K.mah + '" stroke-width=".4"/>' + use("bW", 35.5, 72, 10, { rot: 20 });
+          s += use("hW", 25, 36, 36) + "</g>";
+          s += tx(25, 151, "P &amp; Y", { f: "s", s: 9, c: K.mah });
+          s += tx(25, 158.5, d.dots, { s: 3, c: K.ink, op: 0.75, ls: 0.3 });
+          return { w: w, h: h, svg: s, die: die, hole: [25, 8] };
+        };
+
+        /* ---------- envelope, seal, ribbon ---------- */
+        var EW = 152, EH = 196, FL = 88;
+        function seal(cx, cy, D0, seed) {
+          var R = rng(seed || 3), rad = D0 / 2, d = "";
+          for (var i = 0; i <= 64; i++) {
+            var a = (i / 64) * Math.PI * 2,
+              k = rad * (1 + 0.05 * Math.sin(a * 5 + 1) + 0.035 * Math.sin(a * 9) + (R() - 0.5) * 0.04);
+            d += (i ? "L" : "M") + r(cx + k * Math.cos(a)) + " " + r(cy + k * Math.sin(a));
+          }
+          d += "Z";
+          var s = '<path d="' + d + '" fill="url(#wax)"/>';
+          s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r(rad * 0.7) + '" fill="url(#waxIn)"/>';
+          s += '<circle cx="' + r(cx + 0.25) + '" cy="' + r(cy + 0.25) + '" r="' + r(rad * 0.7) + '" fill="none" stroke="#F4D894" stroke-width=".35" opacity=".8"/>';
+          s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r(rad * 0.7) + '" fill="none" stroke="#6E4A14" stroke-width=".35" opacity=".55"/>';
+          for (var j = 0; j < 16; j++) {
+            var an = (j / 16) * 360;
+            s += '<g transform="translate(' + cx + " " + cy + ") rotate(" + an + ')"><path d="M0 ' + r(-rad * 0.26) + "Q" + r(rad * 0.09) + " " + r(-rad * 0.45) + " 0 " + r(-rad * 0.6) + "Q" + r(-rad * 0.09) + " " + r(-rad * 0.45) + " 0 " + r(-rad * 0.26) + 'Z" fill="none" stroke="#7A520F" stroke-width=".3" opacity=".6"/><path d="M.25 ' + r(-rad * 0.26 + 0.2) + "Q" + r(rad * 0.09 + 0.25) + " " + r(-rad * 0.45 + 0.2) + " .25 " + r(-rad * 0.6 + 0.2) + '" fill="none" stroke="#F6DB9A" stroke-width=".25" opacity=".7"/></g>';
+          }
+          s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r(rad * 0.24) + '" fill="#B98430" stroke="#6E4A14" stroke-width=".3" opacity=".9"/>';
+          s += '<text x="' + r(cx + 0.2) + '" y="' + r(cy + rad * 0.1 + 0.2) + '" font-family="' + SCRIPT + '" font-size="' + r(rad * 0.32) + '" text-anchor="middle" fill="#F2D592">PY</text>';
+          s += '<text x="' + cx + '" y="' + r(cy + rad * 0.1) + '" font-family="' + SCRIPT + '" font-size="' + r(rad * 0.32) + '" text-anchor="middle" fill="#6E4A14">PY</text>';
+          s += '<path d="' + d + '" fill="none" stroke="#6B4612" stroke-width=".3" opacity=".5"/>';
+          return s;
+        }
+        P.seal = function () {
+          return { w: 32, h: 32, svg: seal(16, 16, 30, 7), die: ellipseP(16, 16, 15, 15) };
+        };
+        function envBody(flapOpen) {
+          var s = paper(rr(0, 0, EW, EH, 1), K.mah), mid = EH * 0.56;
+          // side flaps
+          s += '<path d="M0 1L' + r(EW * 0.5) + " " + r(mid) + "L0 " + (EH - 1) + 'Z" fill="#4C2626" opacity=".55"/>';
+          s += '<path d="M' + EW + " 1L" + r(EW * 0.5) + " " + r(mid) + "L" + EW + " " + (EH - 1) + 'Z" fill="#4C2626" opacity=".55"/>';
+          // bottom flap, drawn last so it sits on top
+          var bf = "M0 " + EH + "L" + r(EW * 0.5 - 8) + " " + r(EH * 0.47 + 3) + "Q" + r(EW * 0.5) + " " + r(EH * 0.47 - 1) + " " + r(EW * 0.5 + 8) + " " + r(EH * 0.47 + 3) + "L" + EW + " " + EH + "Z";
+          s += '<path d="' + bf + '" fill="' + K.mah + '" filter="url(#grainD)"/>';
+          s += '<path d="' + bf + '" fill="none" stroke="#2A1212" stroke-width=".35" opacity=".55" transform="translate(0 .4)"/>';
+          s += '<path d="' + bf + '" fill="none" stroke="#7A4442" stroke-width=".2" opacity=".6"/>';
+          if (flapOpen) s += '<rect x="0" y="0" width="' + EW + '" height="7" fill="url(#pocket)"/>';
+          return s;
+        }
+        function flapPath(open) {
+          return open
+            ? "M0 0.5H" + EW + "L" + (EW / 2 + 5) + " " + -(FL - 6) + "Q" + EW / 2 + " " + -FL + " " + (EW / 2 - 5) + " " + -(FL - 6) + "Z"
+            : "M0 0.5H" + EW + "L" + (EW / 2 + 5) + " " + (FL - 6) + "Q" + EW / 2 + " " + FL + " " + (EW / 2 - 5) + " " + (FL - 6) + "Z";
+        }
+        P.envClosed = function () {
+          var s = envBody(false);
+          s += '<path d="' + flapPath(false) + '" fill="#1E0D0D" opacity=".45" filter="url(#soft)" transform="translate(.6 1.4)"/>';
+          s += '<path d="' + flapPath(false) + '" fill="' + K.mah + '" filter="url(#grainD)"/>';
+          s += '<path d="' + flapPath(false) + '" fill="none" stroke="#7A4442" stroke-width=".25" opacity=".55"/>';
+          s += '<path d="M8 4.5H' + (EW - 8) + "L" + (EW / 2 + 4) + " " + (FL - 10) + "Q" + EW / 2 + " " + (FL - 7) + " " + (EW / 2 - 4) + " " + (FL - 10) + 'Z" fill="none" stroke="url(#foil)" stroke-width=".3"/>';
+          s += tx(EW / 2, 28, CFG.bride + " &amp; " + CFG.groom, { f: "s", s: 11, c: "url(#foil)" });
+          s += '<rect x="0" y="' + (FL - 3) + '" width="' + EW + '" height="5" fill="url(#satin)" opacity=".95"/>';
+          s += '<rect x="0" y="' + (FL - 3) + '" width="' + EW + '" height="5" fill="none" stroke="#8C6E40" stroke-width=".12" opacity=".6"/>';
+          s += seal(EW / 2, FL - 0.5, 30, 5);
+          return { w: EW, h: EH, svg: s, die: rr(0, 0, EW, EH, 1) };
+        };
+        function openFlap() {
+          var inner = "M6 0.5H" + (EW - 6) + "L" + (EW / 2 + 4) + " " + -(FL - 11) + "Q" + EW / 2 + " " + -(FL - 6) + " " + (EW / 2 - 4) + " " + -(FL - 11) + "Z";
+          return (
+            '<path d="' + flapPath(true) + '" fill="' + K.mah + '" filter="url(#grainD)"/>' +
+            '<path d="' + inner + '" fill="url(#liner)"/>' +
+            '<path d="' + inner + '" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".3"/>' +
+            '<rect x="0" y="-3" width="' + EW + '" height="4" fill="url(#pocket)" opacity=".6" transform="scale(1 -1) translate(0 -1)"/>'
+          );
+        }
+        P.envOpen = function () {
+          var s = '<g transform="translate(0 ' + FL + ')">' + openFlap();
+          s += '<path d="M3 0.5H' + (EW - 3) + 'V14H3Z" fill="url(#liner)"/><rect x="3" y="0.5" width="' + (EW - 6) + '" height="14" fill="url(#pocket)"/>';
+          s += envBody(true) + "</g>";
+          return { w: EW, h: EH + FL, svg: s, die: "" };
+        };
+        P.envInserted = function () {
+          var inv = P.invitation(), up = 140, s = '<g transform="translate(0 ' + (FL + up) + ')">' + openFlap();
+          s += '<path d="M3 0.5H' + (EW - 3) + 'V14H3Z" fill="url(#liner)"/>';
+          s += '<g transform="rotate(-6 ' + EW / 2 + ' 30) translate(' + ((EW - inv.w) / 2 - 4) + " " + -up + ')" filter="url(#lift)">' + inv.svg + "</g>";
+          s += '<rect x="2" y="0" width="' + (EW - 4) + '" height="3" fill="#000" opacity=".25"/>';
+          s += envBody(true) + "</g>";
+          return { w: EW, h: EH + FL + up, svg: s, die: "" };
+        };
+        P.envFront = function () {
+          var s = paper(rr(0, 0, EW, EH, 1), K.mah);
+          s += '<g color="' + K.lg + '">' + use("hMfs", EW / 2, 66, 12) + "</g>";
+          s += tx(EW / 2, 86, "Kepada Yth.", { it: 1, s: 6.5, c: "url(#foil)" });
+          s += line("M30 104H122", K.ant, 0.25) + line("M30 117H122", K.ant, 0.25);
+          s += tx(EW / 2, 134, "di tempat", { it: 1, s: 4.6, c: K.ivo, op: 0.75 });
+          return { w: EW, h: EH, svg: s, die: rr(0, 0, EW, EH, 1) };
+        };
+        P.linerSheet = function () {
+          var s = '<rect width="215" height="330" fill="url(#liner)"/>';
+          return { w: 215, h: 330, svg: s, die: "" };
+        };
+        function ribbon(len, seed) {
+          // a loose length of satin ribbon, drawn along a gentle S
+          var R = rng(seed || 2), pts = [], s = "", i;
+          for (i = 0; i <= 40; i++) {
+            var t = i / 40;
+            pts.push([t * len, Math.sin(t * Math.PI * 1.6 + 0.4) * 10 + Math.sin(t * Math.PI * 4) * 2.5]);
+          }
+          var top = "", bot = "";
+          pts.forEach(function (p, j) {
+            var q = pts[Math.min(j + 1, 40)], o = pts[Math.max(j - 1, 0)], dx = q[0] - o[0], dy = q[1] - o[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, tw = 2.4 * (0.75 + 0.25 * Math.cos(j / 3));
+            top += (j ? "L" : "M") + r(p[0] + nx * tw) + " " + r(p[1] + ny * tw);
+            bot = "L" + r(p[0] - nx * tw) + " " + r(p[1] - ny * tw) + bot;
+          });
+          s += '<path d="' + top + bot.replace(/^L/, "L") + 'Z" fill="url(#satin)"/>';
+          s += '<path d="' + top + '" fill="none" stroke="#8C6E40" stroke-width=".12" opacity=".5"/>';
+          return { w: len, h: 30, svg: '<g transform="translate(0 15)">' + s + "</g>", die: "" };
+        }
+        function petalProp(seed) {
+          var R = rng(seed), L = 16 + R() * 5;
+          var p = "M0 0C-3.4 -4 -2.8 -" + r(L * 0.8) + " 0.4 -" + r(L) + "C3.4 -" + r(L * 0.75) + " 3.4 -4 0 0Z";
+          return { w: 8, h: 22, svg: '<g transform="translate(4 21)"><path d="' + p + '" fill="#D8A246"/><path d="' + p + '" fill="none" stroke="#9C6127" stroke-width=".2" opacity=".6"/><path d="M0 -1Q.5 -' + r(L * 0.5) + ' .4 -' + r(L * 0.85) + '" stroke="#9C6127" stroke-width=".18" opacity=".55" fill="none"/></g>', die: "" };
+        }
+
+        /* ---------- rendering helpers ---------- */
+        function svgOf(card, k, extra) {
+          return '<svg viewBox="0 0 ' + card.w + " " + card.h + '" width="' + r(card.w * k) + '" height="' + r(card.h * k) + '" aria-hidden="true">' + card.svg + (extra || "") + "</svg>";
+        }
+        function cardList() {
+          return {
+            invitation: P.invitation(),
+            saveDate: P.saveDate(),
+            loveStory: P.loveStory(),
+            details: P.details(),
+            order: P.order(),
+            rsvp: P.rsvp(),
+            venue: P.venue(),
+            hisVows: P.hisVows(),
+            herVows: P.herVows(),
+            hisInside: P.vowsInside(CFG.groom, CFG.bride),
+            herInside: P.vowsInside(CFG.bride, CFG.groom),
+            letter: P.letter(),
+            promise: P.promise(),
+            thanks: P.thanks(),
+            monogram: P.monogram(),
+            bride: P.nameCard(CFG.bride, "The bride", false),
+            groom: P.nameCard(CFG.groom, "The groom", true),
+            polaroid: P.polaroid(),
+            archFrame: P.archFrame(),
+            cameo: P.cameo(),
+            quote: P.quote(),
+            menu: P.menu(),
+            favorTag: P.favorTag(),
+            bookmark: P.bookmark(),
+            envClosed: P.envClosed(),
+            envOpen: P.envOpen(),
+            envInserted: P.envInserted(),
+            envFront: P.envFront(),
+            seal: P.seal(),
+            ribbon: ribbon(150, 4),
+            ribbonShort: ribbon(90, 9),
+          };
+        }
+
+        /* ======================= PRINT STUDIO ======================= */
+        var PAPERS = {
+          a4: { w: 210, h: 297, name: "A4" },
+          f4: { w: 215, h: 330, name: "F4" },
+          a3: { w: 297, h: 420, name: "A3" },
+        };
+        // [key, label, default count]; kind "duplex" = folded booklet, "full" = whole sheet
+        var LIST = [
+          ["Main stationery", [
+            ["invitation", "Main invitation", 1],
+            ["saveDate", "Save the date", 1],
+            ["loveStory", "Our love story", 1],
+            ["details", "Wedding details", 1],
+            ["order", "Order of the day", 1],
+            ["rsvp", "RSVP", 1],
+            ["venue", "Venue and directions", 1],
+          ]],
+          ["Romantic keepsakes", [
+            ["hisBook", "His vows booklet", 1, "duplex"],
+            ["herBook", "Her vows booklet", 1, "duplex"],
+            ["letter", "A letter to my love", 1],
+            ["promise", "Our promise", 1],
+            ["thanks", "Thank you", 1],
+            ["quote", "Wedding quote", 1],
+          ]],
+          ["Table and photographs", [
+            ["monogram", "Couple monogram", 1],
+            ["bride", "Bride name card", 1],
+            ["groom", "Groom name card", 1],
+            ["menu", "Menu", 1],
+            ["polaroid", "Photo card", 1],
+            ["archFrame", "Arch photo frame", 1],
+            ["cameo", "Cameo photo frame", 1],
+          ]],
+          ["For the guests", [
+            ["favorTag", "Favor tag", 4],
+            ["bookmark", "Bookmark", 1],
+            ["sticker", "Wax seal sticker", 20],
+            ["liner", "Envelope liner paper", 1, "full"],
+          ]],
+        ];
+        var KEY = "py-keepsake-print-v1";
+        var DEFAULT_CFG = JSON.parse(JSON.stringify(CFG));
+        var ST = { paper: "f4", gap: 4, cut: true, rotate: false, margin: true, safe: false, actual: false, qty: {} };
+        LIST.forEach(function (g) {
+          g[1].forEach(function (it) {
+            ST.qty[it[0]] = it[2];
+          });
+        });
+        function load() {
+          try {
+            var raw = localStorage.getItem(KEY);
+            if (!raw) return;
+            var o = JSON.parse(raw);
+            if (o.st) {
+              for (var k in o.st) if (k !== "qty" && k in ST) ST[k] = o.st[k];
+              for (var q in (o.st.qty || {})) if (q in ST.qty) ST.qty[q] = o.st.qty[q];
+            }
+            if (o.cfg) for (var c in o.cfg) if (c in CFG) CFG[c] = o.cfg[c];
+          } catch (e) {}
+        }
+        function save() {
+          try {
+            localStorage.setItem(KEY, JSON.stringify({ st: ST, cfg: CFG }));
+          } catch (e) {
+            // photos can be too large for browser storage: keep everything else
+            try {
+              var c2 = JSON.parse(JSON.stringify(CFG));
+              c2.photos = ["", "", ""];
+              localStorage.setItem(KEY, JSON.stringify({ st: ST, cfg: c2 }));
+            } catch (e2) {}
+          }
+        }
+
+        var $ = function (s) {
+          return document.querySelector(s);
+        };
+        var $$ = function (s) {
+          return Array.prototype.slice.call(document.querySelectorAll(s));
+        };
+
+        /* ---------- the printable pieces ---------- */
+        var CARDS = {};
+        function buildCards() {
+          uid = 0;
+          PLAIN = true; // what prints is what you see: no simulated paper texture
+          var c = cardList();
+          CARDS = c;
+          CARDS.hisOut = P.vowsOutside(c.hisVows, true);
+          CARDS.herOut = P.vowsOutside(c.herVows, false);
+          CARDS.sticker = { w: 32, h: 32, svg: "", die: ellipseP(16, 16, 15.8, 15.8), seal: true };
+          PLAIN = false;
+        }
+        function stickerSvg(n) {
+          return seal(16, 16, 30, 3 + n * 5);
+        }
+        function sizeOf(key) {
+          if (key === "hisBook" || key === "herBook") return "95 × 135 folded, 190 × 135 open";
+          if (key === "liner") return "A whole sheet of the sunflower pattern";
+          if (key === "sticker") return "30 mm round";
+          var c = CARDS[key];
+          return c ? r(c.w) + " × " + r(c.h) + " mm" : "";
+        }
+
+        /* ---------- skyline packing, in mm ---------- */
+        function newPage(W) {
+          return { sky: [{ x: 0, y: 0, w: W }], items: [] };
+        }
+        function fitAt(sky, i, w, H) {
+          var x = sky[i].x, need = w, y = 0, j = i;
+          while (need > 0) {
+            if (j >= sky.length) return -1;
+            y = Math.max(y, sky[j].y);
+            need -= sky[j].w;
+            j++;
+          }
+          return y;
+        }
+        function place(page, x, y, w, h) {
+          var sky = page.sky, out = [], seg = { x: x, y: y + h, w: w };
+          sky.forEach(function (s) {
+            var s0 = s.x, s1 = s.x + s.w;
+            if (s1 <= x || s0 >= x + w) {
+              out.push(s);
+              return;
+            }
+            if (s0 < x) out.push({ x: s0, y: s.y, w: x - s0 });
+            if (s1 > x + w) out.push({ x: x + w, y: s.y, w: s1 - x - w });
+          });
+          out.push(seg);
+          out.sort(function (a, b) {
+            return a.x - b.x;
+          });
+          // merge level neighbours
+          var m = [];
+          out.forEach(function (s) {
+            var l = m[m.length - 1];
+            if (l && Math.abs(l.y - s.y) < 0.01 && Math.abs(l.x + l.w - s.x) < 0.01) l.w += s.w;
+            else m.push({ x: s.x, y: s.y, w: s.w });
+          });
+          page.sky = m;
+        }
+        function best(page, w, h, W, H) {
+          var b = null;
+          for (var i = 0; i < page.sky.length; i++) {
+            var x = page.sky[i].x;
+            if (x + w > W + 0.01) break;
+            var y = fitAt(page.sky, i, w, H);
+            if (y < 0 || y + h > H + 0.01) continue;
+            if (!b || y + h < b.top - 0.01 || (Math.abs(y + h - b.top) < 0.01 && x < b.x)) b = { x: x, y: y, top: y + h };
+          }
+          return b;
+        }
+        function pack(list, W, H, gap, rotate) {
+          // W, H: usable area; every piece is grown by gap, the area too, so gaps sit only between pieces
+          var pages = [];
+          list.sort(function (a, b) {
+            return Math.max(b.w, b.h) - Math.max(a.w, a.h) || b.w * b.h - a.w * a.h;
+          });
+          list.forEach(function (it) {
+            var opts = [{ w: it.w, h: it.h, rot: false }];
+            if (rotate && Math.abs(it.w - it.h) > 0.5) opts.push({ w: it.h, h: it.w, rot: true });
+            opts = opts.filter(function (o) {
+              return o.w <= W + 0.01 && o.h <= H + 0.01;
+            });
+            if (!opts.length) return;
+            var done = false;
+            for (var p = 0; p < pages.length && !done; p++) {
+              var pick = null;
+              opts.forEach(function (o) {
+                var b = best(pages[p], o.w + gap, o.h + gap, W + gap, H + gap);
+                if (b && (!pick || b.top < pick.b.top - 0.01)) pick = { b: b, o: o };
+              });
+              if (pick) {
+                place(pages[p], pick.b.x, pick.b.y, pick.o.w + gap, pick.o.h + gap);
+                pages[p].items.push({ it: it, x: pick.b.x, y: pick.b.y, w: pick.o.w, h: pick.o.h, rot: pick.o.rot });
+                done = true;
+              }
+            }
+            if (!done) {
+              var pg = newPage(W + gap), o0 = opts[0];
+              // on a fresh page, upright unless only sideways fits
+              place(pg, 0, 0, o0.w + gap, o0.h + gap);
+              pg.items.push({ it: it, x: 0, y: 0, w: o0.w, h: o0.h, rot: o0.rot });
+              pages.push(pg);
+            }
+          });
+          // centre each page's block of pieces
+          pages.forEach(function (pg) {
+            var R = 0, B = 0;
+            pg.items.forEach(function (p) {
+              R = Math.max(R, p.x + p.w);
+              B = Math.max(B, p.y + p.h);
+            });
+            pg.dx = (W - R) / 2;
+            pg.dy = 0;
+          });
+          return pages;
+        }
+
+        /* ---------- drawing a sheet ---------- */
+        function pieceSvg(card, svgBody, p, ox, oy) {
+          var x = r(ox + p.x), y = r(oy + p.y);
+          var t = p.rot ? "translate(" + r(x + p.w) + " " + y + ") rotate(90)" : "translate(" + x + " " + y + ")";
+          var cut = ST.cut && card.die ? '<path d="' + card.die + '" fill="none" stroke="#9A8F84" stroke-width=".15"/>' : "";
+          return '<g transform="' + t + '">' + svgBody + cut + "</g>";
+        }
+        function sheetSvg(PW, PH, inner) {
+          var m = ST.margin ? 5 : 0;
+          return (
+            '<svg viewBox="0 0 ' + PW + " " + PH + '" role="img">' +
+            inner +
+            (m ? '<rect class="safe"' + (ST.safe ? "" : ' style="display:none"') + ' x="' + m + '" y="' + m + '" width="' + (PW - 2 * m) + '" height="' + (PH - 2 * m) + '"/>' : "") +
+            "</svg>"
+          );
+        }
+
+        function build() {
+          var pap = PAPERS[ST.paper], PW = pap.w, PH = pap.h, m = ST.margin ? 5 : 0, W = PW - 2 * m, H = PH - 2 * m, gap = ST.gap;
+          var flat = [], stickerN = 0;
+          LIST.forEach(function (g) {
+            g[1].forEach(function (it) {
+              var key = it[0], n = ST.qty[key] || 0, kind = it[3];
+              if (kind) return;
+              for (var i = 0; i < n; i++) {
+                if (key === "sticker") flat.push({ key: key, w: 32, h: 32, n: stickerN++ });
+                else if (CARDS[key]) flat.push({ key: key, w: CARDS[key].w, h: CARDS[key].h });
+              }
+            });
+          });
+          var sheets = [];
+          pack(flat, W, H, gap, ST.rotate).forEach(function (pg) {
+            var names = {};
+            var body = pg.items
+              .map(function (p) {
+                var c = CARDS[p.it.key];
+                names[p.it.key] = (names[p.it.key] || 0) + 1;
+                return pieceSvg(c, c.seal ? stickerSvg(p.it.n) : c.svg, p, m + pg.dx, m + pg.dy);
+              })
+              .join("");
+            sheets.push({ svg: sheetSvg(PW, PH, body), names: names });
+          });
+
+          // vow booklets: outside on one sheet, inside on the back of it (flip on the long edge)
+          var spreads = [];
+          for (var i = 0; i < (ST.qty.hisBook || 0); i++) spreads.push({ key: "his", w: 190, h: 135 });
+          for (var j = 0; j < (ST.qty.herBook || 0); j++) spreads.push({ key: "her", w: 190, h: 135 });
+          var duplexPages = pack(spreads, W, H - 8, gap + 4, false); // room for the fold marks above and below
+          duplexPages.forEach(function (pg) {
+            var front = "", back = "", names = {};
+            pg.items.forEach(function (p) {
+              var out = CARDS[p.it.key + "Out"], ins = CARDS[p.it.key + "Inside"];
+              names[p.it.key + "Book"] = (names[p.it.key + "Book"] || 0) + 1;
+              var q = { x: p.x, y: p.y, w: p.w, h: p.h, rot: false };
+              front += pieceSvg(out, out.svg, q, m + pg.dx, m + 4);
+              // mirror across the long edge so the inside lands behind its cover
+              var mq = { x: W - p.x - p.w, y: p.y, w: p.w, h: p.h, rot: false };
+              back += pieceSvg(ins, ins.svg, mq, m - pg.dx, m + 4);
+            });
+            sheets.push({ svg: sheetSvg(PW, PH, front), names: names, duplex: "front" });
+            sheets.push({ svg: sheetSvg(PW, PH, back), names: names, duplex: "back" });
+          });
+
+          for (var l = 0; l < (ST.qty.liner || 0); l++)
+            sheets.push({ svg: sheetSvg(PW, PH, '<rect width="' + PW + '" height="' + PH + '" fill="url(#liner)"/>'), names: { liner: 1 } });
+          return { sheets: sheets, pap: pap };
+        }
+
+        var LABEL = {};
+        LIST.forEach(function (g) {
+          g[1].forEach(function (it) {
+            LABEL[it[0]] = it[1];
+          });
+        });
+        LABEL.hisBook = "His vows booklet";
+        LABEL.herBook = "Her vows booklet";
+        function listNames(names) {
+          return Object.keys(names)
+            .map(function (k) {
+              var n = names[k], lb = LABEL[k] || k;
+              if (k === "liner") return lb;
+              return n > 1 ? n + " " + lb.charAt(0).toLowerCase() + lb.slice(1) + (/s$/.test(lb) ? "" : "s") : lb;
+            })
+            .join(", ");
+        }
+
+        function renderSheets() {
+          var res = build(), sheets = res.sheets, pap = res.pap, host = $("#sheets");
+          document.documentElement.style.setProperty("--pw", pap.w + "mm");
+          document.documentElement.style.setProperty("--ph", pap.h + "mm");
+          document.documentElement.style.setProperty("--tile", pap.w > 250 ? "360px" : "280px");
+          var st = $("#pageStyle");
+          if (!st) {
+            st = document.createElement("style");
+            st.id = "pageStyle";
+            document.head.appendChild(st);
+          }
+          st.textContent = "@page { size: " + pap.w + "mm " + pap.h + "mm; margin: 0; }";
+          host.classList.toggle("actual", ST.actual);
+
+          var n = sheets.length;
+          var duplex = sheets.filter(function (s) {
+            return s.duplex === "front";
+          }).length, paper = n - duplex;
+          $("#sumTitle").textContent = n ? paper + (paper === 1 ? " sheet of " : " sheets of ") + pap.name : "Nothing to print yet";
+          $("#sumNote").textContent = n ? pap.w + " × " + pap.h + " mm, " + n + " printed pages" + (duplex ? ", the vow booklets printed on both sides" : "") : "";
+          $("#printBtn").disabled = !n;
+
+          if (!n) {
+            host.innerHTML = '<p class="empty">Every piece is set to 0. Choose how many of each to print in the list on the left.</p>';
+            return;
+          }
+          host.innerHTML = sheets
+            .map(function (s, i) {
+              var cap = "<b>Sheet " + (i + 1) + "</b>";
+              if (s.duplex === "front") cap += ", vow booklet covers. Print sheet " + (i + 2) + " on its back";
+              else if (s.duplex === "back") cap += ", vow booklet insides, on the back of sheet " + i;
+              else cap += ", " + listNames(s.names);
+              return '<figure class="sheet-wrap"><div class="sheet">' + s.svg + "</div><figcaption>" + cap + "</figcaption></figure>";
+            })
+            .join("");
+        }
+
+        /* ---------- settings panel ---------- */
+        function renderList() {
+          var html = "";
+          LIST.forEach(function (g) {
+            html += '<p class="sub-head">' + g[0] + '</p><ul class="pieces">';
+            g[1].forEach(function (it) {
+              var k = it[0], v = ST.qty[k] || 0;
+              html +=
+                '<li data-key="' + k + '"' + (v ? "" : ' class="off"') + '><span class="name">' + it[1] + '<span class="size">' + sizeOf(k) + "</span></span>" +
+                '<span class="step"><button type="button" data-d="-1" aria-label="One fewer ' + it[1] + '">−</button>' +
+                '<input type="number" min="0" max="200" inputmode="numeric" value="' + v + '" aria-label="' + it[1] + ', how many" />' +
+                '<button type="button" data-d="1" aria-label="One more ' + it[1] + '">+</button></span></li>';
+            });
+            html += "</ul>";
+          });
+          $("#pieceList").innerHTML = html;
+        }
+        function setQty(k, v) {
+          v = Math.max(0, Math.min(200, Math.round(Number(v) || 0)));
+          ST.qty[k] = v;
+          var li = $('#pieceList li[data-key="' + k + '"]');
+          if (li) {
+            li.querySelector("input").value = v;
+            li.classList.toggle("off", !v);
+          }
+        }
+        var timer = 0;
+        function update() {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            renderSheets();
+            save();
+          }, 60);
+        }
+        function pressed(sel, attr, val) {
+          $$(sel + " button").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.dataset[attr] === String(val)));
+          });
+        }
+        function syncControls() {
+          pressed("#paperChips", "paper", ST.paper);
+          pressed("#gapChips", "gap", ST.gap);
+          $("#optCut").checked = ST.cut;
+          $("#optRotate").checked = ST.rotate;
+          $("#optMargin").checked = ST.margin;
+          $("#optSafe").checked = ST.safe;
+          $("#optSafe").disabled = !ST.margin;
+          $("#optActual").checked = ST.actual;
+        }
+        function setupPanel() {
+          $("#paperChips").addEventListener("click", function (e) {
+            var b = e.target.closest("button");
+            if (!b) return;
+            ST.paper = b.dataset.paper;
+            syncControls();
+            update();
+          });
+          $("#gapChips").addEventListener("click", function (e) {
+            var b = e.target.closest("button");
+            if (!b) return;
+            ST.gap = Number(b.dataset.gap);
+            syncControls();
+            update();
+          });
+          $("#pieceList").addEventListener("click", function (e) {
+            var b = e.target.closest("button[data-d]");
+            if (!b) return;
+            var k = b.closest("li").dataset.key;
+            setQty(k, (ST.qty[k] || 0) + Number(b.dataset.d));
+            update();
+          });
+          $("#pieceList").addEventListener("input", function (e) {
+            var k = e.target.closest("li").dataset.key;
+            if (e.target.value === "") return;
+            setQty(k, e.target.value);
+            update();
+          });
+          $("#setOne").addEventListener("click", function () {
+            Object.keys(ST.qty).forEach(function (k) {
+              setQty(k, k === "sticker" ? 20 : 1);
+            });
+            update();
+          });
+          $("#setNone").addEventListener("click", function () {
+            Object.keys(ST.qty).forEach(function (k) {
+              setQty(k, 0);
+            });
+            update();
+          });
+          [["#optCut", "cut"], ["#optRotate", "rotate"], ["#optMargin", "margin"], ["#optSafe", "safe"], ["#optActual", "actual"]].forEach(function (o) {
+            $(o[0]).addEventListener("change", function (e) {
+              ST[o[1]] = e.target.checked;
+              syncControls();
+              update();
+            });
+          });
+          $("#printBtn").addEventListener("click", function () {
+            window.print();
+          });
+        }
+
+        /* ---------- details editor ---------- */
+        var dlg = $("#editor"), form = $("#editorForm");
+        function joinRows(a) {
+          return a.map(function (r0) {
+            return r0.join(" | ");
+          }).join("\n");
+        }
+        function rows(text, n) {
+          return text
+            .split("\n")
+            .map(function (l) {
+              return l.split("|").map(function (x) {
+                return x.trim();
+              });
+            })
+            .filter(function (r0) {
+              return r0[0];
+            })
+            .map(function (r0) {
+              while (r0.length < n) r0.push("");
+              return r0.slice(0, n);
+            });
+        }
+        function fillForm() {
+          ["date", "rsvpBy", "akad", "resepsi", "venue", "address"].forEach(function (k) {
+            form.elements[k].value = CFG[k];
+          });
+          form.elements.schedule.value = joinRows(CFG.schedule);
+          form.elements.menu.value = joinRows(CFG.menu);
+          form.elements.promises.value = joinRows(CFG.promises);
+          form.elements.quote.value = CFG.quote.join("\n");
+        }
+        function refresh() {
+          buildCards();
+          renderList();
+          renderSheets();
+          save();
+        }
+        $("#editBtn").addEventListener("click", function () {
+          fillForm();
+          dlg.showModal();
+        });
+        form.addEventListener("submit", function (e) {
+          var v = e.submitter && e.submitter.value;
+          if (v === "cancel") return;
+          if (v === "reset") {
+            var keep = CFG.photos;
+            CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
+            CFG.photos = keep;
+            refresh();
+            return;
+          }
+          ["date", "rsvpBy", "akad", "resepsi", "venue", "address"].forEach(function (k) {
+            if (form.elements[k].value) CFG[k] = form.elements[k].value;
+          });
+          var sch = rows(form.elements.schedule.value, 3);
+          if (sch.length) CFG.schedule = sch;
+          var mn = rows(form.elements.menu.value, 2);
+          if (mn.length) CFG.menu = mn;
+          var pr = rows(form.elements.promises.value, 2);
+          if (pr.length) CFG.promises = pr;
+          var qt = form.elements.quote.value.split("\n").map(function (x) {
+            return x.trim();
+          }).filter(Boolean);
+          if (qt.length) CFG.quote = qt;
+          refresh();
+        });
+        $$("[data-photo]").forEach(function (inp) {
+          inp.addEventListener("change", function () {
+            var f = inp.files && inp.files[0];
+            if (!f) return;
+            var rd = new FileReader();
+            rd.onload = function () {
+              CFG.photos[Number(inp.dataset.photo)] = rd.result;
+              refresh();
+            };
+            rd.readAsDataURL(f);
+          });
+        });
+
+        /* ---------- start ---------- */
+        load();
+        buildDefs();
+        buildCards();
+        renderList();
+        syncControls();
+        setupPanel();
+        renderSheets();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderSheets);
+      })();
+    </script>
+  </body>
+</html>
