@@ -1,0 +1,9 @@
+{
+  "id": "broken",
+  "name": "Broken",
+  "description": "Lists a piece that does not exist",
+  "stocks": [],
+  "fonts": "fonts.css",
+  "pieces": ["nope"],
+  "preview": "preview.svg"
+}

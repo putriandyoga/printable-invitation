@@ -1,0 +1,9 @@
+{
+  "id": "mini",
+  "name": "Mini",
+  "description": "Tiny fixture theme",
+  "stocks": [{ "id": "white", "label": "White", "color": "#ffffff" }],
+  "fonts": "fonts.css",
+  "pieces": ["card"],
+  "preview": "preview.svg"
+}
