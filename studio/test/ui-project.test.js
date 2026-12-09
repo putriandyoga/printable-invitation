@@ -311,3 +311,22 @@ test("welcome banner: no paper choice, no bleed control, its own bleed note; pos
   await page.waitForFunction(() => document.querySelector("#preview .page")?.shadowRoot?.querySelector(".wb-page")?.style.width === "610mm", null, { timeout: 30000 });
   assert.doesNotMatch(await page.locator(".piece-meta").innerText(), /BANNER paper/);
 });
+
+test("flat invitation: nickname style chips and a guest label number text field that saves", { timeout: 120000 }, async () => {
+  const id = await createCouple("Dewi", "Arif");
+  await page.goto(`${base}/web/project.html?id=${id}`);
+  await page.getByRole("heading", { name: "Dewi & Arif" }).waitFor();
+  await page.getByRole("button", { name: "Invitation, flat cards" }).click();
+  await page.getByRole("radio", { name: "Sticky note" }).waitFor();
+  assert.equal(await page.getByRole("radio", { name: "Sticky note" }).isChecked(), true);
+  await page.getByRole("radio", { name: "Below the name" }).check();
+  await page.getByLabel("Number on the guest label (optional)").fill("12");
+  await saved();
+  let options;
+  for (let i = 0; i < 50; i++) {
+    options = ((await readDisk(id)).pieces["invitation-flat"] || {}).options;
+    if (options && options.guestLabelNumber === "12") break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  assert.deepEqual(options, { nicknameStyle: "below", guestLabelNumber: "12" });
+});

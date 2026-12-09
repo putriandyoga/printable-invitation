@@ -178,6 +178,11 @@ function optionsSection(ctx, piece) {
       });
       return field(opt.label, input);
     }
+    if (opt.type === "text") {
+      const input = el("input", { type: "text", value: String(value ?? "") });
+      input.addEventListener("input", () => set(opt.key)(input.value));
+      return field(opt.label, input);
+    }
     return null;
   });
   return section(`${piece.name} options`, piece.paperFor ? null : paper, ...controls);

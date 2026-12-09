@@ -170,4 +170,60 @@ Object.assign(TEXTS.en, {
   "banner.parents": ["Mr. {name}", "Mrs. {name}", "and"],
 });
 
+// invitation (aa-undangan-bigger.html, invitation-v1.html): the source wording in id; the front
+// label "The wedding of" is English in both, as in the source. Religious lines print only when the
+// project turns them on; the *Plain lines stand in for them otherwise.
+Object.assign(TEXTS.id, {
+  "invitation.weddingOf": "The wedding of",
+  "invitation.amp": "&",
+  "invitation.kepada": "Kepada Yth,",
+  "invitation.addressee": "Bapak/Ibu/Saudara/i",
+  "invitation.apology": "Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar.",
+  "invitation.bismillah": "Bismillahirrahmanirrahim",
+  "invitation.salam": "Assalamualaikum Warrahmatullahi Wabarakatuh",
+  "invitation.openingPlain": "Dengan penuh sukacita,",
+  "invitation.message": "Dengan memohon rahmat dan ridho Allah SWT, kami mengharapkan kehadiran Bapak/Ibu/Saudara/i pada acara pernikahan putra putri kami.",
+  "invitation.messagePlain": "Kami mengharapkan kehadiran Bapak/Ibu/Saudara/i pada acara pernikahan putra putri kami.",
+  // the relation line, the father, the mother, the word joining them
+  "invitation.parents": ["{relation} dari", "Bapak {name}", "Ibu {name}", "&"],
+  "invitation.dengan": "dengan",
+  "invitation.when": "Yang InsyaAllah dilaksanakan pada:",
+  "invitation.whenPlain": "Yang akan dilaksanakan pada:",
+  "invitation.akad": "Akad Nikah",
+  "invitation.resepsi": "Resepsi",
+  // an earlier event's time, the last event's time, an event with an end time
+  "invitation.time": "{start}",
+  "invitation.timeOpen": "{start} - Selesai",
+  "invitation.timeRange": "{start} - {end}",
+  "invitation.closing": "Merupakan kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kedua mempelai.",
+  "invitation.wassalam": "Wassalamualaikum Warrahmatullahi Wabarakatuh",
+  "invitation.location": "Lokasi",
+  "invitation.families": "Turut Mengundang Keluarga Besar",
+});
+Object.assign(TEXTS.en, {
+  "invitation.weddingOf": "The wedding of",
+  "invitation.amp": "&",
+  "invitation.kepada": "Kindly addressed to,",
+  "invitation.addressee": "Mr / Mrs / Ms",
+  "invitation.apology": "We apologise for any mistake in the spelling of your name or title.",
+  "invitation.bismillah": "Bismillahirrahmanirrahim",
+  "invitation.salam": "Assalamualaikum Warrahmatullahi Wabarakatuh",
+  "invitation.openingPlain": "With joyful hearts,",
+  "invitation.message": "With the grace and blessing of Allah SWT, we request the honour of your presence at the wedding of our son and daughter.",
+  "invitation.messagePlain": "We request the honour of your presence at the wedding of our son and daughter.",
+  "invitation.parents": ["{relation} of", "Mr. {name}", "Mrs. {name}", "&"],
+  "invitation.dengan": "and",
+  "invitation.when": "Which, InsyaAllah, will take place on:",
+  "invitation.whenPlain": "Which will take place on:",
+  "invitation.akad": "Wedding vows",
+  "invitation.resepsi": "Reception",
+  "invitation.time": "{start}",
+  "invitation.timeOpen": "{start} until finish",
+  "invitation.timeRange": "{start} - {end}",
+  "invitation.closing": "It would be an honour and a joy for us if you could join us and give your blessing to the bride and groom.",
+  "invitation.wassalam": "Wassalamualaikum Warrahmatullahi Wabarakatuh",
+  "invitation.location": "Location",
+  "invitation.families": "Also inviting, our families",
+});
+
 export default TEXTS;
