@@ -44,10 +44,11 @@ test("save updates updatedAt; list newest first incl. archived", async () => {
 test("duplicate copies only the order setup, never personal data", async () => {
   const p = await mk();
   p.lang = "id";
-  p.couple.bride = { short: "Putri", full: "Putri Ayu", title: "S.Pd", parents: "Bpk. A", relation: "first daughter", instagram: "@putri" };
+  p.couple.bride = { short: "Putri", full: "Putri Ayu", title: "S.Pd", father: "Bpk. A", mother: "Ibu B", relation: "first daughter", nickname: "Putri kecil", nicknamePrefix: "biasa disapa", instagram: "@putri" };
+  p.families = ["Keluarga Besar X", "Keluarga Y"];
   p.couple.groom.full = "Yoga Pratama";
-  p.events[0] = { ...p.events[0], date: "2027-01-17", start: "07.30", end: "09.00", venue: "Home", address: "Jl. A", mapUrl: "https://maps.example/x", qr: "a.jpg" };
-  p.events[1] = { ...p.events[1], date: "2027-01-17", venue: "Hall", address: "Jl. B", qr: "a.jpg" };
+  p.events[0] = { ...p.events[0], date: "2027-01-17", start: "07.30", end: "09.00", venue: "Home", address: "Jl. A", mapUrl: "https://maps.example/x", qr: "a.jpg", map: "m.jpg" };
+  p.events[1] = { ...p.events[1], date: "2027-01-17", venue: "Hall", address: "Jl. B", qr: "a.jpg", map: "m.jpg" };
   p.rsvpBy = "2027-01-03";
   p.texts = { menu: [["To begin", "Soto"]], schedule: [["08.00", "Arrive", ""]], loveStory: ["We met"], quote: ["Ours"], venueMap: ["Jl. A"] };
   p.pieces = { x: { inOrder: true, paper: "f4", options: { counts: { a: 2 } } } };
@@ -60,7 +61,9 @@ test("duplicate copies only the order setup, never personal data", async () => {
   assert.equal(d.lang, "id");
   assert.deepEqual(d.pieces, { x: { inOrder: false, paper: "f4", options: { counts: { a: 2 } } } });
   assert.deepEqual(d.texts, { menu: [["To begin", "Soto"]], schedule: [["08.00", "Arrive", ""]] });
-  assert.deepEqual(d.couple, { bride: { short: "Ayu", full: "", title: "", parents: "", relation: "", instagram: "" }, groom: { short: "Bagus", full: "", title: "", parents: "", relation: "", instagram: "" } });
+  assert.deepEqual(d.couple, { bride: { short: "Ayu", full: "", title: "", father: "", mother: "", relation: "", nickname: "", nicknamePrefix: "", instagram: "" }, groom: { short: "Bagus", full: "", title: "", father: "", mother: "", relation: "", nickname: "", nicknamePrefix: "", instagram: "" } });
+  assert.deepEqual(d.families, []);
+  assert.deepEqual(d.events.map((e) => e.map), ["", ""]);
   assert.deepEqual(d.events.map((e) => [e.type, e.start, e.end, e.date, e.venue, e.address, e.mapUrl, e.qr]), [["akad", "07.30", "09.00", "", "", "", "", ""], ["resepsi", "08.00", "", "", "", "", "", ""]]);
   assert.equal(d.rsvpBy, "");
   assert.deepEqual(d.photos, []);

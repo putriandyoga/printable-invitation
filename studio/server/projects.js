@@ -192,7 +192,8 @@ export function createStore(dataDir, { fs: io = fs } = {}) {
     const src = await read(id);
     const p = defaultProject({ themeId: src.themeId, lang: src.lang, bride: bride || src.couple.bride.short, groom: groom || src.couple.groom.short });
     const blank = defaultProject({ themeId: src.themeId }).events[0];
-    p.events = src.events.map((e) => ({ ...structuredClone(e), date: blank.date, venue: blank.venue, address: blank.address, mapUrl: blank.mapUrl, qr: blank.qr }));
+    p.events = src.events.map((e) => ({ ...structuredClone(e), date: blank.date, venue: blank.venue, address: blank.address, mapUrl: blank.mapUrl, qr: blank.qr, map: blank.map }));
+    // couple (nickname included) and families start blank from defaultProject
     p.texts = structuredClone(src.texts);
     for (const k of PERSONAL_TEXTS) delete p.texts[k];
     p.pieces = structuredClone(src.pieces);

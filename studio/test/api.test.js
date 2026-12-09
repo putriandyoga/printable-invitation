@@ -239,3 +239,13 @@ test("JSON and files are sent with Cross-Origin-Resource-Policy: same-origin", a
   assert.equal((await fetch(base + "/api/projects")).headers.get("cross-origin-resource-policy"), "same-origin");
   assert.equal((await fetch(base + "/web/index.html")).headers.get("cross-origin-resource-policy"), "same-origin");
 });
+
+test("a QR or map upload is stored and served but not added to the photos", async () => {
+  const c = await (await post("/api/projects", { themeId: "mini", bride: "Qr", groom: "Map" })).json();
+  for (const kind of ["qr", "map"]) {
+    const r = await fetch(base + `/api/projects/${c.id}/photos?name=${kind}.jpg&for=${kind}`, { method: "POST", body: JPEG });
+    assert.equal(r.status, 201);
+    assert.equal((await fetch(base + `/files/${c.id}/photos/${(await r.json()).file}`)).status, 200);
+  }
+  assert.deepEqual((await (await fetch(base + `/api/projects/${c.id}`)).json()).photos, []);
+});

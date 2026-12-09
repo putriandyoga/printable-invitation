@@ -56,6 +56,11 @@
 .qr { display: flex; gap: 0.6rem; align-items: flex-end; }
 .qr .field { flex: 1 1 auto; min-width: 0; }
 .qr .file-btn { margin-bottom: 0.75rem; }
+.map { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; align-items: center; margin-bottom: 0.75rem; }
+.map-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.family { display: flex; gap: 0.6rem; align-items: flex-end; }
+.family .field { flex: 1 1 auto; min-width: 0; }
+.family .btn { margin-bottom: 0.75rem; }
 .event-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
 
 .btn.small { min-height: 2.2rem; padding: 0.2rem 0.75rem; font-size: 0.95em; }

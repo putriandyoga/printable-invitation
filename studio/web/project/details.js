@@ -14,13 +14,17 @@ const PERSON_FIELDS = [
   ["short", "Short name", "As it shows on most cards"],
   ["full", "Full name"],
   ["title", "Title", undefined, "S.Pd."],
-  ["parents", "Parents", undefined, "Mr. … and Mrs. …"],
+  ["father", "Father", undefined, "Mr. …"],
+  ["mother", "Mother", undefined, "Mrs. …"],
   ["relation", "Relation", undefined, "First daughter of"],
+  ["nickname", "Nickname"],
+  ["nicknamePrefix", "Nickname intro (e.g. biasa disapa)", undefined, "biasa disapa"],
   ["instagram", "Instagram", undefined, "@name"],
 ];
 const photoUrl = (ctx, file) => `/files/${encodeURIComponent(ctx.id)}/photos/${encodeURIComponent(file)}`;
 
-function upload(ctx, files, status) {
+// kind "qr" or "map": the file is stored with the project but does not join its photos.
+function upload(ctx, files, status, kind) {
   const list = [...files];
   return (async () => {
     const added = [];
@@ -29,13 +33,13 @@ function upload(ctx, files, status) {
       const f = list[i];
       status.textContent = list.length > 1 ? `Uploading ${i + 1} of ${list.length}…` : "Uploading…";
       try {
-        const r = await api.upload(`/api/projects/${encodeURIComponent(ctx.id)}/photos?name=${encodeURIComponent(f.name)}`, f);
+        const r = await api.upload(`/api/projects/${encodeURIComponent(ctx.id)}/photos?name=${encodeURIComponent(f.name)}${kind ? `&for=${kind}` : ""}`, f);
         added.push(r.file);
       } catch (e) {
         errors.push(`${f.name}: ${e.message}`);
       }
     }
-    if (added.length) await ctx.mergePhotos(added);
+    if (added.length && !kind) await ctx.mergePhotos(added);
     status.textContent = errors.join(" ");
     status.classList.toggle("error", errors.length > 0);
     return added;
@@ -122,7 +126,7 @@ function eventsSection(ctx) {
       const taken = new Set(ctx.project.events.map((e) => e.id));
       let n = ctx.project.events.length + 1;
       while (taken.has(`event-${n}`)) n++;
-      ctx.project.events.push({ id: `event-${n}`, type: "other", name: "", date: "", start: "", end: "", venue: "", address: "", mapUrl: "", qr: "" });
+      ctx.project.events.push({ id: `event-${n}`, type: "other", name: "", date: "", start: "", end: "", venue: "", address: "", mapUrl: "", qr: "", map: "" });
       render(`[data-event="${ctx.project.events.length - 1}"] select`);
       ctx.refresh.output();
       ctx.changed();
@@ -142,6 +146,7 @@ function eventCard(ctx, ev, i, render) {
     down.setAttribute("aria-label", `Move ${label()} down`);
     remove.setAttribute("aria-label", `Remove ${label()}`);
     qrUpload.querySelector("input").setAttribute("aria-label", `Upload a location QR for ${label()}`);
+    mapUpload.querySelector("input").setAttribute("aria-label", `Venue map image for ${label()}`);
   };
   const set = (key) => (v) => {
     ev[key] = v;
@@ -168,20 +173,37 @@ function eventCard(ctx, ev, i, render) {
   const start = textInput({ label: "Start", value: ev.start, onInput: set("start"), placeholder: "07.00", inputmode: "numeric" });
   const end = textInput({ label: "End", value: ev.end, onInput: set("end"), placeholder: "09.00", inputmode: "numeric" });
 
-  // a QR that isn't in the photo list (an older file) still shows as chosen
-  const qrFiles = ev.qr && !ctx.project.photos.includes(ev.qr) ? [...ctx.project.photos, ev.qr] : ctx.project.photos;
+  // QR images are not photos: the list is the photos (older files kept their QR there) plus every event's QR
+  const qrFiles = [...new Set([...ctx.project.photos, ...ctx.project.events.map((e) => e.qr), ev.qr].filter(Boolean))];
   const qrOptions = () => [{ value: "", label: "None" }, ...qrFiles.map((f) => ({ value: f, label: f }))];
   const qr = select({ label: "Location QR", value: ev.qr || "", options: qrOptions(), onChange: (v) => set("qr")(v) });
   const qrStatus = el("span", { class: "hint", role: "status" });
   const qrUpload = fileButton("Upload", async (files) => {
-    const added = await upload(ctx, files, qrStatus);
+    const added = await upload(ctx, files, qrStatus, "qr");
     if (added.length) {
       ev.qr = added[0];
-      ctx.refresh.photos();
       render(`[data-event="${i}"] .qr select`);
       ctx.changed();
     }
   }, { ariaLabel: "Upload a location QR" });
+
+  const mapStatus = el("span", { class: "hint", role: "status" });
+  const mapName = el("span", { class: "map-name" }, ev.map);
+  const mapUpload = fileButton(ev.map ? "Replace" : "Upload", async (files) => {
+    const added = await upload(ctx, files, mapStatus, "map");
+    if (added.length) {
+      ev.map = added[0];
+      ctx.changed();
+      render(`[data-event="${i}"] .map input`);
+    }
+  }, { ariaLabel: "Venue map image" });
+  const mapClear = el("button", {
+    type: "button", class: "btn small", hidden: !ev.map, onclick: () => {
+      ev.map = "";
+      ctx.changed();
+      render(`[data-event="${i}"] .map input`);
+    },
+  }, "Remove map");
 
   const move = (to) => {
     const [item] = events.splice(i, 1);
@@ -220,15 +242,57 @@ function eventCard(ctx, ev, i, render) {
     textInput({ label: "Map link", type: "url", value: ev.mapUrl, onInput: set("mapUrl"), placeholder: "https://maps.app.goo.gl/…" }),
     el("div", { class: "qr" }, qr, qrUpload),
     qrStatus,
+    el("div", { class: "map" }, el("span", { class: "field-label" }, "Venue map image"), mapName, mapUpload, mapClear),
+    mapStatus,
     actions);
+}
+
+function familiesSection(ctx) {
+  const fams = ctx.project.families;
+  const list = el("div", { class: "families" });
+  const render = (focus) => {
+    list.replaceChildren(...fams.map((f, i) => el("div", { class: "family" },
+      textInput({ label: `Family ${i + 1}`, value: f, placeholder: "Keluarga besar …", onInput: (v) => { fams[i] = v; ctx.changed(); } }),
+      el("button", {
+        type: "button", class: "btn small danger", "aria-label": `Remove family ${i + 1}`,
+        onclick: () => {
+          fams.splice(i, 1);
+          render(fams.length ? `.family:nth-child(${Math.max(1, i)}) input` : "#add-family");
+          ctx.changed();
+        },
+      }, "Remove"))));
+    if (focus) {
+      const target = document.querySelector(focus);
+      if (target) target.focus();
+    }
+  };
+  render();
+  const add = el("button", {
+    type: "button", class: "btn", id: "add-family", onclick: () => {
+      fams.push("");
+      render(`.family:nth-child(${fams.length}) input`);
+      ctx.changed();
+    },
+  }, "Add a family");
+  return section("Invited by",
+    el("fieldset", { class: "group" },
+      el("legend", {}, "Families"),
+      el("p", { class: "hint" }, "Lines for families who invite along with the couple, in order. Cards without a place for them leave this out."),
+      list, add));
 }
 
 function dateAndFaith(ctx) {
   return section("Replies and prayer",
     textInput({ label: "Reply by date", type: "date", value: ctx.project.rsvpBy, onInput: (v) => { ctx.project.rsvpBy = v; ctx.changed(); } }),
     checkbox({
-      label: "Show the bismillah where a piece supports it", checked: ctx.project.religious.bismillah,
+      label: "Bismillah", checked: ctx.project.religious.bismillah,
+      hint: "Shown where a piece supports it.",
       onChange: (v) => { ctx.project.religious.bismillah = v; ctx.changed(); },
+    }),
+    checkbox({
+      label: "Islamic greetings and verse", checked: ctx.project.religious.islamic,
+      hint: "Salam, InsyaAllah, Allah SWT, the verse and Alhamdulillah, on pieces that have them.",
+      onChange: (v) => { ctx.project.religious.islamic = v; ctx.changed(); },
     }));
 }
 
@@ -259,6 +323,7 @@ export function renderDetails(ctx, root) {
   root.replaceChildren(
     coupleSection(ctx),
     languageAndTheme(ctx),
+    familiesSection(ctx),
     eventsSection(ctx),
     dateAndFaith(ctx),
     photosSection(ctx));

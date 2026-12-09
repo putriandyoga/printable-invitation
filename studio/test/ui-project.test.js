@@ -82,7 +82,7 @@ test("a photo uploaded before an edit is still listed after the next save", { ti
   await page.getByRole("heading", { name: "Ayu & Bagus" }).waitFor();
   await page.getByLabel("Add photos").setInputFiles(path.join(repoRoot, "img", "location.png"));
   await page.locator("#photos img").first().waitFor();
-  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue").fill("Gedung Serbaguna");
+  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue", { exact: true }).fill("Gedung Serbaguna");
   await saved();
   const disk = await readDisk(id);
   assert.equal(disk.events[1].venue, "Gedung Serbaguna");
@@ -98,7 +98,7 @@ test("a failed save keeps the edit, blocks leaving and can be tried again", { ti
     ? route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "Disk is full" }) })
     : route.continue());
   await page.route(`**/api/projects/${id}`, block);
-  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue").fill("Balai Kota");
+  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue", { exact: true }).fill("Balai Kota");
   await page.locator("#save-status", { hasText: "Not saved: Disk is full" }).waitFor();
   assert.ok(await page.getByRole("button", { name: "Try again" }).isVisible());
 
@@ -124,7 +124,7 @@ test("a save refused because another window changed the couple keeps the edit an
   await page.getByRole("heading", { name: "Lala & Bima" }).waitFor();
   // another window archives the couple, so this page's copy is now stale
   assert.equal((await fetch(`${base}/api/projects/${id}/archive`, { method: "POST", headers: J, body: JSON.stringify({ archived: true }) })).status, 200);
-  const venue = page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue");
+  const venue = page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue", { exact: true });
   await venue.fill("Gedung Lama");
   await page.locator("#save-status", { hasText: "Not saved: This couple was changed in another window. Reload to see the latest." }).waitFor();
   assert.equal(await venue.inputValue(), "Gedung Lama");
@@ -135,9 +135,9 @@ test("a save refused because another window changed the couple keeps the edit an
   // after a reload the page has the latest copy and saves normally again
   await page.reload();
   await page.getByRole("heading", { name: "Lala & Bima" }).waitFor();
-  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue").fill("Gedung Baru");
+  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue", { exact: true }).fill("Gedung Baru");
   await saved();
-  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue").fill("Gedung Baru 2");
+  await page.getByRole("group", { name: /Resepsi/ }).getByLabel("Venue", { exact: true }).fill("Gedung Baru 2");
   await saved();
   assert.equal((await readDisk(id)).events[1].venue, "Gedung Baru 2");
   assert.equal((await readDisk(id)).archived, true);
@@ -175,4 +175,66 @@ test("reveal opens only files inside the project's exports folder", async () => 
 
   const sys = await (await fetch(`${base}/api/system`)).json();
   assert.equal(sys.platform, process.platform);
+});
+
+test("parents, nicknames, families, religious options and venue map are kept after a reload", { timeout: 120000 }, async () => {
+  const id = await createCouple("Dewi", "Arga");
+  await page.goto(`${base}/web/project.html?id=${id}`);
+  await page.getByRole("heading", { name: "Dewi & Arga" }).waitFor();
+  const bride = page.getByRole("group", { name: "Bride" });
+  await bride.getByLabel("Father").fill("Bapak Samsi");
+  await bride.getByLabel("Mother").fill("Ibu Rina");
+  await bride.getByLabel("Nickname", { exact: true }).fill("Dede");
+  await bride.getByLabel("Nickname intro (e.g. biasa disapa)").fill("biasa disapa");
+  assert.equal(await page.getByLabel("Parents").count(), 0);
+
+  const families = page.getByRole("group", { name: "Families" });
+  await families.getByRole("button", { name: "Add a family" }).click();
+  await families.getByLabel("Family 1", { exact: true }).fill("Keluarga Besar Samsi");
+  await families.getByRole("button", { name: "Add a family" }).click();
+  await families.getByLabel("Family 2", { exact: true }).fill("Keluarga Besar Arga");
+  await families.getByRole("button", { name: "Add a family" }).click();
+  await families.getByLabel("Family 3", { exact: true }).fill("temp");
+  await families.getByRole("button", { name: "Remove family 3" }).click();
+  assert.equal(await families.getByLabel("Family 3", { exact: true }).count(), 0);
+
+  await page.getByLabel("Bismillah").check();
+  await page.getByLabel("Islamic greetings and verse").check();
+
+  const resepsi = page.getByRole("group", { name: /Resepsi/ });
+  await resepsi.getByLabel("Venue map image").setInputFiles(path.join(repoRoot, "img", "location.png"));
+  await resepsi.getByText("location.png").waitFor();
+  await saved();
+
+  const disk = await readDisk(id);
+  assert.equal(disk.couple.bride.father, "Bapak Samsi");
+  assert.equal(disk.couple.bride.mother, "Ibu Rina");
+  assert.equal(disk.couple.bride.nickname, "Dede");
+  assert.equal(disk.couple.bride.nicknamePrefix, "biasa disapa");
+  assert.deepEqual(disk.families, ["Keluarga Besar Samsi", "Keluarga Besar Arga"]);
+  assert.deepEqual(disk.religious, { bismillah: true, islamic: true });
+  assert.equal(disk.events[1].map, "location.png");
+  assert.deepEqual(disk.photos, [], "a map upload is not a photo");
+
+  await page.reload();
+  await page.getByRole("heading", { name: "Dewi & Arga" }).waitFor();
+  const bride2 = page.getByRole("group", { name: "Bride" });
+  assert.equal(await bride2.getByLabel("Father").inputValue(), "Bapak Samsi");
+  assert.equal(await bride2.getByLabel("Nickname", { exact: true }).inputValue(), "Dede");
+  assert.equal(await page.getByRole("group", { name: "Families" }).getByLabel("Family 2", { exact: true }).inputValue(), "Keluarga Besar Arga");
+  assert.equal(await page.getByLabel("Islamic greetings and verse").isChecked(), true);
+  await page.getByRole("group", { name: /Resepsi/ }).getByText("location.png").waitFor();
+});
+
+test("a location QR upload is not added to the photos", { timeout: 120000 }, async () => {
+  const id = await createCouple("Lia", "Bayu");
+  await page.goto(`${base}/web/project.html?id=${id}`);
+  await page.getByRole("heading", { name: "Lia & Bayu" }).waitFor();
+  const resepsi = page.getByRole("group", { name: /Resepsi/ });
+  await resepsi.getByLabel("Upload a location QR").setInputFiles(path.join(repoRoot, "img", "location.png"));
+  await resepsi.locator(".qr select").selectOption("location.png");
+  await saved();
+  const disk = await readDisk(id);
+  assert.equal(disk.events[1].qr, "location.png");
+  assert.deepEqual(disk.photos, []);
 });

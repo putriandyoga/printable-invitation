@@ -153,7 +153,8 @@ export async function createApi({ dataDir, themesDir, baseUrl, ghostscript, reve
       if (!safeFileName(name)) throw new HttpError(400, "Photo needs a file name");
       const bytes = await readBody(req, 25 * 1024 * 1024, "Photo is larger than 25 MB");
       const file = await store.addPhoto(id, name, bytes);
-      await store.appendPhoto(id, file);
+      // a QR or a venue map is kept in the photos folder but is not one of the couple's photos
+      if (!["qr", "map"].includes(url.searchParams.get("for"))) await store.appendPhoto(id, file);
       return [201, { file }];
     }],
   ];

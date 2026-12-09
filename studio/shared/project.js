@@ -7,8 +7,8 @@ export class ProjectError extends Error {
   }
 }
 
-const person = (short = "") => ({ short, full: "", title: "", parents: "", relation: "", instagram: "" });
-const event = (id, name, start) => ({ id, type: id, name, date: "", start, end: "", venue: "", address: "", mapUrl: "", qr: "" });
+const person = (short = "") => ({ short, full: "", title: "", father: "", mother: "", relation: "", nickname: "", nicknamePrefix: "", instagram: "" });
+const event = (id, name, start) => ({ id, type: id, name, date: "", start, end: "", venue: "", address: "", mapUrl: "", qr: "", map: "" });
 
 export function defaultProject({ themeId, lang = "en", bride = "", groom = "" } = {}) {
   const now = new Date().toISOString();
@@ -23,11 +23,19 @@ export function defaultProject({ themeId, lang = "en", bride = "", groom = "" } 
     couple: { bride: person(bride), groom: person(groom) },
     events: [event("akad", "Akad nikah", "07.00"), event("resepsi", "Resepsi", "08.00")],
     rsvpBy: "",
-    religious: { bismillah: false },
+    families: [],
+    religious: { bismillah: false, islamic: false },
     photos: [],
     texts: {},
     pieces: {},
   };
+}
+
+// Plan 1 kept one `parents` line: it becomes the father when there is no father or mother yet.
+function normalizePerson(base, given) {
+  const { parents, ...rest } = { ...base, ...given };
+  if (!rest.father && !rest.mother && typeof parents === "string") rest.father = parents;
+  return rest;
 }
 
 export function normalizeProject(raw) {
@@ -35,11 +43,13 @@ export function normalizeProject(raw) {
   const base = defaultProject({ themeId: raw.themeId, lang: raw.lang });
   const out = { ...base, ...raw };
   out.couple = {
-    bride: { ...base.couple.bride, ...(raw.couple && raw.couple.bride) },
-    groom: { ...base.couple.groom, ...(raw.couple && raw.couple.groom) },
+    bride: normalizePerson(base.couple.bride, raw.couple && raw.couple.bride),
+    groom: normalizePerson(base.couple.groom, raw.couple && raw.couple.groom),
   };
   out.religious = { ...base.religious, ...raw.religious };
   if (!Array.isArray(out.events)) out.events = base.events;
+  out.events = out.events.map((e) => ({ map: "", ...e }));
+  out.families = Array.isArray(raw.families) ? raw.families.filter((f) => typeof f === "string") : [];
   if (!Array.isArray(out.photos)) out.photos = [];
   if (!out.texts || typeof out.texts !== "object") out.texts = {};
   if (!out.pieces || typeof out.pieces !== "object") out.pieces = {};
