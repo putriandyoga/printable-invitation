@@ -1,0 +1,83 @@
+import { test, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { createStore } from "../server/projects.js";
+import { ProjectError } from "../shared/project.js";
+
+let dir, store;
+beforeEach(async () => {
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), "studio-"));
+  store = createStore(dir);
+});
+afterEach(() => fs.rm(dir, { recursive: true, force: true }));
+
+const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+const mk = (b = "Putri", g = "Yoga") => store.create({ themeId: "sunflower", lang: "en", bride: b, groom: g });
+
+test("create/read round trip, no theme rejects", async () => {
+  const p = await mk();
+  assert.equal(p.id, "putri-yoga");
+  assert.deepEqual(await store.read("putri-yoga"), p);
+  assert.equal((await mk()).id, "putri-yoga-2");
+  await assert.rejects(store.create({ lang: "en", bride: "a", groom: "b" }), ProjectError);
+});
+
+test("save updates updatedAt; list newest first incl. archived", async () => {
+  const a = await mk("A", "B");
+  await new Promise((r) => setTimeout(r, 5));
+  const b = await mk("C", "D");
+  let l = await store.list();
+  assert.deepEqual(l.map((x) => x.id), ["c-d", "a-b"]);
+  await new Promise((r) => setTimeout(r, 5));
+  const saved = await store.save(a);
+  assert.ok(saved.updatedAt > a.updatedAt);
+  await store.archive("a-b", true);
+  l = await store.list();
+  assert.equal(l[0].id, "a-b");
+  assert.equal(l[0].archived, true);
+  assert.equal(l[0].bride, "A");
+  assert.equal(l[0].firstDate, "");
+});
+
+test("duplicate copies photos and texts", async () => {
+  const p = await mk();
+  p.texts = { k: "v" };
+  p.pieces = { x: { inOrder: true, paper: "f4", options: {} } };
+  await store.save(p);
+  await store.addPhoto(p.id, "a.jpg", jpeg);
+  const d = await store.duplicate(p.id, { bride: "Ayu", groom: "Bagus" });
+  assert.notEqual(d.id, p.id);
+  assert.deepEqual(d.texts, { k: "v" });
+  assert.equal(d.pieces.x.inOrder, false);
+  assert.equal(d.couple.bride.short, "Ayu");
+  assert.ok((await fs.readFile(store.photoPath(d.id, "a.jpg"))).equals(jpeg));
+});
+
+test("unsafe ids rejected", async () => {
+  for (const id of ["../etc", "a/b", "C:\\x"]) {
+    await assert.rejects(store.read(id), (e) => e instanceof ProjectError && e.message === "Unknown project");
+  }
+});
+
+test("addPhoto sanitises, limits, sniffs", async () => {
+  const p = await mk();
+  const f = await store.addPhoto(p.id, "../../x.jpg", jpeg);
+  assert.equal(f, "x.jpg");
+  assert.ok((await fs.readdir(path.join(dir, "projects", p.id, "photos"))).includes("x.jpg"));
+  await assert.rejects(store.addPhoto(p.id, "big.jpg", Buffer.concat([jpeg, Buffer.alloc(25 * 1024 * 1024)])), { message: "Photo is larger than 25 MB" });
+  await assert.rejects(store.addPhoto(p.id, "a.jpg", Buffer.from("%PDF-1.4")), { message: "Photo must be a JPEG, PNG or WebP image" });
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0]);
+  assert.equal(await store.addPhoto(p.id, "p.png", png), "p.png");
+  const webp = Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4), Buffer.from("WEBP")]);
+  assert.equal(await store.addPhoto(p.id, "w.webp", webp), "w.webp");
+});
+
+test("broken project.json", async () => {
+  await mk();
+  await mk("A", "B");
+  await fs.writeFile(path.join(dir, "projects", "putri-yoga", "project.json"), "{nope");
+  await assert.rejects(store.read("putri-yoga"), (e) => e instanceof ProjectError && e.message.startsWith("project.json for putri-yoga can't be read: "));
+  assert.deepEqual((await store.list()).map((x) => x.id), ["a-b"]);
+});

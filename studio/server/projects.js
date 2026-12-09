@@ -1,0 +1,123 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { ProjectError, defaultProject, normalizeProject, slugFor } from "../shared/project.js";
+import { firstDate } from "../shared/events.js";
+import { isSafeId, safeFileName, projectsDir, projectDir } from "./paths.js";
+
+const MAX_PHOTO = 25 * 1024 * 1024;
+
+function sniffImage(b) {
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return true;
+  if (b.length >= 4 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return true;
+  return b.length >= 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP";
+}
+
+async function writeJsonAtomic(file, data) {
+  const tmp = `${file}.tmp`;
+  await fs.writeFile(tmp, JSON.stringify(data, null, 2));
+  await fs.rename(tmp, file);
+}
+
+export function createStore(dataDir) {
+  const file = (id) => path.join(projectDir(dataDir, id), "project.json");
+
+  async function ids() {
+    try {
+      return (await fs.readdir(projectsDir(dataDir), { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
+    } catch {
+      return [];
+    }
+  }
+
+  async function read(id) {
+    if (!isSafeId(id)) throw new ProjectError("Unknown project");
+    let text;
+    try {
+      text = await fs.readFile(file(id), "utf8");
+    } catch (e) {
+      if (e.code === "ENOENT") throw new ProjectError("Unknown project");
+      throw new ProjectError(`project.json for ${id} can't be read: ${e.message}`);
+    }
+    try {
+      return { ...normalizeProject(JSON.parse(text)), id };
+    } catch (e) {
+      throw new ProjectError(`project.json for ${id} can't be read: ${e.message}`);
+    }
+  }
+
+  async function write(project) {
+    await fs.mkdir(path.join(projectDir(dataDir, project.id), "photos"), { recursive: true });
+    await writeJsonAtomic(file(project.id), project);
+    return project;
+  }
+
+  async function save(project) {
+    if (!project || !isSafeId(project.id)) throw new ProjectError("Unknown project");
+    await read(project.id);
+    const p = normalizeProject(project);
+    p.updatedAt = new Date().toISOString();
+    return write(p);
+  }
+
+  async function create({ themeId, lang, bride, groom } = {}) {
+    if (!themeId) throw new ProjectError("Project has no theme");
+    const p = defaultProject({ themeId, lang, bride, groom });
+    p.id = slugFor(bride, groom, new Set(await ids()));
+    return write(p);
+  }
+
+  async function list() {
+    const out = [];
+    for (const id of await ids()) {
+      try {
+        const p = await read(id);
+        out.push({ id, bride: p.couple.bride.short, groom: p.couple.groom.short, themeId: p.themeId, firstDate: firstDate(p.events), archived: !!p.archived, updatedAt: p.updatedAt });
+      } catch {
+        // unreadable project: skip
+      }
+    }
+    return out.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
+  }
+
+  async function duplicate(id, { bride, groom } = {}) {
+    const src = await read(id);
+    const now = new Date().toISOString();
+    const p = structuredClone(src);
+    if (bride) p.couple.bride.short = bride;
+    if (groom) p.couple.groom.short = groom;
+    p.id = slugFor(p.couple.bride.short, p.couple.groom.short, new Set(await ids()));
+    p.createdAt = p.updatedAt = now;
+    p.archived = false;
+    for (const piece of Object.values(p.pieces)) piece.inOrder = false;
+    await fs.cp(path.join(projectDir(dataDir, id), "photos"), path.join(projectDir(dataDir, p.id), "photos"), { recursive: true }).catch((e) => {
+      if (e.code !== "ENOENT") throw e;
+    });
+    return write(p);
+  }
+
+  async function archive(id, archived) {
+    const p = await read(id);
+    p.archived = !!archived;
+    return save(p);
+  }
+
+  async function addPhoto(id, name, bytes) {
+    await read(id);
+    const clean = safeFileName(name);
+    if (!clean) throw new ProjectError("Photo needs a file name");
+    if (bytes.length > MAX_PHOTO) throw new ProjectError("Photo is larger than 25 MB");
+    if (!sniffImage(bytes)) throw new ProjectError("Photo must be a JPEG, PNG or WebP image");
+    const dir = path.join(projectDir(dataDir, id), "photos");
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, clean), bytes);
+    return clean;
+  }
+
+  function photoPath(id, name) {
+    const clean = safeFileName(name);
+    if (!isSafeId(id) || !clean) throw new ProjectError("Unknown project");
+    return path.join(projectDir(dataDir, id), "photos", clean);
+  }
+
+  return { list, create, read, save, duplicate, archive, addPhoto, photoPath };
+}
