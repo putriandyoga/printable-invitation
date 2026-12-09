@@ -31,8 +31,8 @@ studio. It is not on the internet.
 2. Enter the couple's details **once**; every piece fills in from them.
 3. **Themes**, where each theme is its own complete design (its own shapes,
    layouts, ornaments and type), not a recolour. Sunflower Romance is the
-   first and only theme in v1, but adding a second theme must not need
-   changes to the studio itself.
+   first theme and Garden (pink and green, mostly white) the second. Adding
+   a theme must not need changes to the studio itself.
 4. **Every existing printable** becomes a piece in the Sunflower theme (list
    below), printing the same as it does today.
 5. **One-click PDF export** at the exact paper size, without the browser's
@@ -43,8 +43,7 @@ studio. It is not on the internet.
 
 - Couple accounts, logins, payments, online hosting.
 - Digital invitation, virtual photobooth, virtual photoshoot (website 2).
-- Any theme beyond Sunflower Romance. The structure for themes is in scope;
-  the second theme's artwork is not.
+- Themes beyond Sunflower Romance and Garden.
 - A visual drag-and-drop editor. Pieces are designed in code; Putri edits
   content (text, photos, options), not layouts.
 - Selling or distributing the studio itself.
@@ -122,10 +121,15 @@ PDF must be right; customer orders should be kept as files.
 
 1. **Couples list**: create, open, duplicate (to start from a similar order),
    archive.
-2. **Project**: shared details form; theme; list of pieces with a tick for
+2. **New couple starts with the theme.** The first step is a gallery of
+   themes, each shown with its invitation and a few pieces on its own paper.
+   The chosen theme applies to **every piece** in the project, so an order is
+   always one matching set. The theme can be changed later; details carry
+   over, and pieces the new theme doesn't have are flagged.
+3. **Project**: shared details form; theme; list of pieces with a tick for
    "in this order"; selecting a piece shows its preview and its own options
    (paper, quantity, piece-specific text).
-3. **Export**: one PDF per piece, or one combined PDF for the order, saved in
+4. **Export**: one PDF per piece, or one combined PDF for the order, saved in
    the project's folder and opened in Explorer.
 
 ### Shared details (the skeleton every theme reads)
@@ -165,6 +169,11 @@ Pieces may only read the project; they never write to it.
   which project fields it uses, its own options, and a render function that
   turns project + options into printable pages.
 - Themes may reuse a piece module from another theme.
+- A theme declares its **paper stock** (colour and finish, e.g. Sunflower:
+  ivory and mahogany card; Garden: white). The preview draws the paper in
+  that colour, and the export notes which stock each piece needs, because a
+  printer can't print white: in a mostly-white theme, the paper itself is the
+  white.
 - Shared helpers (date-in-words in Indonesian and English, text fitting,
   sheet imposition/n-up with cut lines, duplex flipping) live in the
   skeleton, not in a theme.
@@ -187,6 +196,23 @@ Each current page becomes one piece, keeping its look and print options:
 
 The root pages are the source of truth for the printed design (the copies in
 `update/` changed only the on-screen control panels).
+
+### Second theme: Garden (planned)
+
+The second theme, from the owner:
+
+- **Garden**, pink and green.
+- **Mostly white**, printed on **white paper**; pink and green are accents,
+  not backgrounds.
+- A full, distinct design set like Sunflower (option B), not a recolour.
+
+Design notes for whoever designs it (designer's suggestions):
+
+- Bright white matte card (250–350 gsm) keeps the white clean; ivory or
+  natural-white paper would warm it and dull the pinks.
+- Fine botanical line work and light washes print reliably on white; large
+  solid pink areas are where CMYK shifts show most, so keep them small or
+  proof them.
 
 ### Projects on disk
 
