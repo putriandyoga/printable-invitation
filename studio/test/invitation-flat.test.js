@@ -191,9 +191,15 @@ after(async () => {
   await fs.rm(dataDir, { recursive: true, force: true });
 });
 
-test("long names: after fit no fitted text spills out of its box (browser)", { timeout: 120000 }, async () => {
+test("long names: before fit the back overflows; fit shrinks it (--k < 1) and no fitted text spills (browser)", { timeout: 120000 }, async () => {
   const p = putriYoga({ nickname: "Kano-kano", islamic: true, bismillah: true, longNames: true, map: "putri-yoga-map.png",
-    project: { couple: { groom: { full: "Muhammad Yoga Adha Pratama", title: "S.Kom" } } } });
+    project: {
+      couple: {
+        bride: { full: "Putri Nabella Anggraini Kusumawardhani Saputri Rahmawati Ningsih", title: "S.Kom., M.Kom.", father: "Samsi Abdurrahman Hidayatullah Wicaksono (Anci Bengkel)", mother: "Rusinah Binti Haji Abdul Karim Sulaiman" },
+        groom: { full: "Muhammad Yoga Adha Pratama Wijaya Kusuma Atmaja Hadiningrat", title: "S.Kom., M.T.", father: "Priyo Gunawan Sasmita Wijaya Kusuma Atmaja", mother: "Nani Elliawati Binti Haji Abdul Rahman Hakim" },
+      },
+    } });
+  p.events = p.events.map((e) => ({ ...e, venue: "Gedung Serbaguna Kediaman Keluarga Besar Mempelai Wanita" }));
   const html = render(p).pages[1].html;
   const browser = await chromium.launch();
   try {
@@ -211,18 +217,39 @@ test("long names: after fit no fitted text spills out of its box (browser)", { t
       document.body.appendChild(d);
       const root = d.attachShadow({ mode: "open" });
       root.innerHTML = `<style>${inv.css}</style>${html}`;
+      const MM = 96 / 25.4;
+      // fitBack's own test: the announcement's children plus 2 mm gaps within the area
+      const overflows = () => [...root.querySelectorAll(".bk-top")].map((top) => {
+        const kids = [...top.children];
+        return kids.reduce((a, c) => a + c.offsetHeight, 0) + (kids.length - 1) * 2 * MM > top.clientHeight || top.scrollHeight > top.clientHeight + 1;
+      });
+      const venueSpills = () => [...root.querySelectorAll(".venue")].some((v) => v.scrollWidth > v.clientWidth + 1);
+      const before = { over: overflows(), venueSpills: venueSpills() };
       inv.fit(root);
-      const fitted = [...root.querySelectorAll("[data-fit]")].map((el) => ({ text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth || el.parentElement.clientWidth, size: el.style.fontSize }));
-      const top = root.querySelector(".bk-top");
-      return { fitted, k: root.querySelector(".bk").style.getPropertyValue("--k"), over: top.scrollHeight > top.clientHeight + 1 };
+      const fitted = [...root.querySelectorAll("[data-fit]")].map((el) => ({
+        text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth || el.parentElement.clientWidth,
+        size: parseFloat(el.style.fontSize), max: parseFloat(el.dataset.max), min: parseFloat(el.dataset.min), wrap: el.classList.contains("wrap"),
+        inColumn: (() => { const r = el.getBoundingClientRect(); const c = el.parentElement.getBoundingClientRect(); return r.left >= c.left - 1 && r.right <= c.right + 1; })(),
+      }));
+      const ks = [...root.querySelectorAll(".bk")].map((b) => b.style.getPropertyValue("--k"));
+      return { before, after: overflows(), fitted, ks };
     }, { html });
+    assert.deepEqual(out.before.over, [true, true], "the long names overflow the announcement before fit");
+    assert.equal(out.before.venueSpills, true, "the long venue is wider than its column before fit");
+    assert.deepEqual(out.after, [false, false], "after fit the announcement fits its area");
+    for (const k of out.ks) assert.ok(parseFloat(k) < 1 && parseFloat(k) >= 0.7, `--k ${k} shrinks the text, not below 0.7`);
     assert.ok(out.fitted.length >= 8, "dates, times and venues are fitted");
     for (const f of out.fitted) {
-      assert.ok(f.size, `${f.text} has a fitted size`);
-      assert.ok(f.sw <= f.cw, `${f.text}: ${f.sw} > ${f.cw}`);
+      assert.ok(f.size <= f.max && f.size >= f.min - 0.31, `${f.text}: ${f.size} mm outside ${f.min}..${f.max}`);
+      if (f.wrap) {
+        assert.ok(f.inColumn, `${f.text} wraps inside its column`);
+        continue;
+      }
+      assert.ok(f.sw <= f.cw + 1, `${f.text}: ${f.sw} > ${f.cw}`);
     }
-    assert.ok(out.k, "fitBack sets --k");
-    assert.equal(out.over, false, "the announcement stays in its area");
+    const venues = out.fitted.filter((f) => f.text.startsWith("Gedung"));
+    assert.equal(venues.length, 2);
+    for (const v of venues) assert.ok(v.size < v.max && v.wrap, "the long venue shrinks to its minimum, then wraps");
   } finally {
     await browser.close();
   }
