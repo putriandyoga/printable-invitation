@@ -1,0 +1,111 @@
+import { createStore } from "./projects.js";
+import { loadThemes, publicTheme } from "./themes.js";
+import { normalizeProject, ProjectError } from "../shared/project.js";
+import { isSafeId, safeFileName } from "./paths.js";
+import { sendJson } from "./http.js";
+
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const STATUS = { not_found: 404, unreadable: 422, too_large: 413, invalid: 400 };
+
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (c) => {
+      size += c.length;
+      if (size > limit) {
+        reject(new HttpError(413, "Request is too large"));
+        req.destroy();
+        return;
+      }
+      chunks.push(c);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("error", reject);
+  });
+}
+
+async function readJson(req) {
+  const type = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+  if (type !== "application/json") throw new HttpError(415, "Send JSON with Content-Type: application/json");
+  const buf = await readBody(req, 1024 * 1024);
+  try {
+    const v = JSON.parse(buf.toString("utf8") || "{}");
+    if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("not an object");
+    return v;
+  } catch {
+    throw new HttpError(400, "Body must be a JSON object");
+  }
+}
+
+export async function createApi({ dataDir, themesDir }) {
+  const store = createStore(dataDir);
+  const { themes, errors } = await loadThemes(themesDir);
+  const publicThemes = themes.map(publicTheme);
+  const checkTheme = (id) => {
+    if (!themes.some((t) => t.id === id)) throw new HttpError(400, `Unknown theme ${id}`);
+  };
+
+  const routes = [
+    ["GET", /^\/api\/themes$/, async () => [200, publicThemes]],
+    ["GET", /^\/api\/system$/, async () => [200, { ghostscript: null, dataDir }]],
+    ["GET", /^\/api\/projects$/, async () => [200, await store.list()]],
+    ["POST", /^\/api\/projects$/, async (req) => {
+      const b = await readJson(req);
+      checkTheme(b.themeId);
+      return [201, await store.create(b)];
+    }],
+    ["GET", /^\/api\/projects\/([^/]+)$/, async (req, id) => [200, await store.read(id)]],
+    ["PUT", /^\/api\/projects\/([^/]+)$/, async (req, id) => {
+      const b = await readJson(req);
+      if (b.id !== undefined && b.id !== id) throw new HttpError(400, "Project id in the body doesn't match the URL");
+      checkTheme(b.themeId);
+      return [200, await store.save({ ...normalizeProject(b), id })];
+    }],
+    ["POST", /^\/api\/projects\/([^/]+)\/duplicate$/, async (req, id) => [201, await store.duplicate(id, await readJson(req))]],
+    ["POST", /^\/api\/projects\/([^/]+)\/archive$/, async (req, id) => [200, await store.archive(id, !!(await readJson(req)).archived)]],
+    ["POST", /^\/api\/projects\/([^/]+)\/photos$/, async (req, id, url) => {
+      const project = await store.read(id);
+      const name = url.searchParams.get("name");
+      if (!safeFileName(name)) throw new HttpError(400, "Photo needs a file name");
+      const bytes = await readBody(req, 26 * 1024 * 1024);
+      const file = await store.addPhoto(id, name, bytes);
+      project.photos = [...project.photos, file];
+      await store.save(project);
+      return [201, { file }];
+    }],
+  ];
+
+  async function handle(req, res, url) {
+    try {
+      const pathMatch = routes.filter(([, re]) => re.test(url.pathname));
+      if (!pathMatch.length) throw new HttpError(404, "Not found");
+      const route = pathMatch.find(([m]) => m === req.method);
+      if (!route) throw new HttpError(405, "Method not allowed");
+      const m = route[1].exec(url.pathname);
+      const [status, data] = await route[2](req, m[1] && decodeURIComponent(m[1]), url);
+      sendJson(res, status, data);
+    } catch (e) {
+      if (e instanceof HttpError) return sendJson(res, e.status, { error: e.message });
+      if (e instanceof ProjectError) return sendJson(res, STATUS[e.code] || 400, { error: e.message });
+      sendJson(res, 500, { error: `Something went wrong: ${e.message}` });
+    }
+  }
+
+  function photoFile(id, file) {
+    if (!isSafeId(id) || safeFileName(file) !== file) return null;
+    try {
+      return store.photoPath(id, file);
+    } catch {
+      return null;
+    }
+  }
+
+  return { handle, photoFile, themeErrors: errors };
+}

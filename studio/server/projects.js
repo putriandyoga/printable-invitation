@@ -31,18 +31,18 @@ export function createStore(dataDir) {
   }
 
   async function read(id) {
-    if (!isSafeId(id)) throw new ProjectError("Unknown project");
+    if (!isSafeId(id)) throw new ProjectError("Unknown project", "not_found");
     let text;
     try {
       text = await fs.readFile(file(id), "utf8");
     } catch (e) {
-      if (e.code === "ENOENT") throw new ProjectError("Unknown project");
-      throw new ProjectError(`project.json for ${id} can't be read: ${e.message}`);
+      if (e.code === "ENOENT") throw new ProjectError("Unknown project", "not_found");
+      throw new ProjectError(`project.json for ${id} can't be read: ${e.message}`, "unreadable");
     }
     try {
       return { ...normalizeProject(JSON.parse(text)), id };
     } catch (e) {
-      throw new ProjectError(`project.json for ${id} can't be read: ${e.message}`);
+      throw new ProjectError(`project.json for ${id} can't be read: ${e.message}`, "unreadable");
     }
   }
 
@@ -63,7 +63,7 @@ export function createStore(dataDir) {
   }
 
   async function save(project) {
-    if (!project || !isSafeId(project.id)) throw new ProjectError("Unknown project");
+    if (!project || !isSafeId(project.id)) throw new ProjectError("Unknown project", "not_found");
     await read(project.id);
     const p = normalizeProject(project);
     p.updatedAt = new Date().toISOString();
@@ -116,7 +116,7 @@ export function createStore(dataDir) {
     await read(id);
     const clean = safeFileName(name);
     if (!clean) throw new ProjectError("Photo needs a file name");
-    if (bytes.length > MAX_PHOTO) throw new ProjectError("Photo is larger than 25 MB");
+    if (bytes.length > MAX_PHOTO) throw new ProjectError("Photo is larger than 25 MB", "too_large");
     if (!sniffImage(bytes)) throw new ProjectError("Photo must be a JPEG, PNG or WebP image");
     const dir = path.join(projectDir(dataDir, id), "photos");
     await fs.mkdir(dir, { recursive: true });
@@ -139,7 +139,7 @@ export function createStore(dataDir) {
 
   function photoPath(id, name) {
     const clean = safeFileName(name);
-    if (!isSafeId(id) || !clean) throw new ProjectError("Unknown project");
+    if (!isSafeId(id) || !clean) throw new ProjectError("Unknown project", "not_found");
     return path.join(projectDir(dataDir, id), "photos", clean);
   }
 
