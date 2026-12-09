@@ -5,6 +5,7 @@
 import { dateWords } from "../../../shared/dates.js";
 import { firstDate } from "../../../shared/events.js";
 import { pack } from "../../../shared/pack.js";
+import SAMPLES from "../texts.js";
 import {
   K, r, esc, tx, rr, arch, scallop, label, bookmarkShape, tagShape, ellipseP, petalDie, wavyOval, deckle,
   paper as paperArt, deboss as debossArt, foilLine, line, buildDefs, use, sprig, divider, monoPY, icon, wreath, vine,
@@ -146,6 +147,7 @@ function details(ctx) {
     promises: rows(texts.promises),
     quote: lines(texts.quote),
     loveStory: lines(texts.loveStory),
+    venueMap: lines(texts.venueMap).slice(0, 4),
   };
 }
 
@@ -323,10 +325,12 @@ function cardsFor(cf) {
     s += '<path d="' + rr(68, 64, 14, 8, 0.4) + '" stroke-width=".22" stroke-dasharray=".8 .5"/>';
     s += '<path d="M89 41V47M87.6 43L89 41L90.4 43" stroke-width=".25"/></g>';
     s += tx(89, 50.5, "N", { s: 2.8, c: L });
-    s += tx(30, 59.4, "Jl. A. Yani", { it: 1, s: 3, c: L });
-    s += tx(16, 66, "KM 14.400", { it: 1, s: 2.6, c: L, a: "start", op: 0.8 });
-    s += tx(75, 76.5, "DHL Express", { it: 1, s: 2.6, c: L });
-    s += tx(58.5, 80, "Gang 99", { it: 1, s: 2.8, c: L, a: "end" });
+    // street labels from texts.venueMap, slots in order: main road, its km, the lane, a landmark
+    var ml = cf.venueMap;
+    if (ml[0]) s += tx(30, 59.4, esc(ml[0]), { it: 1, s: 3, c: L });
+    if (ml[1]) s += tx(16, 66, esc(ml[1]), { it: 1, s: 2.6, c: L, a: "start", op: 0.8 });
+    if (ml[3]) s += tx(75, 76.5, esc(ml[3]), { it: 1, s: 2.6, c: L });
+    if (ml[2]) s += tx(58.5, 80, esc(ml[2]), { it: 1, s: 2.8, c: L, a: "end" });
     s += '<circle cx="62.5" cy="92" r="3.4" fill="#66332F"/>' + use("hWs", 62.5, 92, 9);
     s += tx(67.5, 93, "We are here", { it: 1, s: 3, c: K.ivo, a: "start" });
     // QR
@@ -605,6 +609,13 @@ function render(ctx) {
   const warnings = [];
   if (!cf.date) warnings.push("No event date yet: the cards print without a date");
   if (!cf.rsvpBy) warnings.push("No reply-by date yet: the details card and RSVP print without one");
+  // the theme's wording is a sample (Putri & Yoga's day): say so when a printed piece still uses it
+  const sample = (key) => JSON.stringify((ctx.texts || {})[key]) === JSON.stringify(SAMPLES.en[key]);
+  const SAMPLE_NOTES = [
+    ["order", "schedule", "Order of the day still shows the sample schedule"],
+    ["menu", "menu", "Menu still shows the sample menu"],
+    ["loveStory", "loveStory", "Our love story still shows the sample story"],
+  ];
 
   const PW = ctx.paper.w;
   const PH = ctx.paper.h;
@@ -613,6 +624,7 @@ function render(ctx) {
   const H = PH - 2 * m;
   const gap = opt.gap;
   const qty = opt.counts;
+  for (const [piece, key, note] of SAMPLE_NOTES) if (qty[piece] > 0 && sample(key)) warnings.push(note);
   const page = (svg, caption, extra) => ({ w: PW, h: PH, svg: sheetSvg(PW, PH, defs, svg), label: caption, ...extra });
 
   const flat = [];
@@ -667,6 +679,6 @@ export default {
   bleed: false,
   stocks: ["ivory", "mahogany"],
   options: OPTIONS,
-  textKeys: ["schedule", "menu", "promises", "quote", "loveStory"],
+  textKeys: ["schedule", "menu", "promises", "quote", "loveStory", "venueMap"],
   render,
 };

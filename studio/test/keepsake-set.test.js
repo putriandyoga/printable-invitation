@@ -12,6 +12,12 @@ const F4 = { id: "f4", w: 215, h: 330 };
 
 const VENUE = "Kediaman Keluarga Mempelai Wanita";
 const ADDRESS = "Jl. A. Yani KM 14.400, Gang 99, samping DHL Express";
+const MAP = ["Jl. A. Yani", "KM 14.400", "Gang 99", "DHL Express"];
+const SAMPLE_WARNINGS = [
+  "Order of the day still shows the sample schedule",
+  "Menu still shows the sample menu",
+  "Our love story still shows the sample story",
+];
 function putriYoga(types = ["akad", "resepsi"]) {
   const p = defaultProject({ themeId: "sunflower", lang: "en", bride: "Putri", groom: "Yoga" });
   const all = {
@@ -20,6 +26,7 @@ function putriYoga(types = ["akad", "resepsi"]) {
   };
   p.events = types.map((t) => all[t]);
   p.rsvpBy = "2027-01-03";
+  p.texts = { venueMap: [...MAP] };
   return p;
 }
 function render(project, options = {}, paper = F4) {
@@ -42,6 +49,8 @@ test("loadThemes loads sunflower without errors", () => {
   assert.deepEqual(piece.papers.map((p) => p.id), ["a4", "f4", "a3"]);
   assert.equal(piece.bleed, false);
   for (const k of ["schedule", "menu", "promises", "quote", "loveStory"]) assert.ok(theme.texts.en[k], `texts.en.${k}`);
+  assert.deepEqual(theme.texts.en.venueMap, []);
+  assert.ok(piece.textKeys.includes("venueMap"));
 });
 
 test("options: counts as in the print page, gap, rotate, cut, margin", () => {
@@ -89,7 +98,7 @@ test("render: Putri & Yoga on F4 gives 9 sheets with the booklet duplex at 7 and
   assert.ok(all.includes("two thousand twenty-seven"));
   assert.ok(all.includes("The first hello"));
   assert.ok(all.includes("Soto Banjar with lontong"));
-  assert.deepEqual(out.warnings, []);
+  assert.deepEqual(out.warnings, SAMPLE_WARNINGS);
 });
 
 test("render: offline, no external URLs or Google Fonts", () => {
@@ -113,7 +122,7 @@ test("render: resepsi only reads 'Resepsi at 08.00' with no akad", () => {
 
 test("render: text overrides reach the menu", () => {
   const p = putriYoga();
-  p.texts = { menu: [["Dessert", "Es buah"]] };
+  p.texts = { ...p.texts, menu: [["Dessert", "Es buah"]] };
   const all = render(p).pages.map((pg) => pg.svg).join("");
   assert.ok(all.includes("Es buah"));
   assert.ok(!all.includes("Soto Banjar"));
@@ -165,4 +174,31 @@ test("render: names are escaped", () => {
   const all = render(p).pages.map((pg) => pg.svg).join("");
   assert.ok(all.includes("Ann &amp; &lt;Bo>"));
   assert.ok(!all.includes("Ann & <Bo>"));
+});
+
+test("venue map: street labels come from texts.venueMap, none by default", () => {
+  const venueOnly = { counts: onlyCounts({ venue: 1 }) };
+  const p = putriYoga();
+  p.texts = {};
+  for (const e of p.events) e.address = "Jl. Mawar 1, Banjarmasin"; // keep the map test apart from the address lines
+  const plain = render(p, venueOnly).pages[0].svg;
+  for (const l of MAP) assert.ok(!plain.includes(l), `no ${l} by default`);
+  assert.ok(plain.includes("We are here") && plain.includes(">N</text>"));
+  const own = render(putriYoga(), venueOnly).pages[0].svg;
+  for (const l of MAP) assert.ok(own.includes(`>${l}</text>`), l);
+  p.texts = { venueMap: ["Jalan Mawar"] };
+  const one = render(p, venueOnly).pages[0].svg;
+  assert.ok(one.includes(">Jalan Mawar</text>"));
+  assert.ok(!one.includes("KM 14.400"));
+});
+
+test("warnings: sample texts still in use, only for pieces being printed", () => {
+  assert.deepEqual(render(putriYoga()).warnings, SAMPLE_WARNINGS);
+  const p = putriYoga();
+  p.texts = { ...p.texts, schedule: [["19.00", "Resepsi", "Dinner"]] };
+  assert.deepEqual(render(p).warnings, SAMPLE_WARNINGS.slice(1));
+  const none = render(putriYoga(), { counts: { order: 0, menu: 0, loveStory: 0 } });
+  assert.deepEqual(none.warnings, []);
+  const menuOnly = render(putriYoga(), { counts: onlyCounts({ menu: 2 }) });
+  assert.deepEqual(menuOnly.warnings, ["Menu still shows the sample menu"]);
 });

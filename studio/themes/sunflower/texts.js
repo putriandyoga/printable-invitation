@@ -28,6 +28,8 @@ export default {
     quote: ["Like a sunflower", "that always turns to the sun,", "may our hearts always", "turn to each other"],
     // love story timeline; the last line carries the wedding date
     loveStory: ["The first hello", "The first date", "The question", "Forever begins"],
+    // street names on the venue card's map, up to 4: main road, its km, the lane, a landmark
+    venueMap: [],
   },
   id: {},
 };
