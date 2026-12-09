@@ -4,5 +4,11 @@
   "type": "module",
   "scripts": {
     "test": "node --test"
+  },
+  "dependencies": {
+    "playwright": "1.63.0"
+  },
+  "devDependencies": {
+    "pdf-lib": "^1.17.1"
   }
 }

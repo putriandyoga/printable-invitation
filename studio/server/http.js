@@ -41,7 +41,7 @@ function inside(root, rel) {
 }
 
 export async function startServer({ port = 4173, dataDir, themesDir, openBrowser = false, onThemeErrors } = {}) {
-  const api = await createApi({ dataDir, themesDir });
+  const api = await createApi({ dataDir, themesDir, baseUrl: () => `http://127.0.0.1:${actualPort}` });
   for (const e of api.themeErrors) (onThemeErrors || ((m) => console.error(m)))(e);
   let actualPort = port;
 
@@ -91,9 +91,12 @@ export async function startServer({ port = 4173, dataDir, themesDir, openBrowser
   });
   actualPort = server.address().port;
   const url = `http://127.0.0.1:${actualPort}/`;
-  const close = () => new Promise((resolve) => {
-    server.close(() => resolve());
-    server.closeAllConnections();
-  });
+  const close = async () => {
+    await api.close();
+    await new Promise((resolve) => {
+      server.close(() => resolve());
+      server.closeAllConnections();
+    });
+  };
   return { url, close, server };
 }

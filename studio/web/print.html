@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Print view</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  #out .page { overflow: hidden; break-after: page; }
+  #out .page:last-child { break-after: auto; }
+  #out .page > svg { display: block; }
+  #error { font: 16px system-ui, sans-serif; color: #8a1c1c; padding: 16px; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script type="module" src="./print.js"></script>
+</body>
+</html>

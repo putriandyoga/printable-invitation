@@ -1,8 +1,12 @@
 import { createStore } from "./projects.js";
-import { loadThemes, publicTheme } from "./themes.js";
+import { loadThemes, publicTheme, pieceWarnings } from "./themes.js";
 import { normalizeProject, ProjectError } from "../shared/project.js";
 import { isSafeId, safeFileName } from "./paths.js";
 import { sendJson } from "./http.js";
+import { exportPdf, closeBrowser } from "./export.js";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { projectDir } from "./paths.js";
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -51,7 +55,7 @@ async function readJson(req) {
   }
 }
 
-export async function createApi({ dataDir, themesDir }) {
+export async function createApi({ dataDir, themesDir, baseUrl }) {
   const store = createStore(dataDir);
   const { themes, errors } = await loadThemes(themesDir);
   const publicThemes = themes.map(publicTheme);
@@ -77,6 +81,27 @@ export async function createApi({ dataDir, themesDir }) {
     }],
     ["POST", /^\/api\/projects\/([^/]+)\/duplicate$/, async (req, id) => [201, await store.duplicate(id, await readJson(req))]],
     ["POST", /^\/api\/projects\/([^/]+)\/archive$/, async (req, id) => [200, await store.archive(id, !!(await readJson(req)).archived)]],
+    ["POST", /^\/api\/projects\/([^/]+)\/export$/, async (req, id) => {
+      const b = await readJson(req);
+      const project = await store.read(id);
+      const theme = themes.find((t) => t.id === project.themeId);
+      const piece = theme && theme.pieces.find((p) => p.id === b.pieceId);
+      if (!piece) throw new HttpError(400, `Unknown piece ${b.pieceId}`);
+      const paper = piece.papers.find((p) => p.id === b.paper);
+      if (!paper) throw new HttpError(400, `${piece.name} can't be printed on paper ${b.paper}`);
+      const bleed = b.bleed === true || b.bleed === 1 || b.bleed === "1";
+      if (bleed && !piece.bleed) throw new HttpError(400, `${piece.name} is printed several to a sheet and has no bleed option`);
+      const now = new Date();
+      const z = (n) => String(n).padStart(2, "0");
+      const stamp = `${now.getFullYear()}${z(now.getMonth() + 1)}${z(now.getDate())}-${z(now.getHours())}${z(now.getMinutes())}`;
+      const stem = `${piece.id}-${paper.id}-${stamp}${bleed ? "-bleed" : ""}`;
+      const dir = path.join(projectDir(dataDir, id), "exports");
+      let name = `${stem}.pdf`;
+      for (let n = 2; await fs.access(path.join(dir, name)).then(() => true, () => false); n++) name = `${stem}-${n}.pdf`;
+      const q = new URLSearchParams({ project: id, piece: piece.id, paper: paper.id, bleed: bleed ? "1" : "0" });
+      const result = await exportPdf({ url: `${baseUrl()}/web/print.html?${q}`, outFile: path.join(dir, name) });
+      return [200, { files: [`exports/${name}`], warnings: [...pieceWarnings(piece, project), ...result.warnings] }];
+    }],
     ["POST", /^\/api\/projects\/([^/]+)\/photos$/, async (req, id, url) => {
       const name = url.searchParams.get("name");
       if (!safeFileName(name)) throw new HttpError(400, "Photo needs a file name");
@@ -112,5 +137,5 @@ export async function createApi({ dataDir, themesDir }) {
     }
   }
 
-  return { handle, photoFile, themeErrors: errors };
+  return { handle, photoFile, themeErrors: errors, close: closeBrowser };
 }
