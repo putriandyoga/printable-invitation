@@ -1,0 +1,139 @@
+// Pure ES module: usable from Node and the browser.
+// Guest book: a front cover, N inside pages, a back cover, A4 landscape, single sided (bound in a
+// book). Ported from guest-book-new.html, -minimalist.html and -journal.html (prompts, signin and
+// table are added to the same engine). Each page is HTML: SVG art with the writing area as HTML laid
+// over it, as in the sources. All css is scoped under .gb-page (the page shares a shadow root with
+// the frame's crop-mark wrapper); the inside style adds a class (gb-new, gb-minimalist, ...).
+import { fill, textVars, escHtml } from "../../../shared/text.js";
+import { firstDate } from "../../../shared/events.js";
+import { SYMBOLS, corners, frame, divider, names, seal } from "../flora.js";
+import inside, { HEADERS, perPage, css as insideCss } from "./guest-book/inside.js";
+
+const W = 297;
+const H = 210;
+const CX = 148.5;
+const STYLES = Object.keys(inside);
+const DEFAULT_PAGES = { new: 10, minimalist: 10, journal: 10, prompts: 15, signin: 10, table: 10 };
+
+const OPTIONS = [
+  { key: "style", label: "Style", type: "choice", default: "new", choices: STYLES },
+  { key: "pages", label: "Inside pages (prompts: 15 by default, the others 10)", type: "number", default: 10, min: 1, max: 60 },
+  { key: "cols", label: "Columns (card styles only)", type: "number", default: 3, min: 1, max: 5 },
+  { key: "rows", label: "Rows (card styles only)", type: "number", default: 3, min: 1, max: 6 },
+  { key: "gap", label: "Gap between cards in mm (card styles only)", type: "number", default: 4, min: 2, max: 20 },
+  { key: "book", label: "Book number on the cover (sign-in and table styles, 0 hides it)", type: "number", default: 1, min: 0, max: 9 },
+];
+
+const clamp = (v, lo, hi, d) => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d;
+};
+
+function optionsWithDefaults(given) {
+  const o = given || {};
+  const style = STYLES.includes(o.style) ? o.style : "new";
+  return {
+    style,
+    pages: clamp("pages" in o ? o.pages : DEFAULT_PAGES[style], 1, 60, DEFAULT_PAGES[style]),
+    cols: clamp("cols" in o ? o.cols : 3, 1, 5, 3),
+    rows: clamp("rows" in o ? o.rows : style === "prompts" ? 2 : 3, 1, 6, 3),
+    gap: clamp("gap" in o ? o.gap : 4, 2, 20, 4),
+    book: clamp("book" in o ? o.book : 1, 0, 9, 1),
+  };
+}
+
+export const css = `
+.gb-page { --honey: #d9a441; --sage: #a8b58a; --olive: #68794d; --brown: #76543a;
+  --f-serif: "Cormorant Garamond", Georgia, serif; --f-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  position: relative; width: 297mm; height: 210mm; overflow: hidden; background: #fff;
+  font-family: var(--f-ui); color: var(--brown); line-height: 1.5; font-style: normal; font-weight: 400; text-align: left; }
+.gb-page, .gb-page *, .gb-page *::before, .gb-page *::after { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.gb-page p { margin: 0; }
+.gb-page .art { position: absolute; left: 0; top: 0; width: 297mm; height: 210mm; display: block; z-index: 1; }
+${insideCss}`;
+
+const svgWrap = (inner) =>
+  `<svg class="art" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+const page = (cls, inner) =>
+  `<div class="gb-page ${cls}"><svg width="0" height="0" style="position:absolute" aria-hidden="true">${SYMBOLS}</svg>${inner}</div>`;
+const serif = (x, y, size, text, extra = "") =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="${size}"${extra} fill="#76543A">${escHtml(text)}</text>`;
+
+function front(t, v) {
+  let s = frame(W, H, 16) + corners(W, H, 56);
+  s += `<text x="${CX}" y="86" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="30" fill="#68794D">${escHtml(t.title)}</text>`;
+  s += serif(CX, 98, 6.6, t.tagline, ' letter-spacing=".5"');
+  s += divider(CX, 108, 40);
+  s += names(CX, 132, 19, v.BRIDE, v.GROOM, { amp: 22, ls: 1 });
+  // the sources print their English cover date whatever the language
+  if (v.DATE_EN)
+    s += `<text x="${CX + 0.8}" y="147" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="5" letter-spacing="1.6" fill="#76543A">${escHtml(v.DATE_EN)}</text>`;
+  return svgWrap(s);
+}
+
+// "wide": names y 20, rule 58 mm each side at y 25.2 (new). "tight": names y 18.6, rule 46 mm at y 23.6 (the others).
+const HEAD = { wide: { ny: 20, ry: 25.2, half: 58, dot: 61.5, ty: 26.4 }, tight: { ny: 18.6, ry: 23.6, half: 46, dot: 49.5, ty: 24.8 } };
+function insideArt(t, v, kind) {
+  const h = HEAD[kind];
+  let s = frame(W, H) + corners(W, H, 22, "tl tr bl br", 17);
+  s += names(CX, h.ny, 6.4, v.BRIDE, v.GROOM, { amp: 7.4, ls: 0.6 });
+  s += `<path d="M${CX - h.half} ${h.ry}H${CX - 26}M${CX + 26} ${h.ry}H${CX + h.half}" stroke="#D9A441" stroke-width=".3" stroke-linecap="round" opacity=".85"/>` +
+    `<circle cx="${CX - h.dot}" cy="${h.ry}" r=".6" fill="#A8B58A"/><circle cx="${CX + h.dot}" cy="${h.ry}" r=".6" fill="#A8B58A"/>`;
+  if (v.DATE)
+    s += `<text x="${CX + 0.45}" y="${h.ty}" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="3.2" letter-spacing=".9" fill="#76543A">${escHtml(v.DATE)}</text>`;
+  s += serif(CX, 195.4, 5.2, t.insideThanks);
+  return svgWrap(s);
+}
+
+function back(t, v, initials) {
+  const cy = 80;
+  let s = frame(W, H, 14) + corners(W, H, 44);
+  s += seal(CX, cy, 38, initials);
+  if (v.dots)
+    s += `<text x="${CX + 0.6}" y="${cy + 18}" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="600" font-size="3.7" letter-spacing="1.2" fill="#68794D">${escHtml(v.dots)}</text>`;
+  s += serif(CX, 141, 9, t.thanks);
+  s += divider(CX, 152, 40);
+  s += names(CX, 168, 6.4, v.BRIDE, v.GROOM, { amp: 7.6, ls: 0.6 });
+  return svgWrap(s);
+}
+
+function render(ctx) {
+  const opt = optionsWithDefaults(ctx.options);
+  const texts = ctx.texts || {};
+  const v = textVars(ctx.project, ctx.lang);
+  const warnings = [];
+  if (!firstDate(ctx.project.events)) warnings.push("No event date yet: the guest book prints without a date");
+
+  const t = {};
+  for (const k of ["title", "tagline", "thanks", "insideThanks", "cardTitle", "fromLabel", "originLabel", "journalHint"])
+    t[k] = fill(texts["guestBook." + k], v);
+  const couple = (ctx.project && ctx.project.couple) || {};
+  const ini = (p) => String((p && p.short) || "").trim().charAt(0).toLocaleUpperCase("id");
+  const initials = [ini(couple.bride), ini(couple.groom)];
+
+  const cls = "gb-" + opt.style;
+  const pages = [{ w: W, h: H, html: page(cls, front(t, v)), label: "Front cover" }];
+  for (let p = 0; p < opt.pages; p++) {
+    const body = inside[opt.style]({ t, opt, page: p });
+    pages.push({ w: W, h: H, html: page(cls, insideArt(t, v, HEADERS[opt.style]) + body), label: `Inside page ${p + 1} of ${opt.pages}` });
+  }
+  pages.push({ w: W, h: H, html: page(cls, back(t, v, initials)), label: "Back cover" });
+  return { pages, warnings, guests: opt.pages * perPage(opt.style, opt) };
+}
+
+export default {
+  id: "guest-book",
+  name: "Guest book",
+  supports: { events: ["akad+resepsi", "resepsi"], langs: ["id", "en"] },
+  papers: [{ id: "a4-landscape", w: W, h: H }],
+  bleed: false,
+  stocks: ["ivory"],
+  options: OPTIONS,
+  textKeys: [
+    "guestBook.title", "guestBook.tagline", "guestBook.thanks", "guestBook.insideThanks",
+    "guestBook.cardTitle", "guestBook.fromLabel", "guestBook.originLabel",
+    "guestBook.journalHint", "guestBook.tableHeads", "guestBook.questions",
+  ],
+  css,
+  render,
+};

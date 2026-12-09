@@ -1,5 +1,5 @@
 // Pure ES module: the theme's default wording. A couple's own changes live in project.texts.
-export default {
+const TEXTS = {
   en: {
     // [time, title, note]
     schedule: [
@@ -115,3 +115,30 @@ export default {
     "dateNight.rows": ["Ucapan & Doa:", "Ide kencan", "Nasihat pernikahan", "Dari:", "dibuka: ___ / ___ / ______"],
   },
 };
+
+// Guest book (guest-book-*.html): the cover is English in both languages, as in the source pages.
+const GUEST_COMMON = {
+  "guestBook.title": "Guest Book",
+  "guestBook.tagline": "Wishes & prayers for our happily ever after",
+  "guestBook.thanks": "Thank you for being part of our special day",
+};
+Object.assign(TEXTS.id, GUEST_COMMON, {
+  "guestBook.insideThanks": "Terima kasih atas doa dan kehadiran Anda",
+  "guestBook.cardTitle": "Ucapan & Doa",
+  "guestBook.fromLabel": "Dari",
+  "guestBook.originLabel": "Alamat",
+  "guestBook.journalHint": "tulis nama & alamat, lalu ucapan & doa Anda",
+  "guestBook.tableHeads": ["No", "Nama", "Alamat", "Tanda Tangan"],
+  "guestBook.questions": TEXTS.id["wishCards.questions"],
+});
+Object.assign(TEXTS.en, GUEST_COMMON, {
+  "guestBook.insideThanks": "Thank you for your prayers and for being with us",
+  "guestBook.cardTitle": "Wishes & Blessings",
+  "guestBook.fromLabel": "From",
+  "guestBook.originLabel": "Address",
+  "guestBook.journalHint": "write your name and address, then your wishes and blessings",
+  "guestBook.tableHeads": ["No", "Name", "Address", "Signature"],
+  "guestBook.questions": TEXTS.en["wishCards.questions"],
+});
+
+export default TEXTS;

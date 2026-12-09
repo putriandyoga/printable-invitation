@@ -1,0 +1,150 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadThemes } from "../server/themes.js";
+import { startServer } from "../server/http.js";
+import { resolveTexts } from "../shared/project.js";
+import { frame } from "../shared/page.js";
+import { putriYoga, createProject, referencePdf, studioPdf, comparePdfs, parityReady } from "./parity.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const themesDir = path.join(here, "..", "themes");
+const { themes, errors } = await loadThemes(themesDir);
+const theme = themes.find((t) => t.id === "sunflower");
+const piece = theme && theme.pieces.find((p) => p.id === "guest-book");
+const A4L = { id: "a4-landscape", w: 297, h: 210 };
+const STYLES = ["new", "minimalist", "journal"]; // prompts, signin and table are Task 7
+
+function render(project, options = {}) {
+  const texts = resolveTexts(theme.texts, project.lang, project.texts);
+  return piece.render({ project, texts, options, paper: A4L, lang: project.lang, theme, assetUrl: (f) => f });
+}
+const plain = (html) => html.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "|");
+const svgText = (html) => (html.match(/<text[^>]*>[^<]*(?:<tspan[^>]*>[^<]*<\/tspan>[^<]*)?<\/text>/g) || []).join(" ");
+
+test("the guest book piece loads", () => {
+  assert.deepEqual(errors, []);
+  assert.ok(piece, "guest-book piece loaded");
+  assert.deepEqual(piece.papers, [A4L]);
+  assert.deepEqual(piece.supports.langs, ["id", "en"]);
+  assert.deepEqual(piece.options.map((o) => [o.key, o.type, o.default]), [
+    ["style", "choice", "new"], ["pages", "number", 10], ["cols", "number", 3], ["rows", "number", 3], ["gap", "number", 4], ["book", "number", 1],
+  ]);
+  assert.deepEqual(piece.options[0].choices, STYLES);
+  assert.ok(piece.options.filter((o) => ["cols", "rows", "gap"].includes(o.key)).every((o) => /card styles only/i.test(o.label)));
+  for (const k of ["guestBook.title", "guestBook.tagline", "guestBook.thanks", "guestBook.insideThanks", "guestBook.cardTitle", "guestBook.fromLabel", "guestBook.originLabel", "guestBook.journalHint", "guestBook.tableHeads", "guestBook.questions"]) {
+    assert.ok(piece.textKeys.includes(k), k);
+    assert.ok(theme.texts.id[k] && theme.texts.en[k], k);
+  }
+  assert.deepEqual(theme.texts.id["guestBook.questions"], theme.texts.id["wishCards.questions"]);
+});
+
+for (const style of STYLES) {
+  test(`${style}: cover + pages + back cover, one HTML page each`, () => {
+    const all = render(putriYoga(), { style });
+    assert.equal(all.pages.length, 12);
+    for (const p of all.pages) assert.ok(typeof p.html === "string" && p.w === 297 && p.h === 210 && p.html.includes(`gb-${style}`));
+    assert.equal(render(putriYoga(), { style, pages: 3 }).pages.length, 5);
+    assert.equal(render(putriYoga(), { style, pages: 500 }).pages.length, 62, "capped at 60 inside pages");
+    assert.equal(render(putriYoga(), { style, pages: 0 }).pages.length, 3, "at least 1 inside page");
+  });
+}
+
+test("card styles follow cols x rows and the gap; journal has two columns", () => {
+  const cards = (o) => (render(putriYoga(), { pages: 1, ...o }).pages[1].html.match(/class="pcard"/g) || []).length;
+  assert.equal(cards({}), 9);
+  assert.equal(cards({ cols: 2, rows: 4 }), 8);
+  assert.ok(render(putriYoga(), { pages: 1, gap: 7 }).pages[1].html.includes("--gap:7mm"));
+  assert.equal((render(putriYoga(), { style: "minimalist", pages: 1 }).pages[1].html.match(/class="pin"/g) || []).length, 9);
+  assert.equal((render(putriYoga(), { style: "journal", pages: 1 }).pages[1].html.match(/class="jcol"/g) || []).length, 2);
+});
+
+test("the cover and inside pages use the couple's names, dates and texts", () => {
+  const out = render(putriYoga(), { pages: 1 });
+  const cover = svgText(out.pages[0].html);
+  for (const s of ["Guest Book", "Wishes &amp; prayers for our happily ever after", "PUTRI", "YOGA", "17 JANUARY 2027"]) assert.ok(cover.includes(s), `cover: ${s}`);
+  const inner = out.pages[1].html;
+  for (const s of ["17 JANUARI 2027", "Terima kasih atas doa dan kehadiran Anda", "Dari:", "Alamat:", "Ucapan &amp; Doa:"]) assert.ok(inner.includes(s), `inside: ${s}`);
+  const bk = out.pages[2].html;
+  for (const s of ["Thank you for being part of our special day", "17 · 01 · 2027", "P <tspan", "</tspan> Y"]) assert.ok(bk.includes(s), `back: ${s}`);
+});
+
+test("the header differs: wide for new, tight for the others", () => {
+  const head = (style) => render(putriYoga(), { style, pages: 1 }).pages[1].html;
+  assert.ok(head("new").includes('y="25.2"') || head("new").includes("25.2H"));
+  assert.ok(head("minimalist").includes("23.6H") && head("journal").includes("23.6H"));
+  assert.ok(!head("new").includes("23.6H"));
+});
+
+test("an English project prints no Indonesian", () => {
+  for (const style of STYLES) {
+    const out = render(putriYoga({ lang: "en" }), { style, pages: 2 });
+    for (const p of out.pages) {
+      const text = plain(p.html) + svgText(p.html);
+      for (const w of ["Dari", "Alamat", "Ucapan", "Siapa", "Kepada", "Januari", "Minggu", "Selesai", "Turut", "Terima kasih", "tulis nama"]) {
+        assert.ok(!text.includes(w), `"${w}" on an English ${style} page`);
+      }
+    }
+    const inner = out.pages[1].html;
+    assert.ok(inner.includes("17 JANUARY 2027") && inner.includes("Thank you for your prayers"));
+  }
+  assert.ok(render(putriYoga({ lang: "en" }), { pages: 1 }).pages[1].html.includes("From:"));
+});
+
+test("names print as text, escaped", () => {
+  const p = putriYoga({ project: { couple: { bride: { short: "<b>x</b>" }, groom: { short: 'A & "B"' } } } });
+  for (const style of STYLES) {
+    for (const pg of render(p, { style, pages: 1 }).pages) {
+      assert.ok(!pg.html.includes("<b>x</b>"), "raw markup");
+      assert.ok(pg.html.includes("&lt;B&gt;X&lt;/B&gt;"), "bride, upper case");
+      assert.ok(pg.html.includes("A &amp; &quot;B&quot;"), "groom");
+    }
+  }
+  assert.ok(render(p, { pages: 1 }).pages[2].html.includes("&lt; <tspan"), "seal initial escaped");
+});
+
+test("framing with bleed keeps an HTML page", () => {
+  const fr = frame(render(putriYoga(), { pages: 1 }).pages[1], { bleed: true });
+  assert.equal(fr.w, 313);
+  assert.ok(fr.html.includes("gb-page"));
+});
+
+test("no date: no date text and a warning", () => {
+  const p = putriYoga();
+  p.events = p.events.map((e) => ({ ...e, date: "" }));
+  const out = render(p, { pages: 1 });
+  assert.ok(out.warnings.some((w) => /date/i.test(w)));
+  assert.ok(!out.pages[1].html.includes("JANUARI"));
+});
+
+let dataDir, srv;
+before(async () => {
+  dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "studio-gb-"));
+  srv = await startServer({ port: 0, dataDir, themesDir, onThemeErrors: () => {} });
+});
+after(async () => {
+  await srv.close();
+  await fs.rm(dataDir, { recursive: true, force: true });
+});
+
+const SOURCES = { new: "guest-book-new.html", minimalist: "guest-book-minimalist.html", journal: "guest-book-journal.html" };
+for (const style of STYLES) {
+  test(`parity: ${style} matches ${SOURCES[style]} (2 inside pages)`, { timeout: 240000, skip: parityReady }, async () => {
+    const id = await createProject(srv, putriYoga());
+    const studio = await studioPdf(srv, id, { pieceId: "guest-book", paper: "a4-landscape", options: { style, pages: 2 } });
+    const reference = await referencePdf(SOURCES[style], {
+      setup: async (page) => {
+        await page.fill("#pgs", "2");
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
+      },
+    });
+    assert.deepEqual(reference.blocked, []);
+    const cmp = await comparePdfs(studio, reference);
+    console.log(`guest-book ${style} parity: worst ${(cmp.worst * 100).toFixed(3)}% over pages ${cmp.pages.join(" vs ")}`);
+    assert.deepEqual(cmp.pages, [4, 4]);
+    assert.ok(cmp.worst <= 0.01, `${(cmp.worst * 100).toFixed(2)}% of pixels differ`);
+  });
+}
