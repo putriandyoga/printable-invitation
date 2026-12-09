@@ -167,7 +167,8 @@ test("signin: numbers continue across pages, two tables of 15; table: 20 rows", 
 test("covers: sign-in wording and Book N on signin and table only", () => {
   const cover = (o) => svgText(render(putriYoga(), { pages: 1, ...o }).pages[0].html);
   for (const style of ["signin", "table"]) {
-    assert.ok(cover({ style }).includes("Please sign in &amp; celebrate with us"), style);
+    if (style === "signin") assert.ok(cover({ style }).includes("Please sign in &amp; celebrate with us"));
+    else assert.ok(cover({ style }).includes("Wishes &amp; prayers") && !cover({ style }).includes("Please sign in"), "table keeps the source tagline");
     assert.ok(cover({ style }).includes("Book 1"), style);
     assert.ok(cover({ style, book: 3 }).includes("Book 3"));
     assert.ok(!/Book \d/.test(cover({ style, book: 0 })));

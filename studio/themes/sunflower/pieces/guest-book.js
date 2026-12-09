@@ -66,7 +66,7 @@ const serif = (x, y, size, text, extra = "") =>
 function front(t, v, opt) {
   let s = frame(W, H, 16) + corners(W, H, 56);
   s += `<text x="${CX}" y="86" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="30" fill="#68794D">${escHtml(t.title)}</text>`;
-  s += serif(CX, 98, 6.6, SIGNIN_STYLES.includes(opt.style) ? t.taglineSignin : t.tagline, ' letter-spacing=".5"');
+  s += serif(CX, 98, 6.6, opt.style === "signin" ? t.taglineSignin : t.tagline, ' letter-spacing=".5"');
   s += divider(CX, 108, 40);
   s += names(CX, 132, 19, v.BRIDE, v.GROOM, { amp: 22, ls: 1 });
   // the sources print their English cover date whatever the language
