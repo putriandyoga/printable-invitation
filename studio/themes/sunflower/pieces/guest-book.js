@@ -7,19 +7,23 @@
 import { fill, textVars, escHtml } from "../../../shared/text.js";
 import { firstDate } from "../../../shared/events.js";
 import { SYMBOLS, corners, frame, divider, names, seal } from "../flora.js";
+import { shuffle, seedOf } from "./wish-cards.js";
 import inside, { HEADERS, perPage, css as insideCss } from "./guest-book/inside.js";
 
 const W = 297;
 const H = 210;
 const CX = 148.5;
 const STYLES = Object.keys(inside);
+const STYLE_LABELS = { new: "New", minimalist: "Minimalist", journal: "Journal", prompts: "Prompts", signin: "Sign-in", table: "Table" };
 const DEFAULT_PAGES = { new: 10, minimalist: 10, journal: 10, prompts: 15, signin: 10, table: 10 };
+const DEFAULT_ROWS = { new: 3, minimalist: 3, journal: 3, prompts: 2, signin: 3, table: 3 };
+const SIGNIN_STYLES = ["signin", "table"]; // the covers say "Please sign in..." and show "Book N"
 
 const OPTIONS = [
-  { key: "style", label: "Style", type: "choice", default: "new", choices: STYLES },
-  { key: "pages", label: "Inside pages (prompts: 15 by default, the others 10)", type: "number", default: 10, min: 1, max: 60 },
+  { key: "style", label: "Style", type: "choice", default: "new", choices: STYLES.map((value) => ({ value, label: STYLE_LABELS[value] || value })) },
+  { key: "pages", label: "Inside pages", type: "number", default: 10, min: 1, max: 60, defaultBy: { option: "style", values: DEFAULT_PAGES } },
   { key: "cols", label: "Columns (card styles only)", type: "number", default: 3, min: 1, max: 5 },
-  { key: "rows", label: "Rows (card styles only)", type: "number", default: 3, min: 1, max: 6 },
+  { key: "rows", label: "Rows (card styles only)", type: "number", default: 3, min: 1, max: 6, defaultBy: { option: "style", values: DEFAULT_ROWS } },
   { key: "gap", label: "Gap between cards in mm (card styles only)", type: "number", default: 4, min: 2, max: 20 },
   { key: "book", label: "Book number on the cover (sign-in and table styles, 0 hides it)", type: "number", default: 1, min: 0, max: 9 },
 ];
@@ -36,7 +40,7 @@ function optionsWithDefaults(given) {
     style,
     pages: clamp("pages" in o ? o.pages : DEFAULT_PAGES[style], 1, 60, DEFAULT_PAGES[style]),
     cols: clamp("cols" in o ? o.cols : 3, 1, 5, 3),
-    rows: clamp("rows" in o ? o.rows : style === "prompts" ? 2 : 3, 1, 6, 3),
+    rows: clamp("rows" in o ? o.rows : DEFAULT_ROWS[style], 1, 6, DEFAULT_ROWS[style]),
     gap: clamp("gap" in o ? o.gap : 4, 2, 20, 4),
     book: clamp("book" in o ? o.book : 1, 0, 9, 1),
   };
@@ -59,15 +63,17 @@ const page = (cls, inner) =>
 const serif = (x, y, size, text, extra = "") =>
   `<text x="${x}" y="${y}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="${size}"${extra} fill="#76543A">${escHtml(text)}</text>`;
 
-function front(t, v) {
+function front(t, v, opt) {
   let s = frame(W, H, 16) + corners(W, H, 56);
   s += `<text x="${CX}" y="86" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="30" fill="#68794D">${escHtml(t.title)}</text>`;
-  s += serif(CX, 98, 6.6, t.tagline, ' letter-spacing=".5"');
+  s += serif(CX, 98, 6.6, SIGNIN_STYLES.includes(opt.style) ? t.taglineSignin : t.tagline, ' letter-spacing=".5"');
   s += divider(CX, 108, 40);
   s += names(CX, 132, 19, v.BRIDE, v.GROOM, { amp: 22, ls: 1 });
   // the sources print their English cover date whatever the language
   if (v.DATE_EN)
     s += `<text x="${CX + 0.8}" y="147" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="5" letter-spacing="1.6" fill="#76543A">${escHtml(v.DATE_EN)}</text>`;
+  if (SIGNIN_STYLES.includes(opt.style) && opt.book > 0)
+    s += serif(CX, 163, 6.6, `Book ${opt.book}`, ' style="font-variant-numeric:lining-nums"');
   return svgWrap(s);
 }
 
@@ -105,16 +111,22 @@ function render(ctx) {
   if (!firstDate(ctx.project.events)) warnings.push("No event date yet: the guest book prints without a date");
 
   const t = {};
-  for (const k of ["title", "tagline", "thanks", "insideThanks", "cardTitle", "fromLabel", "originLabel", "journalHint"])
+  for (const k of ["title", "tagline", "taglineSignin", "tipsLabel", "thanks", "insideThanks", "cardTitle", "fromLabel", "originLabel", "journalHint"])
     t[k] = fill(texts["guestBook." + k], v);
+  const list = (k) => (Array.isArray(texts[k]) ? texts[k] : []).map((x) => fill(x, v));
+  const lists = {
+    questions: shuffle(list("guestBook.questions"), seedOf(firstDate(ctx.project.events))),
+    tableHeads: list("guestBook.tableHeads"),
+    who: list("guestBook.who"),
+  };
   const couple = (ctx.project && ctx.project.couple) || {};
   const ini = (p) => String((p && p.short) || "").trim().charAt(0).toLocaleUpperCase("id");
   const initials = [ini(couple.bride), ini(couple.groom)];
 
   const cls = "gb-" + opt.style;
-  const pages = [{ w: W, h: H, html: page(cls, front(t, v)), label: "Front cover" }];
+  const pages = [{ w: W, h: H, html: page(cls, front(t, v, opt)), label: "Front cover" }];
   for (let p = 0; p < opt.pages; p++) {
-    const body = inside[opt.style]({ t, opt, page: p });
+    const body = inside[opt.style]({ t, v, opt, page: p, lists });
     pages.push({ w: W, h: H, html: page(cls, insideArt(t, v, HEADERS[opt.style]) + body), label: `Inside page ${p + 1} of ${opt.pages}` });
   }
   pages.push({ w: W, h: H, html: page(cls, back(t, v, initials)), label: "Back cover" });
@@ -133,6 +145,7 @@ export default {
     "guestBook.title", "guestBook.tagline", "guestBook.thanks", "guestBook.insideThanks",
     "guestBook.cardTitle", "guestBook.fromLabel", "guestBook.originLabel",
     "guestBook.journalHint", "guestBook.tableHeads", "guestBook.questions",
+    "guestBook.taglineSignin", "guestBook.tipsLabel", "guestBook.who",
   ],
   css,
   render,

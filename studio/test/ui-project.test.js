@@ -269,3 +269,23 @@ test("an HTML page (wish cards) scales to the preview width and shows full size 
   assert.ok(Math.abs((await measure()).innerW - fitted.innerW) < 1.5);
   await page.setViewportSize({ width: 1440, height: 900 });
 });
+
+test("guest book: style chips carry labels and the shown defaults follow the style", { timeout: 120000 }, async () => {
+  const id = await createCouple("Sari", "Bayu");
+  await page.goto(`${base}/web/project.html?id=${id}`);
+  await page.getByRole("heading", { name: "Sari & Bayu" }).waitFor();
+  await page.getByRole("button", { name: "Guest book" }).click();
+  const pages = () => page.getByLabel("Inside pages").inputValue();
+  const rows = () => page.getByLabel(/^Rows/).inputValue();
+  await page.getByRole("radio", { name: "Sign-in" }).waitFor();
+  for (const name of ["New", "Minimalist", "Journal", "Prompts", "Sign-in", "Table"]) assert.equal(await page.getByRole("radio", { name, exact: true }).count(), 1, name);
+  assert.equal(await pages(), "10");
+  assert.equal(await rows(), "3");
+  await page.getByRole("radio", { name: "Prompts", exact: true }).check();
+  await page.waitForFunction(() => [...document.querySelectorAll("label.field")].find((l) => /Inside pages/.test(l.textContent))?.querySelector("input").value === "15");
+  assert.equal(await pages(), "15");
+  assert.equal(await rows(), "2");
+  await page.getByRole("radio", { name: "Table", exact: true }).check();
+  await page.waitForFunction(() => [...document.querySelectorAll("label.field")].find((l) => /Inside pages/.test(l.textContent))?.querySelector("input").value === "10");
+  assert.equal(await rows(), "3");
+});

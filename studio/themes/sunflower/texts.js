@@ -121,6 +121,7 @@ const GUEST_COMMON = {
   "guestBook.title": "Guest Book",
   "guestBook.tagline": "Wishes & prayers for our happily ever after",
   "guestBook.thanks": "Thank you for being part of our special day",
+  "guestBook.taglineSignin": "Please sign in & celebrate with us",
 };
 Object.assign(TEXTS.id, GUEST_COMMON, {
   "guestBook.insideThanks": "Terima kasih atas doa dan kehadiran Anda",
@@ -130,6 +131,8 @@ Object.assign(TEXTS.id, GUEST_COMMON, {
   "guestBook.journalHint": "tulis nama & alamat, lalu ucapan & doa Anda",
   "guestBook.tableHeads": ["No", "Nama", "Alamat", "Tanda Tangan"],
   "guestBook.questions": TEXTS.id["wishCards.questions"],
+  "guestBook.tipsLabel": "Tips pernikahan",
+  "guestBook.who": ["{bride}", "{groom}", "Dua-duanya"],
 });
 Object.assign(TEXTS.en, GUEST_COMMON, {
   "guestBook.insideThanks": "Thank you for your prayers and for being with us",
@@ -139,6 +142,8 @@ Object.assign(TEXTS.en, GUEST_COMMON, {
   "guestBook.journalHint": "write your name and address, then your wishes and blessings",
   "guestBook.tableHeads": ["No", "Name", "Address", "Signature"],
   "guestBook.questions": TEXTS.en["wishCards.questions"],
+  "guestBook.tipsLabel": "Marriage tips",
+  "guestBook.who": ["{bride}", "{groom}", "Both"],
 });
 
 export default TEXTS;

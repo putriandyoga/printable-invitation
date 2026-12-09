@@ -129,11 +129,29 @@ function countsEditor(ctx, piece, opt) {
       }, KIND_NOTES[it.kind])))));
 }
 
+// A choice is a plain value or { value, label }.
+export const choiceValue = (c) => (c !== null && typeof c === "object" ? c.value : c);
+export const choiceLabel = (c) => (c !== null && typeof c === "object" ? (c.label ?? String(c.value)) : String(c));
+
+// An option's value: the project's own, else the per-style default (defaultBy), else the plain default.
+// `options` is the piece's option list, so defaultBy can read the other option's current value.
+export function optionValue(opt, options, own) {
+  if (opt.key in own) return own[opt.key];
+  const by = opt.defaultBy;
+  if (by && by.values) {
+    const sel = optionValue(options.find((o) => o.key === by.option) || {}, options, own);
+    if (sel in by.values) return by.values[sel];
+  }
+  return opt.default;
+}
+
 function optionsSection(ctx, piece) {
   const own = (ctx.project.pieces[piece.id] && ctx.project.pieces[piece.id].options) || {};
+  const dependents = new Set((piece.options || []).filter((o) => o.defaultBy).map((o) => o.defaultBy.option));
   const set = (key) => (v) => {
     ctx.pieceEntry(piece.id).options[key] = v;
     ctx.changed();
+    if (dependents.has(key)) ctx.refresh.pieces(); // shown defaults follow the choice
   };
   const paper = chips({
     legend: "Paper",
@@ -146,10 +164,10 @@ function optionsSection(ctx, piece) {
     },
   });
   const controls = (piece.options || []).map((opt) => {
-    const value = opt.key in own ? own[opt.key] : opt.default;
+    const value = optionValue(opt, piece.options, own);
     if (opt.type === "counts") return countsEditor(ctx, piece, opt);
     if (opt.type === "choice") {
-      return chips({ legend: opt.label, value, options: (opt.choices || []).map((c) => ({ value: c, label: String(c) })), onChange: set(opt.key) });
+      return chips({ legend: opt.label, value, options: (opt.choices || []).map((c) => ({ value: choiceValue(c), label: choiceLabel(c) })), onChange: set(opt.key) });
     }
     if (opt.type === "bool") return checkbox({ label: opt.label, checked: !!value, onChange: set(opt.key) });
     if (opt.type === "number") {

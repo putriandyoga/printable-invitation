@@ -46,7 +46,7 @@ export function shuffle(list, seed) {
 }
 
 // the date as DDMMYYYY, e.g. 2027-01-17 -> 17012027
-function seedOf(iso) {
+export function seedOf(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
   return m ? Number(m[3] + m[2] + m[1]) : 0;
 }
