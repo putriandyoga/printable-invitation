@@ -289,3 +289,25 @@ test("guest book: style chips carry labels and the shown defaults follow the sty
   await page.waitForFunction(() => [...document.querySelectorAll("label.field")].find((l) => /Inside pages/.test(l.textContent))?.querySelector("input").value === "10");
   assert.equal(await rows(), "3");
 });
+
+test("welcome banner: no paper choice, no bleed control, its own bleed note; poster defaults to A3", { timeout: 120000 }, async () => {
+  const id = await createCouple("Rina", "Joko");
+  await page.goto(`${base}/web/project.html?id=${id}`);
+  await page.getByRole("heading", { name: "Rina & Joko" }).waitFor();
+  await page.getByRole("button", { name: "Voting poster" }).click();
+  await page.getByRole("radio", { name: /^A3/ }).waitFor();
+  assert.equal(await page.getByRole("radio", { name: /^A3/ }).isChecked(), true);
+  assert.equal(await page.getByLabel("Bleed 3 mm").count(), 1);
+
+  await page.getByRole("button", { name: "Welcome banner" }).click();
+  await page.getByText("This banner has its own bleed").waitFor();
+  assert.equal(await page.getByRole("group", { name: "Paper" }).count(), 0, "no paper choice");
+  assert.equal(await page.getByLabel("Bleed 3 mm").count(), 0, "no bleed control");
+  assert.equal(await page.getByLabel("Width in cm").inputValue(), "75");
+  await page.waitForFunction(() => document.querySelectorAll("#preview .page").length === 1, null, { timeout: 60000 });
+  const w = () => page.evaluate(() => document.querySelector("#preview .page").shadowRoot.querySelector(".wb-page").style.width);
+  assert.equal(await w(), "760mm");
+  await page.getByLabel("Width in cm").fill("60");
+  await page.waitForFunction(() => document.querySelector("#preview .page")?.shadowRoot?.querySelector(".wb-page")?.style.width === "610mm", null, { timeout: 30000 });
+  assert.doesNotMatch(await page.locator(".piece-meta").innerText(), /BANNER paper/);
+});

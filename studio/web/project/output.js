@@ -39,7 +39,7 @@ export function initOutput(ctx, root) {
     const piece = ctx.piece();
     title.textContent = piece ? piece.name : "No piece chosen";
     meta.textContent = piece
-      ? [`${paperLabel(piece)} paper`, sheets === null ? "" : `${sheets} ${sheets === 1 ? "sheet" : "sheets"}`].filter(Boolean).join(", ")
+      ? [piece.paperFor ? "" : `${paperLabel(piece)} paper`, sheets === null ? "" : `${sheets} ${sheets === 1 ? "sheet" : "sheets"}`].filter(Boolean).join(", ")
       : "";
   }
 
@@ -60,18 +60,20 @@ export function initOutput(ctx, root) {
       return;
     }
     const theme = ctx.theme();
-    if (!piece.bleed) bleed = false;
+    if (!piece.bleed || piece.bleed === "own") bleed = false;
     if (!ctx.system.ghostscript) cmyk = false;
     const stocks = (piece.stocks || []).map((id) => theme.stocks.find((s) => s.id === id)).filter(Boolean);
     const exportBtn = el("button", { type: "button", class: "btn primary", id: "export-btn", disabled: exporting, onclick: doExport }, exporting ? "Exporting…" : "Export PDF");
     controls.replaceChildren(
       el("div", { class: "export-row" },
         exportBtn,
-        checkbox({
-          label: "Bleed 3 mm", checked: bleed, disabled: !piece.bleed,
-          hint: piece.bleed ? "Adds 3 mm of bleed and crop marks." : `${piece.name} is printed several to a sheet, so it has no bleed.`,
-          onChange: (v) => { bleed = v; ctx.refresh.preview(); },
-        }),
+        piece.bleed === "own"
+          ? el("p", { class: "hint own-bleed" }, "This banner has its own bleed")
+          : checkbox({
+            label: "Bleed 3 mm", checked: bleed, disabled: !piece.bleed,
+            hint: piece.bleed ? "Adds 3 mm of bleed and crop marks." : `${piece.name} is printed several to a sheet, so it has no bleed.`,
+            onChange: (v) => { bleed = v; ctx.refresh.preview(); },
+          }),
         checkbox({
           label: "CMYK", checked: cmyk, disabled: !ctx.system.ghostscript,
           hint: ctx.system.ghostscript ? "Also saves a CMYK copy for the print shop." : "Install Ghostscript to export CMYK",

@@ -78,6 +78,8 @@ export function publicTheme(theme) {
     pieces: pieces.map((p) => ({
       id: p.id, name: p.name, papers: p.papers, supports: p.supports, bleed: p.bleed,
       stocks: p.stocks, options: p.options, textKeys: p.textKeys,
+      ...(p.defaultPaper ? { defaultPaper: p.defaultPaper } : {}),
+      ...(typeof p.paperFor === "function" ? { paperFor: true } : {}),
     })),
   };
 }

@@ -103,10 +103,13 @@ export async function createApi({ dataDir, themesDir, baseUrl, ghostscript, reve
       const theme = themes.find((t) => t.id === project.themeId);
       const piece = theme && theme.pieces.find((p) => p.id === b.pieceId);
       if (!piece) throw new HttpError(400, `Unknown piece ${b.pieceId}`);
-      const paper = piece.papers.find((p) => p.id === b.paper);
-      if (!paper) throw new HttpError(400, `${piece.name} can't be printed on paper ${b.paper}`);
-      const bleed = b.bleed === true || b.bleed === 1 || b.bleed === "1";
+      // a piece with paperFor sizes its own page from its saved options
+      const ownOptions = (project.pieces && project.pieces[piece.id] && project.pieces[piece.id].options) || {};
+      const paper = typeof piece.paperFor === "function" ? piece.paperFor(ownOptions) : piece.papers.find((p) => p.id === b.paper);
+      if (!paper || (typeof piece.paperFor === "function" && b.paper !== paper.id)) throw new HttpError(400, `${piece.name} can't be printed on paper ${b.paper}`);
+      let bleed = b.bleed === true || b.bleed === 1 || b.bleed === "1";
       if (bleed && !piece.bleed) throw new HttpError(400, `${piece.name} is printed several to a sheet and has no bleed option`);
+      if (piece.bleed === "own") bleed = false; // the piece's page already includes its own bleed
       const now = new Date();
       const z = (n) => String(n).padStart(2, "0");
       const stamp = `${now.getFullYear()}${z(now.getMonth() + 1)}${z(now.getDate())}-${z(now.getHours())}${z(now.getMinutes())}`;

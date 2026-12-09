@@ -180,7 +180,7 @@ function optionsSection(ctx, piece) {
     }
     return null;
   });
-  return section(`${piece.name} options`, paper, ...controls);
+  return section(`${piece.name} options`, piece.paperFor ? null : paper, ...controls);
 }
 
 /* ---------- pieces list ---------- */

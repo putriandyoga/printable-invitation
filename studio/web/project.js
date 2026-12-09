@@ -33,6 +33,7 @@ ctx.pieceEntry = (pieceId) => {
 ctx.paperOf = (piece) => {
   const own = ctx.project.pieces[piece.id] && ctx.project.pieces[piece.id].paper;
   if (piece.papers.some((p) => p.id === own)) return own;
+  if (piece.papers.some((p) => p.id === piece.defaultPaper)) return piece.defaultPaper;
   return piece.papers.some((p) => p.id === "f4") ? "f4" : piece.papers[0].id;
 };
 ctx.coupleName = () => {

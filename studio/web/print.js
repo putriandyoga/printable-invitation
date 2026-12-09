@@ -76,10 +76,11 @@ export async function renderInto(el, { project: projectOrId, piece: pieceId, pap
   const base = `/themes/${encodeURIComponent(themeInfo.id)}`;
   const texts = (await import(`${base}/texts.js`)).default;
   const piece = (await import(`${base}/pieces/${encodeURIComponent(pieceId)}.js`)).default;
-  const paper = piece.papers.find((p) => p.id === paperId);
+  const options = (project.pieces && project.pieces[pieceId] && project.pieces[pieceId].options) || {};
+  // a piece with paperFor sizes its own page from its options (the paper id is not a choice)
+  const paper = typeof piece.paperFor === "function" ? piece.paperFor(options) : piece.papers.find((p) => p.id === paperId);
   if (!paper) throw new Error(`${piece.name} can't be printed on paper ${paperId}`);
   await loadFonts(themeInfo.id, themeInfo.fonts);
-  const options = (project.pieces && project.pieces[pieceId] && project.pieces[pieceId].options) || {};
   const out = piece.render({
     project,
     texts: resolveTexts(texts, project.lang, project.texts),
@@ -90,7 +91,7 @@ export async function renderInto(el, { project: projectOrId, piece: pieceId, pap
     assetUrl: (file) => `/files/${encodeURIComponent(project.id)}/photos/${encodeURIComponent(file)}`,
   });
   const isHtml = (p) => typeof p.html === "string";
-  const pages = out.pages.map((p) => frame(isHtml(p) ? p : asSvg(p), { bleed: !!bleed }));
+  const pages = out.pages.map((p) => frame(isHtml(p) ? p : asSvg(p), { bleed: !!bleed && piece.bleed !== "own" }));
   el.textContent = "";
   const roots = [];
   for (const p of pages) {

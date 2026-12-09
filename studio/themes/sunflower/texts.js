@@ -146,4 +146,28 @@ Object.assign(TEXTS.en, GUEST_COMMON, {
   "guestBook.who": ["{bride}", "{groom}", "Both"],
 });
 
+// voting poster and welcome banner
+Object.assign(TEXTS.id, {
+  "votingPoster.title": "Siapa yang lebih\u2026?",
+  "votingPoster.subtitle": "Tempel satu stiker di jawabanmu untuk setiap pertanyaan",
+  // each line finishes the title (4 to 8 questions)
+  "votingPoster.questions": ["sabar?", "dulu minta maaf?", "pandai memasak?", "sering bikin tertawa?", "tepat waktu?", "hemat?"],
+  "votingPoster.columns": ["{bride}", "{groom}"],
+  "banner.greeting": "Selamat Datang",
+  "banner.families": "Para Tamu Undangan Pernikahan",
+  // the relation line of the bride and of the groom, then how the parents are written
+  "banner.relations": ["{relation} dari", "{relation} dari"],
+  "banner.parents": ["Bapak {name}", "Ibu {name}", "dan"],
+});
+Object.assign(TEXTS.en, {
+  "votingPoster.title": "Who is more\u2026?",
+  "votingPoster.subtitle": "Stick one sticker on your answer for every question",
+  "votingPoster.questions": ["patient?", "the first to say sorry?", "good at cooking?", "likely to make us laugh?", "punctual?", "thrifty?"],
+  "votingPoster.columns": ["{bride}", "{groom}"],
+  "banner.greeting": "Welcome",
+  "banner.families": "Our Wedding Guests",
+  "banner.relations": ["{relation} of", "{relation} of"],
+  "banner.parents": ["Mr. {name}", "Mrs. {name}", "and"],
+});
+
 export default TEXTS;
