@@ -260,6 +260,70 @@ test("the Arabic bismillah renders with Amiri", { timeout: 120000 }, async () =>
   }
 });
 
+// [page, y of the text (or a [from, to] band), left, right]: the box (inside the card's frame, clear of its flower) each text must stay in
+const BOXES = [
+  [0, 73, 18.5, 125.5], [0, 101, 18.5, 125.5], // main card names
+  [0, 105, 140.5, 201.5], // calendar couple line
+  [0, 220, 37, 113], [0, 266, 37, 113], // name tags
+  [1, 61, 114, 162], [1, 169, 114, 162], // vows covers
+  [2, 118, 17, 99], // quote card couple
+  [2, [172, 188], 20, 190], // couple and date ribbon (its baseline follows the fitted size)
+  [3, 60, 16, 98], [3, 70, 16, 98], [3, 60, 112, 194], [3, 70, 112, 194], // profiles: short and full names
+  [3, 288, 142.5, 197.5], // thank-you couple
+  [4, 109, 14, 100], [4, 109, 110, 196], // photo captions
+  [4, 220.5, 35, 98], [4, 220.5, 131, 194], // mini tags
+];
+const longNames = () => sourceProject({
+  project: {
+    couple: {
+      bride: { short: "Kanokwan Sasmita", full: "Kanokwan Sasmita Rahmawati Kusumawardhani", title: "S.Kom., M.Kom." },
+      groom: { short: "Muhammad Yoga Adha", full: "Muhammad Yoga Adha Pratama Wijaya Kusuma", title: "S.Kom., M.T." },
+    },
+  },
+});
+
+test("long names shrink by length; short names keep the page's sizes", () => {
+  const short = render(sourceProject()).pages;
+  const long = render(longNames()).pages;
+  const sizeAt = (svg, y, text) => {
+    const m = new RegExp(`<text x="[\\d.]+" y="${y}"[^>]*font-size="([\\d.]+)"[^>]*>${text}</text>`).exec(svg);
+    return m && Number(m[1]);
+  };
+  assert.equal(sizeAt(short[0].svg, 73, "Putri"), 19);
+  assert.equal(sizeAt(short[0].svg, 220, "Putri"), 14);
+  assert.ok(sizeAt(long[0].svg, 73, "Kanokwan Sasmita") < 19);
+  assert.ok(sizeAt(long[0].svg, 266, "Muhammad Yoga Adha") < 14);
+  assert.equal(sizeAt(short[4].svg, 220.5, "Istri"), 11);
+});
+
+test("long names stay inside their cards and tags", { timeout: 120000 }, async () => {
+  const id = await createProject(srv, longNames());
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.goto(`${baseOf(srv)}/web/print.html?project=${id}&piece=keepsake-props&paper=a4`);
+    await page.waitForFunction(() => window.__printReady || window.__printError, null, { timeout: 60000 });
+    const found = await page.evaluate((boxes) => {
+      const pages = [...document.querySelectorAll("#out > .page > svg")];
+      return boxes.map(([p, y, left, right]) => {
+        const texts = [...pages[p].querySelectorAll("text")].filter((t) => {
+          const ty = Number(t.getAttribute("y"));
+          return Array.isArray(y) ? ty > y[0] && ty < y[1] : ty === y;
+        });
+        return texts.map((t) => { const b = t.getBBox(); return { p, y, left, right, x0: b.x, x1: b.x + b.width, text: t.textContent }; })
+          .filter((b) => b.x0 < right && b.x1 > left); // the text in this box's column
+      });
+    }, BOXES);
+    found.forEach((list, i) => {
+      assert.equal(list.length, 1, `one text at box ${JSON.stringify(BOXES[i])}`);
+      const b = list[0];
+      assert.ok(b.x0 >= b.left && b.x1 <= b.right, `page ${b.p + 1} "${b.text}" spans ${b.x0.toFixed(1)}..${b.x1.toFixed(1)}, box ${b.left}..${b.right}`);
+    });
+  } finally {
+    await browser.close();
+  }
+});
+
 test("the photo choices list the project's photos", { timeout: 120000 }, async () => {
   const p = sourceProject({ lang: "en", project: { photos: ["beach.png", "garden.png"] } });
   const id = await createProject(srv, p);

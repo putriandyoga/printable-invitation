@@ -86,6 +86,15 @@ const minidiv = (cx, cy, half, color) =>
   line("M" + f(cx - half) + " " + cy + "H" + f(cx - 4.5) + "M" + f(cx + 4.5) + " " + cy + "H" + f(cx + half), color, ".3") + sf(cx, cy, 6);
 const bouquet = (ax, ay, sx, sy, S) => flBouquet(ax, ay, S, { sx, sy });
 const e = escHtml;
+// Pure SVG has no fit(): long text shrinks by an estimate from its character count (em = a wide
+// average glyph width of these fonts, ls = letter spacing) so it stays inside maxW mm.
+// Text that fits keeps its base size, so the page's own names print exactly as the source.
+export function fitSize(text, base, maxW, ls = 0, em = 0.62) {
+  const n = Array.from(String(text == null ? "" : text)).length;
+  if (!n || n * (base * em + ls) <= maxW) return base;
+  return f(Math.max(0.5, (maxW / n - ls) / em));
+}
+const sz = (text, base, maxW, ls) => ' font-size="' + fitSize(text, base, maxW, ls) + '"';
 // a text line only when there is something to print
 const opt = (s, out) => (String(s || "").trim() ? out : "");
 
@@ -112,11 +121,11 @@ function makePieces(d) {
     s += inset(arch(x + 6.5, y + 6.5, w - 13, h - 13), null, GOLD, ".3", ".9 .7");
     s += sf(cx, y + 17, 13);
     s += opt(t.weddingOf, T(cx, y + 38, e(t.weddingOf), UI + ' font-size="3.3" letter-spacing="1.4" fill="' + MAH + '"'));
-    s += T(cx, y + 61, e(d.bride), DS + ' font-size="19" fill="' + MAH + '"');
+    s += T(cx, y + 61, e(d.bride), DS + sz(d.bride, 19, 96) + ' fill="' + MAH + '"');
     s += T(cx, y + 72, "&amp;", DS + ' font-size="10" fill="' + GOLD + '"');
-    s += T(cx, y + 89, e(d.groom), DS + ' font-size="19" fill="' + MAH + '"');
+    s += T(cx, y + 89, e(d.groom), DS + sz(d.groom, 19, 96) + ' fill="' + MAH + '"');
     s += minidiv(cx, y + 98, 26, GOLD);
-    s += opt(t.longDate, T(cx, y + 110, e(t.longDate), CG + ' font-size="6" fill="' + MAH + '"'));
+    s += opt(t.longDate, T(cx, y + 110, e(t.longDate), CG + sz(t.longDate, 6, 96) + ' fill="' + MAH + '"'));
     s += opt(t.invite1, T(cx, y + 120, e(t.invite1), CG + ' font-size="4.4" fill="' + MAH + '"'));
     s += opt(t.invite2, T(cx, y + 126, e(t.invite2), CG + ' font-size="4.4" fill="' + MAH + '"'));
     s += opt(d.times, T(cx, y + 136, e(d.times), UI + ' font-size="2.9" letter-spacing=".8" fill="' + MAH + '"'));
@@ -156,7 +165,7 @@ function makePieces(d) {
         }
       }
     }
-    s += T(cx, y + 93, e(d.bride) + " &amp; " + e(d.groom), CG + ' font-size="4.4" fill="' + MAH + '"');
+    s += T(cx, y + 93, e(d.couple), CG + sz(d.couple, 4.4, 54) + ' fill="' + MAH + '"');
     return s;
   }
 
@@ -203,23 +212,24 @@ function makePieces(d) {
     s += '<circle cx="' + (x + 9) + '" cy="' + (y + h / 2) + '" r="2.3" fill="#fff" stroke="' + CUT + '" stroke-width=".15"/>' +
       '<circle cx="' + (x + 9) + '" cy="' + (y + h / 2) + '" r="3.2" fill="none" stroke="' + GOLD + '" stroke-width=".4"/>';
     s += sf(x + 20, y + h / 2, 10);
-    s += T(x + 60, y + 20, e(name), DS + ' font-size="14" fill="' + fg + '"');
+    s += T(x + 60, y + 20, e(name), DS + sz(name, 14, 70) + ' fill="' + fg + '"');
     const rw = 38;
     const rx = x + w - rw - 4;
     const ry = y + h - 4;
     s += piece(ribbonPath(rx, ry, rw, 9), dark ? CREAM : MAH);
-    s += T(rx + rw / 2, ry + 6.3, e(role), CG + ' font-size="5" fill="' + (dark ? MAH : CREAM) + '"');
+    s += T(rx + rw / 2, ry + 6.3, e(role), CG + sz(role, 5, 28) + ' fill="' + (dark ? MAH : CREAM) + '"');
     return s;
   }
 
-  // 6. ribbons (txt escaped)
+  // 6. ribbons (txt raw)
   function ribbon(x, y, w, txt, dark, size) {
     const h = 16;
     const bg = dark ? MAH : CREAM;
     const fg = dark ? CREAM : MAH;
     let s = piece(ribbonPath(x, y, w, h), bg);
     s += line("M" + (x + 9) + " " + (y + 2.2) + "H" + (x + w - 9) + "M" + (x + 9) + " " + (y + h - 2.2) + "H" + (x + w - 9), GOLD, ".3");
-    s += T(x + w / 2, y + h / 2 + (size || 8) * 0.33, txt, DS + ' font-size="' + (size || 8) + '" fill="' + fg + '"');
+    const fs = fitSize(txt, size || 8, w - 18);
+    s += T(x + w / 2, f(y + h / 2 + fs * 0.33), e(txt), DS + ' font-size="' + fs + '" fill="' + fg + '"');
     return s;
   }
 
@@ -242,7 +252,7 @@ function makePieces(d) {
     s += inset(arch(fx + 9, y + 9, half - 18, h - 18), null, fg, ".2", ".8 .7");
     s += sf(cx, y + 17, 9);
     const whose = fill(t.vows[0] || "", { ...d.v, name: who });
-    s += opt(whose, T(cx, y + 45, e(whose), DS + ' font-size="10" fill="' + fg + '"'));
+    s += opt(whose, T(cx, y + 45, e(whose), DS + sz(whose, 10, 44) + ' fill="' + fg + '"'));
     s += opt(t.vows[1], T(cx, y + 60, e(t.vows[1] || ""), DS + ' font-size="15" fill="' + fg + '"'));
     s += bouquet(fx + 10, y + h - 10, 1, -1, 16) + bouquet(fx + half - 10, y + h - 10, -1, -1, 16);
     return s;
@@ -261,7 +271,7 @@ function makePieces(d) {
     t.quote.forEach((l, i) => {
       s += opt(l, T(cx, y + 52 + i * 8, e(l), CG + ' font-size="5.4" fill="' + CREAM + '"'));
     });
-    s += T(cx, y + 104, e(d.bride) + " &amp; " + e(d.groom), PF + ' font-size="4.4" letter-spacing=".6" fill="' + CREAM + '"');
+    s += T(cx, y + 104, e(d.couple), PF + sz(d.couple, 4.4, 76, 0.6) + ' letter-spacing=".6" fill="' + CREAM + '"');
     return s;
   }
 
@@ -307,11 +317,11 @@ function makePieces(d) {
     s += inset(arch(x + 4, y + 4, w - 8, h - 8), null, dark ? GOLD : MAH, dark ? ".3" : ".4", dark ? ".9 .7" : null);
     s += sf(cx, y + 15, 11);
     s += opt(p.role, T(cx, y + 32, e(p.role), CG + ' font-size="4.6" fill="' + fg + '"'));
-    s += T(cx, y + 48, e(p.short), DS + ' font-size="15" fill="' + fg + '"');
-    s += opt(p.full, T(cx, y + 58, e(p.full), PF + ' font-size="' + (p.full.length > 26 ? 3.3 : 4) + '" fill="' + fg + '"'));
+    s += T(cx, y + 48, e(p.short), DS + sz(p.short, 15, 70) + ' fill="' + fg + '"');
+    s += opt(p.full, T(cx, y + 58, e(p.full), PF + sz(p.full, p.full.length > 26 ? 3.3 : 4, 74) + ' fill="' + fg + '"'));
     s += minidiv(cx, y + 65, 20, GOLD);
     p.lines.forEach((l, i) => {
-      s += T(cx, y + 74 + i * 7, e(l), CG + ' font-size="4.3" fill="' + fg + '"');
+      s += T(cx, y + 74 + i * 7, e(l), CG + sz(l, 4.3, 74) + ' fill="' + fg + '"');
     });
     s += bouquet(x + 5, y + h - 5, 1, -1, 22) + bouquet(x + w - 5, y + h - 5, -1, -1, 22);
     return s;
@@ -326,7 +336,7 @@ function makePieces(d) {
     s += inset(notch(x + 2.5, y + 2.5, w - 5, h - 5, 5.5), null, MAH, ".45");
     s += inset(notch(x + 4.3, y + 4.3, w - 8.6, h - 8.6, 4.5), null, GOLD, ".25", ".8 .7");
     s += bouquet(x + 5, y + 5, 1, 1, 22) + bouquet(x + w - 5, y + 5, -1, 1, 22);
-    s += opt(d.dayDate, T(cx, y + 18, e(d.dayDate), DS + ' font-size="9.5" fill="' + MAH + '"'));
+    s += opt(d.dayDate, T(cx, y + 18, e(d.dayDate), DS + sz(d.dayDate, 9.5, 140) + ' fill="' + MAH + '"'));
     const cols = d.events.length === 2 ? [cx - 42, cx + 42] : d.events.length === 1 ? [cx] : [];
     cols.forEach((colX, i) => {
       const ev = d.events[i];
@@ -335,8 +345,8 @@ function makePieces(d) {
     });
     if (cols.length === 2) s += line("M" + cx + " " + (y + 27) + "V" + (y + 44), GOLD, ".35");
     s += minidiv(cx, y + 52, 34, GOLD);
-    s += opt(d.venue, T(cx, y + 62, e(d.venue), PF + ' font-size="4.4" fill="' + MAH + '"'));
-    s += opt(d.address, T(cx, y + 70, e(d.address), CG + ' font-size="4.4" fill="' + MAH + '"'));
+    s += opt(d.venue, T(cx, y + 62, e(d.venue), PF + sz(d.venue, 4.4, 170) + ' fill="' + MAH + '"'));
+    s += opt(d.address, T(cx, y + 70, e(d.address), CG + sz(d.address, 4.4, 170) + ' fill="' + MAH + '"'));
     return s;
   }
 
@@ -374,11 +384,11 @@ function makePieces(d) {
     s += sf(cx, y + 12, 9);
     s += opt(t.thanks[0], T(cx, y + 29, e(t.thanks[0] || ""), DS + ' font-size="10" fill="' + CREAM + '"'));
     s += opt(t.thanks[1], T(cx, y + 40, e(t.thanks[1] || ""), DS + ' font-size="10" fill="' + CREAM + '"'));
-    s += T(cx, y + 50, e(d.bride) + " &amp; " + e(d.groom), PF + ' font-size="3.2" letter-spacing=".4" fill="' + CREAM + '"');
+    s += T(cx, y + 50, e(d.couple), PF + sz(d.couple, 3.2, 50, 0.4) + ' letter-spacing=".4" fill="' + CREAM + '"');
     return s;
   }
 
-  // 15. photo frame (instant-photo style); img is a url or "" for the empty frame; caption escaped
+  // 15. photo frame (instant-photo style); img is a url or "" for the empty frame; caption raw
   function polaroid(x, y, img, caption, bg) {
     const w = 86;
     const h = 104;
@@ -393,7 +403,7 @@ function makePieces(d) {
       s += sf(x + w / 2, py + pw / 2 - 5, 16);
       s += opt(t.photoHint, T(x + w / 2, py + pw / 2 + 12, e(t.photoHint), CG + ' font-size="3.4" fill="' + MAH + '" opacity=".75"'));
     }
-    s += T(x + w / 2, y + h - 9, caption, DS + ' font-size="8" fill="' + MAH + '"');
+    s += T(x + w / 2, y + h - 9, e(caption), DS + sz(caption, 8, 76) + ' fill="' + MAH + '"');
     return s;
   }
 
@@ -429,22 +439,21 @@ function makePieces(d) {
     s += '<circle cx="' + (x + 8) + '" cy="' + (y + h / 2) + '" r="2" fill="#fff" stroke="' + CUT + '" stroke-width=".15"/>' +
       '<circle cx="' + (x + 8) + '" cy="' + (y + h / 2) + '" r="2.9" fill="none" stroke="' + GOLD + '" stroke-width=".4"/>';
     s += sf(x + 17, y + h / 2, 8);
-    s += opt(txt, T(x + 52, y + 16.5, e(txt), DS + ' font-size="11" fill="' + fg + '"'));
+    s += opt(txt, T(x + 52, y + 16.5, e(txt), DS + sz(txt, 11, 58) + ' fill="' + fg + '"'));
     return s;
   }
 
-  const couple = e(d.bride) + " &amp; " + e(d.groom);
-  const coupleDate = couple + (d.date ? ", " + e(d.date) : "");
+  const coupleDate = d.couple + (d.date ? ", " + d.date : "");
   return {
     sheet1: () =>
       mainCard(12, 12) + calendar(138, 12) + dateBlock(143, 120) + monogram(171, 242) +
       nameTag(12, 200, d.bride, t.roles[0] || "", false) + nameTag(12, 246, d.groom, t.roles[1] || "", true),
     sheet2: () =>
       vows(39, 16, d.bride, true) + vows(39, 124, d.groom, false) +
-      ribbon(30, 232, 150, e(t.roles[0] || ""), false, 9) + ribbon(30, 254, 150, e(t.roles[1] || ""), true, 9),
+      ribbon(30, 232, 150, t.roles[0] || "", false, 9) + ribbon(30, 254, 150, t.roles[1] || "", true, 9),
     sheet3: () =>
       quoteCard(14, 14) +
-      ribbon(14, 148, 182, e(t.ribbonText), true, 8) +
+      ribbon(14, 148, 182, t.ribbonText, true, 8) +
       ribbon(14, 172, 182, coupleDate, false, 8) +
       seal(130, 40) + seal(170, 40) + seal(130, 82) + seal(170, 82) + seal(130, 124) + seal(170, 124) +
       verseCard(14, 198),
@@ -452,11 +461,11 @@ function makePieces(d) {
       profile(12, 12, d.brideInfo, false) + profile(108, 12, d.groomInfo, true) +
       eventCard(12, 146) + rsvp(12, 238) + thanks(140, 238),
     sheet5: () =>
-      polaroid(14, 14, d.photo1, couple, WHITE) +
-      polaroid(110, 14, d.photo2, e(d.date), CREAM) +
+      polaroid(14, 14, d.photo1, d.couple, WHITE) +
+      polaroid(110, 14, d.photo2, d.date, CREAM) +
       sahBadge(54, 160) + justMarried(156, 160) +
       miniTag(14, 204, t.wife, false) + miniTag(110, 204, t.husband, true) +
-      ribbon(14, 246, 182, e(t.alhamdulillah), false, 9),
+      ribbon(14, 246, 182, t.alhamdulillah, false, 9),
     sheet6: () => liner({ bg: MAH, gold: GOLD }),
   };
 }
@@ -500,7 +509,7 @@ function render(ctx) {
   const couple = project.couple || {};
   const bride = String((couple.bride && couple.bride.short) || "");
   const groom = String((couple.groom && couple.groom.short) || "");
-  const initial = (s) => up(String(s).trim().charAt(0));
+  const initial = (s) => up(Array.from(String(s).trim())[0] || "");
   const parents = list(texts["props.parents"]);
   const info = (p, role) => {
     p = p || {};
@@ -543,7 +552,7 @@ function render(ctx) {
   };
 
   const d = {
-    t, v, bride, groom, i1: initial(bride), i2: initial(groom),
+    t, v, bride, groom, couple: `${bride} & ${groom}`, i1: initial(bride), i2: initial(groom),
     cal: calendarOf(iso), month: v.month, dots: v.dots, date: v.date, dayDate: v.dayDate, times, events,
     venue: String(place.venue || "").trim(), address: String(place.address || "").trim(),
     brideInfo: info(couple.bride, t.roles[0] || ""), groomInfo: info(couple.groom, t.roles[1] || ""),
