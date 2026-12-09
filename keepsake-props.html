@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400&family=DM+Sans:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;700&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Amiri:wght@400;700&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -199,17 +199,27 @@
       <div class="ui-card">
         <div>
           <p>
-            <strong>Properti foto keepsake (flat lay):</strong> mahogany,
-            kertas parchment, dan bunga matahari garis emas. Cetak A4 portrait,
-            margin None, skala 100%, Background graphics aktif, lalu gunting
-            mengikuti garis tipis di tepi tiap bagian.
+            <strong>Properti foto keepsake (flat lay), mahogany + sunflower:</strong>
+            kartu utama, kalender save the date, blok tanggal, monogram, name tag,
+            buku janji (vows), kartu quote, kartu ayat, profil mempelai, detail
+            acara, RSVP, kartu terima kasih, bingkai foto, badge SAH! &amp; Just
+            Married, tag Suami / Istri, pita, stiker segel lilin, dan pelapis
+            amplop. Cetak A4 portrait, margin None, skala 100%, Background
+            graphics aktif, lalu gunting mengikuti garis tipis di tepi tiap
+            bagian.
           </p>
+          <div class="opts">
+            <label>Foto bingkai 1 <input id="photo1" type="file" accept="image/*" /></label>
+            <label>Foto bingkai 2 <input id="photo2" type="file" accept="image/*" /></label>
+          </div>
           <p class="tips">
-            <strong>Tips:</strong> cetak di percetakan digital, kertas linen
-            atau art carton doff 260–310 gsm. Untuk hasil paling mewah, minta
-            bagian emas dicetak hot foil emas. Buku vows: lipat di tanda tengah
-            dan tulis janji di dalam. Segel lilin: kertas stiker. Pelapis
-            amplop: jiplak bentuk tutup amplop, gunting, tempel.
+            <strong>Tips:</strong> cetak di percetakan digital (warna mahogany
+            pekat lebih rata) di art carton doff atau kertas linen 260–310 gsm.
+            Buku vows: lipat di tanda lipat tengah, isi tulisan tangan di dalam.
+            Name tag: pasang tassel/pita lewat lubangnya. Stiker segel: cetak di
+            kertas stiker. Pelapis amplop: jiplak bentuk tutup amplop di atasnya,
+            gunting, lalu tempel. Untuk foto, tambahkan kain gaun mahogany, bunga
+            matahari asli, dan pita satin.
           </p>
         </div>
         <button class="btn" id="printBtn" type="button">
@@ -232,37 +242,65 @@
           groom: "Yoga",
           initials: "P",
           initials2: "Y",
-          brideRole: "the bride",
-          groomRole: "the groom",
-          together: "together with their families",
-          invite: "joyfully invite you to celebrate their marriage",
-          dateLine1: "Sunday, the seventeenth of January",
-          dateLine2: "two thousand twenty-seven",
-          times: "Akad at 07.00, reception from 08.00",
-          month: "January 2027",
+          brideRole: "The Bride",
+          groomRole: "The Groom",
+          longDate: "Sunday, 17 January 2027",
+          shortDate: "17 \u00b7 01 \u00b7 2027",
+          times: "AKAD 07.00 \u00b7 RESEPSI 08.00",
+          invite1: "Together with our families, we joyfully celebrate",
+          invite2: "the beginning of our forever",
+          month: "JANUARY 2027",
           monthId: "Januari",
           day: 17,
           year: "2027",
           firstWeekday: 5, // 1 January 2027 is a Friday (0 = Sunday)
           daysInMonth: 31,
-          verse: [
-            "Dan di antara tanda-tanda",
-            "kebesaran-Nya ialah Dia menciptakan",
-            "pasangan-pasangan untukmu",
-            "dari jenismu sendiri, agar kamu",
-            "merasa tenteram kepadanya, dan",
-            "Dia menjadikan di antaramu",
-            "rasa kasih dan sayang.",
+          quoteTitle: "Under the Same Sun",
+          quote: [
+            "Like a sunflower",
+            "that always turns to the sun,",
+            "may our hearts always",
+            "turn to each other.",
           ],
-          verseRef: "QS. Ar-Rum: 21",
+          ribbonText: "A little love, a lifetime promise",
+          bismillah: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+          brideInfo: {
+            role: "The Bride",
+            short: "Putri",
+            full: "Putri Nabella, S.Kom",
+            relation: "Putri sulung dari",
+            father: "Bapak Samsi (Anci Bengkel)",
+            mother: "& Ibu Rusinah",
+          },
+          groomInfo: {
+            role: "The Groom",
+            short: "Yoga",
+            full: "Muhammad Yoga Adha Pratama, S.Kom",
+            relation: "Putra bungsu dari",
+            father: "Bapak Priyo Gunawan",
+            mother: "& Ibu Nani Elliawati",
+          },
+          weddingDate: "Minggu, 17 Januari 2027",
+          akadLabel: "Akad Nikah",
+          akadTime: "07:00 AM",
+          receptionLabel: "Resepsi",
+          receptionTime: "08:00 AM - Selesai",
+          venueName: "Kediaman Keluarga Mempelai Wanita",
+          venueAddress: "Jl. A. Yani KM.14.400, Gang 99 (Samping DHL Express)",
+          photo1: "", // filled from the photo pickers
+          photo2: "",
+          wifeLabel: "Istri",
+          husbandLabel: "Suami",
+          alhamdulillah: "Alhamdulillah",
+          verse: [
+            "Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan",
+            "pasangan-pasangan untukmu dari jenismu sendiri, agar kamu",
+            "cenderung dan merasa tenteram kepadanya, dan Dia menjadikan",
+            "di antaramu rasa kasih dan sayang.",
+          ],
+          verseRef: "QS. AR-RUM : 21",
         };
         /* ========================================================= */
-
-        /* ================= palette ================= */
-        var MAH = "#4A1915", // deep mahogany paper
-          INK = "#5B211B", // mahogany ink on light paper
-          PAPER = "#EEDFCC", // parchment blush
-          CUT = "#b3a594"; // thin cut line
 
         var f = function (n) {
           return Math.round(n * 100) / 100;
@@ -271,279 +309,671 @@
           return String(t).replace(/&/g, "&amp;");
         };
 
-        /* ================= the gilt line sunflower =================
-           petals drawn as outlines, seed head as a golden-angle (phyllotaxis) dot spiral.
-           Paint comes from the <use>: stroke + fill = a gold gradient, stroke-width set per use. */
-        function petals(n, scale, rot) {
-          var p = "";
-          for (var i = 0; i < n; i++)
-            p +=
-              '<g transform="rotate(' + f((i * 360) / n + rot) + ") scale(" + scale + ')">' +
-              '<path d="M0 -17C4.4 -24 6 -36 0 -48C-6 -36 -4.4 -24 0 -17Z" fill="none"/>' +
-              '<path d="M0 -21V-42" fill="none" opacity=".55"/></g>';
-          return p;
+        /* ---- Vector symbols (same as all other designs) ---- */
+        function sunflower() {
+          var s =
+              '<symbol id="sf" viewBox="-50 -50 100 100"><g fill="#F4B731">',
+            i;
+          for (i = 0; i < 14; i++)
+            s +=
+              '<ellipse cx="0" cy="-33" rx="8.2" ry="17" transform="rotate(' +
+              (i * 360) / 14 +
+              ')"/>';
+          s += '</g><g fill="#FFDB3D">';
+          for (i = 0; i < 14; i++)
+            s +=
+              '<ellipse cx="0" cy="-31" rx="7.6" ry="15.5" transform="rotate(' +
+              ((i + 0.5) * 360) / 14 +
+              ')"/>';
+          s += "</g>";
+          for (i = 0; i < 14; i++)
+            s +=
+              '<path d="M0 -20V-42" stroke="#F4B731" stroke-width=".9" opacity=".55" stroke-linecap="round" fill="none" transform="rotate(' +
+              ((i + 0.5) * 360) / 14 +
+              ')"/>';
+          s +=
+            '<circle r="18" fill="#76543A"/><circle r="14.5" fill="#5E4230"/>';
+          [
+            [5, "1.3 3.8"],
+            [9, "1.7 4.0"],
+            [12.5, "2 4.4"],
+          ].forEach(function (a) {
+            s +=
+              '<circle r="' +
+              a[0] +
+              '" fill="none" stroke="#F4B731" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="' +
+              a[1] +
+              '" opacity=".9"/>';
+          });
+          return s + "</symbol>";
         }
-        function seeds() {
-          var s = "";
-          for (var i = 1; i <= 150; i++) {
-            var r = 1.3 * Math.sqrt(i),
-              a = (i * 137.508 * Math.PI) / 180;
-            s += '<circle cx="' + f(r * Math.cos(a)) + '" cy="' + f(r * Math.sin(a)) + '" r="' + f(0.38 + i / 600) + '" stroke="none"/>';
-          }
-          return s;
+        function daisy() {
+          var s = '<symbol id="dz" viewBox="-50 -50 100 100">',
+            i;
+          for (i = 0; i < 10; i++)
+            s +=
+              '<ellipse cx="0" cy="-30" rx="7.2" ry="17" fill="#FFFDF5" stroke="#E0CE9A" stroke-width="1.2" transform="rotate(' +
+              i * 36 +
+              ')"/>';
+          return (
+            s +
+            '<circle r="12" fill="#FFDB3D" stroke="#F4B731" stroke-width="1.5"/><circle r="5" fill="#F4B731"/></symbol>'
+          );
         }
         document.getElementById("defs").innerHTML =
-          '<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9772A"/><stop offset=".5" stop-color="#E0B65E"/><stop offset="1" stop-color="#B5832F"/></linearGradient>' +
-          '<linearGradient id="goldD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7E5217"/><stop offset=".5" stop-color="#A8792C"/><stop offset="1" stop-color="#83561A"/></linearGradient>' +
-          '<radialGradient id="wax" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#EFCB7A"/><stop offset=".5" stop-color="#C99A42"/><stop offset="1" stop-color="#8F6320"/></radialGradient>' +
-          '<symbol id="sfl" viewBox="-50 -50 100 100" overflow="visible">' + petals(18, 0.84, 10) + petals(18, 1, 0) +
-          '<circle r="17" fill="none"/>' + seeds() + "</symbol>" +
-          '<symbol id="ring" viewBox="-50 -50 100 100" overflow="visible">' + petals(22, 0.86, 8.18) + petals(22, 1, 0) +
-          '<circle r="17" fill="none"/></symbol>' +
-          // halo: short petals around a wide open centre, for framing one number
-          '<symbol id="halo" viewBox="-50 -50 100 100" overflow="visible">' +
-          (function () {
-            var h = "";
-            for (var i = 0; i < 24; i++)
-              h += '<path transform="rotate(' + f(i * 15) + ')" d="M0 -29C3.6 -34 4.4 -42 0 -49C-4.4 -42 -3.6 -34 0 -29Z" fill="none"/>';
-            return h;
-          })() +
-          '<circle r="26" fill="none"/></symbol>';
+          sunflower() +
+          daisy() +
+          '<symbol id="leaf" viewBox="0 0 40 28"><path d="M0 14C9 -2 28 -2 40 14 28 30 9 30 0 14Z" fill="#A8B58A"/><path d="M2 14H36" stroke="#68794D" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></symbol>' +
+          '<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.5 3 5 6.4 5c2 0 3.5 1.1 5.6 3.2C14.1 6.1 15.6 5 17.6 5 21 5 23 8.5 21.6 11.8 19.5 16.4 12 21 12 21z" fill="currentColor"/></symbol>' +
+          '<symbol id="bfly" viewBox="0 0 60 40"><path d="M30 20C22 4 6 2 4 12c-1 8 8 12 16 10-6 2-12 6-9 12 3 5 14 2 19-14z" fill="currentColor"/><path d="M30 20C38 4 54 2 56 12c1 8-8 12-16 10 6 2 12 6 9 12-3 5-14 2-19-14z" fill="currentColor"/><circle cx="14" cy="13" r="3" fill="#FFF8E7" opacity=".85"/><circle cx="46" cy="13" r="3" fill="#FFF8E7" opacity=".85"/><path d="M30 12v18" stroke="#76543A" stroke-width="2.4" stroke-linecap="round"/><path d="M30 12q-4-7-8-8M30 12q4-7 8-8" fill="none" stroke="#76543A" stroke-width="1.2" stroke-linecap="round"/></symbol>';
 
-        /* ================= helpers ================= */
-        var BI = 'font-family="Bodoni Moda,Didot,serif" font-style="italic" font-weight="400"',
-          BR = 'font-family="Bodoni Moda,Didot,serif" font-weight="400"',
-          JO = 'font-family="Jost,sans-serif" font-weight="300"';
+        function bouquet(ax, ay, sx, sy, S) {
+          function p(v) {
+            return f((v / 100) * S);
+          }
+          function leaf(l, t, r) {
+            var w = (34 / 100) * S,
+              h = (w * 28) / 40;
+            return (
+              '<use href="#leaf" x="' +
+              p(l) +
+              '" y="' +
+              p(t) +
+              '" width="' +
+              f(w) +
+              '" height="' +
+              f(h) +
+              '" transform="rotate(' +
+              r +
+              " " +
+              f(p(l) + w / 2) +
+              " " +
+              f(p(t) + h / 2) +
+              ')"/>'
+            );
+          }
+          function box(sym, l, t, w) {
+            return (
+              '<use href="#' +
+              sym +
+              '" x="' +
+              p(l) +
+              '" y="' +
+              p(t) +
+              '" width="' +
+              p(w) +
+              '" height="' +
+              p(w) +
+              '"/>'
+            );
+          }
+          return (
+            '<g transform="translate(' +
+            ax +
+            " " +
+            ay +
+            ") scale(" +
+            sx +
+            " " +
+            sy +
+            ')">' +
+            leaf(46, 2, 25) +
+            leaf(2, 50, 75) +
+            leaf(42, 52, -20) +
+            box("sf", 0, 0, 62) +
+            box("sf", 48, 30, 38) +
+            box("sf", 12, 58, 26) +
+            box("dz", 62, 6, 15) +
+            box("dz", 36, 70, 15) +
+            "</g>"
+          );
+        }
+        function names(x, y, size, amp, ls) {
+          return (
+            '<text x="' +
+            x +
+            '" y="' +
+            y +
+            '" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="500" font-size="' +
+            size +
+            '" letter-spacing="' +
+            ls +
+            '" fill="#76543A">' +
+            CFG.bride +
+            ' <tspan font-family="Dancing Script,cursive" font-weight="700" font-size="' +
+            amp +
+            '" letter-spacing="0" fill="#D9A441">&amp;</tspan> ' +
+            CFG.groom +
+            "</text>"
+          );
+        }
+
+
+        /* ================= colours ================= */
+        var MAH = "#6A2420", // mahogany (gown)
+          MAH_D = "#4E1714", // darker mahogany for depth
+          CREAM = "#FBF3E4",
+          WHITE = "#FFFFFF",
+          GOLD = "#D9A441",
+          CUT = "#b9aa9a"; // thin cut line around every piece
+
+        /* ================= small helpers ================= */
         function T(x, y, txt, a) {
           return '<text x="' + f(x) + '" y="' + f(y) + '" text-anchor="middle" ' + a + ">" + txt + "</text>";
         }
-        function flower(id, cx, cy, d, deep, sw, rot) {
-          return '<use href="#' + id + '" x="' + f(cx - d / 2) + '" y="' + f(cy - d / 2) + '" width="' + d + '" height="' + d +
-            '" fill="url(#' + (deep ? "goldD" : "gold") + ')" stroke="url(#' + (deep ? "goldD" : "gold") + ')" stroke-width="' + (sw || 1.1) + '"' +
-            (rot ? ' transform="rotate(' + rot + " " + f(cx) + " " + f(cy) + ')"' : "") + "/>";
+        var DS = 'font-family="Dancing Script,cursive" font-weight="700"',
+          PF = 'font-family="Playfair Display,Georgia,serif" font-weight="500"',
+          CG = 'font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600"',
+          UI = 'font-family="DM Sans,sans-serif" font-weight="700"';
+        function sf(cx, cy, d) {
+          return '<use href="#sf" x="' + f(cx - d / 2) + '" y="' + f(cy - d / 2) + '" width="' + d + '" height="' + d + '"/>';
         }
+        // a coloured piece: fill + 1.5 mm bleed (same colour) + thin cut line on the real edge
         function piece(d, fill) {
-          return '<path d="' + d + '" fill="' + fill + '" stroke="' + fill + '" stroke-width="3" stroke-linejoin="round"/>' +
-            '<path d="' + d + '" fill="none" stroke="' + CUT + '" stroke-width=".15"/>';
+          return (
+            '<path d="' + d + '" fill="' + fill + '" stroke="' + fill + '" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="' + d + '" fill="none" stroke="' + CUT + '" stroke-width=".15"/>'
+          );
         }
-        function hair(d, deep, w) {
-          return '<path d="' + d + '" fill="none" stroke="url(#' + (deep ? "goldD" : "gold") + ')" stroke-width="' + (w || 0.3) + '"/>';
+        function line(d, color, w, dash) {
+          return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + w + '"' +
+            (dash ? ' stroke-dasharray="' + dash + '"' : "") + "/>";
         }
-        function rule(cx, y, half, deep) {
-          return hair("M" + f(cx - half) + " " + y + "H" + f(cx + half), deep, 0.25);
+        function minidiv(cx, cy, half, color) {
+          return (
+            line("M" + f(cx - half) + " " + cy + "H" + f(cx - 4.5) + "M" + f(cx + 4.5) + " " + cy + "H" + f(cx + half), color, ".3") +
+            sf(cx, cy, 6)
+          );
         }
 
-        /* ================= silhouettes ================= */
+        /* ================= shapes ================= */
+        // rectangle with concave (scooped) corners
+        function notch(x, y, w, h, r) {
+          return (
+            "M" + f(x + r) + " " + y + "H" + f(x + w - r) +
+            "A" + r + " " + r + " 0 0 0 " + f(x + w) + " " + f(y + r) +
+            "V" + f(y + h - r) + "A" + r + " " + r + " 0 0 0 " + f(x + w - r) + " " + f(y + h) +
+            "H" + f(x + r) + "A" + r + " " + r + " 0 0 0 " + x + " " + f(y + h - r) +
+            "V" + f(y + r) + "A" + r + " " + r + " 0 0 0 " + f(x + r) + " " + y + "Z"
+          );
+        }
+        // arch-topped card with small shoulders and scooped bottom corners
         function arch(x, y, w, h) {
-          var r = w / 2;
-          return "M" + x + " " + f(y + h) + "V" + f(y + r) + "A" + r + " " + r + " 0 0 1 " + f(x + w) + " " + f(y + r) + "V" + f(y + h) + "Z";
-        }
-        function cham(x, y, w, h, c) {
-          return "M" + f(x + c) + " " + y + "H" + f(x + w - c) + "L" + f(x + w) + " " + f(y + c) + "V" + f(y + h - c) + "L" + f(x + w - c) + " " + f(y + h) +
-            "H" + f(x + c) + "L" + x + " " + f(y + h - c) + "V" + f(y + c) + "Z";
-        }
-        function circle(cx, cy, r) {
-          return "M" + f(cx - r) + " " + cy + "A" + r + " " + r + " 0 1 0 " + f(cx + r) + " " + cy + "A" + r + " " + r + " 0 1 0 " + f(cx - r) + " " + cy + "Z";
+          var r = 6,
+            sh = 30, // where the shoulders start
+            cx = x + w / 2;
+          return (
+            "M" + x + " " + f(y + h - r) +
+            "A" + r + " " + r + " 0 0 1 " + f(x + r) + " " + f(y + h) +
+            "H" + f(x + w - r) + "A" + r + " " + r + " 0 0 1 " + f(x + w) + " " + f(y + h - r) +
+            "V" + f(y + sh) +
+            "A5 5 0 0 1 " + f(x + w - 5) + " " + f(y + sh - 5) +
+            "C" + f(x + w - 5) + " " + f(y + 8) + " " + f(cx + w * 0.22) + " " + y + " " + f(cx) + " " + y +
+            "C" + f(cx - w * 0.22) + " " + y + " " + f(x + 5) + " " + f(y + 8) + " " + f(x + 5) + " " + f(y + sh - 5) +
+            "A5 5 0 0 1 " + x + " " + f(y + sh) + "Z"
+          );
         }
         function ribbonPath(x, y, w, h) {
-          var k = 5;
+          var k = 6;
           return "M" + x + " " + y + "H" + f(x + w) + "L" + f(x + w - k) + " " + f(y + h / 2) + "L" + f(x + w) + " " + f(y + h) +
             "H" + x + "L" + f(x + k) + " " + f(y + h / 2) + "Z";
         }
-
-        /* ================= pieces ================= */
-        // 1. the invitation: tall arch, parchment, gilt sunflower crest
-        function mainCard(x, y) {
-          var w = 112,
-            h = 176,
-            cx = x + w / 2,
-            s = piece(arch(x, y, w, h), PAPER);
-          s += hair(arch(x + 5, y + 5, w - 10, h - 10), true, 0.3);
-          s += flower("sfl", cx, y + 30, 30, true, 1.05);
-          s += T(cx, y + 62, esc(CFG.together), JO + ' font-size="3.3" letter-spacing=".25" fill="' + INK + '"');
-          s += T(cx, y + 84, esc(CFG.bride), BI + ' font-size="20" fill="' + INK + '"');
-          s += T(cx, y + 94, "and", BI + ' font-size="6" fill="#8E5F1C"');
-          s += T(cx, y + 111, esc(CFG.groom), BI + ' font-size="20" fill="' + INK + '"');
-          s += T(cx, y + 123, esc(CFG.invite), JO + ' font-size="3.3" letter-spacing=".25" fill="' + INK + '"');
-          s += rule(cx, y + 131, 10, true);
-          s += T(cx, y + 141, esc(CFG.dateLine1), BR + ' font-size="5" fill="' + INK + '"');
-          s += T(cx, y + 148, esc(CFG.dateLine2), BR + ' font-size="5" fill="' + INK + '"');
-          s += T(cx, y + 160, esc(CFG.times), JO + ' font-size="3" letter-spacing=".25" fill="' + INK + '"');
-          return s;
+        function ellipse(cx, cy, rx, ry) {
+          return "M" + f(cx - rx) + " " + cy + "A" + rx + " " + ry + " 0 1 0 " + f(cx + rx) + " " + cy +
+            "A" + rx + " " + ry + " 0 1 0 " + f(cx - rx) + " " + cy + "Z";
         }
-
-        // 2. save the date: mahogany, 17 held inside a gilt petal ring
-        function calendar(x, y) {
-          var w = 72,
-            h = 102,
-            cx = x + w / 2,
-            s = piece(cham(x, y, w, h, 6), MAH);
-          s += hair(cham(x + 3.5, y + 3.5, w - 7, h - 7, 4.5), false, 0.3);
-          s += T(cx, y + 18, "Save the date", BI + ' font-size="8" fill="' + PAPER + '"');
-          s += T(cx, y + 25, esc(CFG.month), JO + ' font-size="3.2" letter-spacing=".4" fill="' + PAPER + '" opacity=".75"');
-          var gx = x + 9,
-            cw = (w - 18) / 7;
-          ["S", "M", "T", "W", "T", "F", "S"].forEach(function (d, i) {
-            s += T(gx + cw * (i + 0.5), y + 35, d, JO + ' font-size="2.7" fill="#E0B65E"');
-          });
-          for (var dn = 1; dn <= CFG.daysInMonth; dn++) {
-            var k = CFG.firstWeekday + dn - 1,
-              tx = gx + cw * ((k % 7) + 0.5),
-              ty = y + 44 + Math.floor(k / 7) * 8.3;
-            if (dn === CFG.day)
-              s += flower("halo", tx, ty - 1.25, 11.4, false, 2.2);
-            s += T(tx, ty, dn, BR + ' font-size="3.5" fill="' + PAPER + '"' + (dn === CFG.day ? ' font-weight="500"' : ' opacity=".85"'));
-          }
-          s += T(cx, y + 95, esc(CFG.bride) + " &amp; " + esc(CFG.groom), BI + ' font-size="4.4" fill="#E0B65E"');
-          return s;
-        }
-
-        // 3. the numeral: a Didone 17
-        function numeral(x, y) {
-          var w = 56,
-            h = 88,
-            cx = x + w / 2,
-            s = piece(arch(x, y, w, h), PAPER);
-          s += hair(arch(x + 3.5, y + 3.5, w - 7, h - 7), true, 0.3);
-          s += flower("sfl", cx, y + 15, 12, true, 1.5);
-          s += T(cx, y + 54, CFG.day, BR + ' font-size="34" fill="' + INK + '"');
-          s += T(cx, y + 67, esc(CFG.monthId), BI + ' font-size="7.5" fill="' + INK + '"');
-          s += T(cx, y + 76, CFG.year, JO + ' font-size="3.6" letter-spacing="1.2" fill="' + INK + '"');
-          return s;
-        }
-
-        // 4. monogram disc
-        function monogram(cx, cy) {
-          var s = piece(circle(cx, cy, 34), MAH);
-          s += flower("ring", cx, cy, 60, false, 0.55);
-          s += '<circle cx="' + cx + '" cy="' + cy + '" r="15.5" fill="' + MAH + '"/>';
-          s += hair("M" + f(cx + 0.5) + " " + f(cy - 9) + "L" + f(cx - 0.5) + " " + f(cy + 9), false, 0.25);
-          s += T(cx - 5.2, cy + 4.2, CFG.initials, BI + ' font-size="15" fill="' + PAPER + '"');
-          s += T(cx + 5.4, cy + 7.2, CFG.initials2, BI + ' font-size="15" fill="' + PAPER + '"');
-          return s;
-        }
-
-        // 5. name tags
-        function nameTag(x, y, name, role, dark) {
-          var w = 112,
-            h = 30,
-            bg = dark ? MAH : PAPER,
-            fg = dark ? PAPER : INK,
-            s = piece(cham(x, y, w, h, 5), bg);
-          s += hair(cham(x + 2.5, y + 2.5, w - 5, h - 5, 3.6), !dark, 0.25);
-          s += '<circle cx="' + (x + 10) + '" cy="' + (y + h / 2) + '" r="2.1" fill="#fff" stroke="' + CUT + '" stroke-width=".15"/>' +
-            '<circle cx="' + (x + 10) + '" cy="' + (y + h / 2) + '" r="3.1" fill="none" stroke="url(#' + (dark ? "gold" : "goldD") + ')" stroke-width=".35"/>';
-          s += T(x + 62, y + 17, esc(name), BI + ' font-size="13" fill="' + fg + '"');
-          s += T(x + 62, y + 24, esc(role), JO + ' font-size="3" letter-spacing=".3" fill="' + fg + '" opacity=".8"');
-          return s;
-        }
-
-        // 6. vows booklet (outside spread: back | front, fold in the middle)
-        function vows(x, y, who, dark) {
-          var w = 128,
-            h = 90,
-            half = w / 2,
-            bg = dark ? MAH : PAPER,
-            fg = dark ? PAPER : INK,
-            s = piece(cham(x, y, w, h, 5), bg),
-            fx = x + half,
-            cx = fx + half / 2;
-          s += '<path d="M' + fx + " " + (y - 6) + "V" + (y - 2) + "M" + fx + " " + (y + h + 2) + "V" + (y + h + 6) + '" stroke="' + CUT + '" stroke-width=".2"/>';
-          s += flower("sfl", x + half / 2, y + h / 2, 12, !dark, 1.5);
-          s += hair(arch(fx + 9, y + 9, half - 18, h - 18), !dark, 0.3);
-          s += flower("sfl", cx, y + 28, 16, !dark, 1.3);
-          s += T(cx, y + 52, esc(who) + "’s", BI + ' font-size="7" fill="' + fg + '"');
-          s += T(cx, y + 64, "Vows", BI + ' font-size="13" fill="' + fg + '"');
-          return s;
-        }
-
-        // 7. ribbons
-        function ribbon(x, y, w, txt, dark) {
-          var h = 15,
-            bg = dark ? MAH : PAPER,
-            fg = dark ? PAPER : INK,
-            s = piece(ribbonPath(x, y, w, h), bg);
-          s += hair("M" + (x + 8) + " " + (y + 2) + "H" + (x + w - 8) + "M" + (x + 8) + " " + (y + h - 2) + "H" + (x + w - 8), !dark, 0.25);
-          s += T(x + w / 2, y + 10, esc(txt), BI + ' font-size="7.5" fill="' + fg + '"');
-          return s;
-        }
-
-        // 8. verse card
-        function verseCard(x, y) {
-          var w = 92,
-            h = 130,
-            cx = x + w / 2,
-            s = piece(arch(x, y, w, h), MAH);
-          s += hair(arch(x + 4, y + 4, w - 8, h - 8), false, 0.3);
-          s += flower("sfl", cx, y + 26, 22, false, 1.1);
-          CFG.verse.forEach(function (l, i) {
-            s += T(cx, y + 54 + i * 7.6, esc(l), BI + ' font-size="4.4" fill="' + PAPER + '"');
-          });
-          s += rule(cx, y + 108, 8, false);
-          s += T(cx, y + 117, esc(CFG.verseRef), JO + ' font-size="3.2" letter-spacing=".4" fill="#E0B65E"');
-          return s;
-        }
-
-        // 9. wax seals (printed)
-        function seal(cx, cy, mono) {
+        function wavyCircle(cx, cy, r, n, amp) {
           var d = "";
           for (var i = 0; i <= 120; i++) {
             var a = (i / 120) * Math.PI * 2,
-              r = 15 + 0.9 * Math.sin(a * 9) + 0.5 * Math.sin(a * 5 + 1.3);
-            d += (i ? "L" : "M") + f(cx + r * Math.cos(a)) + " " + f(cy + r * Math.sin(a));
+              rr = r + amp * Math.sin(a * n) + amp * 0.6 * Math.sin(a * (n - 3) + 1.3);
+            d += (i ? "L" : "M") + f(cx + rr * Math.cos(a)) + " " + f(cy + rr * Math.sin(a));
           }
-          var s = '<path d="' + d + 'Z" fill="url(#wax)" stroke="' + CUT + '" stroke-width=".15"/>' +
-            '<circle cx="' + cx + '" cy="' + cy + '" r="11" fill="none" stroke="#7A5216" stroke-width=".45" opacity=".55"/>' +
-            '<circle cx="' + f(cx - 0.3) + '" cy="' + f(cy - 0.3) + '" r="11" fill="none" stroke="#F7DFA0" stroke-width=".3" opacity=".7"/>';
-          if (mono) {
-            s += T(cx - 2.8 + 0.25, cy + 2.6 + 0.25, CFG.initials, BI + ' font-size="9" fill="#7A5216" opacity=".7"') +
-              T(cx + 3 + 0.25, cy + 4.4 + 0.25, CFG.initials2, BI + ' font-size="9" fill="#7A5216" opacity=".7"') +
-              T(cx - 2.8, cy + 2.6, CFG.initials, BI + ' font-size="9" fill="#F5D98F"') +
-              T(cx + 3, cy + 4.4, CFG.initials2, BI + ' font-size="9" fill="#F5D98F"');
-          } else {
-            s += '<use href="#sfl" x="' + f(cx - 8.5 + 0.3) + '" y="' + f(cy - 8.5 + 0.3) + '" width="17" height="17" fill="#7A5216" stroke="#7A5216" stroke-width="1.6" opacity=".6"/>' +
-              '<use href="#sfl" x="' + f(cx - 8.5) + '" y="' + f(cy - 8.5) + '" width="17" height="17" fill="#F5D98F" stroke="#F5D98F" stroke-width="1.6"/>';
-          }
+          return d + "Z";
+        }
+        function inset(path, fill, stroke, w, dash) {
+          return '<path d="' + path + '" fill="' + (fill || "none") + '"' +
+            (stroke ? ' stroke="' + stroke + '" stroke-width="' + w + '"' : "") +
+            (dash ? ' stroke-dasharray="' + dash + '"' : "") + "/>";
+        }
+
+        /* ================= PIECES ================= */
+        // 1. main wedding card (arch, mahogany frame, cream panel)
+        function mainCard(x, y) {
+          var w = 120,
+            h = 172,
+            cx = x + w / 2,
+            s = piece(arch(x, y, w, h), MAH);
+          s += inset(arch(x + 4, y + 4, w - 8, h - 8), CREAM);
+          s += inset(arch(x + 6.5, y + 6.5, w - 13, h - 13), null, GOLD, ".3", ".9 .7");
+          s += sf(cx, y + 17, 13);
+          s += T(cx, y + 38, "THE WEDDING OF", UI + ' font-size="3.3" letter-spacing="1.4" fill="' + MAH + '"');
+          s += T(cx, y + 61, esc(CFG.bride), DS + ' font-size="19" fill="' + MAH + '"');
+          s += T(cx, y + 72, "&amp;", DS + ' font-size="10" fill="' + GOLD + '"');
+          s += T(cx, y + 89, esc(CFG.groom), DS + ' font-size="19" fill="' + MAH + '"');
+          s += minidiv(cx, y + 98, 26, GOLD);
+          s += T(cx, y + 110, esc(CFG.longDate), CG + ' font-size="6" fill="' + MAH + '"');
+          s += T(cx, y + 120, esc(CFG.invite1), CG + ' font-size="4.4" fill="' + MAH + '"');
+          s += T(cx, y + 126, esc(CFG.invite2), CG + ' font-size="4.4" fill="' + MAH + '"');
+          s += T(cx, y + 136, esc(CFG.times), UI + ' font-size="2.9" letter-spacing=".8" fill="' + MAH + '"');
+          s += bouquet(x + 6, y + h - 6, 1, -1, 30) + bouquet(x + w - 6, y + h - 6, -1, -1, 30);
           return s;
         }
 
-        // 10. envelope liner: sparse gilt sunflowers on mahogany
+        // 2. save-the-date calendar (cream, mahogany border)
+        function calendar(x, y) {
+          var w = 66,
+            h = 100,
+            cx = x + w / 2,
+            s = piece(notch(x, y, w, h, 6), CREAM);
+          s += inset(notch(x + 2.5, y + 2.5, w - 5, h - 5, 5), null, MAH, ".45");
+          s += inset(notch(x + 4.2, y + 4.2, w - 8.4, h - 8.4, 4), null, GOLD, ".25", ".8 .7");
+          s += T(cx, y + 17, "Save the Date", DS + ' font-size="9" fill="' + MAH + '"');
+          s += T(cx, y + 23.5, esc(CFG.month), UI + ' font-size="2.9" letter-spacing="1.2" fill="' + MAH + '"');
+          var gx = x + 8,
+            cw = (w - 16) / 7,
+            days = ["S", "M", "T", "W", "T", "F", "S"];
+          days.forEach(function (d, i) {
+            s += T(gx + cw * (i + 0.5), y + 32, d, UI + ' font-size="2.6" fill="' + MAH + '"');
+          });
+          s += line("M" + gx + " " + (y + 34) + "H" + (x + w - 8), GOLD, ".25");
+          var first = CFG.firstWeekday, // 0 = Sunday
+            n = CFG.daysInMonth;
+          for (var dnum = 1; dnum <= n; dnum++) {
+            var k = first + dnum - 1,
+              col = k % 7,
+              row = Math.floor(k / 7),
+              tx = gx + cw * (col + 0.5),
+              ty = y + 41 + row * 8.2;
+            if (dnum === CFG.day) {
+              s += sf(tx, ty - 1.1, 8.2);
+              s += T(tx, ty, dnum, PF + ' font-size="3.4" font-weight="700" fill="' + CREAM + '"');
+            } else {
+              s += T(tx, ty, dnum, PF + ' font-size="3.2" fill="' + (col === 0 ? MAH : "#76543A") + '"');
+            }
+          }
+          s += T(cx, y + 93, esc(CFG.bride) + " &amp; " + esc(CFG.groom), CG + ' font-size="4.4" fill="' + MAH + '"');
+          return s;
+        }
+
+        // 3. date block
+        function dateBlock(x, y) {
+          var w = 56,
+            h = 74,
+            cx = x + w / 2,
+            s = piece(notch(x, y, w, h, 5), CREAM);
+          s += inset(notch(x + 2.5, y + 2.5, w - 5, h - 5, 4), null, MAH, ".45");
+          s += T(cx, y + 33, CFG.day, PF + ' font-size="26" fill="' + MAH + '"');
+          s += T(cx, y + 48, esc(CFG.monthId), DS + ' font-size="11" fill="' + MAH + '"');
+          s += minidiv(cx, y + 54, 16, GOLD);
+          s += T(cx, y + 66, CFG.year, PF + ' font-size="10" letter-spacing=".6" fill="' + MAH + '"');
+          return s;
+        }
+
+        // 4. monogram oval (mahogany)
+        function monogram(cx, cy) {
+          var rx = 30,
+            ry = 40,
+            s = piece(ellipse(cx, cy, rx, ry), MAH);
+          s += inset(ellipse(cx, cy, rx - 3, ry - 3), null, CREAM, ".45");
+          s += inset(ellipse(cx, cy, rx - 5, ry - 5), null, GOLD, ".3", ".9 .8");
+          s += '<circle cx="' + cx + '" cy="' + (cy - ry + 3) + '" r="6.2" fill="' + MAH + '"/>' + sf(cx, cy - ry + 3, 10.5);
+          s += T(cx - 8, cy - 3, CFG.initials, PF + ' font-style="italic" font-size="22" fill="' + CREAM + '"');
+          s += T(cx, cy + 5, "&amp;", DS + ' font-size="11" fill="' + GOLD + '"');
+          s += T(cx + 8, cy + 20, CFG.initials2, PF + ' font-style="italic" font-size="22" fill="' + CREAM + '"');
+          s += T(cx, cy + 31, esc(CFG.shortDate), UI + ' font-size="2.6" letter-spacing=".9" fill="' + CREAM + '"');
+          return s;
+        }
+
+        // 5. name tag with a hole for a tassel + small ribbon (The Bride / The Groom)
+        function nameTag(x, y, name, role, dark) {
+          var w = 104,
+            h = 34,
+            bg = dark ? MAH : CREAM,
+            fg = dark ? CREAM : MAH,
+            s = piece(notch(x, y, w, h, 7), bg);
+          s += inset(notch(x + 2.4, y + 2.4, w - 4.8, h - 4.8, 5.4), null, GOLD, ".3", ".9 .7");
+          // tassel hole
+          s += '<circle cx="' + (x + 9) + '" cy="' + (y + h / 2) + '" r="2.3" fill="#fff" stroke="' + CUT + '" stroke-width=".15"/>' +
+            '<circle cx="' + (x + 9) + '" cy="' + (y + h / 2) + '" r="3.2" fill="none" stroke="' + GOLD + '" stroke-width=".4"/>';
+          s += sf(x + 20, y + h / 2, 10);
+          s += T(x + 60, y + 20, esc(name), DS + ' font-size="14" fill="' + fg + '"');
+          var rw = 38,
+            rx = x + w - rw - 4,
+            ry = y + h - 4;
+          s += piece(ribbonPath(rx, ry, rw, 9), dark ? CREAM : MAH);
+          s += T(rx + rw / 2, ry + 6.3, esc(role), CG + ' font-size="5" fill="' + (dark ? MAH : CREAM) + '"');
+          return s;
+        }
+
+        // 6. ribbons
+        function ribbon(x, y, w, txt, dark, size) {
+          var h = 16,
+            bg = dark ? MAH : CREAM,
+            fg = dark ? CREAM : MAH,
+            s = piece(ribbonPath(x, y, w, h), bg);
+          s += line("M" + (x + 9) + " " + (y + 2.2) + "H" + (x + w - 9) + "M" + (x + 9) + " " + (y + h - 2.2) + "H" + (x + w - 9), GOLD, ".3");
+          s += T(x + w / 2, y + h / 2 + (size || 8) * 0.33, txt, DS + ' font-size="' + (size || 8) + '" fill="' + fg + '"');
+          return s;
+        }
+
+        // 7. vows booklet (outside of a folded card: left half = back, right half = front)
+        function vows(x, y, who, dark) {
+          var w = 132,
+            h = 94,
+            half = w / 2,
+            bg = dark ? MAH : CREAM,
+            fg = dark ? CREAM : MAH,
+            s = piece(notch(x, y, w, h, 4), bg),
+            fx = x + half, // front panel
+            cx = fx + half / 2;
+          // fold marks outside the card + faint fold line
+          s += line("M" + fx + " " + (y - 6) + "V" + (y - 2) + "M" + fx + " " + (y + h + 2) + "V" + (y + h + 6), CUT, ".2");
+          // back panel: small sunflower + date
+          s += sf(x + half / 2, y + h / 2 - 4, 9);
+          s += T(x + half / 2, y + h / 2 + 8, esc(CFG.shortDate), UI + ' font-size="2.6" letter-spacing=".9" fill="' + fg + '"');
+          // front panel: arch frame
+          s += inset(arch(fx + 7, y + 7, half - 14, h - 14), null, GOLD, ".35");
+          s += inset(arch(fx + 9, y + 9, half - 18, h - 18), null, fg, ".2", ".8 .7");
+          s += sf(cx, y + 17, 9);
+          s += T(cx, y + 45, esc(who) + "’s", DS + ' font-size="10" fill="' + fg + '"');
+          s += T(cx, y + 60, "Vows", DS + ' font-size="15" fill="' + fg + '"');
+          s += bouquet(fx + 10, y + h - 10, 1, -1, 16) + bouquet(fx + half - 10, y + h - 10, -1, -1, 16);
+          return s;
+        }
+
+        // 8. quote card (mahogany)
+        function quoteCard(x, y) {
+          var w = 88,
+            h = 120,
+            cx = x + w / 2,
+            s = piece(notch(x, y, w, h, 7), MAH);
+          s += inset(notch(x + 3, y + 3, w - 6, h - 6, 5.5), null, GOLD, ".35");
+          s += bouquet(x + 3, y + 3, 1, 1, 24);
+          s += T(cx + 6, y + 30, esc(CFG.quoteTitle), DS + ' font-size="8.2" fill="' + CREAM + '"');
+          s += minidiv(cx, y + 38, 22, GOLD);
+          CFG.quote.forEach(function (l, i) {
+            s += T(cx, y + 52 + i * 8, esc(l), CG + ' font-size="5.4" fill="' + CREAM + '"');
+          });
+          s += T(cx, y + 104, esc(CFG.bride) + " &amp; " + esc(CFG.groom), PF + ' font-size="4.4" letter-spacing=".6" fill="' + CREAM + '"');
+          return s;
+        }
+
+        // 8b. verse card (cream)
+        function verseCard(x, y) {
+          var w = 182,
+            h = 88,
+            cx = x + w / 2,
+            s = piece(notch(x, y, w, h, 7), CREAM);
+          s += inset(notch(x + 2.5, y + 2.5, w - 5, h - 5, 5.5), null, MAH, ".45");
+          s += inset(notch(x + 4.3, y + 4.3, w - 8.6, h - 8.6, 4.5), null, GOLD, ".25", ".8 .7");
+          s += bouquet(x + 5, y + 5, 1, 1, 20) + bouquet(x + w - 5, y + h - 5, -1, -1, 20);
+          s += T(cx, y + 19, CFG.bismillah, 'font-family="Amiri,serif" font-weight="700" font-size="8.5" direction="rtl" fill="' + MAH + '"');
+          CFG.verse.forEach(function (l, i) {
+            s += T(cx, y + 33 + i * 8, esc(l), CG + ' font-size="5.2" fill="' + MAH + '"');
+          });
+          s += minidiv(cx, y + 70, 18, GOLD);
+          s += T(cx, y + 79, esc(CFG.verseRef), UI + ' font-size="2.9" letter-spacing="1" fill="' + MAH + '"');
+          return s;
+        }
+
+        // 9. printed "wax seal" stickers
+        function seal(cx, cy) {
+          var s =
+            '<path d="' + wavyCircle(cx, cy, 15, 9, 0.9) + '" fill="url(#wax)" stroke="' + CUT + '" stroke-width=".15"/>' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="10.5" fill="none" stroke="#9C6F22" stroke-width=".5" opacity=".7"/>' +
+            '<circle cx="' + (cx - 0.25) + '" cy="' + (cy - 0.25) + '" r="10.5" fill="none" stroke="#F6D88E" stroke-width=".35" opacity=".8"/>';
+          s += T(cx + 0.25, cy + 3.3, CFG.initials + '<tspan font-family="Dancing Script,cursive" font-size="6" font-style="normal"> &amp; </tspan>' + CFG.initials2,
+            PF + ' font-style="italic" font-size="9" fill="#8A5E1A"');
+          s += T(cx, cy + 3, CFG.initials + '<tspan font-family="Dancing Script,cursive" font-size="6" font-style="normal"> &amp; </tspan>' + CFG.initials2,
+            PF + ' font-style="italic" font-size="9" fill="#F3D27C"');
+          return s;
+        }
+
+        // 10. envelope liner: sunflowers scattered on mahogany (full page)
         function liner() {
-          var s = '<rect width="210" height="297" fill="' + MAH + '"/>',
-            seed = 17,
+          var s = '<rect x="0" y="0" width="210" height="297" fill="' + MAH + '"/>',
+            seed = 27,
             rnd = function () {
               seed = (seed * 1103515245 + 12345) % 2147483648;
               return seed / 2147483648;
             };
-          for (var r = 0; r < 7; r++)
-            for (var c = 0; c < 4; c++) {
-              var x = c * 56 + (r % 2 ? 28 : 6) + (rnd() - 0.5) * 12,
-                y = r * 45 + 10 + (rnd() - 0.5) * 12,
-                d = 15 + rnd() * 13;
-              s += flower(rnd() < 0.8 ? "sfl" : "ring", x, y, f(d), false, f(1.6 * (24 / d)), Math.round(rnd() * 360));
+          function leafAt(x, y, d, ang) {
+            var lw = d * 0.75,
+              lh = lw * 0.7,
+              lx = x + Math.cos(ang) * d * 0.55,
+              ly = y + Math.sin(ang) * d * 0.55;
+            return '<use href="#leaf" x="' + f(lx - lw / 2) + '" y="' + f(ly - lh / 2) + '" width="' + f(lw) + '" height="' + f(lh) +
+              '" transform="rotate(' + Math.round((ang * 180) / Math.PI) + " " + f(lx) + " " + f(ly) + ')"/>';
+          }
+          for (var r = 0; r < 12; r++)
+            for (var c = 0; c < 8; c++) {
+              var x = c * 28 + (r % 2 ? 14 : 0) + (rnd() - 0.5) * 9,
+                y = r * 26 + 4 + (rnd() - 0.5) * 9,
+                k = rnd();
+              if (k < 0.5) {
+                var d = 10 + rnd() * 9,
+                  ang = rnd() * Math.PI * 2;
+                s += leafAt(x, y, d, ang);
+                if (rnd() < 0.5) s += leafAt(x, y, d, ang + 2.2 + rnd());
+                s += sf(x, y, d);
+              } else if (k < 0.72) {
+                s += '<use href="#dz" x="' + f(x - 3.2) + '" y="' + f(y - 3.2) + '" width="6.4" height="6.4"/>';
+              } else if (k < 0.86) {
+                s += leafAt(x, y, 8, rnd() * Math.PI * 2);
+              } else {
+                s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r=".9" fill="' + GOLD + '" opacity=".8"/>';
+              }
             }
           return s;
         }
 
-        /* ================= sheets ================= */
+        // 11. bride / groom profile card with parents
+        function profile(x, y, p, dark) {
+          var w = 90,
+            h = 124,
+            cx = x + w / 2,
+            bg = dark ? MAH : WHITE,
+            fg = dark ? CREAM : MAH,
+            s = piece(arch(x, y, w, h), bg);
+          s += inset(arch(x + 4, y + 4, w - 8, h - 8), null, dark ? GOLD : MAH, dark ? ".3" : ".4", dark ? ".9 .7" : null);
+          s += sf(cx, y + 15, 11);
+          s += T(cx, y + 32, esc(p.role), CG + ' font-size="4.6" fill="' + fg + '"');
+          s += T(cx, y + 48, esc(p.short), DS + ' font-size="15" fill="' + fg + '"');
+          s += T(cx, y + 58, esc(p.full), PF + ' font-size="' + (p.full.length > 26 ? 3.3 : 4) + '" fill="' + fg + '"');
+          s += minidiv(cx, y + 65, 20, GOLD);
+          s += T(cx, y + 74, esc(p.relation), CG + ' font-size="4.3" fill="' + fg + '"');
+          s += T(cx, y + 81, esc(p.father), CG + ' font-size="4.3" fill="' + fg + '"');
+          s += T(cx, y + 88, esc(p.mother), CG + ' font-size="4.3" fill="' + fg + '"');
+          s += bouquet(x + 5, y + h - 5, 1, -1, 22) + bouquet(x + w - 5, y + h - 5, -1, -1, 22);
+          return s;
+        }
+
+        // 12. event details (white)
+        function eventCard(x, y) {
+          var w = 186,
+            h = 84,
+            cx = x + w / 2,
+            s = piece(notch(x, y, w, h, 7), WHITE);
+          s += inset(notch(x + 2.5, y + 2.5, w - 5, h - 5, 5.5), null, MAH, ".45");
+          s += inset(notch(x + 4.3, y + 4.3, w - 8.6, h - 8.6, 4.5), null, GOLD, ".25", ".8 .7");
+          s += bouquet(x + 5, y + 5, 1, 1, 22) + bouquet(x + w - 5, y + 5, -1, 1, 22);
+          s += T(cx, y + 18, esc(CFG.weddingDate), DS + ' font-size="9.5" fill="' + MAH + '"');
+          [
+            [cx - 42, CFG.akadLabel, CFG.akadTime],
+            [cx + 42, CFG.receptionLabel, CFG.receptionTime],
+          ].forEach(function (c) {
+            s += T(c[0], y + 33, esc(c[1]), PF + ' font-size="5.2" fill="' + MAH + '"');
+            s += T(c[0], y + 41, esc(c[2]), UI + ' font-size="3.4" letter-spacing=".6" fill="' + MAH + '"');
+          });
+          s += line("M" + cx + " " + (y + 27) + "V" + (y + 44), GOLD, ".35");
+          s += minidiv(cx, y + 52, 34, GOLD);
+          s += T(cx, y + 62, esc(CFG.venueName), PF + ' font-size="4.4" fill="' + MAH + '"');
+          s += T(cx, y + 70, esc(CFG.venueAddress), CG + ' font-size="4.4" fill="' + MAH + '"');
+          return s;
+        }
+
+        // 13. RSVP (cream)
+        function rsvp(x, y) {
+          var w = 122,
+            h = 58,
+            cx = x + w / 2,
+            s = piece(notch(x, y, w, h, 6), CREAM);
+          s += inset(notch(x + 2.5, y + 2.5, w - 5, h - 5, 4.8), null, MAH, ".4");
+          s += sf(x + 13, y + 13, 9);
+          s += T(cx + 4, y + 15, "Konfirmasi Kehadiran", DS + ' font-size="8" fill="' + MAH + '"');
+          var L = x + 10,
+            R = x + w - 10;
+          s += '<text x="' + L + '" y="' + (y + 29) + '" ' + CG + ' font-size="4.6" fill="' + MAH + '">Nama:</text>';
+          s += line("M" + (L + 13) + " " + (y + 29.5) + "H" + R, GOLD, ".35", ".5 .6");
+          [
+            [L, "Hadir"],
+            [L + 34, "Berhalangan"],
+          ].forEach(function (c) {
+            s += '<rect x="' + c[0] + '" y="' + (y + 36) + '" width="3.6" height="3.6" rx=".7" fill="none" stroke="' + MAH + '" stroke-width=".3"/>' +
+              '<text x="' + (c[0] + 5.4) + '" y="' + (y + 39.4) + '" ' + CG + ' font-size="4.6" fill="' + MAH + '">' + c[1] + "</text>";
+          });
+          s += '<text x="' + L + '" y="' + (y + 50) + '" ' + CG + ' font-size="4.6" fill="' + MAH + '">Jumlah tamu:</text>';
+          s += line("M" + (L + 26) + " " + (y + 50.5) + "H" + (L + 50), GOLD, ".35", ".5 .6");
+          return s;
+        }
+
+        // 14. thank-you card (mahogany)
+        function thanks(x, y) {
+          var w = 60,
+            h = 58,
+            cx = x + w / 2,
+            s = piece(notch(x, y, w, h, 6), MAH);
+          s += inset(notch(x + 2.5, y + 2.5, w - 5, h - 5, 4.8), null, GOLD, ".3", ".9 .7");
+          s += sf(cx, y + 12, 9);
+          s += T(cx, y + 29, "Thank", DS + ' font-size="10" fill="' + CREAM + '"');
+          s += T(cx, y + 40, "you", DS + ' font-size="10" fill="' + CREAM + '"');
+          s += T(cx, y + 50, esc(CFG.bride) + " &amp; " + esc(CFG.groom), PF + ' font-size="3.2" letter-spacing=".4" fill="' + CREAM + '"');
+          return s;
+        }
+
+        // 15. photo frame (instant-photo style); your own photo can be added from the controls
+        function polaroid(x, y, img, caption, bg) {
+          var w = 86,
+            h = 104,
+            s = piece(notch(x, y, w, h, 1.5), bg),
+            px = x + 5,
+            py = y + 5,
+            pw = w - 10;
+          if (img) {
+            s += '<image href="' + img + '" x="' + px + '" y="' + py + '" width="' + pw + '" height="' + pw + '" preserveAspectRatio="xMidYMid slice"/>';
+          } else {
+            s += '<rect x="' + px + '" y="' + py + '" width="' + pw + '" height="' + pw + '" fill="#EFE6DA"/>';
+            s += sf(x + w / 2, py + pw / 2 - 5, 16);
+            s += T(x + w / 2, py + pw / 2 + 12, "pilih foto di atas, atau tempel foto di sini", CG + ' font-size="3.4" fill="' + MAH + '" opacity=".75"');
+          }
+          s += T(x + w / 2, y + h - 9, caption, DS + ' font-size="8" fill="' + MAH + '"');
+          return s;
+        }
+
+        // 16. sunflower "SAH!" badge
+        function sahBadge(cx, cy) {
+          var s = '<circle cx="' + cx + '" cy="' + cy + '" r="33" fill="none" stroke="' + CUT + '" stroke-width=".15" stroke-dasharray="1.5 1.2"/>';
+          s += sf(cx, cy, 66);
+          s += '<circle cx="' + cx + '" cy="' + cy + '" r="10.4" fill="#5E4230" stroke="#F4B731" stroke-width=".5"/>';
+          s += T(cx, cy + 2.6, "SAH!", PF + ' font-weight="700" font-size="7.2" letter-spacing=".3" fill="' + CREAM + '"');
+          return s;
+        }
+
+        // 17. "Just Married" scalloped badge
+        function justMarried(cx, cy) {
+          var s = piece(wavyCircle(cx, cy, 28, 12, 0.9), MAH);
+          s += '<circle cx="' + cx + '" cy="' + cy + '" r="23.5" fill="none" stroke="' + GOLD + '" stroke-width=".3" stroke-dasharray=".9 .7"/>';
+          s += sf(cx, cy - 15, 9);
+          s += T(cx, cy - 1, "Just", DS + ' font-size="8" fill="' + CREAM + '"');
+          s += T(cx, cy + 9, "Married", DS + ' font-size="10" fill="' + CREAM + '"');
+          s += T(cx, cy + 16.5, esc(CFG.shortDate), UI + ' font-size="2.5" letter-spacing=".8" fill="' + CREAM + '"');
+          return s;
+        }
+
+        // 18. small tags: Suami / Istri
+        function miniTag(x, y, txt, dark) {
+          var w = 86,
+            h = 26,
+            bg = dark ? MAH : CREAM,
+            fg = dark ? CREAM : MAH,
+            s = piece(notch(x, y, w, h, 5), bg);
+          s += inset(notch(x + 2.2, y + 2.2, w - 4.4, h - 4.4, 3.8), null, GOLD, ".3", ".9 .7");
+          s += '<circle cx="' + (x + 8) + '" cy="' + (y + h / 2) + '" r="2" fill="#fff" stroke="' + CUT + '" stroke-width=".15"/>' +
+            '<circle cx="' + (x + 8) + '" cy="' + (y + h / 2) + '" r="2.9" fill="none" stroke="' + GOLD + '" stroke-width=".4"/>';
+          s += sf(x + 17, y + h / 2, 8);
+          s += T(x + 52, y + 16.5, esc(txt), DS + ' font-size="11" fill="' + fg + '"');
+          return s;
+        }
+
+        /* ================= SHEETS ================= */
         function svg(inner) {
-          return '<svg class="art" viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + inner + "</svg>";
+          return (
+            '<svg class="art" viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<defs><radialGradient id="wax" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#F2CF7A"/><stop offset=".55" stop-color="#D9A441"/><stop offset="1" stop-color="#A9761F"/></radialGradient></defs>' +
+            inner + "</svg>"
+          );
+        }
+        function sheet1() {
+          return svg(
+            mainCard(12, 12) +
+            calendar(138, 12) +
+            dateBlock(143, 120) +
+            monogram(171, 242) +
+            nameTag(12, 200, CFG.bride, CFG.brideRole, false) +
+            nameTag(12, 246, CFG.groom, CFG.groomRole, true)
+          );
+        }
+        function sheet2() {
+          return svg(
+            vows(39, 16, CFG.bride, true) +
+            vows(39, 124, CFG.groom, false) +
+            ribbon(30, 232, 150, CFG.brideRole, false, 9) +
+            ribbon(30, 254, 150, CFG.groomRole, true, 9)
+          );
+        }
+        function sheet3() {
+          return svg(
+            quoteCard(14, 14) +
+            ribbon(14, 148, 182, esc(CFG.ribbonText), true, 8) +
+            ribbon(14, 172, 182, esc(CFG.bride) + " &amp; " + esc(CFG.groom) + ", " + esc(CFG.weddingDate.replace(/^[^,]*, /, "")), false, 8) +
+            seal(130, 40) + seal(170, 40) + seal(130, 82) + seal(170, 82) +
+            seal(130, 124) + seal(170, 124) +
+            verseCard(14, 198)
+          );
+        }
+        function sheet4() {
+          return svg(
+            profile(12, 12, CFG.brideInfo, false) +
+            profile(108, 12, CFG.groomInfo, true) +
+            eventCard(12, 146) +
+            rsvp(12, 238) +
+            thanks(140, 238)
+          );
+        }
+        function sheet5() {
+          return svg(
+            polaroid(14, 14, CFG.photo1, esc(CFG.bride) + " &amp; " + esc(CFG.groom), WHITE) +
+            polaroid(110, 14, CFG.photo2, esc(CFG.weddingDate.replace(/^[^,]*, /, "")), CREAM) +
+            sahBadge(54, 160) +
+            justMarried(156, 160) +
+            miniTag(14, 204, CFG.wifeLabel, false) +
+            miniTag(110, 204, CFG.husbandLabel, true) +
+            ribbon(14, 246, 182, esc(CFG.alhamdulillah), false, 9)
+          );
         }
         function sheet(cap, inner) {
-          return '<section class="side"><p class="cap">' + cap + '</p><div class="scaler"><div class="page">' + inner + "</div></div></section>";
+          return '<section class="side"><p class="cap">' + cap + '</p><div class="scaler"><div class="page">' +
+            inner + "</div></div></section>";
         }
         function render() {
           document.getElementById("stage").innerHTML =
-            sheet("Lembar 1 · undangan, save the date, angka 17, monogram", svg(
-              mainCard(12, 12) + calendar(132, 12) + numeral(140, 124) + monogram(168, 252) +
-              nameTag(12, 206, CFG.bride, CFG.brideRole, false) + nameTag(12, 248, CFG.groom, CFG.groomRole, true))) +
-            sheet("Lembar 2 · buku vows & pita", svg(
-              vows(41, 14, CFG.bride, true) + vows(41, 118, CFG.groom, false) +
-              ribbon(30, 228, 150, CFG.brideRole, false) + ribbon(30, 252, 150, CFG.groomRole, true))) +
-            sheet("Lembar 3 · kartu ayat & segel lilin", svg(
-              verseCard(14, 14) + seal(140, 40, true) + seal(178, 40, false) + seal(140, 82, false) + seal(178, 82, true) +
-              seal(140, 124, true) + seal(178, 124, false))) +
-            sheet("Lembar 4 · pelapis amplop", svg(liner()));
+            sheet("Lembar 1 · kartu utama, kalender, tanggal, monogram, name tag", sheet1()) +
+            sheet("Lembar 2 · buku janji (vows) & pita", sheet2()) +
+            sheet("Lembar 3 · kartu quote, pita, stiker segel lilin, kartu ayat", sheet3()) +
+            sheet("Lembar 4 · profil mempelai, detail acara, RSVP, terima kasih", sheet4()) +
+            sheet("Lembar 5 · bingkai foto, badge SAH! & Just Married, tag Suami / Istri", sheet5()) +
+            sheet("Lembar 6 · pelapis amplop (envelope liner)", svg(liner()));
           fit();
         }
         var MM = 96 / 25.4,
@@ -559,6 +989,18 @@
         window.addEventListener("afterprint", fit);
         document.getElementById("printBtn").addEventListener("click", function () {
           window.print();
+        });
+        ["photo1", "photo2"].forEach(function (k) {
+          document.getElementById(k).addEventListener("change", function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var rd = new FileReader();
+            rd.onload = function () {
+              CFG[k] = rd.result;
+              render();
+            };
+            rd.readAsDataURL(file);
+          });
         });
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
         render();
