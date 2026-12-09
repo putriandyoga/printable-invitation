@@ -57,6 +57,21 @@ export default {
     "wishCards.rows": ["From:", "Address:", "Wishes & blessings:", "Marriage tips:"],
     // who the tick boxes name
     "wishCards.who": ["{bride}", "{groom}", "Both"],
+    "dateNight.title": "Jar of Wishes, Advice & Date Ideas",
+    "dateNight.signLines": [
+      "Write a wish and a blessing, then choose: a date idea or marriage advice.",
+      "Fold the card and drop it in the jar, only we will read it.",
+      "Every month after the wedding, we will open one card.",
+    ],
+    "dateNight.examples": [
+      "Date idea examples: street-side meatball soup · a picnic in the park",
+      "Advice examples: never go to sleep before making up · always say thank you",
+    ],
+    "dateNight.cardTitle": "For {bride} & {groom}",
+    "dateNight.labelTitle": "Wishes & Advice",
+    "dateNight.labelSub": "open one every month",
+    // card rows: wishes, the two tick boxes, from, the note the couple fills in later
+    "dateNight.rows": ["Wishes & blessings:", "Date idea", "Marriage advice", "From:", "opened: ___ / ___ / ______"],
   },
   id: {
     "wishCards.signTitle": "Leave a little wish",
@@ -84,5 +99,19 @@ export default {
     ],
     "wishCards.rows": ["Dari:", "Alamat:", "Ucapan & Doa:", "Tips pernikahan:"],
     "wishCards.who": ["{bride}", "{groom}", "Dua-duanya"],
+    "dateNight.title": "Toples Ucapan, Nasihat & Ide Kencan",
+    "dateNight.signLines": [
+      "Tulis ucapan & doa, lalu pilih: ide kencan atau nasihat pernikahan.",
+      "Lipat kartunya dan masukkan ke toples, hanya kami yang membacanya.",
+      "Setiap bulan setelah menikah, kami akan membuka satu kartu.",
+    ],
+    "dateNight.examples": [
+      "Contoh ide kencan: makan bakso di pinggir jalan · piknik di taman",
+      "Contoh nasihat: jangan tidur sebelum baikan · selalu ucapkan terima kasih",
+    ],
+    "dateNight.cardTitle": "Untuk {bride} & {groom}",
+    "dateNight.labelTitle": "Ucapan & Nasihat",
+    "dateNight.labelSub": "buka satu setiap bulan",
+    "dateNight.rows": ["Ucapan & Doa:", "Ide kencan", "Nasihat pernikahan", "Dari:", "dibuka: ___ / ___ / ______"],
   },
 };
