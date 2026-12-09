@@ -1,0 +1,168 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { loadThemes } from "../server/themes.js";
+import { defaultProject, resolveTexts } from "../shared/project.js";
+
+const themesDir = fileURLToPath(new URL("../themes", import.meta.url));
+const { themes, errors } = await loadThemes(themesDir);
+const theme = themes.find((t) => t.id === "sunflower");
+const piece = theme && theme.pieces.find((p) => p.id === "keepsake-set");
+const F4 = { id: "f4", w: 215, h: 330 };
+
+const VENUE = "Kediaman Keluarga Mempelai Wanita";
+const ADDRESS = "Jl. A. Yani KM 14.400, Gang 99, samping DHL Express";
+function putriYoga(types = ["akad", "resepsi"]) {
+  const p = defaultProject({ themeId: "sunflower", lang: "en", bride: "Putri", groom: "Yoga" });
+  const all = {
+    akad: { id: "akad", type: "akad", name: "Akad nikah", date: "2027-01-17", start: "07.00", end: "", venue: VENUE, address: ADDRESS, mapUrl: "", qr: "" },
+    resepsi: { id: "resepsi", type: "resepsi", name: "Resepsi", date: "2027-01-17", start: "08.00", end: "", venue: VENUE, address: ADDRESS, mapUrl: "", qr: "" },
+  };
+  p.events = types.map((t) => all[t]);
+  p.rsvpBy = "2027-01-03";
+  return p;
+}
+function render(project, options = {}, paper = F4) {
+  const texts = resolveTexts(theme.texts, project.lang, project.texts);
+  return piece.render({ project, texts, options, paper, lang: project.lang, theme, assetUrl: (f) => `/files/x/photos/${f}` });
+}
+const onlyCounts = (keep) => Object.fromEntries(piece.options.find((o) => o.key === "counts").items.map((it) => [it.key, keep[it.key] || 0]));
+
+test("loadThemes loads sunflower without errors", () => {
+  assert.deepEqual(errors, []);
+  assert.ok(theme, "sunflower theme loaded");
+  assert.equal(theme.name, "Sunflower Romance");
+  assert.equal(theme.fonts, "fonts.css");
+  assert.deepEqual(theme.stocks, [
+    { id: "ivory", label: "Warm ivory card", color: "#F5EFE3" },
+    { id: "mahogany", label: "Mahogany card", color: "#542B2B" },
+  ]);
+  assert.ok(piece, "keepsake-set piece loaded");
+  assert.deepEqual(piece.supports, { events: ["akad+resepsi", "resepsi"], langs: ["en"] });
+  assert.deepEqual(piece.papers.map((p) => p.id), ["a4", "f4", "a3"]);
+  assert.equal(piece.bleed, false);
+  for (const k of ["schedule", "menu", "promises", "quote", "loveStory"]) assert.ok(theme.texts.en[k], `texts.en.${k}`);
+});
+
+test("options: counts as in the print page, gap, rotate, cut, margin", () => {
+  const byKey = Object.fromEntries(piece.options.map((o) => [o.key, o]));
+  assert.equal(byKey.counts.type, "counts");
+  const items = byKey.counts.items;
+  assert.equal(items.length, 24);
+  const fav = items.find((i) => i.key === "favorTag");
+  assert.equal(fav.default, 4);
+  assert.equal(items.find((i) => i.key === "sticker").default, 20);
+  assert.equal(items.find((i) => i.key === "hisBook").kind, "duplex");
+  assert.equal(items.find((i) => i.key === "liner").kind, "full");
+  assert.equal(items.find((i) => i.key === "invitation").group, "Main stationery");
+  assert.deepEqual(byKey.gap.choices, [2, 4, 8]);
+  assert.equal(byKey.gap.default, 4);
+  assert.equal(byKey.rotate.default, false);
+  assert.equal(byKey.cut.default, true);
+  assert.equal(byKey.margin.default, true);
+});
+
+test("render: Putri & Yoga on F4 gives 9 sheets with the booklet duplex at 7 and 8", () => {
+  const out = render(putriYoga());
+  assert.equal(out.pages.length, 9);
+  for (const pg of out.pages) {
+    assert.equal(pg.w, 215);
+    assert.equal(pg.h, 330);
+    assert.ok(pg.svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 215 330" width="215mm" height="330mm">'));
+    assert.ok(pg.svg.includes("<defs>") && pg.svg.includes('id="liner"'));
+    assert.ok(pg.svg.endsWith("</svg>"));
+    assert.ok(!pg.svg.includes("<style"));
+    assert.ok(!pg.svg.includes("filter=\"url(#grain"), "plain print: no simulated grain");
+  }
+  assert.equal(out.pages[6].label, "vow booklet covers");
+  assert.equal(out.pages[7].label, "vow booklet insides");
+  assert.equal(out.pages[6].duplex, "front");
+  assert.equal(out.pages[7].duplex, "back");
+  assert.ok(out.pages[6].svg.includes("His vows") && out.pages[6].svg.includes("Her vows"));
+  assert.ok(out.pages[7].svg.includes("My promises to you,"));
+  assert.equal(out.pages[8].label, "Envelope liner paper");
+  assert.ok(out.pages[8].svg.includes('fill="url(#liner)"'));
+  assert.ok(out.pages[0].label.length > 0);
+  const all = out.pages.map((p) => p.svg).join("");
+  assert.ok(all.includes("Akad nikah at 07.00, resepsi at 08.00"));
+  assert.ok(all.includes("Sunday, the seventeenth of January"));
+  assert.ok(all.includes("two thousand twenty-seven"));
+  assert.ok(all.includes("The first hello"));
+  assert.ok(all.includes("Soto Banjar with lontong"));
+  assert.deepEqual(out.warnings, []);
+});
+
+test("render: offline, no external URLs or Google Fonts", () => {
+  for (const pg of render(putriYoga()).pages) {
+    assert.ok(!/(href|src)="https?:/.test(pg.svg), "no external href");
+    assert.ok(!/url\(\s*['"]?https?:/.test(pg.svg), "no external url()");
+    assert.ok(!pg.svg.includes("fonts.googleapis"));
+    assert.equal(pg.svg.match(/http/g).length, 1, "only the SVG namespace");
+  }
+});
+
+test("render: resepsi only reads 'Resepsi at 08.00' with no akad", () => {
+  const out = render(putriYoga(["resepsi"]), { counts: onlyCounts({ invitation: 1 }) });
+  assert.equal(out.pages.length, 1);
+  assert.ok(out.pages[0].svg.includes("Resepsi at 08.00"));
+  assert.ok(!out.pages[0].svg.includes("Akad"));
+  const details = render(putriYoga(["resepsi"]), { counts: onlyCounts({ details: 1 }) });
+  assert.ok(!details.pages[0].svg.includes("Akad"));
+  assert.ok(details.pages[0].svg.includes(">08.00<"));
+});
+
+test("render: text overrides reach the menu", () => {
+  const p = putriYoga();
+  p.texts = { menu: [["Dessert", "Es buah"]] };
+  const all = render(p).pages.map((pg) => pg.svg).join("");
+  assert.ok(all.includes("Es buah"));
+  assert.ok(!all.includes("Soto Banjar"));
+});
+
+test("render: photos and QR go through assetUrl; empty QR draws a placeholder", () => {
+  const p = putriYoga();
+  p.photos = ["a.jpg", "b.jpg", "c.jpg"];
+  p.events[1].qr = "qr.png";
+  let all = render(p).pages.map((pg) => pg.svg).join("");
+  for (const f of ["a.jpg", "b.jpg", "c.jpg", "qr.png"]) assert.ok(all.includes(`href="/files/x/photos/${f}"`), f);
+  all = render(putriYoga(), { counts: onlyCounts({ venue: 1 }) }).pages[0].svg;
+  assert.ok(!all.includes("<image"));
+  assert.ok(all.includes(">QR</text>"));
+});
+
+test("render: partial options fill defaults; counts 0 drop pieces", () => {
+  const out = render(putriYoga(), { gap: 8, counts: { sticker: 0 } });
+  assert.ok(out.pages.length >= 8);
+  assert.ok(!out.pages.some((pg) => pg.svg.includes("#F2D592")), "no wax seal stickers");
+  const none = render(putriYoga(), { counts: onlyCounts({}) });
+  assert.deepEqual(none.pages, []);
+  const noCut = render(putriYoga(), { cut: false, counts: onlyCounts({ thanks: 1 }) }).pages[0].svg;
+  assert.ok(!noCut.includes('stroke="#9A8F84" stroke-width=".15"'));
+  const cut = render(putriYoga(), { counts: onlyCounts({ thanks: 1 }) }).pages[0].svg;
+  assert.ok(cut.includes('stroke="#9A8F84" stroke-width=".15"'));
+});
+
+test("render: A4 and A3 sheets", () => {
+  const a4 = render(putriYoga(), {}, { id: "a4", w: 210, h: 297 });
+  assert.ok(a4.pages.every((p) => p.w === 210 && p.h === 297));
+  const a3 = render(putriYoga(), {}, { id: "a3", w: 297, h: 420 });
+  assert.ok(a3.pages.length < 9);
+});
+
+test("render is deterministic and leaks no state between renders", () => {
+  const a = render(putriYoga());
+  const b = render(putriYoga());
+  assert.deepEqual(b, a);
+  const p = putriYoga();
+  p.photos = ["a.jpg"];
+  render(p);
+  assert.deepEqual(render(putriYoga()), a);
+});
+
+test("render: names are escaped", () => {
+  const p = putriYoga();
+  p.couple.bride.short = "Ann & <Bo>";
+  const all = render(p).pages.map((pg) => pg.svg).join("");
+  assert.ok(all.includes("Ann &amp; &lt;Bo>"));
+  assert.ok(!all.includes("Ann & <Bo>"));
+});
