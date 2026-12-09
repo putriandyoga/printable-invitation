@@ -6,11 +6,14 @@ import { isSafeId, safeFileName, projectsDir, projectDir } from "./paths.js";
 
 const MAX_PHOTO = 25 * 1024 * 1024;
 
+// Returns "jpg" | "png" | "webp" from the file's own bytes, or null.
 function sniffImage(b) {
-  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return true;
-  if (b.length >= 4 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return true;
-  return b.length >= 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP";
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
+  if (b.length >= 4 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "png";
+  if (b.length >= 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return "webp";
+  return null;
 }
+const EXT_KIND = { ".jpg": "jpg", ".jpeg": "jpg", ".png": "png", ".webp": "webp" };
 
 let tmpCounter = 0;
 async function writeJsonAtomic(file, data) {
@@ -48,18 +51,29 @@ export function createStore(dataDir) {
 
   // Writes to one project land in order, one at a time.
   const queues = new Map();
-  function write(project) {
-    const run = async () => {
-      await fs.mkdir(path.join(projectDir(dataDir, project.id), "photos"), { recursive: true });
-      await writeJsonAtomic(file(project.id), project);
-      return project;
-    };
-    const prev = queues.get(project.id) || Promise.resolve();
+  function enqueue(id, run) {
+    const prev = queues.get(id) || Promise.resolve();
     const next = prev.then(run, run);
     const tail = next.catch(() => {});
-    queues.set(project.id, tail);
-    tail.then(() => queues.get(project.id) === tail && queues.delete(project.id));
+    queues.set(id, tail);
+    tail.then(() => queues.get(id) === tail && queues.delete(id));
     return next;
+  }
+  async function writeNow(project) {
+    await fs.mkdir(path.join(projectDir(dataDir, project.id), "photos"), { recursive: true });
+    await writeJsonAtomic(file(project.id), project);
+    return project;
+  }
+  const write = (project) => enqueue(project.id, () => writeNow(project));
+
+  // Read the latest project and add a stored photo name, all inside the write queue.
+  function appendPhoto(id, name) {
+    return enqueue(id, async () => {
+      const p = await read(id);
+      if (!p.photos.includes(name)) p.photos = [...p.photos, name];
+      p.updatedAt = new Date().toISOString();
+      return writeNow(p);
+    });
   }
 
   async function save(project) {
@@ -117,15 +131,18 @@ export function createStore(dataDir) {
     const clean = safeFileName(name);
     if (!clean) throw new ProjectError("Photo needs a file name");
     if (bytes.length > MAX_PHOTO) throw new ProjectError("Photo is larger than 25 MB", "too_large");
-    if (!sniffImage(bytes)) throw new ProjectError("Photo must be a JPEG, PNG or WebP image");
+    const kind = sniffImage(bytes);
+    if (!kind) throw new ProjectError("Photo must be a JPEG, PNG or WebP image");
     const dir = path.join(projectDir(dataDir, id), "photos");
     await fs.mkdir(dir, { recursive: true });
     const taken = new Set((await fs.readdir(dir)).map((n) => n.toLowerCase()));
     const dot = clean.lastIndexOf(".");
     const stem = dot > 0 ? clean.slice(0, dot) : clean;
-    const ext = dot > 0 ? clean.slice(dot) : "";
+    // The stored extension always matches the sniffed type, so it can only ever be served as that image.
+    const given = dot > 0 ? clean.slice(dot) : "";
+    const ext = EXT_KIND[given.toLowerCase()] === kind ? given : `.${kind}`;
     for (let n = 1; ; n++) {
-      const candidate = n === 1 ? clean : `${stem}-${n}${ext}`;
+      const candidate = n === 1 ? `${stem}${ext}` : `${stem}-${n}${ext}`;
       if (taken.has(candidate.toLowerCase())) continue;
       try {
         await fs.writeFile(path.join(dir, candidate), bytes, { flag: "wx" });
@@ -143,5 +160,5 @@ export function createStore(dataDir) {
     return path.join(projectDir(dataDir, id), "photos", clean);
   }
 
-  return { list, create, read, save, duplicate, archive, addPhoto, photoPath };
+  return { list, create, read, save, duplicate, archive, addPhoto, appendPhoto, photoPath };
 }

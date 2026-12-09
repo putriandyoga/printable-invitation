@@ -6,6 +6,7 @@ import { createApi } from "./api.js";
 
 const studioDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+const PHOTO_EXT = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
@@ -14,7 +15,7 @@ const TYPES = {
 
 export function sendJson(res, status, data) {
   const body = JSON.stringify(data);
-  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   res.end(body);
 }
 
@@ -27,7 +28,7 @@ async function sendFile(res, file) {
   } catch {
     return false;
   }
-  res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store" });
+  res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   res.end(data);
   return true;
 }
@@ -58,7 +59,7 @@ export async function startServer({ port = 4173, dataDir, themesDir, openBrowser
       if (p.startsWith("/api/")) return await api.handle(req, res, url);
       if (method !== "GET" && method !== "HEAD") return sendJson(res, 405, { error: "Method not allowed" });
       if (p === "/") {
-        res.writeHead(302, { Location: "/web/index.html", "Cache-Control": "no-store" });
+        res.writeHead(302, { Location: "/web/index.html", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
         return res.end();
       }
       let file = null;
@@ -74,7 +75,7 @@ export async function startServer({ port = 4173, dataDir, themesDir, openBrowser
         if (rel.startsWith(prefix)) file = inside(root, rel.slice(prefix.length));
       }
       const m = /^\/files\/([^/]+)\/photos\/([^/]+)$/.exec(rel);
-      if (m) file = api.photoFile(m[1], m[2]);
+      if (m && PHOTO_EXT.has(path.extname(m[2]).toLowerCase())) file = api.photoFile(m[1], m[2]);
       if (file && (await sendFile(res, file))) return;
       return sendJson(res, 404, { error: "Not found" });
     } catch (e) {

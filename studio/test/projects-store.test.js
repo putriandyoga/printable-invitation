@@ -108,3 +108,17 @@ test("Windows reserved photo names", async () => {
   assert.equal(await store.addPhoto(p.id, "NUL.jpg", jpeg), "photo-NUL.jpg");
   assert.equal(await store.addPhoto(p.id, "a.jpg.", jpeg), "a.jpg");
 });
+
+test("addPhoto stores the sniffed extension, never html", async () => {
+  const p = await mk();
+  assert.equal(await store.addPhoto(p.id, "x.html", jpeg), "x.jpg");
+  assert.equal(await store.addPhoto(p.id, "noext", jpeg), "noext.jpg");
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0]);
+  assert.equal(await store.addPhoto(p.id, "pic.jpg", png), "pic.png");
+});
+
+test("appendPhoto adds names safely in parallel", async () => {
+  const p = await mk();
+  await Promise.all(["a.jpg", "b.jpg", "c.jpg"].map((n) => store.appendPhoto(p.id, n)));
+  assert.deepEqual([...(await store.read(p.id)).photos].sort(), ["a.jpg", "b.jpg", "c.jpg"]);
+});

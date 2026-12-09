@@ -90,15 +90,75 @@ test("photo upload stores the file, records it, and serves it", async () => {
   assert.equal((await fetch(base + "/files/putri-yoga/photos/..%2Fproject.json")).status, 404);
 });
 
-test("oversized photo is 413", async () => {
-  const big = Buffer.alloc(27 * 1024 * 1024, 1);
-  let status;
-  try {
-    status = (await fetch(base + "/api/projects/putri-yoga/photos?name=big.jpg", { method: "POST", body: big })).status;
-  } catch {
-    status = 413; // connection cut after the limit; acceptable
-  }
-  assert.equal(status, 413);
+test("oversized photo is 413 with a message", async () => {
+  const big = Buffer.concat([JPEG, Buffer.alloc(27 * 1024 * 1024, 1)]);
+  const r = await fetch(base + "/api/projects/putri-yoga/photos?name=big.jpg", { method: "POST", body: big });
+  assert.equal(r.status, 413);
+  assert.deepEqual(await r.json(), { error: "Photo is larger than 25 MB" });
+  assert.equal((await fetch(base + "/api/projects")).status, 200);
+});
+
+test("streamed oversize without Content-Length is also 413 with the message", async () => {
+  const status = await new Promise((resolve, reject) => {
+    const req = http.request({ host: "127.0.0.1", port, path: "/api/projects/putri-yoga/photos?name=s.jpg", method: "POST", headers: { "Transfer-Encoding": "chunked" } }, (res) => {
+      let body = "";
+      res.on("data", (c) => (body += c));
+      res.on("end", () => resolve([res.statusCode, body]));
+    });
+    req.on("error", reject);
+    const chunk = Buffer.alloc(1024 * 1024, 1);
+    for (let i = 0; i < 27; i++) req.write(chunk);
+    req.end();
+  });
+  assert.equal(status[0], 413);
+  assert.equal(JSON.parse(status[1]).error, "Photo is larger than 25 MB");
+});
+
+test("photo extension follows the sniffed type; html is never served", async () => {
+  const evil = Buffer.concat([JPEG, Buffer.from("<html><script>alert(1)</script>")]);
+  const r = await fetch(base + "/api/projects/putri-yoga/photos?name=x.html", { method: "POST", headers: { "Content-Type": "text/html" }, body: evil });
+  assert.equal(r.status, 201);
+  const { file } = await r.json();
+  assert.ok(file.endsWith(".jpg"), file);
+  const got = await fetch(base + `/files/putri-yoga/photos/${file}`);
+  assert.equal(got.headers.get("content-type"), "image/jpeg");
+  assert.equal(got.headers.get("x-content-type-options"), "nosniff");
+  assert.equal((await fetch(base + "/files/putri-yoga/photos/x.html")).status, 404);
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 0]);
+  const p = await fetch(base + "/api/projects/putri-yoga/photos?name=pic.jpg", { method: "POST", body: png });
+  assert.equal((await p.json()).file, "pic.png");
+  assert.equal((await fetch(base + "/api/projects")).headers.get("x-content-type-options"), "nosniff");
+});
+
+test("parallel uploads keep every photo name", async () => {
+  const c = await (await post("/api/projects", { themeId: "mini", bride: "Par", groom: "Allel" })).json();
+  const res = await Promise.all([1, 2, 3, 4, 5].map((i) =>
+    fetch(base + `/api/projects/${c.id}/photos?name=p${i}.jpg`, { method: "POST", body: Buffer.concat([JPEG, Buffer.from(String(i))]) }).then((r) => r.json())));
+  const photos = (await (await fetch(base + `/api/projects/${c.id}`)).json()).photos;
+  assert.equal(new Set(photos).size, 5);
+  assert.deepEqual([...photos].sort(), res.map((r) => r.file).sort());
+});
+
+test("an edit made while an upload body is still arriving is not reverted", async () => {
+  const c = await (await post("/api/projects", { themeId: "mini", bride: "Slow", groom: "Body" })).json();
+  const finished = new Promise((resolve, reject) => {
+    const req = http.request({ host: "127.0.0.1", port, path: `/api/projects/${c.id}/photos?name=s.jpg`, method: "POST", headers: { "Content-Length": JPEG.length } }, (res) => {
+      res.resume();
+      res.on("end", () => resolve(res.statusCode));
+    });
+    req.on("error", reject);
+    req.write(JPEG.subarray(0, 3));
+    setTimeout(async () => {
+      c.events[0].venue = "New venue";
+      const put = await fetch(base + `/api/projects/${c.id}`, { method: "PUT", headers: J, body: JSON.stringify(c) });
+      assert.equal(put.status, 200);
+      req.end(JPEG.subarray(3));
+    }, 100);
+  });
+  assert.equal(await finished, 201);
+  const after = await (await fetch(base + `/api/projects/${c.id}`)).json();
+  assert.equal(after.events[0].venue, "New venue");
+  assert.deepEqual(after.photos, ["s.jpg"]);
 });
 
 test("guards: host, origin, content type", async () => {

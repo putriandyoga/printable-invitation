@@ -13,20 +13,27 @@ class HttpError extends Error {
 
 const STATUS = { not_found: 404, unreadable: 422, too_large: 413, invalid: 400 };
 
-function readBody(req, limit) {
+function readBody(req, limit, tooLarge = "Request is too large") {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
+    let over = false;
+    if (Number(req.headers["content-length"]) > limit) {
+      req.resume();
+      return reject(new HttpError(413, tooLarge));
+    }
     req.on("data", (c) => {
+      if (over) return;
       size += c.length;
       if (size > limit) {
-        reject(new HttpError(413, "Request is too large"));
-        req.destroy();
+        over = true;
+        chunks.length = 0;
+        reject(new HttpError(413, tooLarge)); // keep draining so the response can be delivered
         return;
       }
       chunks.push(c);
     });
-    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("end", () => !over && resolve(Buffer.concat(chunks)));
     req.on("error", reject);
   });
 }
@@ -71,13 +78,11 @@ export async function createApi({ dataDir, themesDir }) {
     ["POST", /^\/api\/projects\/([^/]+)\/duplicate$/, async (req, id) => [201, await store.duplicate(id, await readJson(req))]],
     ["POST", /^\/api\/projects\/([^/]+)\/archive$/, async (req, id) => [200, await store.archive(id, !!(await readJson(req)).archived)]],
     ["POST", /^\/api\/projects\/([^/]+)\/photos$/, async (req, id, url) => {
-      const project = await store.read(id);
       const name = url.searchParams.get("name");
       if (!safeFileName(name)) throw new HttpError(400, "Photo needs a file name");
-      const bytes = await readBody(req, 26 * 1024 * 1024);
+      const bytes = await readBody(req, 25 * 1024 * 1024, "Photo is larger than 25 MB");
       const file = await store.addPhoto(id, name, bytes);
-      project.photos = [...project.photos, file];
-      await store.save(project);
+      await store.appendPhoto(id, file);
       return [201, { file }];
     }],
   ];
