@@ -1,7 +1,7 @@
 # Print studio: design
 
 Date: 2026-12-09
-Status: draft, waiting for the owner's approval
+Status: updated with the owner's answers, waiting for approval
 
 ## Intent
 
@@ -65,7 +65,7 @@ studio. It is not on the internet.
   starts the app and opens it in the browser.
 - One-time setup: install Node.js (LTS). Everything else installs with a
   single documented command or a setup `.bat`.
-- Offline after setup: fonts and the PDF browser engine are stored locally;
+- Offline after setup: fonts, the PDF browser engine and Ghostscript are stored locally;
   no Google Fonts or CDN requests at run time.
 - Server listens on `127.0.0.1` only.
 - The designs are Putri's product. The GitHub repository
@@ -91,6 +91,18 @@ PDF must be right; customer orders should be kept as files.
 - Two separate websites: offline print studio now; online couple site later.
 - Themes are full, distinct designs (option B), sharing one skeleton.
 - Local app (approach B), on Windows.
+- **Ceremonies:** customers may have different weddings (akad nikah, church
+  blessing, Hindu ceremony, resepsi only, three or more events). The project
+  holds a flexible list of events. In v1 the Sunflower pieces support
+  **akad + resepsi** and **resepsi only**; other combinations come later,
+  piece by piece.
+- **Language and wording:** each project chooses a language (Indonesian or
+  English) for dates and labels. Longer texts (guest-book questions, prompts,
+  date-night ideas, vows, quotes, apology lines) are filled in by the theme
+  as defaults and can be edited per couple.
+- **Print files:** the same kind of PDF as the current F4 export (RGB, exact
+  paper size), plus an optional **3 mm bleed** for pieces cut at the print
+  shop, plus an optional **CMYK** export.
 
 ## How it works
 
@@ -121,16 +133,23 @@ PDF must be right; customer orders should be kept as files.
 One project file holds everything about the couple. Starting fields, taken
 from what the current pages use:
 
+- language: `id` or `en`; drives date-in-words, labels and default texts
 - bride and groom: short name, full name, title, parents' line, relation
   ("Putri sulung dari…"), Instagram handle (optional)
-- events: akad and resepsi, each with date, time, venue name, address,
-  map link, location QR image
+- events: an ordered list; each event has a type (akad, pemberkatan,
+  ceremony, resepsi, other), a display name, date, start and end time,
+  venue name, address, map link and location QR image. Religious elements
+  (e.g. the bismillah on the keepsake props) are switched on per project,
+  not hard-coded
 - RSVP-by date
 - families / greeting lines used on the banner
 - order of the day, menu, promises, quote, love-story entries
 - photos (stored in the project folder)
 - per-piece content that only one piece uses (e.g. voting-poster questions,
-  guest-book prompts, wish-card wording), kept under that piece's key
+  guest-book prompts, wish-card wording), kept under that piece's key. The
+  theme supplies the defaults in both languages; the project stores only
+  what the couple changed, so improving a theme's default text reaches every
+  project that didn't change it
 
 Pieces may only read the project; they never write to it.
 
@@ -138,6 +157,9 @@ Pieces may only read the project; they never write to it.
 
 - A theme is a folder: `themes/<theme-id>/` with a manifest (name, preview
   image, fonts, list of pieces) and one module per piece.
+- A piece declares which event combinations it supports (v1: akad +
+  resepsi, resepsi only). The studio warns when a project's events don't
+  fit a selected piece instead of printing something wrong.
 - A piece declares: its name, which paper sizes and layouts it supports
   (e.g. A4 2-up, F4 2-up, A5 1-up for the invitation; banner size in cm),
   which project fields it uses, its own options, and a render function that
@@ -186,10 +208,25 @@ A headless Chromium (Playwright, already used for the F4 export) loads the
 piece's print view and saves a PDF at the exact paper size with backgrounds
 on. Fonts are local files, so the PDF matches the preview.
 
+Export options, per export:
+
+- **Standard (RGB):** as the current F4 export. Default.
+- **Bleed 3 mm:** the page grows by 3 mm on each side and the piece's
+  background extends into it, with crop marks outside the trim. Pieces
+  declare how their background extends (most fill a plain colour; the banner
+  already has bleed).
+- **CMYK:** the finished PDF is converted to CMYK with Ghostscript, installed
+  locally by the setup script so it works offline. On-screen colours can't
+  show the CMYK shift, so the studio says so next to the option and keeps
+  the RGB file alongside. Mahogany and sunflower gold should be checked on a
+  printed proof from the shop before a large run.
+
 ## Success
 
 - New couple → details entered → every Sunflower piece exported as PDF in
   a few minutes, with no file editing.
+- The same project switched to English, and to resepsi only, still prints
+  every supporting piece without manual edits.
 - For Putri & Yoga's details, each piece's PDF matches what the current page
   prints today (checked by comparing rendered pages).
 - Close the studio, reopen next week: the project, photos and options are all
@@ -203,3 +240,15 @@ on. Fonts are local files, so the PDF matches the preview.
 - How each existing page is ported into a piece module (rewrite vs. wrap).
 - Setup and start scripts for Windows.
 - How previews are rendered on screen (live DOM vs. image).
+- Which Ghostscript settings and ICC profile to use for CMYK (a common
+  coated profile such as FOGRA39 unless the print shop names one).
+
+## Calls made by the designer (check these)
+
+- Couple data lives in `studio-data/`, separate from the code.
+- Pieces only read the project; they never change it.
+- Project files store only the text a couple changed, not copies of the
+  theme's defaults.
+- The studio warns rather than prints when a piece doesn't support a
+  project's events or language.
+- The RGB PDF is always kept next to a CMYK one.
