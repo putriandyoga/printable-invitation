@@ -4,6 +4,6 @@
   "description": "Tiny fixture theme",
   "stocks": [{ "id": "white", "label": "White", "color": "#ffffff" }],
   "fonts": "fonts.css",
-  "pieces": ["card"],
+  "pieces": ["card", "html-card"],
   "preview": "preview.svg"
 }

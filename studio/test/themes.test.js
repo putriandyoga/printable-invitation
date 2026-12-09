@@ -16,7 +16,7 @@ test("loadThemes loads mini and reports broken", async () => {
   const { themes, errors } = await loadThemes(dir);
   assert.equal(themes.length, 1);
   assert.equal(themes[0].id, "mini");
-  assert.equal(themes[0].pieces.length, 1);
+  assert.equal(themes[0].pieces.length, 2);
   assert.equal(themes[0].pieces[0].id, "card");
   assert.equal(themes[0].texts.en.greeting, "Join us");
   assert.deepEqual(errors, ["broken: piece 'nope' not found"]);

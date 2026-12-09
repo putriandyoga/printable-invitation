@@ -29,12 +29,23 @@ const asSvg = (page) => (/^\s*<svg\b/.test(page.svg) ? page : {
   svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${page.w} ${page.h}" width="${page.w}mm" height="${page.h}mm">${page.svg}</svg>`,
 });
 
+// el and every shadow root below it (HTML pages live in one shadow root each).
+function treesOf(el) {
+  const out = [el];
+  for (let i = 0; i < out.length; i++) {
+    for (const node of out[i].querySelectorAll("*")) if (node.shadowRoot) out.push(node.shadowRoot);
+  }
+  return out;
+}
+
 async function settle(el, warnings) {
   await capped(loadFontsInUse());
   const srcs = new Set();
-  for (const node of el.querySelectorAll("image, img")) {
-    const src = node.getAttribute("href") || node.getAttribute("xlink:href") || node.getAttribute("src");
-    if (src) srcs.add(src);
+  for (const tree of treesOf(el)) {
+    for (const node of tree.querySelectorAll("image, img")) {
+      const src = node.getAttribute("href") || node.getAttribute("xlink:href") || node.getAttribute("src");
+      if (src) srcs.add(new URL(src, document.baseURI).href);
+    }
   }
   await Promise.all([...srcs].map(async (src) => {
     const loaded = await capped(new Promise((resolve) => {
@@ -78,15 +89,43 @@ export async function renderInto(el, { project: projectOrId, piece: pieceId, pap
     theme: { ...themeInfo, texts },
     assetUrl: (file) => `/files/${encodeURIComponent(project.id)}/photos/${encodeURIComponent(file)}`,
   });
-  const pages = out.pages.map((p) => frame(asSvg(p), { bleed: !!bleed }));
+  const isHtml = (p) => typeof p.html === "string";
+  const pages = out.pages.map((p) => frame(isHtml(p) ? p : asSvg(p), { bleed: !!bleed }));
   el.textContent = "";
+  const roots = [];
   for (const p of pages) {
     const div = document.createElement("div");
     div.className = "page";
     div.style.width = `${p.w}mm`;
     div.style.height = `${p.h}mm`;
-    div.innerHTML = p.svg;
+    if (isHtml(p)) {
+      // Each HTML page gets its own shadow root: the piece css and svg ids stay per page.
+      // The theme's fonts.css is linked in the document and its @font-face rules apply inside.
+      const root = div.attachShadow({ mode: "open" });
+      root.innerHTML = `<style>${piece.css || ""}</style>${p.html}`;
+      roots.push(root);
+    } else {
+      div.innerHTML = p.svg;
+    }
     el.appendChild(div);
+  }
+  if (roots.length && typeof piece.fit === "function") {
+    await capped(loadFontsInUse());
+    // fit measures layout, so a detached target (the app's preview stage) is laid out off-screen meanwhile.
+    const holder = el.isConnected ? null : document.createElement("div");
+    if (holder) {
+      holder.style.cssText = "position:absolute; left:-100000px; top:0; visibility:hidden";
+      holder.appendChild(el);
+      document.body.appendChild(holder);
+    }
+    try {
+      for (const root of roots) piece.fit(root);
+    } finally {
+      if (holder) {
+        holder.removeChild(el);
+        holder.remove();
+      }
+    }
   }
   const warnings = [...(out.warnings || [])];
   await settle(el, warnings);

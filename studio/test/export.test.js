@@ -3,23 +3,21 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { PDFDocument } from "pdf-lib";
-import { chromium } from "playwright";
 import { startServer } from "../server/http.js";
 import { makeProject, exportReq, baseOf, J, repoRoot } from "./helpers.js";
+import { referencePdf, studioPdf, comparePdfs, parityReady, putriYoga, createProject } from "./parity.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const realThemes = path.join(here, "..", "themes");
 const miniThemes = path.join(here, "fixtures", "themes");
 const MM = 72 / 25.4;
 
-let dataDir, real, mini, tmp;
+let dataDir, real, mini;
 
 before(async () => {
   dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "studio-export-"));
-  tmp = await fs.mkdtemp(path.join(os.tmpdir(), "studio-parity-"));
   real = await startServer({ port: 0, dataDir, themesDir: realThemes, onThemeErrors: () => {} });
   mini = await startServer({ port: 0, dataDir: path.join(dataDir, "mini"), themesDir: miniThemes, onThemeErrors: () => {} });
 });
@@ -27,7 +25,6 @@ after(async () => {
   await real.close();
   await mini.close();
   await fs.rm(dataDir, { recursive: true, force: true });
-  await fs.rm(tmp, { recursive: true, force: true });
 });
 
 test("keepsake set on F4 exports 9 pages of 609.45 x 935.43 pt", { timeout: 120000 }, async () => {
@@ -78,68 +75,32 @@ test("bleed piece on A5 exports (148+16) x (210+16) mm", { timeout: 120000 }, as
   assert.ok(Math.abs(height - 226 * MM) <= 0.5, `height ${height}`);
 });
 
-const havePdfium = spawnSync("python3", ["-c", "import pypdfium2"]).status === 0;
-test("parity: page 1 matches collection/keepsake-print.html", { timeout: 120000, skip: havePdfium ? false : "python3 with pypdfium2 not available" }, async () => {
+test("parity: page 1 matches collection/keepsake-print.html", { timeout: 120000, skip: parityReady }, async () => {
   const id = await makeProject(real, "sunflower", true);
-  const body = await (await exportReq(real, id, { pieceId: "keepsake-set", paper: "f4", bleed: 0, cmyk: false })).json();
-  const studioPdf = path.join(dataDir, "projects", id, body.files[0]);
-  const oldPdf = path.join(tmp, "old.pdf");
-  const browser = await chromium.launch();
-  try {
-    const page = await browser.newPage();
-    // Hermetic: the reference page links Google Fonts. Serve its CSS and font files from the
-    // theme's local copies (the same faces) and refuse every other network request.
-    const fontsDir = path.join(realThemes, "sunflower");
-    const localCss = (await fs.readFile(path.join(fontsDir, "fonts.css"), "utf8")).replace(/url\("fonts\//g, 'url("https://fonts.gstatic.com/local/');
-    const offline = [];
-    await page.route(/^https?:\/\//, async (route) => {
-      const url = new URL(route.request().url());
-      if (url.host === "fonts.googleapis.com") return route.fulfill({ contentType: "text/css", body: localCss });
-      if (url.host === "fonts.gstatic.com" && url.pathname.startsWith("/local/")) {
-        const body = await fs.readFile(path.join(fontsDir, "fonts", path.basename(url.pathname)));
-        return route.fulfill({ contentType: "font/woff2", headers: { "Access-Control-Allow-Origin": "*" }, body });
-      }
-      offline.push(url.href);
-      return route.abort();
-    });
-    await page.goto("file://" + path.join(repoRoot, "collection", "keepsake-print.html"));
-    await page.evaluate(() => document.fonts.ready);
-    // the card fonts: wait for a loaded face of each family the sheets use
-    await page.waitForFunction(() => ["Playfair Display", "Dancing Script", "DM Sans", "Cormorant Garamond"].every((fam) =>
-      [...document.fonts].some((f) => f.family.replace(/"/g, "") === fam && f.status === "loaded")));
-    // the page re-renders its sheets once fonts are ready; let that frame paint
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    assert.deepEqual(offline, []);
-    await page.emulateMedia({ media: "print" });
-    await page.pdf({ path: oldPdf, preferCSSPageSize: true, printBackground: true });
-  } finally {
-    await browser.close();
-  }
-  const script = `
-import sys, pypdfium2 as pdfium
-for src, out in ((sys.argv[1], sys.argv[3]), (sys.argv[2], sys.argv[4])):
-    pdf = pdfium.PdfDocument(src)
-    pdf[0].render(scale=1).to_pil().convert("L").save(out)
-    print(len(pdf))
-`;
-  const a = path.join(tmp, "studio.png");
-  const b = path.join(tmp, "old.png");
-  const run = spawnSync("python3", ["-I", "-c", script, studioPdf, oldPdf, a, b], { encoding: "utf8" });
-  assert.equal(run.status, 0, run.stderr);
-  const cmp = spawnSync("python3", ["-I", "-c", `
-import sys
-from PIL import Image, ImageChops
-x, y = Image.open(sys.argv[1]), Image.open(sys.argv[2])
-assert x.size == y.size, (x.size, y.size)
-d = ImageChops.difference(x, y).point(lambda v: 255 if v > 16 else 0)
-print(sum(1 for v in d.getdata() if v) / (x.size[0] * x.size[1]))
-`, a, b], { encoding: "utf8" });
-  assert.equal(cmp.status, 0, cmp.stderr);
-  const ink = spawnSync("python3", ["-I", "-c", "import sys;from PIL import Image;d=list(Image.open(sys.argv[1]).getdata());print(sum(1 for v in d if v<200)/len(d))", a], { encoding: "utf8" });
-  assert.ok(Number(ink.stdout) > 0.02, `page 1 looks blank (ink ${ink.stdout})`);
-  const frac = Number(cmp.stdout.trim());
-  console.log(`parity: ${(frac * 100).toFixed(3)}% pixels differ by > 16 levels; page counts ${run.stdout.trim().split("\n").join(" vs ")}`);
-  assert.ok(frac <= 0.01, `${(frac * 100).toFixed(2)}% of pixels differ`);
+  const studio = await studioPdf(real, id, { pieceId: "keepsake-set", paper: "f4" });
+  const reference = await referencePdf("collection/keepsake-print.html");
+  assert.deepEqual(reference.blocked, []);
+  const cmp = await comparePdfs(studio, reference, { pages: [0] });
+  console.log(`parity: ${(cmp.worst * 100).toFixed(3)}% pixels differ by > 16 levels; page counts ${cmp.pages.join(" vs ")}`);
+  assert.ok(cmp.ink[0] > 0.02, `page 1 looks blank (ink ${cmp.ink[0]})`);
+  assert.ok(cmp.worst <= 0.01, `${(cmp.worst * 100).toFixed(2)}% of pixels differ`);
+});
+
+test("putriYoga and createProject give the inventory couple on the server", { timeout: 60000 }, async () => {
+  const fixture = putriYoga({ nickname: "Kano-kano", islamic: true, qr: "location.png", resepsiOnly: true, longNames: true, project: { couple: { bride: { instagram: "@putri" } } } });
+  const id = await createProject(real, fixture, { assets: [["location.png", path.join(repoRoot, "img", "location.png")]] });
+  const p = await (await fetch(baseOf(real) + `/api/projects/${id}`)).json();
+  assert.equal(p.lang, "id");
+  assert.deepEqual(p.events.map((e) => [e.type, e.date, e.start, e.qr]), [["resepsi", "2027-01-17", "08.00", "location.png"]]);
+  assert.equal(p.couple.bride.full, "Putri Nabella");
+  assert.equal(p.couple.bride.nickname, "Kano-kano");
+  assert.equal(p.couple.bride.instagram, "@putri");
+  assert.equal(p.couple.bride.father, "Samsi (Anci Bengkel)");
+  assert.equal(p.couple.groom.father, "Priyo Gunawan Sasmita Wijaya");
+  assert.equal(p.families.length, 4);
+  assert.deepEqual(p.religious, { bismillah: false, islamic: true });
+  assert.deepEqual(p.photos, []);
+  assert.equal((await fetch(baseOf(real) + `/files/${id}/photos/location.png`)).status, 200);
 });
 
 test("a photo that fails to load is reported in warnings", { timeout: 120000 }, async () => {
