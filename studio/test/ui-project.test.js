@@ -58,7 +58,9 @@ test("edit Putri & Yoga, preview the keepsake set, export a PDF", { timeout: 240
   assert.deepEqual((await readDisk(id)).texts.menu, [["To begin", "Soto Banjar"], ["Something sweet", "Es buah"]]);
 
   await page.getByLabel("Language").selectOption("id");
-  await page.getByText("Keepsake set isn't available in Indonesian yet").waitFor({ timeout: 60000 });
+  // the keepsake set now prints in Indonesian
+  await page.waitForFunction(() => document.querySelector("#preview").textContent.includes("Susunan acara"), null, { timeout: 60000 });
+  assert.equal(await page.getByText("isn't available in Indonesian").count(), 0);
 
   // no Ghostscript in this server: CMYK is off and says why
   assert.equal(await page.getByLabel("CMYK").isDisabled(), true);

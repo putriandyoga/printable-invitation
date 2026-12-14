@@ -89,3 +89,48 @@ test("README has no all-caps lines", async () => {
     if (letters.length > 3) assert.notEqual(line, line.toUpperCase(), line);
   }
 });
+
+import { spawnSync } from "node:child_process";
+import os from "node:os";
+
+const SYNC = path.join(root, "scripts", "sync-collection.mjs");
+const COLLECTION = path.join(root, "..", "collection");
+const PAGES = ["keepsake-print.html", "keepsake-collection.html"];
+const runSync = (...args) => spawnSync(process.execPath, [SYNC, ...args], { encoding: "utf8" });
+
+test("sync-collection --check passes on the committed collection pages", () => {
+  const r = runSync("--check");
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test("sync-collection --check exits 1 with a clear message when a page drifts, and a run repairs it", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "sync-"));
+  try {
+    for (const f of PAGES) await fs.copyFile(path.join(COLLECTION, f), path.join(dir, f));
+    const f = path.join(dir, PAGES[0]);
+    const html = await fs.readFile(f, "utf8");
+    await fs.writeFile(f, html.replace("const K = {", "const K = { /* edited by hand */"));
+    const bad = runSync("--check", "--dir", dir);
+    assert.equal(bad.status, 1);
+    assert.match(bad.stderr, /keepsake-print\.html/);
+    assert.match(bad.stderr, /Out of sync/);
+    assert.equal(await fs.readFile(f, "utf8"), html.replace("const K = {", "const K = { /* edited by hand */"), "--check changes nothing");
+    assert.equal(runSync("--dir", dir).status, 0);
+    assert.equal(await fs.readFile(f, "utf8"), html, "a run restores the page");
+    assert.equal(runSync("--check", "--dir", dir).status, 0);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("both collection pages keep their English labels equal to the theme's", async () => {
+  const { default: TEXTS } = await import("../themes/sunflower/texts.js");
+  const en = Object.fromEntries(Object.entries(TEXTS.en).filter(([k]) => k.startsWith("keepsake.")).map(([k, v]) => [k.slice(9), v]));
+  assert.ok(Object.keys(en).length > 20);
+  for (const f of PAGES) {
+    const html = await fs.readFile(path.join(COLLECTION, f), "utf8");
+    const m = /var KEEPSAKE_T = (\{[\s\S]*?\n {8}\});/.exec(html);
+    assert.ok(m, `${f} has KEEPSAKE_T`);
+    assert.deepEqual(JSON.parse(m[1]), en, f);
+  }
+});

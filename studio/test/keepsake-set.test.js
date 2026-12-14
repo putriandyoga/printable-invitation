@@ -45,7 +45,7 @@ test("loadThemes loads sunflower without errors", () => {
     { id: "mahogany", label: "Mahogany card", color: "#542B2B" },
   ]);
   assert.ok(piece, "keepsake-set piece loaded");
-  assert.deepEqual(piece.supports, { events: ["akad+resepsi", "resepsi"], langs: ["en"] });
+  assert.deepEqual(piece.supports, { events: ["akad+resepsi", "resepsi"], langs: ["id", "en"] });
   assert.deepEqual(piece.papers.map((p) => p.id), ["a4", "f4", "a3"]);
   assert.equal(piece.bleed, false);
   for (const k of ["schedule", "menu", "promises", "quote", "loveStory"]) assert.ok(theme.texts.en[k], `texts.en.${k}`);
@@ -201,4 +201,59 @@ test("warnings: sample texts still in use, only for pieces being printed", () =>
   assert.deepEqual(none.warnings, []);
   const menuOnly = render(putriYoga(), { counts: onlyCounts({ menu: 2 }) });
   assert.deepEqual(menuOnly.warnings, ["Menu still shows the sample menu"]);
+});
+
+const EN_ONLY = ["Order of the day", "Kindly reply", "Our promise", "Thank you", "The details"];
+function putriYogaId(types) {
+  const p = putriYoga(types);
+  p.lang = "id";
+  p.texts = { venueMap: [...MAP] };
+  return p;
+}
+const allSvg = (out) => out.pages.map((pg) => pg.svg).join("");
+
+test("supports Indonesian and English", () => {
+  assert.deepEqual(piece.supports.langs, ["id", "en"]);
+});
+
+test("Indonesian render: labels and the date line are Indonesian, no English labels", () => {
+  const out = render(putriYogaId());
+  const all = allSvg(out);
+  assert.ok(all.includes("Susunan acara"));
+  assert.ok(all.includes("Minggu, 17 Januari 2027"));
+  assert.ok(all.includes("Resepsi pukul 08.00") || all.includes("Akad nikah pukul 07.00, resepsi pukul 08.00"));
+  for (const w of EN_ONLY) assert.ok(!all.includes(w), w);
+  for (const w of [
+    "The wedding of", "invite you to celebrate", "Save the date", "Formal invitation", "where it all began", "Our love story", "Two paths",
+    "written by hand", "Kindly reply", "Joyfully", "Regretfully", "Number of guests", "Finding us", "We are here", "Scan for directions",
+    "His vows", "Her vows", "My promises", "always", "A letter to my love", "My dearest", "Forever yours", "to each other", "for being part",
+    "The bride", "The groom", "with love", "may our hearts", "Akad nikah at", "Resepsi at", "Where", "When", "the first of", "two thousand",
+    "Soto Banjar with", "The first hello", "Photographs", "Lunch",
+  ]) assert.ok(!all.includes(w), w);
+  assert.deepEqual(out.warnings.length, 3, "the Indonesian sample texts are still the sample");
+});
+
+test("Indonesian render: the theme's Indonesian sample texts reach the pieces", () => {
+  const all = allSvg(render(putriYogaId()));
+  for (const w of ["Soto Banjar dengan lontong", "Makan siang", "Sapaan pertama"]) assert.ok(all.includes(w), w);
+});
+
+test("Indonesian render: resepsi only prints no Akad", () => {
+  const out = render(putriYogaId(["resepsi"]), { counts: onlyCounts({ invitation: 1, details: 1 }) });
+  const all = allSvg(out);
+  assert.ok(all.includes("Resepsi pukul 08.00"));
+  assert.ok(!all.includes("Akad"));
+});
+
+test("Indonesian render: names are escaped", () => {
+  const p = putriYogaId();
+  p.couple.bride.short = "<b>Ayu</b>";
+  const all = allSvg(render(p));
+  assert.ok(!all.includes("<b>Ayu"));
+  assert.ok(/&lt;b>?ayu/i.test(all) && !all.includes("<b>"), "printed as text");
+});
+
+test("English render prints no Indonesian date words", () => {
+  const all = allSvg(render(putriYoga()));
+  for (const w of ["Susunan acara", "Januari", "Minggu", "Pernikahan", "pukul", "Terima kasih"]) assert.ok(!all.includes(w), w);
 });
