@@ -1292,7 +1292,12 @@
           var photo = function (x, y, w, h, idx, shapeD) {
             return photoArt(x, y, w, h, cf.photos[idx], "ph" + ++uid, shapeD);
           };
-          var T = cf.t; // the labels, in the project's language
+          // the labels, in the project's language; escaped here, once, so a reworded label prints as text
+          var T = {};
+          Object.keys(cf.t).forEach(function (k) {
+            var v = cf.t[k];
+            T[k] = Array.isArray(v) ? v.map(esc) : esc(v);
+          });
           var fillT = function (str, v) {
             return str.replace(/\{(\w+)\}/g, function (m, k) {
               return k in v ? v[k] : m;

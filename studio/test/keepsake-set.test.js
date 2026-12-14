@@ -257,3 +257,22 @@ test("English render prints no Indonesian date words", () => {
   const all = allSvg(render(putriYoga()));
   for (const w of ["Susunan acara", "Januari", "Minggu", "Pernikahan", "pukul", "Terima kasih"]) assert.ok(!all.includes(w), w);
 });
+
+test("a label override prints as text, in both languages", () => {
+  for (const mk of [putriYoga, putriYogaId]) {
+    const p = mk();
+    p.texts["keepsake.rsvpTitle"] = '<b>x</b> A & "B"';
+    p.texts["keepsake.bookmark"] = ["<i>1</i>", "A & B", '"3"'];
+    const all = allSvg(render(p));
+    assert.ok(!all.includes("<b>x") && !all.includes("<i>1"), "no raw markup");
+    assert.ok(all.includes("&lt;b>x&lt;/b> A &amp; &quot;B&quot;"));
+    assert.ok(all.includes("&lt;i>1&lt;/i>") && all.includes("&quot;3&quot;"));
+  }
+});
+
+test("Indonesian register: formal, no Anda or -mu forms", () => {
+  const all = allSvg(render(putriYogaId()));
+  assert.ok(all.includes("Bapak/Ibu/Saudara/i"));
+  assert.ok(all.includes("Pindai untuk petunjuk arah"));
+  for (const w of ["Anda", "untukmu", "milikmu", "Scan "]) assert.ok(!all.includes(w), w);
+});
