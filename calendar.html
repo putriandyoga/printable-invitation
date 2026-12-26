@@ -25,7 +25,7 @@
 [data-colour=sage] {--field:#a9b894;--mark:#c4d0b2;--panel:#e8ebe1}
 [data-colour=rose] {--field:#dfb0a6;--mark:#efc9c0;--panel:#f1e5e1;--on-field:#4a2c2a;--ink:#43302e;--rule:#dccbc7}
 [data-colour=navy] {--field:#24344f;--mark:#c9d6ea;--panel:#dfe5ee;--on-field:#f7f5ee;--ink:#24344f;--rule:#c5cdd9}
-[data-design=invitation]{--field:#fff8e7;--mark:#f6c945;--panel:#fff1cc;--on-field:#76543a;--ink:#5e4230;--rule:#dfceaa;--display:"Playfair Display",Georgia,serif}
+[data-design=invitation]{--field:#fff;--mark:#f6c945;--panel:#fff;--on-field:#76543a;--ink:#5e4230;--rule:#dfceaa;--display:"Playfair Display",Georgia,serif}
 [data-design=invitation] [data-for=photos],[data-design=photos] [data-for=invitation]{display:none}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -154,7 +154,6 @@ dialog .row{margin-top:18px}
 .day p.ev{font-weight:500;font-size:6.8pt}
 
 /* sunflower invitation design */
-[data-design=invitation] .sheet{background:#fffdf5}
 [data-design=invitation] .head h3{font-weight:500;font-size:31pt;letter-spacing:-.01em;color:#76543a}
 [data-design=invitation] .head span{font-weight:500;font-variant-numeric:lining-nums}
 [data-design=invitation] .notesbox b{font-weight:500}
@@ -213,7 +212,7 @@ dialog .row{margin-top:18px}
       <label><input type="radio" name="design" value="invitation"><span>Sunflowers</span></label>
       <label><input type="radio" name="design" value="photos"><span>Our photos</span></label>
     </fieldset>
-    <p data-for="invitation">Matches your wedding invitation. The garden gains one sunflower every month, from one in January to twelve in December.</p>
+    <p data-for="invitation">The sunflowers from your wedding invitation, on white paper to save ink.</p>
 
     <section style="margin-top:20px">
       <h2>Special dates</h2>
@@ -404,22 +403,19 @@ function photo(slot,screen){
 const crop = p => `object-position:${p.x}% ${p.y}%;width:${p.z*100}%;height:${p.z*100}%;left:${p.x*(1-p.z)}%;top:${p.y*(1-p.z)}%`;
 
 /* ---------- Sunflower design ---------- */
-// Where each month's new bloom goes, in mm on a 62 x 98 panel: x, y, width, tilt. January is first.
-const BLOOMS = [[31,35,25,-8],[14,53,17,14],[48,55,18,-16],[31,64,15,20],[50,31,13,8],[12,31,14,-12],[20,75,14,-6],[43,77,15,12],[8,71,11,18],[54.5,72,10.5,-20],[30,15,11,10],[45,15,9,-14]];
+// Sunflower heads for each month, in mm on a 62 x 98 panel: x, y, width, tilt.
+// July to December reuse the six arrangements, mirrored. All stay clear of the paper edge and the binding.
+const BLOOMS = [
+  [[32,54,46,-8]],
+  [[27,43,37,10],[45,68,21,-14]],
+  [[39,36,29,-10],[20,56,25,16],[41,70,18,6]],
+  [[20,33,20,14],[35,59,40,-6]],
+  [[32,33,27,8],[32,69,35,-12]],
+  [[21,34,26,-12],[44,49,22,10],[25,70,31,4]]];
 function garden(m){
-  const H = S.notes?98:148, k = H/98, z = S.notes?1:1.2, list = BLOOMS.slice(0,m+1).map(([x,y,w,t]) => ({x,y:y*k,w:w*z,t}));
-  let stems="", leaves="", heads="";
-  list.forEach(({x,y,w},i) => {
-    const bx=31+(x-31)*.5, by=H+5, cy=(y+by)/2+6, len=by-y;
-    stems += `<path d="M${x} ${y}Q${x} ${cy} ${bx} ${by}" fill="none" stroke="#68794d" stroke-width="${.7+w*.02}" stroke-linecap="round"/>`;
-    // Leaves sit on the stem: t is how far down the curve
-    (len>45?[.42,.6,.78]:[.5]).forEach((t,n) => {
-      const u=1-t, px=u*u*x+2*u*t*x+t*t*bx, py=u*u*y+2*u*t*cy+t*t*by, side=(n+i)%2?-1:1, lw=w*.2+7;
-      leaves += `<g transform="translate(${px} ${py}) scale(${side} 1) rotate(-32)"><use href="#leaf" x="0" y="${-lw*.35}" width="${lw}" height="${lw*.7}"/></g>`;
-    });
-  });
-  [...list].sort((a,b)=>a.y-b.y).forEach(({x,y,w,t}) => heads += `<use href="#sf" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}" transform="rotate(${t} ${x} ${y})"/>`);
-  return `<div class="garden"><svg viewBox="0 0 62 ${H}" style="height:${H}mm" aria-hidden="true">${stems}${leaves}${heads}</svg></div>`;
+  const H = S.notes?98:148, up = (H-98)/2, flip = m>5;
+  const heads = BLOOMS[m%6].map(([x,y,w,t]) => flower("sf",(flip?64-x:x)-w/2,y+up-w/2,w,w,flip?-t:t)).join("");
+  return `<div class="garden"><svg viewBox="0 0 62 ${H}" style="height:${H}mm" aria-hidden="true">${heads}</svg></div>`;
 }
 const flower = (id,x,y,w,h=w,rot=0) => `<use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}" transform="rotate(${rot} ${x+w/2} ${y+h/2})"/>`;
 // The corner bouquet, with the same proportions as on the invitation
