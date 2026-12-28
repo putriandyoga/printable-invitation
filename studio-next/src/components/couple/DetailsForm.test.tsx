@@ -1,0 +1,123 @@
+import type { ReactNode } from "react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/services/api/apiError";
+
+vi.mock("next/link", () => ({ default: ({ href, children, ...r }: { href: string; children: ReactNode }) => <a href={href} {...r}>{children}</a> }));
+const update = vi.fn();
+const get = vi.fn();
+const uploadPhoto = vi.fn();
+vi.mock("@/services/api/projects", () => ({
+  projectsService: {
+    update: (...a: unknown[]) => update(...a),
+    get: (...a: unknown[]) => get(...a),
+    uploadPhoto: (...a: unknown[]) => uploadPhoto(...a),
+    photoUrl: (id: string, f: string) => `/api/projects/${id}/photos/${f}`,
+  },
+}));
+
+import { queryKeys } from "@/hooks/queryKeys";
+import ConflictBanner from "./ConflictBanner";
+import { CoupleProvider, useCouple } from "./CoupleProvider";
+import DetailsForm from "./DetailsForm";
+import SaveStatus from "./SaveStatus";
+
+const ev = (id: string, type: string, name: string) => ({ id, type, name, date: "", start: "", end: "", venue: "", address: "", mapUrl: "", qr: "", map: "" });
+const person = (short: string) => ({ short, full: "", title: "", father: "", mother: "", relation: "", nickname: "", nicknamePrefix: "", instagram: "" });
+const base = () => ({
+  id: "x", themeId: "sunflower", lang: "id", updatedAt: "t1", photos: [], photoMeta: {}, families: [], rsvpBy: "", texts: {}, pieces: {},
+  religious: { bismillah: false, islamic: false },
+  couple: { bride: person("Nadia"), groom: person("Yoga") },
+  events: [ev("akad", "akad", "Akad nikah"), ev("resepsi", "resepsi", "Resepsi")],
+});
+
+let qc: QueryClient;
+function Bar() {
+  const { status, error, reload } = useCouple();
+  return (<><SaveStatus status={status} error={error} />{status === "conflict" && <ConflictBanner onReload={reload} />}</>);
+}
+const view = () => render(
+  <QueryClientProvider client={qc}><CoupleProvider id="x"><Bar /><DetailsForm /></CoupleProvider></QueryClientProvider>,
+);
+const lastSaved = () => update.mock.calls.at(-1)![0];
+
+beforeEach(() => {
+  update.mockReset().mockImplementation(async (p) => ({ ...p, updatedAt: "t2" }));
+  get.mockReset();
+  uploadPhoto.mockReset();
+  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  qc.setQueryData(queryKeys.project("x"), base());
+});
+
+describe("DetailsForm", () => {
+  it("autosaves the bride's full name and shows Saving then Saved", async () => {
+    let finish!: (p: unknown) => void;
+    update.mockImplementationOnce((p) => new Promise((res) => { finish = () => res({ ...p, updatedAt: "t2" }); }));
+    view();
+    await userEvent.type(within(screen.getByRole("group", { name: "Bride" })).getByLabelText("Full name"), "Nadia Putri");
+    expect(update).not.toHaveBeenCalled();
+    expect(await screen.findByText("Saving…", {}, { timeout: 3000 })).toBeInTheDocument();
+    finish({});
+    expect(await screen.findByText("Saved")).toBeInTheDocument();
+    expect(lastSaved().couple.bride.full).toBe("Nadia Putri");
+    expect(lastSaved().couple.groom.full).toBe("");
+  });
+
+  it("Resepsi only hides the akad fields and saves one event", async () => {
+    view();
+    expect(screen.getByText(/1\. Akad nikah/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "Resepsi only" }));
+    expect(screen.queryByText(/Akad nikah/)).not.toBeInTheDocument();
+    await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
+    expect(lastSaved().events).toHaveLength(1);
+    expect(lastSaved().events[0].type).toBe("resepsi");
+    // switching back restores the akad event
+    await userEvent.click(screen.getByRole("radio", { name: "Akad and Resepsi" }));
+    expect(screen.getByText(/1\. Akad nikah/)).toBeInTheDocument();
+  });
+
+  it("shows the formatted day under an event date", async () => {
+    view();
+    const first = document.querySelector('[data-event="akad"]') as HTMLElement;
+    await userEvent.type(within(first).getByLabelText("Date"), "17/01/2027");
+    expect(within(first).getByText("Minggu, 17 Januari 2027")).toBeInTheDocument();
+    await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
+    expect(lastSaved().events[0].date).toBe("2027-01-17");
+  });
+
+  it("saves one family per line and drops blank lines", async () => {
+    view();
+    await userEvent.type(screen.getByLabelText("Families"), "Keluarga A{Enter}{Enter}Keluarga B{Enter}");
+    await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
+    expect(lastSaved().families).toEqual(["Keluarga A", "Keluarga B"]);
+  });
+
+  it("shows the conflict banner on a 409 and reloads", async () => {
+    update.mockRejectedValueOnce(new ApiError("changed", { status: 409, code: "conflict" }));
+    const server = { ...base(), updatedAt: "t9", couple: { bride: person("Server"), groom: person("Yoga") } };
+    get.mockResolvedValue(server);
+    view();
+    await userEvent.type(screen.getByLabelText("Language"), "{Enter}");
+    await userEvent.type(within(screen.getByRole("group", { name: "Bride" })).getByLabelText("Title"), "S");
+    expect(await screen.findByText("This couple was changed in another tab", {}, { timeout: 3000 })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Reload" }));
+    await waitFor(() => expect(screen.queryByText("This couple was changed in another tab")).not.toBeInTheDocument());
+    expect(within(screen.getByRole("group", { name: "Bride" })).getByLabelText("Short name")).toHaveValue("Server");
+  });
+
+  it("offers a QR and a map upload per event and stores the returned file", async () => {
+    uploadPhoto.mockResolvedValue({ file: "qr-1.png" });
+    view();
+    expect(screen.getByLabelText("Upload location QR for Akad nikah")).toBeInTheDocument();
+    expect(screen.getByLabelText("Upload venue map for Akad nikah")).toBeInTheDocument();
+    expect(screen.getByLabelText("Upload location QR for Resepsi")).toBeInTheDocument();
+    const file = new File(["x"], "qr.png", { type: "image/png" });
+    await userEvent.upload(screen.getByLabelText("Upload location QR for Resepsi"), file);
+    await waitFor(() => expect(uploadPhoto).toHaveBeenCalledWith("x", file, "qr"));
+    await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
+    expect(lastSaved().events[1].qr).toBe("qr-1.png");
+    expect(lastSaved().photos).toEqual([]);
+  });
+});

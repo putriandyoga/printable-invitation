@@ -72,3 +72,4 @@ export const colorSchemeMap: Record<DaisyColor, Scheme> = {
 export const getColorScheme = (color: DaisyColor): Scheme =>
   colorSchemeMap[color] ?? colorSchemeMap.primary;
 export const getButtonColorClass = (color: DaisyColor) => getColorScheme(color).buttonBg;
+export const getIconColorClass = (color: DaisyColor) => getColorScheme(color).iconColor;

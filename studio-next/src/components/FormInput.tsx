@@ -2,6 +2,7 @@
 
 import { useId, type ChangeEvent } from "react";
 import type { LucideIcon } from "lucide-react";
+import { DateField } from "./DateField";
 import { SelectField } from "./SelectField";
 
 type SelectOption = string | { label: string; value: string | number };
@@ -166,6 +167,21 @@ export default function FormInput({
           readOnly={readOnly}
           rows={rows}
           className={`${baseClasses} resize-y`}
+        />
+      ) : type === "date" ? (
+        <DateField
+          id={id}
+          label={label}
+          value={String(value)}
+          onChange={(v) => onChange?.(v)}
+          min={min === undefined ? undefined : String(min)}
+          max={max === undefined ? undefined : String(max)}
+          required={required}
+          disabled={disabled}
+          readOnly={readOnly}
+          className={baseClasses}
+          inputProps={fieldProps}
+          hasError={Boolean(error)}
         />
       ) : (
         <div className="relative">
