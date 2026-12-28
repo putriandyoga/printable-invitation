@@ -181,7 +181,7 @@ describe("PieceList", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(theme.pieces.length);
     const row = screen.getByRole("listitem", { name: "Invitation, flat cards" });
     expect(within(row).getByText("Invitation")).toBeInTheDocument();
-    expect(screen.getByText("1 of 10 in this order")).toBeInTheDocument();
+    expect(screen.getByText(`1 of ${theme.pieces.length} in this order`)).toBeInTheDocument();
     await userEvent.click(within(row).getByRole("checkbox", { name: "In this order: Invitation, flat cards" }));
     const p = await saved();
     expect(p.pieces["invitation-flat"].inOrder).toBe(true);

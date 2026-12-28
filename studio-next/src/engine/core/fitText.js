@@ -1,0 +1,184 @@
+// Pure ES module: usable from Node and the browser.
+// Text sizing without measuring: an SVG page has no fit() pass, so long names and venues shrink
+// or wrap by an estimate from their character count. fitSize and sz are copied from
+// src/themes/sunflower/pieces/keepsake-props.js; fitText, fitLines and textWidth build on them.
+// All sizes are in mm. `em` is a wide average glyph width of the font, as a share of its size.
+
+const r2 = (n) => Math.round(n * 100) / 100;
+
+// Average advance widths (em) of mixed-case and capital text, measured in Chromium on the Sunflower
+// fonts with names, venues and dates, then rounded up so the estimate errs on the wide side.
+// A theme with wider fonts sets tokens.metrics, e.g. { display: { em: 0.62, caps: 0.8 } }.
+export const EM = {
+  display: { em: 0.56, caps: 0.68 },
+  serif: { em: 0.49, caps: 0.67 },
+  sans: { em: 0.58, caps: 0.7 },
+  script: { em: 0.47, caps: 0.62 },
+};
+// No text prints under 7 pt (2.47 mm) unless it can't fit any other way.
+export const MIN_SIZE = 2.5;
+
+// Copied from keepsake-props.js: the size (<= base) at which text fits maxW, with letter spacing ls.
+export function fitSize(text, base, maxW, ls = 0, em = 0.62) {
+  const n = Array.from(String(text == null ? "" : text)).length;
+  if (!n || n * (base * em + ls) <= maxW) return base;
+  return r2(Math.max(0.5, (maxW / n - ls) / em));
+}
+export const sz = (text, base, maxW, ls) => ' font-size="' + fitSize(text, base, maxW, ls) + '"';
+
+// The em of a font role (display | serif | sans | script), for mixed case or capitals.
+export function emOf(font = "serif", caps = false, metrics) {
+  const own = metrics && metrics[font];
+  const base = EM[font] || EM.serif;
+  const m = { ...base, ...(own || {}) };
+  return caps ? m.caps : m.em;
+}
+
+const len = (s) => Array.from(String(s == null ? "" : s)).length;
+
+// Estimated width in mm. o: size, font, caps, track (letter spacing in em), ls (in mm), em, metrics.
+export function textWidth(text, o = {}) {
+  const n = len(text);
+  if (!n) return 0;
+  const size = o.size || 3.5;
+  const em = o.em || emOf(o.font, o.caps, o.metrics);
+  const ls = (o.ls || 0) + (o.track || 0) * size;
+  return n * size * em + Math.max(0, n - 1) * ls;
+}
+
+/**
+ * The size at which one line of text fits maxW: `size` when it fits, else smaller, but not under
+ * `min` (default 7 pt) unless `force` is set. Letter spacing in em (`track`) shrinks with the size.
+ * @param {string} text
+ * @param {number} maxW
+ * @param {{ size: number, min?: number, font?: string, caps?: boolean, track?: number, ls?: number, em?: number, metrics?: any, force?: boolean }} o
+ */
+export function fitText(text, maxW, o) {
+  const size = o.size || 3.5;
+  const w = textWidth(text, { ...o, size });
+  if (w <= maxW) return size;
+  const n = len(text);
+  const em = o.em || emOf(o.font, o.caps, o.metrics);
+  // n*s*em + (n-1)*(s*track + ls) <= maxW
+  const s = (maxW - Math.max(0, n - 1) * (o.ls || 0)) / (n * em + Math.max(0, n - 1) * (o.track || 0));
+  const fit = Math.floor(Math.max(0.5, s) * 100) / 100;
+  const min = o.min == null ? MIN_SIZE : o.min;
+  return o.force ? fit : Math.max(Math.min(min, size), fit);
+}
+
+// Words for line breaking: a lone separator ("·", "|", "-", "&"...) stays with the word before it,
+// so no line starts with one; a dot or bar left at the end of a line is dropped.
+const SEP = /^[·•|\-–—&/]+$/;
+function wordsOf(text) {
+  const out = [];
+  for (const w of String(text).split(/\s+/).filter(Boolean)) {
+    if (SEP.test(w) && out.length) out[out.length - 1] += " " + w;
+    else out.push(w);
+  }
+  return out;
+}
+const tidy = (line) => line.replace(/\s+[·•|]$/, "");
+
+// Splits text into two lines of about the same length, at a space.
+export function split2(s) {
+  const words = wordsOf(s);
+  if (words.length < 2) return [String(s)];
+  let best = null;
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(" ");
+    const b = words.slice(i).join(" ");
+    const d = Math.abs(len(a) - len(b));
+    if (!best || d < best[0]) best = [d, a, b];
+  }
+  return [tidy(best[1]), best[2]];
+}
+
+// Greedy wrap at spaces so every line fits maxW at the given size (a single long word stays whole).
+export function wrap(text, maxW, o) {
+  const words = wordsOf(text);
+  const lines = [];
+  let cur = "";
+  for (const w of words) {
+    const next = cur ? cur + " " + w : w;
+    if (!cur || textWidth(next, o) <= maxW) cur = next;
+    else {
+      lines.push(tidy(cur));
+      cur = w;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+// Splits text into n lines of about the same width (for a block that must stay within n lines).
+export function balance(text, n) {
+  const words = wordsOf(text);
+  if (n <= 1 || words.length <= 1) return [words.join(" ")];
+  if (n === 2) return split2(words.join(" "));
+  if (words.length <= n) return words.map((l, i) => (i < words.length - 1 ? tidy(l) : l));
+  // split into exactly n lines so the longest line is as short as possible (ties: the most even)
+  const W = words.length;
+  const span = (i, j) => len(words.slice(i, j).join(" "));
+  const memo = new Map();
+  const best = (i, k) => {
+    // lay words[i..] onto k lines
+    const key = i * 64 + k;
+    if (memo.has(key)) return memo.get(key);
+    let r;
+    if (k === 1) {
+      const l = span(i, W);
+      r = { max: l, sq: l * l, cuts: [] };
+    } else {
+      r = { max: Infinity, sq: Infinity, cuts: [] };
+      for (let j = i + 1; j <= W - k + 1; j++) {
+        const l = span(i, j);
+        const rest = best(j, k - 1);
+        const max = Math.max(l, rest.max);
+        const sq = l * l + rest.sq;
+        if (max < r.max || (max === r.max && sq < r.sq)) r = { max, sq, cuts: [j, ...rest.cuts] };
+      }
+    }
+    memo.set(key, r);
+    return r;
+  };
+  const cuts = [0, ...best(0, n).cuts, W];
+  const lines = [];
+  for (let c = 0; c + 1 < cuts.length; c++) lines.push(words.slice(cuts[c], cuts[c + 1]).join(" "));
+  return lines.map((l, i) => (i < lines.length - 1 ? tidy(l) : l));
+}
+
+/**
+ * Lines and a size for a text block in maxW: one line first (shrinking down to `shrink` of the
+ * size), then wrapped onto up to maxLines lines, smaller step by step down to `min`. When it still
+ * won't fit it is balanced over maxLines and shrunk below min, and `small` is set (the piece warns).
+ * @returns {{ lines: string[], size: number, small: boolean }}
+ */
+export function fitLines(text, maxW, o) {
+  const size = o.size || 3.5;
+  const min = Math.min(size, o.min == null ? MIN_SIZE : o.min);
+  const maxLines = Math.max(1, o.maxLines || 1);
+  const t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+  if (!t) return { lines: [], size, small: false };
+  const shrink = o.shrink == null ? (maxLines > 1 ? 0.86 : 0) : o.shrink;
+  const one = fitText(t, maxW, { ...o, size, force: true });
+  if (one >= size * shrink && one >= min) return { lines: [t], size: Math.min(size, one), small: false };
+  if (maxLines > 1) {
+    // size, 95 %, 90 % ... and last of all min itself
+    for (let i = 0, s = size; ; i++) {
+      const lines = wrap(t, maxW, { ...o, size: s });
+      if (lines.length <= maxLines && lines.every((l) => textWidth(l, { ...o, size: s }) <= maxW)) {
+        const size = Math.floor(s * 100) / 100;
+        // the same number of lines of even length reads better than a greedy wrap with a short last line
+        const even = lines.length > 1 ? balance(t, lines.length) : lines;
+        const ok = even.length === lines.length && even.every((l) => textWidth(l, { ...o, size }) <= maxW);
+        return { lines: ok ? even : lines, size, small: false };
+      }
+      if (s <= min || i > 60) break;
+      s = Math.max(min, s * 0.95);
+    }
+  }
+  const lines = maxLines > 1 ? balance(t, maxLines) : [t];
+  let s = size;
+  for (const l of lines) s = Math.min(s, fitText(l, maxW, { ...o, size, force: true }));
+  return { lines, size: s, small: s < min - 1e-9 };
+}

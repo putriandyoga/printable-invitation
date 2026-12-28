@@ -6,6 +6,7 @@ import { getTheme, listThemes, publicTheme } from "./registry";
 import { PIECE_KINDS } from "./types";
 
 const theme = getTheme("sunflower")!;
+const CORE_FOR_SUNFLOWER = ["save-the-date", "thank-you", "table-numbers", "menu", "favor-tags"];
 
 describe("registry", () => {
   it("lists sunflower and finds it by id", () => {
@@ -15,9 +16,15 @@ describe("registry", () => {
     expect(theme.preview).toBe("/themes/sunflower/preview.png");
   });
 
-  it("has the 10 bespoke Sunflower pieces, each with a valid kind", () => {
-    expect(theme.pieces).toHaveLength(10);
+  // Ruling R1: the 10 bespoke pieces, plus the core pieces for the kinds Sunflower has none of.
+  it("has the 10 bespoke Sunflower pieces and the core pieces it lacks, each with a valid kind", () => {
+    expect(theme.pieces).toHaveLength(10 + CORE_FOR_SUNFLOWER.length);
+    expect(theme.pieces.slice(10).map((p) => p.id)).toEqual(CORE_FOR_SUNFLOWER);
     for (const p of theme.pieces) expect(PIECE_KINDS).toContain(p.kind);
+    // one piece id per piece, and no core kind duplicates a bespoke one
+    expect(new Set(theme.pieces.map((p) => p.id)).size).toBe(theme.pieces.length);
+    const bespokeKinds = new Set(theme.pieces.slice(0, 10).map((p) => p.kind));
+    for (const k of CORE_FOR_SUNFLOWER) expect(bespokeKinds.has(k as never)).toBe(false);
     const kinds = Object.fromEntries(theme.pieces.map((p) => [p.id, p.kind]));
     expect(kinds["invitation-flat"]).toBe("invitation");
     expect(kinds["guest-book"]).toBe("guest-book");
@@ -53,7 +60,8 @@ describe("registry", () => {
     const pub = publicTheme(theme);
     expect(JSON.parse(JSON.stringify(pub))).toEqual(pub);
     expect(pub).not.toHaveProperty("texts");
-    expect(pub.pieces).toHaveLength(10);
+    expect(pub.pieces).toHaveLength(10 + CORE_FOR_SUNFLOWER.length);
+    expect(pub.tokens?.palette.paper).toBe("#FFFFFF");
     expect(pub.pieces[0]).toHaveProperty("kind");
     expect(JSON.stringify(pub)).not.toContain("render");
   });

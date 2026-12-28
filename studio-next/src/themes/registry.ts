@@ -9,24 +9,31 @@ import invitationFlat from "./sunflower/pieces/invitation-flat.js";
 import invitationFolded from "./sunflower/pieces/invitation-folded.js";
 import keepsakeProps from "./sunflower/pieces/keepsake-props.js";
 import keepsakePropsGold from "./sunflower/pieces/keepsake-props-gold.js";
+import sunflowerCoreArt, { tokens as sunflowerTokens } from "./sunflower/core-art.js";
+import { makeCorePieces } from "@/engine/core/makeCorePieces.js";
+import { withCoreTexts } from "@/engine/core/texts.js";
 import type { PieceModule, PublicTheme, ThemeEntry } from "./types";
+
+const sunflowerBespoke = [
+  keepsakeSet, wishCards, dateNight, guestBook, votingPoster, welcomeBanner,
+  invitationFlat, invitationFolded, keepsakeProps, keepsakePropsGold,
+] as PieceModule[];
+// The core pieces for the kinds Sunflower has no bespoke piece of, drawn with Sunflower's art.
+const sunflowerCore = makeCorePieces("sunflower", sunflowerTokens, sunflowerCoreArt, {
+  only: ["save-the-date", "thank-you", "table-numbers", "menu", "favor-tags"],
+}) as PieceModule[];
 
 const sunflower: ThemeEntry = {
   id: "sunflower",
   name: "Sunflower Romance",
   description: "White card with sage frames and flat sunflower bouquets, like the invitation, and a few pieces on mahogany",
-  stocks: [
-    { id: "ivory", label: "White card", color: "#FFFFFF" },
-    { id: "mahogany", label: "Mahogany card", color: "#542B2B" },
-  ],
+  stocks: sunflowerTokens.stocks.map(({ id, label, color }) => ({ id, label, color })),
   fontsHref: "/themes/sunflower/fonts.css",
   preview: "/themes/sunflower/preview.png",
   displayFont: "'Dancing Script', cursive",
-  texts: sunflowerTexts,
-  pieces: [
-    keepsakeSet, wishCards, dateNight, guestBook, votingPoster, welcomeBanner,
-    invitationFlat, invitationFolded, keepsakeProps, keepsakePropsGold,
-  ] as PieceModule[],
+  texts: withCoreTexts(sunflowerTexts),
+  tokens: sunflowerTokens,
+  pieces: [...sunflowerBespoke, ...sunflowerCore],
 };
 
 // Static imports: there is no filesystem scan.

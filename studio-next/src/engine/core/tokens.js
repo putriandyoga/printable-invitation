@@ -1,0 +1,170 @@
+// Pure ES module: usable from Node and the browser.
+// A theme's design tokens (ThemeTokens) and what the core pieces derive from them: the colours for
+// a card stock (a "tone"), font families, and the outline of the theme's card shape.
+//
+// ThemeTokens = {
+//   palette: { paper, ink, accent, accent2, muted, line, names? },   // hex colours
+//   fonts:   { display, serif, sans, script },                       // CSS font-family values
+//   card:    "rect" | "arch" | "scallop" | "ticket" | "deco",
+//   stocks:  [{ id, label, color, ink?, names?, accent?, accent2?, muted?, line? }],
+//   type?:   { [role]: { font?, size?, weight?, italic?, caps?, track?, color?, lh? } },  // see layout.js TYPE
+//   metrics?: { [fontRole]: { em?, caps? } },                        // see fitText.js EM
+// }
+
+export const CARD_SHAPES = ["rect", "arch", "scallop", "ticket", "deco"];
+export const FONT_ROLES = ["display", "serif", "sans", "script"];
+export const PALETTE_KEYS = ["paper", "ink", "accent", "accent2", "muted", "line"];
+
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const r2 = (n) => Math.round(n * 100) / 100;
+
+// What is wrong with a set of tokens, in plain words ([] when they are fine).
+export function checkTokens(tokens) {
+  const out = [];
+  if (!tokens || typeof tokens !== "object") return ["tokens are missing"];
+  const p = tokens.palette || {};
+  for (const k of PALETTE_KEYS) if (!HEX.test(String(p[k] || ""))) out.push(`palette.${k} must be a hex colour like #1E1E1E`);
+  if (p.names != null && !HEX.test(String(p.names))) out.push("palette.names must be a hex colour");
+  const f = tokens.fonts || {};
+  for (const k of FONT_ROLES) if (typeof f[k] !== "string" || !f[k].trim()) out.push(`fonts.${k} must be a CSS font-family`);
+  if (!CARD_SHAPES.includes(tokens.card)) out.push(`card must be one of ${CARD_SHAPES.join(", ")}`);
+  const stocks = tokens.stocks;
+  if (!Array.isArray(stocks) || !stocks.length) out.push("stocks must list at least one card stock");
+  else {
+    const seen = new Set();
+    for (const s of stocks) {
+      if (!s || !/^[a-z0-9-]+$/.test(String(s.id || ""))) out.push("every stock needs an id of a-z, 0-9 and -");
+      else if (seen.has(s.id)) out.push(`stock ${s.id} is listed twice`);
+      else seen.add(s.id);
+      if (!s || !s.label) out.push(`stock ${s && s.id} needs a label`);
+      if (!s || !HEX.test(String(s.color || ""))) out.push(`stock ${s && s.id} needs a hex color`);
+    }
+  }
+  return out;
+}
+
+/* ---------- colour ---------- */
+function rgb(hex) {
+  let h = String(hex).replace("#", "");
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+const toHex = (c) => "#" + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+
+// Relative luminance, 0 (black) to 1 (white).
+export function luminance(hex) {
+  const lin = (v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const [r, g, b] = rgb(hex);
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+export const isDark = (hex) => luminance(hex) < 0.18;
+
+// a mixed toward b by t (0 = a, 1 = b).
+export function mix(a, b, t) {
+  const A = rgb(a);
+  const B = rgb(b);
+  return toHex(A.map((v, i) => v + (B[i] - v) * t));
+}
+
+/**
+ * The colours a card prints in on one stock: the theme palette with the stock as paper. A stock
+ * may set its own ink, names, accent, accent2, muted and line; a stock that is dark where the
+ * palette's paper is light (or the other way round) without its own ink swaps ink and paper.
+ * @returns {{ paper: string, ink: string, names: string, accent: string, accent2: string, muted: string, line: string, dark: boolean, stock: string }}
+ */
+export function toneFor(tokens, stockId) {
+  const p = tokens.palette;
+  const stocks = tokens.stocks || [];
+  const s = stocks.find((x) => x.id === stockId) || stocks[0] || { id: "", color: p.paper };
+  const paper = s.color || p.paper;
+  const dark = isDark(paper);
+  const flipped = dark !== isDark(p.paper);
+  const ink = s.ink || (flipped ? p.paper : p.ink);
+  return {
+    paper,
+    ink,
+    names: s.names || s.ink || (flipped ? p.paper : p.names || p.ink),
+    accent: s.accent || p.accent,
+    accent2: s.accent2 || p.accent2,
+    muted: s.muted || (flipped ? mix(ink, paper, 0.25) : p.muted),
+    line: s.line || (flipped ? p.accent : p.line),
+    dark,
+    stock: s.id,
+  };
+}
+
+export function fontOf(tokens, role) {
+  const f = (tokens && tokens.fonts) || {};
+  return f[role] || f.serif || "serif";
+}
+
+/* ---------- card shapes (path data, mm) ---------- */
+function rect(x, y, w, h, c) {
+  if (!c) return `M${r2(x)} ${r2(y)}H${r2(x + w)}V${r2(y + h)}H${r2(x)}Z`;
+  return `M${r2(x + c)} ${r2(y)}H${r2(x + w - c)}A${r2(c)} ${r2(c)} 0 0 1 ${r2(x + w)} ${r2(y + c)}V${r2(y + h - c)}` +
+    `A${r2(c)} ${r2(c)} 0 0 1 ${r2(x + w - c)} ${r2(y + h)}H${r2(x + c)}A${r2(c)} ${r2(c)} 0 0 1 ${r2(x)} ${r2(y + h - c)}` +
+    `V${r2(y + c)}A${r2(c)} ${r2(c)} 0 0 1 ${r2(x + c)} ${r2(y)}Z`;
+}
+// A tall window with a round top (the full width is the arch's diameter, capped at 0.8 of the height).
+function archPath(x, y, w, h, c = 0) {
+  const R = Math.min(w / 2, h * 0.8);
+  const k = c ? Math.min(c, w / 6) : 0;
+  const sweep = R < w / 2 ? `A${r2(R)} ${r2(R)} 0 0 1 ${r2(x + R)} ${r2(y)}H${r2(x + w - R)}A${r2(R)} ${r2(R)} 0 0 1 ${r2(x + w)} ${r2(y + R)}`
+    : `A${r2(R)} ${r2(R)} 0 0 1 ${r2(x + w)} ${r2(y + R)}`;
+  return `M${r2(x)} ${r2(y + h - k)}V${r2(y + R)}${sweep}V${r2(y + h - k)}` +
+    (k ? `A${r2(k)} ${r2(k)} 0 0 1 ${r2(x + w - k)} ${r2(y + h)}H${r2(x + k)}A${r2(k)} ${r2(k)} 0 0 1 ${r2(x)} ${r2(y + h - k)}` : `V${r2(y + h)}H${r2(x)}`) + "Z";
+}
+// Scallops bulging outwards along every edge, about `s` mm across.
+function scallopPath(x, y, w, h, s = 6) {
+  const nx = Math.max(2, Math.round(w / s));
+  const ny = Math.max(2, Math.round(h / s));
+  const dx = w / nx;
+  const dy = h / ny;
+  const rx = dx / 2;
+  const ry = dy / 2;
+  let d = `M${r2(x)} ${r2(y)}`;
+  for (let i = 0; i < nx; i++) d += `A${r2(rx)} ${r2(rx)} 0 0 1 ${r2(x + dx * (i + 1))} ${r2(y)}`;
+  for (let j = 0; j < ny; j++) d += `A${r2(ry)} ${r2(ry)} 0 0 1 ${r2(x + w)} ${r2(y + dy * (j + 1))}`;
+  for (let i = nx - 1; i >= 0; i--) d += `A${r2(rx)} ${r2(rx)} 0 0 1 ${r2(x + dx * i)} ${r2(y + h)}`;
+  for (let j = ny - 1; j >= 0; j--) d += `A${r2(ry)} ${r2(ry)} 0 0 1 ${r2(x)} ${r2(y + dy * j)}`;
+  return d + "Z";
+}
+// Concave round notches in the corners, like an admission ticket.
+function ticketPath(x, y, w, h, c) {
+  const k = r2(c);
+  return `M${r2(x + k)} ${r2(y)}H${r2(x + w - k)}A${k} ${k} 0 0 0 ${r2(x + w)} ${r2(y + k)}V${r2(y + h - k)}` +
+    `A${k} ${k} 0 0 0 ${r2(x + w - k)} ${r2(y + h)}H${r2(x + k)}A${k} ${k} 0 0 0 ${r2(x)} ${r2(y + h - k)}V${r2(y + k)}A${k} ${k} 0 0 0 ${r2(x + k)} ${r2(y)}Z`;
+}
+// Art Deco stepped corners: two square steps cut out of each corner.
+function decoPath(x, y, w, h, c) {
+  const a = r2(c);
+  const b = r2(c / 2);
+  const X = r2(x + w);
+  const Y = r2(y + h);
+  return `M${r2(x + a)} ${r2(y)}H${r2(X - a)}V${r2(y + b)}H${r2(X - b)}V${r2(y + a)}H${X}V${r2(Y - a)}H${r2(X - b)}V${r2(Y - b)}H${r2(X - a)}V${Y}` +
+    `H${r2(x + a)}V${r2(Y - b)}H${r2(x + b)}V${r2(Y - a)}H${r2(x)}V${r2(y + a)}H${r2(x + b)}V${r2(y + b)}H${r2(x + a)}Z`;
+}
+
+/**
+ * The outline of a card shape in the box (x, y, w, h), as path data. The core pieces use it for the
+ * frame (through the art's frame()) and for photo windows; the trim itself stays a rectangle.
+ */
+export function shapePath(card, x, y, w, h) {
+  const m = Math.min(w, h);
+  if (card === "arch") return archPath(x, y, w, h, Math.min(2, m * 0.03));
+  if (card === "scallop") return scallopPath(x, y, w, h, Math.max(3, Math.min(7, m * 0.07)));
+  if (card === "ticket") return ticketPath(x, y, w, h, Math.max(2.5, Math.min(9, m * 0.09)));
+  if (card === "deco") return decoPath(x, y, w, h, Math.max(2.5, Math.min(9, m * 0.08)));
+  return rect(x, y, w, h, Math.max(0.6, Math.min(3, m * 0.025)));
+}
+// A photo window in the theme's shape: arched for arch cards, the plain card shape otherwise
+// (scallops read as a soft rounded window).
+export function photoShapePath(card, x, y, w, h) {
+  if (card === "scallop") return rect(x, y, w, h, Math.min(w, h) * 0.06);
+  return shapePath(card, x, y, w, h);
+}
+export { rect as rectPath };

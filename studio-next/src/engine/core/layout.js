@@ -1,0 +1,396 @@
+// Pure ES module: usable from Node and the browser.
+// The core pieces' layout: one card face at a time. Layout decides the type hierarchy (TYPE) and
+// the safe area; the theme's art draws the ornaments; the tokens give colour, fonts and shape.
+//
+//   const face = makeFace(env, { w, h, stock, corners: { tl: 30, br: 30 } });
+//   face.add(face.background());          // paper, frame and corners
+//   face.stack(rows, { top, bottom });    // text and ornaments, centred and fitted
+//   face.svg()                            // the card's svg, in card mm
+//
+// Everything a text row prints is recorded in face.boxes ({ id, text, x, y, w, h, size, est }):
+// est is the estimated width of the line, w the width it was allowed. Tests check est <= w.
+import { escHtml } from "../text.js";
+import { fitLines, textWidth, MIN_SIZE } from "./fitText.js";
+import { fontOf, shapePath, toneFor } from "./tokens.js";
+
+const r2 = (n) => Math.round(n * 100) / 100;
+const attr = (s) => escHtml(String(s));
+
+// The type hierarchy. font: a tokens.fonts role; size and lh in mm; track: letter spacing in em;
+// color: a tone key (ink, names, accent, accent2, muted). A theme can change any role in tokens.type.
+export const TYPE = {
+  kicker: { font: "sans", size: 3, weight: 700, caps: true, track: 0.2, color: "muted", lh: 1.3 },
+  label: { font: "sans", size: 2.7, weight: 700, caps: true, track: 0.16, color: "muted", lh: 1.3 },
+  names: { font: "display", size: 12, weight: 500, caps: true, track: 0.03, color: "names", lh: 1.12 },
+  fullname: { font: "display", size: 5, weight: 600, caps: false, track: 0.01, color: "names", lh: 1.2 },
+  amp: { font: "script", size: 9, weight: 700, color: "accent", lh: 1.05 },
+  title: { font: "script", size: 12, weight: 700, color: "accent", lh: 1.1 },
+  script: { font: "script", size: 6, weight: 600, color: "muted", lh: 1.2 },
+  body: { font: "serif", size: 3.7, weight: 600, italic: true, color: "ink", lh: 1.34 },
+  detail: { font: "serif", size: 3.9, weight: 700, color: "ink", lh: 1.28 },
+  small: { font: "serif", size: 3.3, weight: 600, italic: true, color: "ink", lh: 1.28 },
+  date: { font: "display", size: 4.6, weight: 700, color: "names", lh: 1.25 },
+  bigdate: { font: "display", size: 8, weight: 500, track: 0.06, color: "names", lh: 1.2, nums: "lining-nums" },
+  number: { font: "display", size: 44, weight: 500, color: "names", lh: 1, nums: "lining-nums" },
+};
+
+export function styleOf(tokens, role, over) {
+  const base = TYPE[role] || TYPE.body;
+  const theme = (tokens && tokens.type && tokens.type[role]) || {};
+  return { ...base, ...theme, ...(over || {}) };
+}
+
+// Frame margin and inner padding of a card: the frame sits m mm in from the trim, text p mm inside it.
+export function marginsFor(w, h) {
+  const m = r2(Math.max(3.2, Math.min(8, Math.min(w, h) * 0.056)));
+  const p = r2(Math.max(3, Math.min(6, Math.min(w, h) * 0.04)));
+  return { m, p };
+}
+
+/**
+ * A card face. env: { tokens, art, themeId }. o: { w, h, stock, corners: { tl|tr|bl|br: size },
+ * frame: true, m, p, warnings }.
+ */
+export function makeFace(env, o) {
+  const { tokens, art } = env;
+  const w = o.w;
+  const h = o.h;
+  const tone = o.tone || toneFor(tokens, o.stock);
+  const card = tokens.card;
+  const { m: m0, p: p0 } = marginsFor(w, h);
+  const m = o.m == null ? m0 : o.m;
+  const p = o.p == null ? p0 : o.p;
+  // the paint every art method gets as its last argument
+  const paint = { ...tone, card, themeId: env.themeId, shape: (x, y, sw, sh) => shapePath(card, x, y, sw, sh) };
+  const arch = card === "arch";
+  const R = (w - 2 * m) / 2;
+  const safe = { x: m + p, y: m + p + (arch ? r2(R * 0.22) : 0), w: r2(w - 2 * (m + p)), h: r2(h - 2 * (m + p) - (arch ? R * 0.22 : 0)) };
+  const corners = o.corners || {};
+  const GAP = 1.5;
+  const keepOut = [];
+  for (const [c, size] of Object.entries(corners)) {
+    if (!size) continue;
+    const x = c === "tr" || c === "br" ? w - size : 0;
+    const y = c === "bl" || c === "br" ? h - size : 0;
+    keepOut.push({ x, y, w: size, h: size, corner: c });
+  }
+  const boxes = [];
+  const parts = [];
+  const notes = o.warnings || [];
+  const face = { w, h, tone, paint, safe, keepOut, boxes, m, p, card, notes };
+
+  // The widest centred line (about cx) that keeps clear of the corners and the card shape in the band y0..y1.
+  face.widthAt = (y0, y1, cx = w / 2, limit) => {
+    let half = Math.min(cx - safe.x, safe.x + safe.w - cx);
+    for (const k of keepOut) {
+      if (y1 <= k.y || y0 >= k.y + k.h) continue;
+      if (k.x + k.w <= cx) half = Math.min(half, cx - (k.x + k.w) - GAP);
+      else if (k.x >= cx) half = Math.min(half, k.x - cx - GAP);
+      else half = 0;
+    }
+    for (const k of face.extraKeepOut || []) {
+      if (y1 <= k.y || y0 >= k.y + k.h) continue;
+      if (k.x + k.w <= cx) half = Math.min(half, cx - (k.x + k.w) - GAP);
+      else if (k.x >= cx) half = Math.min(half, k.x - cx - GAP);
+    }
+    if (arch) {
+      const cy = m + R;
+      if (y0 < cy) {
+        const dy = cy - y0;
+        const chord = dy >= R ? 0 : Math.sqrt(R * R - dy * dy);
+        half = Math.min(half, chord - p);
+      }
+    }
+    const out = Math.max(0, 2 * half);
+    return limit ? Math.min(limit, out) : out;
+  };
+
+  face.add = (s) => {
+    if (s) parts.push(s);
+    return face;
+  };
+  // The stock colour over the whole card, the frame and the corner ornaments.
+  face.background = ({ frame = true, pattern = 0 } = {}) => {
+    let s = `<rect width="${w}" height="${h}" fill="${tone.paper}"/>`;
+    if (pattern && art.pattern) s += art.pattern(0, 0, w, h, pattern, paint);
+    if (frame && art.frame) s += art.frame(w, h, m, paint);
+    for (const k of keepOut) s += art.corner ? art.corner(w, h, k.w, k.corner, paint) : "";
+    return s;
+  };
+
+  /* ---------- text ---------- */
+  const fontAttrs = (st, size) =>
+    `font-family="${attr(fontOf(tokens, st.font))}" font-size="${r2(size)}"` +
+    (st.weight && st.weight !== 400 ? ` font-weight="${st.weight}"` : "") +
+    (st.italic ? ' font-style="italic"' : "") +
+    (st.track ? ` letter-spacing="${r2(st.track * size)}"` : "") +
+    // lining figures for numbers that line up (calendars, dates, table numbers); serif fonts default to old-style
+    (st.nums ? ` style="font-variant-numeric:${attr(st.nums)}"` : "");
+  const colorOf = (st) => tone[st.color] || tone.ink;
+  const metricsOf = (st, size) => ({ size, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: tokens.metrics });
+  const show = (s, st) => (st.caps ? String(s).toLocaleUpperCase("id") : String(s));
+  // baseline of a line whose box starts at top, lh tall
+  const baseline = (top, lh, size, st) => top + lh / 2 + size * (st.font === "script" ? 0.3 : 0.34);
+
+  face.line = (id, text, cx, top, maxW, st, size, lh, anchor = "middle") => {
+    const s = show(text, st);
+    const est = textWidth(s, metricsOf(st, size));
+    const x = anchor === "start" ? cx : anchor === "end" ? cx - maxW : cx - maxW / 2;
+    boxes.push({ id, text: s, x: r2(x), y: r2(top), w: r2(maxW), h: r2(lh), size: r2(size), est: r2(est) });
+    const ax = anchor === "middle" ? cx : cx;
+    return `<text x="${r2(ax)}" y="${r2(baseline(top, lh, size, st))}" text-anchor="${anchor}" ${fontAttrs(st, size)} fill="${colorOf(st)}" data-maxw="${r2(maxW)}">${escHtml(s)}</text>`;
+  };
+
+  /* ---------- the stack ---------- */
+  // Rows, top to bottom:
+  //   { t: "text", text, style, size?, maxLines?, w?, id? }   a line or a wrapped block (empty text: no row)
+  //   { t: "couple", bride, groom, style?, amp?, stacked?, w? } names with a script "&", on one line or stacked
+  //   { t: "space", h }                                         shrinks first when room is short
+  //   { t: "draw", h, w?, draw(cx, top, h, availW) }            ornaments, photos, a calendar...
+  //   { t: "cols", cols: [rows[]], gap?, w?, rule? }            side-by-side columns (akad | resepsi)
+  const measureText = (row, availW, k) => {
+    const st = styleOf(tokens, row.style, row.over);
+    const base = (row.size || st.size) * k;
+    const size = Math.max(Math.min(row.size || st.size, row.min || st.min || MIN_SIZE), base);
+    const maxW = Math.min(availW, row.w || availW);
+    const text = show(row.text, st);
+    const fit = fitLines(text, maxW, { ...metricsOf(st, size), min: row.min || st.min || MIN_SIZE, maxLines: row.maxLines || 1, shrink: row.shrink });
+    const lh = fit.size * (st.lh || 1.25);
+    return { st, lines: fit.lines, size: fit.size, lh, h: fit.lines.length * lh, maxW, small: fit.small };
+  };
+  const measureCouple = (row, availW, k) => {
+    const st = styleOf(tokens, row.style || "names", row.over);
+    const ast = styleOf(tokens, row.ampStyle || "amp", row.ampOver);
+    const size = Math.max(MIN_SIZE, (row.size || st.size) * k);
+    const asize = Math.max(MIN_SIZE, (row.ampSize || ast.size) * k);
+    const maxW = Math.min(availW, row.w || availW);
+    const amp = row.amp || "&";
+    const b = show(row.bride, st);
+    const g = show(row.groom, st);
+    const mt = metricsOf(st, size);
+    const one = textWidth(b + "  " + g, mt) + textWidth(amp, metricsOf(ast, asize));
+    if (!row.stacked && b && g && one <= maxW) {
+      return { kind: "one", st, ast, size, asize, maxW, lh: Math.max(size * st.lh, asize * ast.lh), h: Math.max(size * st.lh, asize * ast.lh), b, g, amp, est: one };
+    }
+    // stacked: bride, "&", groom; a long name wraps onto two lines
+    const nl = row.nameLines || 2;
+    const nb = fitLines(b, maxW, { ...mt, maxLines: nl, min: Math.max(MIN_SIZE, size * 0.45) });
+    const ng = fitLines(g, maxW, { ...mt, maxLines: nl, min: Math.max(MIN_SIZE, size * 0.45) });
+    const s = Math.min(nb.size, ng.size);
+    const nb2 = nb.size === s ? nb : fitLines(b, maxW, { ...metricsOf(st, s), maxLines: nl, min: s });
+    const ng2 = ng.size === s ? ng : fitLines(g, maxW, { ...metricsOf(st, s), maxLines: nl, min: s });
+    const lh = s * st.lh;
+    const alh = asize * ast.lh * (row.ampGap || 1);
+    const lines = [...nb2.lines.map((l) => ["n", l]), ...(b && g ? [["a", amp]] : []), ...ng2.lines.map((l) => ["n", l])];
+    const h = lines.reduce((acc, [t]) => acc + (t === "a" ? alh : lh), 0);
+    return { kind: "stack", st, ast, size: s, asize, lh, alh, maxW, lines, h, small: nb.small || ng.small };
+  };
+
+  function measure(rows, avail, k, gk) {
+    return rows.map((row, i) => {
+      const a = avail(i);
+      if (row.t === "space") return { h: row.h * gk };
+      if (row.t === "draw") return { h: row.h };
+      if (row.t === "text") return measureText(row, a, k);
+      if (row.t === "couple") return measureCouple(row, a, k);
+      if (row.t === "cols") {
+        const n = row.cols.length;
+        const gap = row.gap == null ? 6 : row.gap;
+        const cw = n > 1 ? (Math.min(a, row.w || a) - gap * (n - 1)) / n : Math.min(a, row.w || a);
+        const cols = row.cols.map((col) => {
+          const ms = measure(col, () => cw, k, gk);
+          return { ms, h: ms.reduce((acc, x) => acc + x.h, 0) };
+        });
+        return { cw, gap, cols, h: Math.max(0, ...cols.map((c) => c.h)) };
+      }
+      return { h: 0 };
+    });
+  }
+
+  function emit(rows, ms, top, cx, idp) {
+    let y = top;
+    let s = "";
+    rows.forEach((row, i) => {
+      const mz = ms[i];
+      const id = row.id || `${idp}${i}`;
+      if (row.t === "text") {
+        mz.lines.forEach((l, j) => {
+          s += face.line(mz.lines.length > 1 ? `${id}.${j}` : id, l, cx, y + j * mz.lh, mz.maxW, mz.st, mz.size, mz.lh);
+        });
+        if (mz.small) notes.push(`"${String(row.text).slice(0, 40)}" is too long and prints smaller than 7 pt`);
+      } else if (row.t === "couple") {
+        if (mz.kind === "one") {
+          const amp = `<tspan ${fontAttrs(mz.ast, mz.asize)} fill="${colorOf(mz.ast)}">${escHtml(mz.amp)}</tspan>`;
+          const bl = baseline(y, mz.lh, mz.size, mz.st);
+          boxes.push({ id, text: `${mz.b} ${mz.amp} ${mz.g}`, x: r2(cx - mz.maxW / 2), y: r2(y), w: r2(mz.maxW), h: r2(mz.lh), size: r2(mz.size), est: r2(mz.est) });
+          s += `<text x="${r2(cx)}" y="${r2(bl)}" text-anchor="middle" ${fontAttrs(mz.st, mz.size)} fill="${colorOf(mz.st)}" data-maxw="${r2(mz.maxW)}">${escHtml(mz.b)} ${amp} ${escHtml(mz.g)}</text>`;
+        } else {
+          let yy = y;
+          mz.lines.forEach(([t, l], j) => {
+            if (t === "a") {
+              s += face.line(`${id}.amp`, l, cx, yy, mz.maxW, mz.ast, mz.asize, mz.alh);
+              yy += mz.alh;
+            } else {
+              s += face.line(`${id}.${j}`, l, cx, yy, mz.maxW, mz.st, mz.size, mz.lh);
+              yy += mz.lh;
+            }
+          });
+          if (mz.small) notes.push("A name is too long and prints smaller than 7 pt");
+        }
+      } else if (row.t === "draw") {
+        s += row.draw(cx, y, row.h, avail1(y, y + row.h, cx)) || "";
+      } else if (row.t === "cols") {
+        const n = mz.cols.length;
+        const total = n * mz.cw + (n - 1) * mz.gap;
+        mz.cols.forEach((c, j) => {
+          const ccx = cx - total / 2 + mz.cw / 2 + j * (mz.cw + mz.gap);
+          const ctop = y + (mz.h - c.h) / 2;
+          s += emit(row.cols[j], c.ms, ctop, ccx, `${id}.${j}.`);
+          if (row.rule && j > 0) {
+            const x = r2(ccx - mz.cw / 2 - mz.gap / 2);
+            s += `<path d="M${x} ${r2(y + 1)}V${r2(y + mz.h - 1)}" stroke="${tone.line}" stroke-width=".3" fill="none"/>`;
+          }
+        });
+      }
+      y += mz.h;
+    });
+    return s;
+  }
+  const avail1 = (y0, y1, cx) => face.widthAt(y0, y1, cx);
+
+  /**
+   * Lays rows out between top and bottom (default the safe area), centred (align "center"), from
+   * the top ("top") or to the bottom ("bottom"). When they don't fit, spaces shrink to 45 %, then
+   * every text shrinks step by step (never under 7 pt unless a line can't fit otherwise).
+   * Returns { top, bottom, h, fits }.
+   */
+  face.stack = (rowsIn, so = {}) => {
+    const rows = rowsIn.filter((row) => row && !(row.t === "text" && !String(row.text || "").trim()) &&
+      !(row.t === "couple" && !String(row.bride || "").trim() && !String(row.groom || "").trim()));
+    // drop spaces at the ends and doubled spaces left by rows that had nothing to print
+    while (rows.length && rows[0].t === "space") rows.shift();
+    while (rows.length && rows[rows.length - 1].t === "space") rows.pop();
+    for (let i = rows.length - 1; i > 0; i--) if (rows[i].t === "space" && rows[i - 1].t === "space") rows.splice(i, 1);
+    const top = so.top == null ? safe.y : so.top;
+    const bottom = so.bottom == null ? safe.y + safe.h : so.bottom;
+    const cx = so.cx == null ? w / 2 : so.cx;
+    const limit = so.w;
+    const room = bottom - top;
+    let k = 1;
+    let gk = 1;
+    let ys = null;
+    let ms = null;
+    const place = (list) => {
+      const total = list.reduce((a, x) => a + x.h, 0);
+      const start = so.align === "top" ? top : so.align === "bottom" ? bottom - total : top + (room - total) / 2;
+      const out = [];
+      let y = Math.max(top, start);
+      for (const x of list) {
+        out.push([y, y + x.h]);
+        y += x.h;
+      }
+      return { total, out };
+    };
+    const widthFor = (prev) => (i) => {
+      const a = prev ? avail1(prev[i][0], prev[i][1], cx) : avail1(top + room * 0.35, top + room * 0.65, cx);
+      return limit ? Math.min(limit, a) : a;
+    };
+    let total = 0;
+    for (let iter = 0; iter < 40; iter++) {
+      // widths from the previous placement (the first pass assumes the middle of the area)
+      const prev = ys;
+      ms = measure(rows, widthFor(prev), k, gk);
+      const pl = place(ms);
+      total = pl.total;
+      const stable = prev && pl.out.every((v, i) => Math.abs(v[0] - prev[i][0]) < 0.05 && Math.abs(v[1] - prev[i][1]) < 0.05);
+      ys = pl.out;
+      if (total > room + 0.01) {
+        if (gk > 0.46) gk = r2(gk - 0.11);
+        else if (k > 0.35) k = r2(k * 0.95);
+        else break;
+        continue;
+      }
+      if (stable) break;
+    }
+    const fits = total <= room + 0.01;
+    if (!fits) notes.push("Some text doesn't fit on the card and prints smaller");
+    const start = ys.length ? ys[0][0] : top;
+    parts.push(emit(rows, ms, start, cx, so.id || "r"));
+    return { top: start, bottom: start + total, h: total, fits };
+  };
+
+  /* ---------- accents ---------- */
+  // Small accents (art.accent) in free spots: kept off text, corners and anything in `avoid`.
+  face.accents = (spots, avoid = []) => {
+    if (typeof art.accent !== "function") return face;
+    let n = 0;
+    for (const sp of spots) {
+      const half = sp.size / 2 + 1.2;
+      const hit = (b) => sp.x + half > b.x && sp.x - half < b.x + b.w && sp.y + half > b.y && sp.y - half < b.y + b.h;
+      const textHit = boxes.some((b) => hit({ x: b.x + (b.w - b.est) / 2, y: b.y, w: b.est, h: b.h }));
+      if (textHit || keepOut.some(hit) || avoid.some(hit)) continue;
+      if (sp.x - half < m + 1 || sp.x + half > w - m - 1 || sp.y - half < m + 1 || sp.y + half > h - m - 1) continue;
+      parts.push(art.accent(sp.x, sp.y, sp.size, n++, paint));
+    }
+    return face;
+  };
+
+  face.svg = () => parts.join("");
+  return face;
+}
+
+/* ---------- sheets ---------- */
+/**
+ * Positions of cols x rows cards of cw x ch, centred on a PW x PH sheet with no gap between them.
+ * back: true mirrors the columns, so a card's back lands behind its front when the sheet is turned
+ * over on its long side (portrait) or its short side (landscape).
+ */
+export function grid(PW, PH, cw, ch, cols, rows, { back = false } = {}) {
+  const x0 = r2((PW - cols * cw) / 2);
+  const y0 = r2((PH - rows * ch) / 2);
+  const out = [];
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const col = back ? cols - 1 - i : i;
+      out.push({ x: r2(x0 + col * cw), y: r2(y0 + j * ch), i: j * cols + i });
+    }
+  }
+  return out;
+}
+
+// Crop marks for a grid of cards: in the sheet margin where there is room, else short ticks on the
+// inner cut lines at the sheet edge (they fall on the cut).
+export function cutMarks(PW, PH, cw, ch, cols, rows) {
+  const x0 = (PW - cols * cw) / 2;
+  const y0 = (PH - rows * ch) / 2;
+  const xs = [];
+  const ys = [];
+  for (let i = 0; i <= cols; i++) xs.push(r2(x0 + i * cw));
+  for (let j = 0; j <= rows; j++) ys.push(r2(y0 + j * ch));
+  let d = "";
+  const GAP = 1;
+  const LEN = 4;
+  xs.forEach((x, i) => {
+    const inner = i > 0 && i < cols;
+    if (y0 >= GAP + 2) {
+      const a = Math.max(0, y0 - GAP - LEN);
+      d += `M${x} ${r2(a)}V${r2(y0 - GAP)}M${x} ${r2(PH - y0 + GAP)}V${r2(Math.min(PH, PH - y0 + GAP + LEN))}`;
+    } else if (inner) d += `M${x} 0V${LEN}M${x} ${PH - LEN}V${PH}`;
+  });
+  ys.forEach((y, j) => {
+    const inner = j > 0 && j < rows;
+    if (x0 >= GAP + 2) {
+      const a = Math.max(0, x0 - GAP - LEN);
+      d += `M${r2(a)} ${y}H${r2(x0 - GAP)}M${r2(PW - x0 + GAP)} ${y}H${r2(Math.min(PW, PW - x0 + GAP + LEN))}`;
+    } else if (inner) d += `M0 ${y}H${LEN}M${PW - LEN} ${y}H${PW}`;
+  });
+  return d ? `<g class="cut-marks"><path d="${d}" stroke="#9A8F84" stroke-width=".2" fill="none"/></g>` : `<g class="cut-marks"></g>`;
+}
+
+// One sheet: the theme's defs, then every card at its place, then the crop marks.
+export function sheetSvg(PW, PH, defs, cards, marks) {
+  const body = cards.map((c) => `<g data-card="${c.i}" transform="translate(${c.x} ${c.y})">${c.svg}</g>`).join("");
+  const d = String(defs || "");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PW} ${PH}" width="${PW}mm" height="${PH}mm">` +
+    (/^\s*<defs\b/.test(d) ? d : d ? `<defs>${d}</defs>` : "") + body + (marks || "") + "</svg>";
+}
