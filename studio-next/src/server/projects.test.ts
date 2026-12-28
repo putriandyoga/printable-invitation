@@ -126,6 +126,16 @@ describe("save", () => {
     expect(r.archived).toBe(false);
   });
 
+  test("a photo's role set in the editor is saved; a photo it doesn't know keeps the stored role", async () => {
+    const p = await mk();
+    const { file: a } = await store.addPhoto(p.id, "a.jpg", await makeImage());
+    const { file: b } = await store.addPhoto(p.id, "b.jpg", await makeImage());
+    const s = await store.save({ ...p, photos: [a], photoMeta: { [a]: { role: "other" } } });
+    expect(s.photoMeta).toEqual({ [a]: { role: "other" }, [b]: { role: "prewedding" } });
+    const t = await store.save({ ...s, photoMeta: { [a]: { role: "bogus" }, [b]: { role: "other" } } });
+    expect(t.photoMeta).toEqual({ [a]: { role: "other" }, [b]: { role: "other" } });
+  });
+
   test("a save from an unknown or unsafe id is not_found", async () => {
     const p = await mk();
     await expect(store.save({ ...p, id: "nope" })).rejects.toMatchObject({ code: "not_found" });

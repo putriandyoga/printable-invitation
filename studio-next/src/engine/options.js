@@ -1,0 +1,58 @@
+// Pure ES module: usable from Node and the browser.
+// A piece's option values and paper, resolved the same way for the live preview and the export
+// (ported from the old studio's web/project/pieces.js optionValue and web/project.js paperOf).
+
+// A choice is a plain value or { value, label }.
+export const choiceValue = (c) => (c !== null && typeof c === "object" ? c.value : c);
+export const choiceLabel = (c) => (c !== null && typeof c === "object" ? (c.label ?? String(c.value)) : String(c));
+
+const isPlain = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+
+// The stored settings of a piece, or an empty entry when there are none yet.
+export function pieceEntry(project, pieceId) {
+  const e = project && isPlain(project.pieces) ? project.pieces[pieceId] : undefined;
+  if (!isPlain(e)) return { inOrder: false, options: {} };
+  return { ...e, inOrder: !!e.inOrder, options: isPlain(e.options) ? e.options : {} };
+}
+
+// An option's value: the project's own, else the per-style default (defaultBy), else the plain default.
+// `options` is the piece's option list, so defaultBy can read the other option's current value.
+export function optionValue(opt, options, own) {
+  if (!opt || !opt.key) return undefined;
+  if (own && opt.key in own) return own[opt.key];
+  const by = opt.defaultBy;
+  if (by && by.values) {
+    const sel = optionValue((options || []).find((o) => o.key === by.option), options, own);
+    if (sel in by.values) return by.values[sel];
+  }
+  return opt.default;
+}
+
+// counts: the option's defaults with the project's own numbers on top.
+export function countsValue(opt, own) {
+  const mine = own && isPlain(own[opt.key]) ? own[opt.key] : {};
+  return { ...(isPlain(opt.default) ? opt.default : {}), ...mine };
+}
+
+// Every declared option with its value, plus any other key the project stored (kept as is).
+export function optionsWithDefaults(piece, own) {
+  const given = isPlain(own) ? own : {};
+  const list = (piece && piece.options) || [];
+  const out = { ...given };
+  for (const opt of list) {
+    if (!opt || !opt.key) continue;
+    out[opt.key] = opt.type === "counts" ? countsValue(opt, given) : optionValue(opt, list, given);
+  }
+  return out;
+}
+
+// The paper id a piece prints on: the project's choice if the piece has it, else the piece's
+// default, else F4, else its first paper.
+export function paperOf(piece, project) {
+  const papers = (piece && piece.papers) || [];
+  const own = pieceEntry(project, piece && piece.id).paper;
+  if (papers.some((p) => p.id === own)) return own;
+  if (papers.some((p) => p.id === piece.defaultPaper)) return piece.defaultPaper;
+  if (papers.some((p) => p.id === "f4")) return "f4";
+  return papers.length ? papers[0].id : "";
+}

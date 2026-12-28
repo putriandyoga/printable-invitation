@@ -1,0 +1,61 @@
+"use client";
+
+import Link from "next/link";
+import { LayoutTemplate, PenLine } from "lucide-react";
+import { useCouple } from "@/components/couple/CoupleProvider";
+import { IndicatorEmpty } from "@/components/IndicatorEmptyData";
+import { IndicatorError } from "@/components/IndicatorError";
+import { IndicatorLoading } from "@/components/IndicatorLoading";
+import PiecePreview from "@/components/preview/PiecePreview";
+import { useThemeFonts } from "@/components/preview/useThemeFonts";
+import { kindLabel } from "@/constants/pieceKinds";
+import { useProject } from "@/hooks/useProject";
+import { useCoupleTab } from "@/stores/coupleTab";
+import { getTheme } from "@/themes/registry";
+import PieceList from "./PieceList";
+import PieceOptions from "./PieceOptions";
+
+const card = "rounded-xl border border-base-300 bg-base-100 p-4 sm:p-5";
+
+/** The Pieces tab: the theme's pieces on the left; the open piece's options and live preview on the right. */
+export default function PiecesTab() {
+  const { id } = useCouple();
+  const { data: project, isPending, error, refetch } = useProject(id);
+  const pieceId = useCoupleTab((s) => s.pieceId);
+  const setPieceId = useCoupleTab((s) => s.setPieceId);
+  const theme = project ? getTheme(project.themeId) : undefined;
+  const fonts = useThemeFonts(theme?.fontsHref);
+
+  if (isPending) return <IndicatorLoading text="Loading pieces" />;
+  if (error || !project) return <IndicatorError message={error?.message} onRetry={() => void refetch()} />;
+  if (!theme) return <IndicatorError message={`The theme ${project.themeId} isn't installed, so its pieces can't be shown.`} />;
+  if (!theme.pieces.length) return <IndicatorEmpty icon={LayoutTemplate} message="This theme has no pieces yet" color="neutral" />;
+
+  const piece = theme.pieces.find((p) => p.id === pieceId) ?? theme.pieces[0];
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
+      <aside className={`${card} lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto`}>
+        <PieceList theme={theme} project={project} selected={piece.id} onSelect={setPieceId} />
+      </aside>
+      <div className="flex min-w-0 flex-col gap-6">
+        <section aria-labelledby="piece-title" className={card}>
+          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-base-300 pb-3">
+            <h2 id="piece-title" className="text-lg font-medium">{piece.name}</h2>
+            <span className="badge badge-sm badge-outline">{kindLabel(piece.kind)}</span>
+            <span className="flex-1" />
+            {(piece.textKeys?.length ?? 0) > 0 && (
+              <Link href="?tab=texts" scroll={false} className="btn btn-sm btn-ghost">
+                <PenLine className="size-4" /> Edit its wording
+              </Link>
+            )}
+          </div>
+          <PieceOptions piece={piece} project={project} theme={theme} />
+        </section>
+        <section className={card}>
+          <PiecePreview key={piece.id} piece={piece} project={project} theme={theme} fonts={fonts} />
+        </section>
+      </div>
+    </div>
+  );
+}

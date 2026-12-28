@@ -6,6 +6,8 @@ import { Tabs } from "@/components/Tabs";
 import DetailsForm from "@/components/couple/DetailsForm";
 import PhotoGrid from "@/components/couple/PhotoGrid";
 import TabPlaceholder from "@/components/couple/TabPlaceholder";
+import PiecesTab from "@/components/pieces/PiecesTab";
+import TextsTab from "@/components/texts/TextsTab";
 import { isCoupleTab, useCoupleTab } from "@/stores/coupleTab";
 
 function CoupleTabs() {
@@ -19,8 +21,8 @@ function CoupleTabs() {
       tabs={[
         { key: "details", label: "Details", content: <DetailsForm /> },
         { key: "photos", label: "Photos", content: <PhotoGrid /> },
-        { key: "pieces", label: "Pieces", content: <TabPlaceholder title="Pieces are on their way" description="Tick the pieces to print and set their options here." /> },
-        { key: "texts", label: "Texts", content: <TabPlaceholder title="Texts are on their way" description="Edit the wording of every piece here." /> },
+        { key: "pieces", label: "Pieces", content: <PiecesTab /> },
+        { key: "texts", label: "Texts", content: <TextsTab /> },
         { key: "export", label: "Export", content: <TabPlaceholder title="Export is on its way" description="Check before printing, then download the PDFs here." /> },
       ]}
     />

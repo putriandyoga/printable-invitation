@@ -179,7 +179,9 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
       p.photos = unionPhotos(stored.photos, Array.isArray(p.photos) ? p.photos : [], removedPhotos);
       const meta: Record<string, { role: PhotoRole }> = {};
       const incoming = project.photoMeta && typeof project.photoMeta === "object" ? project.photoMeta : {};
-      for (const f of p.photos as string[]) meta[f] = stored.photoMeta[f] || incoming[f] || { role: "prewedding" };
+      // The editor's role wins (the Photos tab sets it); a photo it hasn't seen yet keeps the stored one.
+      const valid = (m: unknown) => (m && (m as { role?: string }).role && ["prewedding", "other"].includes((m as { role: string }).role) ? (m as { role: PhotoRole }) : undefined);
+      for (const f of p.photos as string[]) meta[f] = valid(incoming[f]) || valid(stored.photoMeta[f]) || { role: "prewedding" };
       p.photoMeta = meta;
       p.updatedAt = nextStamp(stored.updatedAt);
       return writeNow(p);
