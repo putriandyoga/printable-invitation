@@ -25,6 +25,7 @@ const chip = (on: boolean) => `btn btn-sm join-item ${on ? "btn-neutral" : "bg-b
 export default function OptionControl({ opt, options, own, onChange, photos = [] }: Props) {
   const value = optionValue(opt, options, own);
   if (opt.type === "counts") return <CountsEditor opt={opt} own={own} onChange={(v) => onChange(opt.key, v)} />;
+  if (opt.type === "photos") return <PhotoPicker opt={opt} value={value} photos={photos} onChange={(v) => onChange(opt.key, v)} />;
   if (opt.type === "choice") return <Choice opt={opt} value={value} photos={opt.choicesFrom === "photos" ? photos : []} onChange={(v) => onChange(opt.key, v)} />;
   if (opt.type === "bool") {
     return (
@@ -74,6 +75,44 @@ function Choice({ opt, value, photos, onChange }: { opt: any; value: unknown; ph
       {opt.choicesFrom === "photos" && photos.length === 0 && (
         <p className="mt-1.5 text-xs text-base-content/70">Add photos in the Photos tab to choose one here.</p>
       )}
+    </fieldset>
+  );
+}
+
+/** Several of the couple's photos. None picked means every pre-wedding photo. */
+function PhotoPicker({ opt, value, photos, onChange }: { opt: any; value: unknown; photos: PhotoChoice[]; onChange: (v: string[]) => void }) {
+  const picked = Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+  const all = picked.length === 0;
+  const toggle = (file: string) => onChange(picked.includes(file) ? picked.filter((f) => f !== file) : [...picked, file]);
+  return (
+    <fieldset className="min-w-0 sm:col-span-2">
+      <legend className="mb-1.5 text-sm font-medium">{opt.label}</legend>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" aria-pressed={all} className={`btn btn-sm ${all ? "btn-neutral" : "bg-base-100"}`} onClick={() => onChange([])}>
+          All pre-wedding photos
+        </button>
+        {photos.map((p) => {
+          const on = picked.includes(p.file);
+          return (
+            <button
+              key={p.file}
+              type="button"
+              aria-pressed={on}
+              aria-label={p.prewedding ? `${p.file} (pre-wedding)` : p.file}
+              title={p.file}
+              onClick={() => toggle(p.file)}
+              className={`relative size-14 overflow-hidden rounded-md border-2 bg-base-200 ${on ? "border-neutral" : "border-base-300 hover:border-base-content/40"}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.url} alt="" loading="lazy" className="size-full object-cover" />
+              {on && <span aria-hidden className="badge badge-neutral badge-xs absolute right-0.5 top-0.5">{picked.indexOf(p.file) + 1}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-1.5 text-xs text-base-content/70">
+        {photos.length === 0 ? "Add photos in the Photos tab to choose them here." : all ? "Prints every pre-wedding photo. Tap photos to print only those, in the order you tap." : `${picked.length} chosen, printed in the order shown by the numbers.`}
+      </p>
     </fieldset>
   );
 }

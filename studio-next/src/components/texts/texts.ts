@@ -13,6 +13,8 @@ const TEXT_LABELS: Record<string, string> = {
   loveStory: "Our love story",
   venueMap: "Street names on the map",
   amp: "Ampersand",
+  programme: "Programme",
+  questions: "Questions for guests",
 };
 
 /** How to fill in a list, for keys with fixed columns. */
@@ -21,6 +23,8 @@ const TEXT_HINTS: Record<string, string> = {
   menu: "One row per line: course | dish.",
   promises: "One row per line: first line | second line.",
   venueMap: "Up to 4 names, one per line.",
+  programme: "One moment per line. Add a time before a | if you like: 09.00 | Kirab pengantin.",
+  questions: "One question per line. Guests tick the bride, the groom or both.",
 };
 
 export function shapeOf(def: unknown): TextShape {

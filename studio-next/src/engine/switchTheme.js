@@ -21,6 +21,8 @@ function accepts(opt, value) {
       return typeof value === "string";
     case "counts":
       return isPlain(value);
+    case "photos":
+      return Array.isArray(value) && value.every((v) => typeof v === "string");
     default:
       return false;
   }

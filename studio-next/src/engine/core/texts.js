@@ -3,7 +3,7 @@
 // couple's details into printed lines. A theme may override any key in its own texts; a couple's
 // own changes live in project.texts. Religious lines print only when the couple turns them on:
 // bismillah only with religious.bismillah; every Islamic line (key without "Plain") only with
-// religious.islamic, else its "...Plain" twin.
+// religious.islamic, else its "...Plain" twin (core.quote, the brochure's verse, prints only then too).
 import { fill } from "../text.js";
 import { dateWords } from "../dates.js";
 
@@ -58,6 +58,45 @@ const ID = {
   "core.favorTitle": "Terima Kasih",
   "core.favorSub": "Jazakumullahu khairan",
   "core.favorSubPlain": "atas doa & kehadirannya",
+  // brochure
+  "core.brochureKicker": "Pernikahan",
+  "core.couple": "Kedua Mempelai",
+  "core.brochureTitle": "Susunan Acara",
+  // one moment a line; "09.00 | Kirab pengantin" prints the time too
+  "core.programme": ["Penyambutan tamu", "Kedatangan kedua mempelai", "Sambutan keluarga", "Ramah tamah & santap siang", "Foto bersama kedua mempelai"],
+  "core.brochureNote": "Kehadiran dan restu Anda adalah hadiah terindah bagi kami.",
+  "core.venueTitle": "Lokasi Acara",
+  "core.scanQr": "Pindai untuk petunjuk arah",
+  "core.seeYou": "Sampai jumpa di sana",
+  "core.quote": "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya.",
+  "core.quotePlain": "Cinta bukan saling memandang, tetapi bersama-sama memandang ke arah yang sama.",
+  "core.quoteBy": "QS. Ar-Rum: 21",
+  "core.quoteByPlain": "Antoine de Saint-Exupéry",
+  "core.brochureThanks": "Terima kasih telah hadir dan berbagi kebahagiaan bersama kami.",
+  // guest book
+  "core.guestBook": "Buku Tamu",
+  "core.guestBookTagline": "Ucapan & doa untuk kebahagiaan kami",
+  "core.guestBookSignin": "Silakan isi buku tamu & rayakan bersama kami",
+  "core.guestBookHint": "Tulis nama dan alamat, lalu ucapan & doa Anda",
+  "core.guestBookHeads": ["No", "Nama", "Alamat", "Tanda Tangan"],
+  "core.guestBookFooter": "Terima kasih atas doa dan kehadiran Anda",
+  // wish cards (the guest book's prompts style uses the rows, questions and who too)
+  "core.wishSign": "Titip Ucapan & Doa",
+  "core.wishSignText": "Ambil satu kartu, tuliskan ucapan & doa untuk kami, lalu masukkan ke dalam kotak. Terima kasih!",
+  // from, address, wishes, marriage tips
+  "core.wishRows": ["Dari", "Alamat", "Ucapan & Doa", "Tips pernikahan"],
+  "core.questions": [
+    "Siapa yang lebih sabar?", "Siapa yang lebih dulu minta maaf?", "Siapa yang lebih perhatian?", "Siapa yang lebih sering mengalah?",
+    "Siapa yang lebih pandai mengatur uang?", "Siapa yang lebih rajin bangun pagi?", "Siapa yang lebih pandai memasak?",
+    "Siapa yang lebih sering bikin tertawa?", "Siapa yang lebih suka jalan-jalan?", "Siapa yang lebih rapi?", "Siapa yang lebih tepat waktu?",
+    "Siapa yang akan jadi koki di rumah?", "Siapa yang lebih rajin olahraga?", "Siapa yang lebih suka makanan pedas?",
+    "Siapa yang lebih pandai menyetir?", "Siapa yang lebih suka menonton film?", "Siapa yang lebih suka minum kopi?", "Siapa yang lebih hemat?",
+  ],
+  // the tick boxes under a question
+  "core.who": ["{bride}", "{groom}", "Dua-duanya"],
+  // welcome banner
+  "core.welcome": "Selamat Datang",
+  "core.welcomeSub": "di acara pernikahan",
 };
 
 const EN = {
@@ -107,6 +146,37 @@ const EN = {
   "core.favorTitle": "Thank you",
   "core.favorSub": "Jazakumullahu khairan",
   "core.favorSubPlain": "for celebrating with us",
+  "core.brochureKicker": "The wedding of",
+  "core.couple": "The bride & groom",
+  "core.brochureTitle": "Order of the day",
+  "core.programme": ["Welcoming our guests", "The arrival of the bride and groom", "A few words from our families", "Lunch together", "Photographs with the bride and groom"],
+  "core.brochureNote": "Your presence and your blessing are the loveliest gift to us.",
+  "core.venueTitle": "The venue",
+  "core.scanQr": "Scan for directions",
+  "core.seeYou": "See you there",
+  "core.quote": "And among His signs is that He created for you spouses from among yourselves, that you may find tranquillity in them.",
+  "core.quotePlain": "Love does not consist in gazing at each other, but in looking outward together in the same direction.",
+  "core.quoteBy": "Ar-Rum 30:21",
+  "core.quoteByPlain": "Antoine de Saint-Exupéry",
+  "core.brochureThanks": "Thank you for being here and for sharing our happiest day with us.",
+  "core.guestBook": "Guest Book",
+  "core.guestBookTagline": "Wishes & prayers for our happily ever after",
+  "core.guestBookSignin": "Please sign in & celebrate with us",
+  "core.guestBookHint": "Write your name and address, then your wishes and blessings",
+  "core.guestBookHeads": ["No", "Name", "Address", "Signature"],
+  "core.guestBookFooter": "Thank you for your prayers and for being with us",
+  "core.wishSign": "Leave us a little wish",
+  "core.wishSignText": "Take a card, write us a wish and a blessing, then drop it in the box. Thank you!",
+  "core.wishRows": ["From", "Address", "Wishes & blessings", "Marriage tips"],
+  "core.questions": [
+    "Who is more patient?", "Who says sorry first?", "Who is more caring?", "Who gives in more often?", "Who is better with money?",
+    "Who gets up earlier?", "Who is the better cook?", "Who makes the other laugh more?", "Who loves to travel more?", "Who is tidier?",
+    "Who is more punctual?", "Who will be the chef at home?", "Who works out more?", "Who likes spicy food more?",
+    "Who is the better driver?", "Who likes watching films more?", "Who likes coffee more?", "Who is more thrifty?",
+  ],
+  "core.who": ["{bride}", "{groom}", "Both"],
+  "core.welcome": "Welcome",
+  "core.welcomeSub": "to the wedding of",
 };
 
 export const coreTexts = { id: ID, en: EN };

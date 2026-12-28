@@ -23,10 +23,20 @@ import thankYou from "./pieces/thank-you.js";
 import tableNumbers from "./pieces/table-numbers.js";
 import menu from "./pieces/menu.js";
 import favorTags from "./pieces/favor-tags.js";
+import brochure from "./pieces/brochure.js";
+import guestBook from "./pieces/guest-book.js";
+import wishCards from "./pieces/wish-cards.js";
+import welcomeBanner from "./pieces/welcome-banner.js";
+import photoPrints from "./pieces/photo-prints.js";
 
-export const CORE_KINDS = ["invitation", "save-the-date", "thank-you", "table-numbers", "menu", "favor-tags"];
+// Every kind a theme needs, in the spec's order (all but "extra").
+export const CORE_KINDS = [
+  "invitation", "save-the-date", "brochure", "guest-book", "wish-cards", "welcome-banner",
+  "thank-you", "table-numbers", "menu", "favor-tags", "photo-prints",
+];
 const BUILDERS = {
-  invitation, "save-the-date": saveTheDate, "thank-you": thankYou, "table-numbers": tableNumbers, menu, "favor-tags": favorTags,
+  invitation, "save-the-date": saveTheDate, brochure, "guest-book": guestBook, "wish-cards": wishCards, "welcome-banner": welcomeBanner,
+  "thank-you": thankYou, "table-numbers": tableNumbers, menu, "favor-tags": favorTags, "photo-prints": photoPrints,
 };
 export const ART_METHODS = ["defs", "corner", "frame", "divider", "motif", "monogram", "pattern", "photoFrame"];
 

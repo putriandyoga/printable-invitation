@@ -10,7 +10,7 @@
 // Everything a text row prints is recorded in face.boxes ({ id, text, x, y, w, h, size, est }):
 // est is the estimated width of the line, w the width it was allowed. Tests check est <= w.
 import { escHtml } from "../text.js";
-import { fitLines, textWidth, MIN_SIZE } from "./fitText.js";
+import { fitLines, fitText, textWidth, MIN_SIZE } from "./fitText.js";
 import { fontOf, shapePath, toneFor } from "./tokens.js";
 
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -77,7 +77,7 @@ export function makeFace(env, o) {
   const boxes = [];
   const parts = [];
   const notes = o.warnings || [];
-  const face = { w, h, tone, paint, safe, keepOut, boxes, m, p, card, notes };
+  const face = { w, h, tone, paint, safe, keepOut, boxes, m, p, card, notes, tokens };
 
   // The widest centred line (about cx) that keeps clear of the corners and the card shape in the band y0..y1.
   face.widthAt = (y0, y1, cx = w / 2, limit) => {
@@ -139,6 +139,27 @@ export function makeFace(env, o) {
     boxes.push({ id, text: s, x: r2(x), y: r2(top), w: r2(maxW), h: r2(lh), size: r2(size), est: r2(est) });
     const ax = anchor === "middle" ? cx : cx;
     return `<text x="${r2(ax)}" y="${r2(baseline(top, lh, size, st))}" text-anchor="${anchor}" ${fontAttrs(st, size)} fill="${colorOf(st)}" data-maxw="${r2(maxW)}">${escHtml(s)}</text>`;
+  };
+
+  /**
+   * One line of text fitted to maxW (smaller when it is too long, never under 7 pt unless it
+   * can't fit any other way, then with a note). x is the centre, or the left (anchor "start") or
+   * right ("end") edge. Returns { svg, size, lh, est } and records the box like face.line.
+   */
+  face.fitLine = (id, text, x, top, maxW, role, fo = {}) => {
+    const st = styleOf(tokens, role, fo.over);
+    const base = fo.size || st.size;
+    const s = show(text, st);
+    if (!s.trim()) return { svg: "", size: base, lh: 0, est: 0 };
+    const min = fo.min || st.min || MIN_SIZE;
+    let size = fitText(s, maxW, { ...metricsOf(st, base), size: base, min });
+    if (textWidth(s, metricsOf(st, size)) > maxW + 0.01) {
+      size = fitText(s, maxW, { ...metricsOf(st, base), size: base, force: true });
+      notes.push(`"${String(text).slice(0, 40)}" is too long and prints smaller than 7 pt`);
+    }
+    const lh = fo.lh || size * (st.lh || 1.25);
+    const svg = face.line(id, text, x, top, maxW, st, size, lh, fo.anchor || "middle");
+    return { svg, size, lh, est: textWidth(s, metricsOf(st, size)) };
   };
 
   /* ---------- the stack ---------- */

@@ -41,6 +41,7 @@ const fixture: PieceModule = {
     { key: "quote", label: "Quote on the back", type: "text", default: "Sunshine" },
     { key: "cut", label: "Cut lines", type: "bool", default: true },
     { key: "photo1", label: "Photo frame 1", type: "choice", default: "", choicesFrom: "photos", choices: [{ value: "", label: "First photo" }, { value: "none", label: "Empty frame" }] },
+    { key: "prints", label: "Photos to print", type: "photos", choicesFrom: "photos", default: [] },
     { key: "counts", label: "How many of each", type: "counts", default: { bride: 1, liner: 1 }, items: [
       { key: "bride", label: "Bride name card", group: "Table", default: 1 },
       { key: "liner", label: "Envelope liner", group: "Guests", default: 1, kind: "full" },
@@ -136,6 +137,18 @@ describe("PieceOptions", () => {
     expect(names).toEqual(["First photo", "Empty frame", "a.jpg (pre-wedding)", "c.jpg (pre-wedding)", "b.jpg"]);
     await userEvent.click(within(group("Photo frame 1")).getByRole("button", { name: "b.jpg" }));
     expect((await saved()).pieces.fixture.options.photo1).toBe("b.jpg");
+  });
+
+  it("picks several photos for a photos option, and none means every pre-wedding photo", async () => {
+    seed({ photos: ["b.jpg", "a.jpg"], photoMeta: { "a.jpg": { role: "prewedding" }, "b.jpg": { role: "other" } } });
+    view(<Options piece={fixture} />);
+    expect(pressed("Photos to print")).toEqual(["All pre-wedding photos"]);
+    await userEvent.click(within(group("Photos to print")).getByRole("button", { name: "b.jpg" }));
+    expect((await saved()).pieces.fixture.options.prints).toEqual(["b.jpg"]);
+    await userEvent.click(within(group("Photos to print")).getByRole("button", { name: "a.jpg (pre-wedding)" }));
+    await waitFor(() => expect(update.mock.calls.at(-1)![0].pieces.fixture.options.prints).toEqual(["b.jpg", "a.jpg"]), { timeout: 3000 });
+    await userEvent.click(within(group("Photos to print")).getByRole("button", { name: "All pre-wedding photos" }));
+    await waitFor(() => expect(update.mock.calls.at(-1)![0].pieces.fixture.options.prints).toEqual([]), { timeout: 3000 });
   });
 
   it("edits counts with steppers and shows the total", async () => {

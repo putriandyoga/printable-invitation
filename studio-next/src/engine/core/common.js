@@ -64,11 +64,12 @@ export function sheet({ PW, PH, cw, ch, cols, rows, defs, faces, back = false, l
 }
 
 // The layout report a render returns next to its pages (tests read the boxes and the safe area).
+// Each face also gives its own size (w, h): a brochure's panels are not all as wide as each other.
 export function report(card, perSheet, faces) {
   const boxes = [];
   for (const [side, f] of Object.entries(faces)) if (f) for (const b of f.boxes) boxes.push({ ...b, side });
   const first = Object.values(faces).find(Boolean);
-  return { card, perSheet, safe: first ? first.safe : null, boxes, faces: Object.fromEntries(Object.entries(faces).filter(([, f]) => f).map(([k, f]) => [k, { safe: f.safe, keepOut: f.keepOut }])) };
+  return { card, perSheet, safe: first ? first.safe : null, boxes, faces: Object.fromEntries(Object.entries(faces).filter(([, f]) => f).map(([k, f]) => [k, { w: f.w, h: f.h, safe: f.safe, keepOut: f.keepOut }])) };
 }
 
 // Collects the faces' notes into the render's warnings, once each.
@@ -76,4 +77,31 @@ export function warningsOf(list, ...faces) {
   const out = [...list];
   for (const f of faces) if (f) out.push(...f.notes);
   return [...new Set(out)];
+}
+
+// A whole number option clamped to lo..hi (d when it isn't a number).
+export function intOption(v, lo, hi, d) {
+  const n = Math.round(Number(v));
+  return v !== "" && v != null && Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d;
+}
+
+// A deterministic shuffle (the wish cards' and guest book's questions in a per-couple order):
+// a linear congruential generator, Fisher-Yates from the end, as Sunflower's wish cards do it.
+export function shuffle(list, seed) {
+  const out = list.slice();
+  let s = seed;
+  const rnd = () => {
+    s = (s * 1103515245 + 12345) % 2147483648;
+    return s / 2147483648;
+  };
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+// The date as DDMMYYYY (2027-01-17 -> 17012027), the questions' seed.
+export function seedOf(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
+  return m ? Number(m[3] + m[2] + m[1]) : 0;
 }

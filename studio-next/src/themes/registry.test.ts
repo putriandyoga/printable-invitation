@@ -6,7 +6,7 @@ import { getTheme, listThemes, publicTheme } from "./registry";
 import { PIECE_KINDS } from "./types";
 
 const theme = getTheme("sunflower")!;
-const CORE_FOR_SUNFLOWER = ["save-the-date", "thank-you", "table-numbers", "menu", "favor-tags"];
+const CORE_FOR_SUNFLOWER = ["save-the-date", "brochure", "thank-you", "table-numbers", "menu", "favor-tags", "photo-prints"];
 
 describe("registry", () => {
   it("lists sunflower and finds it by id", () => {
@@ -33,6 +33,8 @@ describe("registry", () => {
     for (const id of ["keepsake-set", "date-night", "voting-poster", "invitation-folded", "keepsake-props", "keepsake-props-gold"]) {
       expect(kinds[id]).toBe("extra");
     }
+    // the spec: every theme offers all 11 kinds
+    expect(new Set(theme.pieces.map((p) => p.kind))).toEqual(new Set(PIECE_KINDS));
   });
 
   for (const lang of ["id", "en"]) {

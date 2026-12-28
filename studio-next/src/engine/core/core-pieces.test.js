@@ -35,6 +35,8 @@ const SPEC = {
   menu: { card: [99, 210], sheet: [297, 210], per: 3, pages: 1 },
   "favor-tags": { card: [50, 80], sheet: [210, 297], per: 12, pages: 2 },
 };
+// The pieces cut into cards from a sheet; the others are checked on their own below.
+const CARD_KINDS = Object.keys(SPEC);
 // every way a piece can lay out its cards
 const VARIANTS = {
   invitation: [{}, { layout: "photo-top" }, { layout: "photo-full" }, { layout: "classic", guestLabel: true }, { layout: "photo-top", guestLabel: true }, { layout: "photo-full", guestLabel: true }],
@@ -43,7 +45,14 @@ const VARIANTS = {
   "table-numbers": [{}, { count: 3 }],
   menu: [{}],
   "favor-tags": [{}],
+  brochure: [{}, { photo: "none" }],
+  "guest-book": [{ pages: 2 }, { style: "prompts", pages: 2 }, { style: "signin", pages: 2 }],
+  "wish-cards": [{ sheets: 2 }, { sheets: 1, question: false }, { sheets: 1, sign: false }],
+  "welcome-banner": [{}, { photo: "" }, { photo: "", widthCm: 200, heightCm: 80 }],
+  "photo-prints": [{}, { layout: "framed" }, { caption: false }],
 };
+// the pieces that print the couple's names
+const NAMED = ["invitation", "save-the-date", "thank-you", "favor-tags", "brochure", "guest-book", "wish-cards", "welcome-banner", "photo-prints"];
 const variants = (kind) => VARIANTS[kind].flatMap((o) => [o, { ...o, stock: "mahogany" }]);
 
 const LONG_GROOM = "Muhammad Yoga Adha Pratama Wicaksono";
@@ -60,7 +69,7 @@ function longProject(lang, { shortToo = false } = {}) {
 }
 
 describe("makeCorePieces", () => {
-  it("makes the six card pieces with ids equal to their kinds", () => {
+  it("makes the eleven core pieces with ids equal to their kinds", () => {
     expect(pieces.map((p) => p.id)).toEqual(CORE_KINDS);
     for (const p of pieces) {
       expect(p.kind).toBe(p.id);
@@ -78,7 +87,10 @@ describe("makeCorePieces", () => {
       expect(photo, k).toMatchObject({ type: "choice", choicesFrom: "photos", default: "" });
       expect(photo.choices.map((c) => c.value)).toContain("none");
     }
-    for (const k of ["table-numbers", "menu", "favor-tags"]) expect(byKind(k).options.some((o) => o.key === "photo")).toBe(false);
+    for (const k of ["table-numbers", "menu", "favor-tags", "guest-book", "wish-cards", "photo-prints"]) expect(byKind(k).options.some((o) => o.key === "photo")).toBe(false);
+    expect(byKind("brochure").options.find((o) => o.key === "photo")).toMatchObject({ choicesFrom: "photos", default: "" });
+    expect(byKind("welcome-banner").options.find((o) => o.key === "photo")).toMatchObject({ choicesFrom: "photos", default: "none" });
+    expect(byKind("photo-prints").options.find((o) => o.key === "photos")).toMatchObject({ type: "photos", choicesFrom: "photos", default: [] });
     const layout = byKind("invitation").options.find((o) => o.key === "layout");
     expect(layout.choices.map((c) => c.value)).toEqual(["classic", "photo-top", "photo-full"]);
     expect(byKind("table-numbers").options.find((o) => o.key === "count")).toMatchObject({ type: "number", default: 10 });
@@ -86,7 +98,8 @@ describe("makeCorePieces", () => {
 
   it("only: makes just the kinds asked for", () => {
     const some = makeCorePieces("sunflower", sunflowerTokens, sunflowerArt, { only: ["menu", "favor-tags", "brochure"] });
-    expect(some.map((p) => p.id)).toEqual(["menu", "favor-tags"]);
+    expect(some.map((p) => p.id)).toEqual(["brochure", "menu", "favor-tags"]);
+    expect(makeCorePieces("x", sunflowerTokens, sunflowerArt, { only: ["nope"] })).toEqual([]);
   });
 
   it("refuses broken tokens with a readable message", () => {
@@ -105,7 +118,7 @@ describe("makeCorePieces", () => {
   });
 });
 
-describe.each(CORE_KINDS)("%s", (kind) => {
+describe.each(CARD_KINDS)("%s sheets", (kind) => {
   const piece = byKind(kind);
   const spec = SPEC[kind];
 
@@ -124,6 +137,10 @@ describe.each(CORE_KINDS)("%s", (kind) => {
       expect(page.label).toBeTruthy();
     }
   });
+});
+
+describe.each(CORE_KINDS)("%s", (kind) => {
+  const piece = byKind(kind);
 
   it("draws well-formed SVG in every layout and stock", () => {
     for (const opts of variants(kind)) {
@@ -137,8 +154,11 @@ describe.each(CORE_KINDS)("%s", (kind) => {
   it("prints names as text, never as markup", () => {
     const p = sampleProject({ lang: "id", project: { couple: { bride: { short: "<b>x</b>", full: "<b>x</b>" }, groom: { short: 'A & "B"', full: 'A & "B"' } } } });
     for (const opts of variants(kind)) {
+      p.families = ["<b>fam</b>"];
+      p.texts = { "core.programme": ["<b>prog</b>"], "core.menu": [["<b>c</b>", "<b>d</b>"]], "core.questions": ["<b>q</b>?"] };
       const svg = allSvg(render(piece, p, opts));
       expect(svg).not.toMatch(/<b>|<B>/);
+      if (opts.caption === false) continue; // a photo with no caption prints no names
       expect(svg).toMatch(/&lt;b&gt;x&lt;\/b&gt;/i);
       expect(svg).toContain("A &amp; &quot;B&quot;");
       expect(svg).not.toContain('A & "B"');
@@ -181,20 +201,23 @@ describe.each(CORE_KINDS)("%s", (kind) => {
         for (const opts of variants(kind)) {
           const out = render(piece, longProject(lang, { shortToo }), { ...opts, guestLabel: true });
           const { card, boxes, faces } = out.layout;
-          expect(boxes.length).toBeGreaterThan(0);
+          if (opts.caption !== false) expect(boxes.length).toBeGreaterThan(0);
           for (const b of boxes) {
             const where = `${lang} ${JSON.stringify(opts)} ${b.side} ${b.id} "${b.text}"`;
             expect(b.est, where).toBeLessThanOrEqual(b.w + 0.01);
             expect(b.x, where).toBeGreaterThanOrEqual(-0.01);
-            expect(b.x + b.w, where).toBeLessThanOrEqual(card.w + 0.01);
+            const face = faces[b.side];
+            expect(b.x + b.w, where).toBeLessThanOrEqual((face.w ?? card.w) + 0.01);
             expect(b.y, where).toBeGreaterThanOrEqual(-0.01);
-            expect(b.y + b.h, where).toBeLessThanOrEqual(card.h + 0.01);
+            expect(b.y + b.h, where).toBeLessThanOrEqual((face.h ?? card.h) + 0.01);
             const safe = faces[b.side].safe;
             const mid = b.x + b.w / 2;
             expect(mid - b.est / 2, where).toBeGreaterThanOrEqual(safe.x - 0.01);
             expect(mid + b.est / 2, where).toBeLessThanOrEqual(safe.x + safe.w + 0.01);
             expect(b.size, where).toBeGreaterThanOrEqual(2.47);
           }
+          // the long names are printed, not dropped
+          if (shortToo && NAMED.includes(kind) && opts.caption !== false) expect(boxes.some((b) => /Wicaksono|WICAKSONO/.test(b.text)), `${lang} ${JSON.stringify(opts)}`).toBe(true);
         }
       }
     }
@@ -448,5 +471,189 @@ describe("core texts", () => {
     const R = textReader({ lang: "en", texts: {}, project: {} }, {});
     expect(parentsLine({ relation: "Anak Kesayangan", father: "Budi" }, 1, R)).toBe("Son of Mr. Budi");
     expect(parentsLine({ relation: "Putri" }, 0, R)).toBe("");
+  });
+});
+
+describe("brochure", () => {
+  const piece = byKind("brochure");
+  it("prints two A4 landscape pages, six panels, fold marks, and the inside flips on the short edge", () => {
+    const out = render(piece, sampleProject({ lang: "id" }));
+    expect(out.pages.map((p) => [p.w, p.h])).toEqual([[297, 210], [297, 210]]);
+    expect(out.pages[0].duplex).toBeUndefined();
+    expect(out.pages[1].duplex).toBe("short");
+    expect(piece.bleed).toBe(true);
+    for (const page of out.pages) {
+      expect((page.svg.match(/data-card="/g) || []).length).toBe(3);
+      expect((page.svg.match(/<g class="fold-marks">/g) || []).length).toBe(1);
+      expect(page.bleedColor).toBeTruthy();
+    }
+    const { outside, inside } = out.layout.panels;
+    // the fold-in flap is the narrow one, on both sides of the sheet, and the panels add up to A4
+    expect(outside.map((p) => p.w)).toEqual([97, 100, 100]);
+    expect(inside.map((p) => p.w)).toEqual([100, 100, 97]);
+    for (const side of [outside, inside]) expect(side.reduce((a, p) => a + p.w, 0)).toBe(297);
+  });
+  it("lists both events in the rundown, or only the resepsi for a resepsi-only couple", () => {
+    const both = allSvg(render(piece, sampleProject({ lang: "id" })));
+    expect(both).toContain("AKAD NIKAH");
+    expect(both).toContain("RESEPSI");
+    const one = allSvg(render(piece, sampleProject({ lang: "id", resepsiOnly: true })));
+    expect(one).not.toMatch(/akad/i);
+    expect(one).toContain("RESEPSI");
+  });
+  it("prints the families only when there are some", () => {
+    const withFam = allSvg(render(piece, sampleProject({ lang: "id" })));
+    expect(withFam).toMatch(/turut mengundang/i);
+    expect(withFam).toContain("Bapak Syahran dan Ibu Fatimah");
+    const p = sampleProject({ lang: "id" });
+    p.families = [];
+    expect(allSvg(render(piece, p))).not.toMatch(/turut mengundang/i);
+  });
+  it("prints the map and QR from the resepsi, and leaves them out when there are none", () => {
+    const p = sampleProject({ lang: "en", map: "map.png", qr: "qr.png" });
+    const out = render(piece, p);
+    const svg = allSvg(out);
+    expect(svg).toContain('href="/files/x/photos/map.png"');
+    expect(svg).toContain('href="/files/x/photos/qr.png"');
+    expect(svg).toContain('data-image="map"');
+    expect(svg).toContain('data-image="qr"');
+    expect(out.layout.images).toEqual({ map: "map.png", qr: "qr.png" });
+    const qrOnly = allSvg(render(piece, sampleProject({ lang: "en", qr: "qr.png" })));
+    expect(qrOnly).toContain('data-image="qr"');
+    expect(qrOnly).not.toContain('data-image="map"');
+    const none = allSvg(render(piece, sampleProject({ lang: "en" })));
+    expect(none).not.toContain("data-image");
+    expect(none).not.toContain("<image");
+  });
+  it("prints the Islamic verse only with islamic on, and the couple's own programme", () => {
+    expect(allSvg(render(piece, sampleProject({ lang: "id", islamic: true })))).toMatch(/Ar-Rum/i);
+    expect(allSvg(render(piece, sampleProject({ lang: "id" })))).not.toMatch(/Ar-Rum/i);
+    const sample = render(piece, sampleProject({ lang: "en" }));
+    expect(sample.warnings.join(" ")).toMatch(/programme still shows the sample/);
+    const own = render(piece, sampleProject({ lang: "en", project: { texts: { "core.programme": ["10.00 | Cake cutting", "First dance"] } } }));
+    const svg = allSvg(own);
+    expect(svg).toContain("Cake cutting");
+    expect(svg).toContain("10.00");
+    expect(svg).toContain("First dance");
+    expect(own.warnings.join(" ")).not.toMatch(/programme still shows the sample/);
+  });
+  it("puts the chosen photo on the flap, or a monogram with No photo", () => {
+    const p = sampleProject({ lang: "id", project: { photos: ["x.jpg"] } });
+    expect(allSvg(render(piece, p))).toContain('<image href="/files/x/photos/x.jpg"');
+    const none = allSvg(render(piece, p, { photo: "none" }));
+    expect(none).not.toContain("data-photo");
+  });
+});
+
+describe("guest book", () => {
+  const piece = byKind("guest-book");
+  it("prints a cover, the pages asked for and a back cover on A4 landscape", () => {
+    for (const style of ["lined", "prompts", "signin"]) {
+      const out = render(piece, sampleProject({ lang: "id" }), { style });
+      expect(out.pages, style).toHaveLength(12);
+      for (const page of out.pages) expect([page.w, page.h]).toEqual([297, 210]);
+      expect(out.layout.style).toBe(style);
+    }
+    expect(render(piece, sampleProject({ lang: "id" }), { pages: 3 }).pages).toHaveLength(5);
+    expect(render(piece, sampleProject({ lang: "id" }), { pages: 999 }).pages).toHaveLength(62);
+  });
+  it("numbers the sign-in rows on from page to page", () => {
+    const out = render(piece, sampleProject({ lang: "en" }), { style: "signin", pages: 2 });
+    expect(out.layout.guests).toBe(60);
+    const second = out.pages[2].svg;
+    expect(second).toMatch(/>31<\/text>/);
+    expect(second).toMatch(/>60<\/text>/);
+    expect(out.pages[1].svg).not.toMatch(/>31<\/text>/);
+  });
+  it("prints six prompt cards a page with the couple's names to tick", () => {
+    const out = render(piece, sampleProject({ lang: "en" }), { style: "prompts", pages: 1 });
+    const svg = out.pages[1].svg;
+    expect((svg.match(/>From:<\/text>/g) || []).length).toBe(6);
+    expect(svg).toContain(">Putri</text>");
+    expect(svg).toContain(">Yoga</text>");
+    expect(svg).toContain(">Both</text>");
+  });
+});
+
+describe("wish cards", () => {
+  const piece = byKind("wish-cards");
+  it("prints four A6 cards a sheet with cut marks, after a sign for the table", () => {
+    const out = render(piece, sampleProject({ lang: "id" }));
+    expect(out.pages).toHaveLength(11);
+    expect(out.layout.card).toEqual({ w: 148, h: 105 });
+    expect(out.layout.perSheet).toBe(4);
+    expect(out.layout.cards).toBe(40);
+    for (const page of out.pages.slice(1)) {
+      expect([page.w, page.h]).toEqual([297, 210]);
+      expect((page.svg.match(/data-card="/g) || []).length).toBe(4);
+      expect(page.svg).toMatch(/<g class="cut-marks"><path d="M/);
+    }
+    expect(render(piece, sampleProject({ lang: "id" }), { sign: false, sheets: 3 }).pages).toHaveLength(3);
+  });
+  it("asks the couple's own questions, and none when the question is off", () => {
+    const own = allSvg(render(piece, sampleProject({ lang: "en", project: { texts: { "core.questions": ["Who sings louder?"] } } }), { sheets: 1 }));
+    expect(own).toContain("Who sings louder?");
+    const off = allSvg(render(piece, sampleProject({ lang: "en" }), { sheets: 1, question: false, sign: false }));
+    expect(off).not.toContain("?");
+    expect(off).not.toContain(">Both</text>");
+  });
+});
+
+describe("welcome banner", () => {
+  const piece = byKind("welcome-banner");
+  it("sizes its own page: 75 x 100 cm with 5 mm bleed is 760 x 1010 mm", async () => {
+    const { paperFor } = await import("./pieces/welcome-banner.js");
+    expect(paperFor({ widthCm: 75, heightCm: 100, bleedMm: 5 })).toEqual({ id: "banner", w: 760, h: 1010 });
+    expect(paperFor({ widthCm: 60, heightCm: 90, bleedMm: 3 })).toEqual({ id: "banner", w: 606, h: 906 });
+    expect(piece.bleed).toBe("own");
+    expect(piece.papers).toEqual([{ id: "banner", w: 760, h: 1010 }]);
+    const out = render(piece, sampleProject({ lang: "id" }));
+    expect(out.pages).toHaveLength(1);
+    expect([out.pages[0].w, out.pages[0].h]).toEqual([760, 1010]);
+    expect(out.pages[0].svg).toMatch(/^<svg [^>]*viewBox="0 0 760 1010" width="760mm" height="1010mm"/);
+    const wide = render(piece, sampleProject({ lang: "id" }), { widthCm: 200, heightCm: 80, bleedMm: 0 });
+    expect([wide.pages[0].w, wide.pages[0].h]).toEqual([2000, 800]);
+  });
+  it("stays light: vector only, no photo unless one is chosen", () => {
+    const p = sampleProject({ lang: "id", project: { photos: ["x.jpg"] } });
+    const plain = allSvg(render(piece, p));
+    expect(plain).not.toContain("<image");
+    expect(plain.length).toBeLessThan(200_000);
+    expect(allSvg(render(piece, p, { photo: "x.jpg" }))).toContain('<image href="/files/x/photos/x.jpg"');
+  });
+});
+
+describe("photo prints", () => {
+  const piece = byKind("photo-prints");
+  const six = sampleProject({ lang: "id", project: { photos: ["1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg", "6.jpg"] } });
+  it("prints 6 photos as polaroids on 2 A4 sheets, 4 a sheet", () => {
+    const out = render(piece, six);
+    expect(out.pages).toHaveLength(2);
+    expect(out.layout.card).toEqual({ w: 88, h: 107 });
+    expect(out.layout.perSheet).toBe(4);
+    expect(out.pages.map((p) => [p.w, p.h])).toEqual([[210, 297], [210, 297]]);
+    expect((out.pages[0].svg.match(/<image /g) || []).length).toBe(4);
+    expect((out.pages[1].svg.match(/<image /g) || []).length).toBe(2);
+    expect(out.pages[0].svg).toMatch(/<g class="cut-marks"><path d="M/);
+  });
+  it("prints framed photos two to an A4 landscape sheet", () => {
+    const out = render(piece, six, { layout: "framed" });
+    expect(out.pages).toHaveLength(3);
+    expect(out.layout.card).toEqual({ w: 148, h: 210 });
+    expect(out.pages[0]).toMatchObject({ w: 297, h: 210 });
+  });
+  it("prints only the photos chosen, in that order, and warns about one that is gone", () => {
+    const out = render(piece, six, { photos: ["5.jpg", "gone.jpg", "2.jpg"] });
+    expect(out.pages).toHaveLength(1);
+    const svg = allSvg(out);
+    expect(svg.indexOf("5.jpg")).toBeLessThan(svg.indexOf("2.jpg"));
+    expect(svg).not.toContain("1.jpg");
+    expect(out.warnings.join(" ")).toContain("gone.jpg");
+  });
+  it("prints placeholders and a warning with no photos yet", () => {
+    const out = render(piece, sampleProject({ lang: "id" }));
+    expect(out.pages).toHaveLength(1);
+    expect(allSvg(out)).toContain('data-photo="placeholder"');
+    expect(out.warnings.join(" ")).toMatch(/No pre-wedding photos/);
   });
 });

@@ -62,4 +62,13 @@ describe("switchTheme", () => {
     expect(project.pieces["kawung-invitation"].paper).toBeUndefined();
     expect(reset).toContainEqual({ pieceId: "kawung-invitation", option: "paper" });
   });
+
+  test("keeps a list of photos for a photos option, and resets anything else", () => {
+    const from = { id: "a", pieces: [{ id: "a-prints", kind: "photo-prints", options: [] }] };
+    const to = { id: "b", pieces: [{ id: "b-prints", kind: "photo-prints", papers: [], options: [{ key: "photos", type: "photos", default: [] }] }] };
+    const ok = switchTheme({ themeId: "a", pieces: { "a-prints": { inOrder: true, options: { photos: ["x.jpg", "y.jpg"] } } } }, from, to);
+    expect(ok.project.pieces["b-prints"].options.photos).toEqual(["x.jpg", "y.jpg"]);
+    const bad = switchTheme({ themeId: "a", pieces: { "a-prints": { inOrder: true, options: { photos: "x.jpg" } } } }, from, to);
+    expect(bad.reset).toContainEqual({ pieceId: "b-prints", option: "photos" });
+  });
 });

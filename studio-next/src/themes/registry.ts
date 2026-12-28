@@ -19,8 +19,9 @@ const sunflowerBespoke = [
   invitationFlat, invitationFolded, keepsakeProps, keepsakePropsGold,
 ] as PieceModule[];
 // The core pieces for the kinds Sunflower has no bespoke piece of, drawn with Sunflower's art.
+// Sunflower keeps its own invitations, guest book, wish cards and welcome banner.
 const sunflowerCore = makeCorePieces("sunflower", sunflowerTokens, sunflowerCoreArt, {
-  only: ["save-the-date", "thank-you", "table-numbers", "menu", "favor-tags"],
+  only: ["save-the-date", "brochure", "thank-you", "table-numbers", "menu", "favor-tags", "photo-prints"],
 }) as PieceModule[];
 
 const sunflower: ThemeEntry = {
