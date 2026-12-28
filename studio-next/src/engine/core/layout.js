@@ -408,9 +408,10 @@ export function cutMarks(PW, PH, cw, ch, cols, rows) {
   return d ? `<g class="cut-marks"><path d="${d}" stroke="#9A8F84" stroke-width=".2" fill="none"/></g>` : `<g class="cut-marks"></g>`;
 }
 
-// One sheet: the theme's defs, then every card at its place, then the crop marks.
+// One sheet: the theme's defs, then every card at its place, then the crop marks. A card's w and h
+// (its trim, mm) go on its group as data-w and data-h, for the real-browser check (themes.test.js).
 export function sheetSvg(PW, PH, defs, cards, marks) {
-  const body = cards.map((c) => `<g data-card="${c.i}" transform="translate(${c.x} ${c.y})">${c.svg}</g>`).join("");
+  const body = cards.map((c) => `<g data-card="${c.i}" data-w="${c.w}" data-h="${c.h}" transform="translate(${c.x} ${c.y})">${c.svg}</g>`).join("");
   const d = String(defs || "");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PW} ${PH}" width="${PW}mm" height="${PH}mm">` +
     (/^\s*<defs\b/.test(d) ? d : d ? `<defs>${d}</defs>` : "") + body + (marks || "") + "</svg>";

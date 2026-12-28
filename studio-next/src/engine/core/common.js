@@ -57,7 +57,7 @@ export function readCouple(ctx) {
  */
 export function sheet({ PW, PH, cw, ch, cols, rows, defs, faces, back = false, label, duplex }) {
   const at = grid(PW, PH, cw, ch, cols, rows, { back });
-  const cards = at.map((p) => ({ ...p, svg: faces[p.i] })).filter((c) => c.svg != null);
+  const cards = at.map((p) => ({ ...p, w: cw, h: ch, svg: faces[p.i] })).filter((c) => c.svg != null);
   const page = { w: PW, h: PH, svg: sheetSvg(PW, PH, defs, cards, cutMarks(PW, PH, cw, ch, cols, rows)), label };
   if (duplex) page.duplex = duplex;
   return page;

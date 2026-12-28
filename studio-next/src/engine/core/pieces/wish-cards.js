@@ -98,7 +98,7 @@ export default function wishCards(env) {
     let signFace = null;
     if (opts.sign !== false) {
       signFace = sign(cx, c);
-      pages.push({ w: PW, h: PH, svg: sheetSvg(PW, PH, defs, [{ i: 0, x: 0, y: 0, svg: signFace.svg() }], ""), label: "Table sign" });
+      pages.push({ w: PW, h: PH, svg: sheetSvg(PW, PH, defs, [{ i: 0, x: 0, y: 0, w: PW, h: PH, svg: signFace.svg() }], ""), label: "Table sign" });
     }
     const svgs = faces.map((f) => f.svg());
     for (let p = 0; p < sheets; p++) {

@@ -188,7 +188,7 @@ export default function guestBook(env) {
     const questions = shuffle(R.list("core.questions").filter(Boolean), seedOf(c.iso));
     const whoList = R.list("core.who").filter(Boolean).slice(0, 3);
     const defs = art.defs(front.paint);
-    const one = (face) => sheetSvg(W, H, defs, [{ i: 0, x: 0, y: 0, svg: face.svg() }], "");
+    const one = (face) => sheetSvg(W, H, defs, [{ i: 0, x: 0, y: 0, w: W, h: H, svg: face.svg() }], "");
     const pages = [{ w: W, h: H, svg: one(front), label: "Front cover", bleedColor: front.tone.paper }];
     let first = null;
     const insides = [];

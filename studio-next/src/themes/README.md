@@ -115,7 +115,7 @@ THEME=kawung node test-print/run.mjs test-print/themes.test.js   # only one them
 bun scripts/theme-sheet.mjs kawung    # docs/theme-sheets/kawung.png and preview.png
 ```
 
-The browser check fails on console errors, text outside the trim or wider than its box, text under
+The browser check fails on console errors, text outside the trim, off its own card or wider than its box, text under
 7 pt, and fonts that did not load. It uses Putri & Yoga and a long-name couple.
 
 The sheet script also builds first; `--no-build` reuses the last build. Sunflower keeps its own

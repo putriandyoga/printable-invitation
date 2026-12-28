@@ -119,7 +119,6 @@ async function register(root, id) {
   const name = `${camel(id)}Theme`;
   const lines = [`import ${name} from "./${id}/theme";`, `  ${name},`];
   const src = await fs.readFile(file, "utf8");
-  if (src.includes(lines[0])) return { lines, registered: true };
   if (!src.includes(IMPORTS) || !src.includes(THEMES)) return { lines, registered: false };
   const next = src
     .replace(new RegExp(`^${IMPORTS}`, "m"), () => `${lines[0]}\n${IMPORTS}`)
@@ -129,11 +128,19 @@ async function register(root, id) {
 }
 
 export async function createTheme(root, id, name) {
-  if (!/^[a-z][a-z0-9-]{1,30}$/.test(id || "")) throw new Error(`Theme id must be lower-case letters, digits and dashes, got "${id}"`);
+  // words of lower-case letters and digits, one dash between them: camel(id) is then a JS name
+  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(id || "") || id.length < 2 || id.length > 31) {
+    throw new Error(`Theme id must be 2-31 lower-case letters and digits, words joined by single dashes, got "${id}"`);
+  }
   if (!String(name || "").trim()) throw new Error("Give the theme a name");
   const src = path.join(root, "src", "themes", id);
   const pub = path.join(root, "public", "themes", id);
   if (existsSync(src) || existsSync(pub)) throw new Error(`The theme ${id} already exists`);
+  // checked before anything is written: two ids can give one import name (demo-2, demo2)
+  const registry = await fs.readFile(path.join(root, "src", "themes", "registry.ts"), "utf8");
+  if (new RegExp(`\\b${camel(id)}Theme\\b`).test(registry)) {
+    throw new Error(`Pick another id: registry.ts already uses the name ${camel(id)}Theme`);
+  }
   await fs.mkdir(src, { recursive: true });
   await fs.writeFile(path.join(src, "theme.ts"), themeTs(id, name.trim()));
   await fs.writeFile(path.join(src, "core-art.js"), coreArt(id, name.trim()));

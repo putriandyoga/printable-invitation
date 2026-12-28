@@ -285,7 +285,7 @@ export default function brochure(env) {
     const tone = faces.cover.tone;
     const defs = art.defs(faces.cover.paint);
     const page = (side, label, extra) => {
-      const cards = PANELS[side].map((p, i) => ({ i, x: p.x, y: 0, svg: faces[p.id].svg() }));
+      const cards = PANELS[side].map((p, i) => ({ i, x: p.x, y: 0, w: p.w, h: PH, svg: faces[p.id].svg() }));
       const folds = PANELS[side].slice(1).map((p) => p.x);
       return { w: PW, h: PH, svg: sheetSvg(PW, PH, defs, cards, foldMarks(folds, tone)), label, bleedColor: tone.paper, ...extra };
     };

@@ -40,6 +40,25 @@ describe("new-theme", () => {
     expect(out.lines).toEqual(['import demoTheme from "./demo/theme";', "  demoTheme,"]);
   });
 
+  it("refuses ids that would not be a JavaScript name", async () => {
+    for (const id of ["abc-", "a--b", "-ab", "2ab", "a_b", "a", "a".repeat(32)]) {
+      await expect(createTheme(root, id, "X"), id).rejects.toThrow(/Theme id/);
+    }
+    expect(fs.readdirSync(path.join(root, "src/themes"))).toEqual(["registry.ts"]);
+  });
+
+  it("refuses an id whose import name the registry already uses, writing nothing", async () => {
+    await createTheme(root, "demo-2", "Demo");
+    const before = read("src/themes/registry.ts");
+    // demo2 -> demo2Theme like demo-2; get and public clash with getTheme and publicTheme
+    for (const id of ["demo2", "get", "public"]) {
+      await expect(createTheme(root, id, "X"), id).rejects.toThrow(/registry\.ts already uses/);
+      expect(fs.existsSync(path.join(root, "src/themes", id)), id).toBe(false);
+      expect(fs.existsSync(path.join(root, "public/themes", id)), id).toBe(false);
+    }
+    expect(read("src/themes/registry.ts")).toBe(before);
+  });
+
   it("refuses a bad id, a missing name and an existing theme", async () => {
     await expect(createTheme(root, "../x", "X")).rejects.toThrow(/id/);
     await expect(createTheme(root, "Demo", "X")).rejects.toThrow(/id/);

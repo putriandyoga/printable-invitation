@@ -135,7 +135,7 @@ export default function welcomeBanner(env) {
       (/^\s*<defs\b/.test(defs) ? defs : defs ? `<defs>${defs}</defs>` : "") +
       // the bleed: the stock colour runs past the trim on every side
       `<rect width="${paper.w}" height="${paper.h}" fill="${face.tone.paper}"/>` +
-      `<g data-card="0" transform="translate(${r2(b)} ${r2(b)}) scale(${r5(k)})">${face.svg()}</g></svg>`;
+      `<g data-card="0" data-w="${cw}" data-h="${ch}" transform="translate(${r2(b)} ${r2(b)}) scale(${r5(k)})">${face.svg()}</g></svg>`;
     const lay = report({ w: cw, h: ch }, 1, { front: face });
     lay.scale = r5(k);
     lay.trim = { w: trimW, h: trimH };

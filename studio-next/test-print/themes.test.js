@@ -1,6 +1,6 @@
 // Every core piece of every installed theme, rendered by the built studio's print view in a real
 // browser with the Putri fixture and the long-name fixture: no console errors, every <text> inside
-// its page's trim, no narrower than its box (data-maxw) and at least 7 pt, and the theme's four
+// its page's trim and inside its own card ([data-card] with data-w and data-h), no narrower than its box (data-maxw) and at least 7 pt, and the theme's four
 // font families really loaded.
 //   node test-print/run.mjs test-print/themes.test.js      (THEME=<id> checks one theme)
 import { test, before, after } from "node:test";
@@ -39,6 +39,22 @@ function inspect({ fonts }) {
         const mm = (v) => (v / PX_PER_MM).toFixed(1);
         problems.push(`${what} is outside the trim (x ${mm(r.left - box.left)}..${mm(r.right - box.left)}, y ${mm(r.top - box.top)}..${mm(r.bottom - box.top)} of ${mm(box.width)} x ${mm(box.height)} mm)`);
       }
+      // its own card: on a sheet of several, a text can leave its card and stay on the page
+      const card = t.closest("[data-card]");
+      const w = Number(card?.dataset.w);
+      const h = Number(card?.dataset.h);
+      if (!w || !h) problems.push(`${what} is on no card with a size (data-card, data-w, data-h)`);
+      else {
+        const c = card.getScreenCTM();
+        const left = c.e;
+        const top = c.f;
+        const right = c.a * w + c.e;
+        const bottom = c.d * h + c.f;
+        if (r.left < left - tol || r.right > right + tol || r.top < top - tol || r.bottom > bottom + tol) {
+          const mm = (v) => (v / c.a).toFixed(1);
+          problems.push(`${what} is off its card (x ${mm(r.left - left)}..${mm(r.right - left)}, y ${mm(r.top - top)}..${mm(r.bottom - top)} of ${w} x ${h})`);
+        }
+      }
       const maxw = Number(t.dataset.maxw);
       const width = t.getBBox().width;
       if (maxw && width > maxw + 0.3) problems.push(`${what} is ${width.toFixed(1)} wide in a ${maxw} box`);
@@ -60,7 +76,7 @@ function inspect({ fonts }) {
   return { problems, texts, pages: document.querySelectorAll("#out .page").length };
 }
 
-async function check(id, piece, fonts) {
+async function check(id, piece, fonts, tamper) {
   const page = await browser.newPage();
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -70,6 +86,7 @@ async function check(id, piece, fonts) {
     await page.waitForFunction(() => window.__printReady || typeof window.__printError === "string", null, { timeout: 60000 });
     const failure = await page.evaluate(() => window.__printError);
     if (failure) return { problems: [failure, ...errors], texts: 0 };
+    if (tamper) await page.evaluate(tamper);
     const out = await page.evaluate(inspect, { fonts });
     if (!out.pages) out.problems.push("no pages");
     return { problems: [...out.problems, ...errors], texts: out.texts };
@@ -121,4 +138,20 @@ test("every theme's core pieces print cleanly", { timeout: 1200000 }, async (t) 
       assert.deepEqual(problems, []);
     });
   }
+});
+
+// The check itself: on a sheet of twelve tags, a text below one tag is still on the page.
+test("a text that leaves its card on a multi-up sheet is reported", { timeout: 120000 }, async () => {
+  const theme = (await (await fetch(baseOf(srv) + "/api/themes")).json()).find((th) => th.id === "sunflower");
+  const piece = theme.pieces.find((p) => p.id === "favor-tags");
+  const id = await createCouple(srv, theme.id, putriFixture("id"));
+  const fonts = ROLES.map((r) => [r, theme.tokens.fonts[r]]);
+  const { problems } = await check(id, piece, fonts, () => {
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    for (const [k, v] of Object.entries({ x: 10, y: 92, "font-size": 4 })) t.setAttribute(k, v);
+    t.textContent = "SPILL";
+    document.querySelector('#out [data-card="0"]').appendChild(t);
+  });
+  assert.equal(problems.length, 1, problems.join("\n"));
+  assert.match(problems[0], /"SPILL" is off its card/);
 });
