@@ -9,6 +9,7 @@ import { makeFace } from "../layout.js";
 import { photoOption, photoSlot } from "../photoSlot.js";
 import { stockOption, stockOf, readCouple, sheet, report, warningsOf, ALL_EVENTS, LANGS } from "../common.js";
 import { fullName, parentsLine, eventRows, families } from "../texts.js";
+import { textureOf } from "../tokens.js";
 
 const CW = 148;
 const CH = 210;
@@ -98,7 +99,10 @@ export default function invitation(env) {
     const face = makeFace(env, { w: CW, h: CH, stock, corners: { tl: 46, tr: 30, bl: 30, br: 42 }, warnings: [] });
     c.face = face;
     face.add(face.background());
+    // the theme's emblem (tokens.emblem mm) above the first line, when it asks for one
+    const emblem = tokens.emblem > 0 ? [{ t: "draw", h: tokens.emblem, draw: (cx, top) => art.motif(cx, top + tokens.emblem / 2, tokens.emblem, face.paint) }, { t: "space", h: 7 }] : [];
     face.stack([
+      ...emblem,
       { t: "text", text: R.t("core.weddingOf"), style: "kicker", size: 3.3 },
       { t: "space", h: 6 },
       { t: "couple", bride: c.bride, groom: c.groom, stacked: true, size: 15, ampSize: 12, w: 104 },
@@ -121,7 +125,7 @@ export default function invitation(env) {
     const stock = stockOf(tokens, ctx.options);
     const face = makeFace(env, { w: CW, h: CH, stock, corners: { tl: 26, tr: 26, bl: 18, br: 18 }, warnings: [] });
     c.face = face;
-    face.add(face.background());
+    face.add(face.background({ texture: textureOf(tokens, "backs") }));
     const ev = eventRows(project, R);
     const fams = families(project.families);
     const col = (e) => [

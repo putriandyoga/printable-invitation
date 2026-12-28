@@ -54,6 +54,15 @@ export const tokens = {
 };
 ```
 
+Two optional tokens give a theme more presence without layout code:
+
+- `texture: { backs, banner }`: the opacity (0 to 1) at which `art.pattern` fills the area inside the
+  frame on the backs of the invitation, save the date and thank-you cards (`backs`) and on the welcome
+  banner (`banner`). Keep it faint (Kawung uses 0.16 and 0.14, which its pattern halves again): text
+  prints over it.
+- `emblem: 30`: draws `art.motif` this many mm tall above the first line of the classic invitation
+  front, and at 0.8 of that above the banner's welcome when it has no photo.
+
 A dark stock needs its own `ink` (and usually `accent`, `muted`, `line`). Set `metrics` when a font
 is clearly wider than Playfair, Cormorant, DM Sans or Dancing Script, or long names will overflow
 (the checks tell you).

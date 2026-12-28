@@ -13,6 +13,7 @@ import sunflowerCoreArt, { tokens as sunflowerTokens } from "./sunflower/core-ar
 import { makeCorePieces } from "@/engine/core/makeCorePieces.js";
 import { withCoreTexts } from "@/engine/core/texts.js";
 import type { PieceModule, PublicTheme, ThemeEntry } from "./types";
+import kawungTheme from "./kawung/theme";
 // new-theme:imports (scripts/new-theme.mjs adds a line above this one)
 
 const sunflowerBespoke = [
@@ -41,6 +42,7 @@ const sunflower: ThemeEntry = {
 // Static imports: there is no filesystem scan.
 const THEMES: ThemeEntry[] = [
   sunflower,
+  kawungTheme,
   // new-theme:themes
 ];
 

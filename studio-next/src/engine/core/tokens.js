@@ -9,6 +9,10 @@
 //   stocks:  [{ id, label, color, ink?, names?, accent?, accent2?, muted?, line? }],
 //   type?:   { [role]: { font?, size?, weight?, italic?, caps?, track?, color?, lh? } },  // see layout.js TYPE
 //   metrics?: { [fontRole]: { em?, caps? } },                        // see fitText.js EM
+//   texture?: { backs?, banner? },  // opacity (0-1) of art.pattern inside the frame on the backs of
+//                                   // the invitation, save the date and thank-you, and on the banner
+//   emblem?: number,                // mm: art.motif drawn above the classic invitation front's first
+//                                   // line and the banner's welcome (no photo)
 // }
 
 export const CARD_SHAPES = ["rect", "arch", "scallop", "ticket", "deco"];
@@ -40,7 +44,24 @@ export function checkTokens(tokens) {
       if (!s || !HEX.test(String(s.color || ""))) out.push(`stock ${s && s.id} needs a hex color`);
     }
   }
+  const tex = tokens.texture;
+  if (tex != null) {
+    if (typeof tex !== "object") out.push("texture must be { backs, banner }");
+    else for (const k of Object.keys(tex)) {
+      const v = tex[k];
+      if (typeof v !== "number" || !(v >= 0 && v <= 1)) out.push(`texture.${k} must be an opacity from 0 to 1`);
+    }
+  }
+  if (tokens.emblem != null && !(typeof tokens.emblem === "number" && tokens.emblem >= 0 && tokens.emblem <= 60)) {
+    out.push("emblem must be a size in mm from 0 to 60");
+  }
   return out;
+}
+
+// The opacity of the theme's texture on `where` ("backs" | "banner"), 0 when it has none.
+export function textureOf(tokens, where) {
+  const v = tokens && tokens.texture && tokens.texture[where];
+  return typeof v === "number" && v > 0 ? Math.min(1, v) : 0;
 }
 
 /* ---------- colour ---------- */

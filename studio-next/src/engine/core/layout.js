@@ -12,6 +12,7 @@
 import { escHtml } from "../text.js";
 import { fitLines, fitText, textWidth, MIN_SIZE } from "./fitText.js";
 import { fontOf, shapePath, toneFor } from "./tokens.js";
+import { hashId } from "./photoSlot.js";
 
 const r2 = (n) => Math.round(n * 100) / 100;
 const attr = (s) => escHtml(String(s));
@@ -109,10 +110,17 @@ export function makeFace(env, o) {
     if (s) parts.push(s);
     return face;
   };
-  // The stock colour over the whole card, the frame and the corner ornaments.
-  face.background = ({ frame = true, pattern = 0 } = {}) => {
+  // The stock colour over the whole card, the frame and the corner ornaments. pattern: the
+  // theme's pattern over the whole card at that opacity; texture: the pattern inside the frame only.
+  face.background = ({ frame = true, pattern = 0, texture = 0 } = {}) => {
     let s = `<rect width="${w}" height="${h}" fill="${tone.paper}"/>`;
     if (pattern && art.pattern) s += art.pattern(0, 0, w, h, pattern, paint);
+    if (texture && art.pattern) {
+      const d = shapePath(card, m, m, w - 2 * m, h - 2 * m);
+      const id = `${env.themeId || "theme"}-tex-${hashId(d)}`;
+      s += `<clipPath id="${id}"><path d="${d}"/></clipPath>` +
+        `<g clip-path="url(#${id})">${art.pattern(m, m, r2(w - 2 * m), r2(h - 2 * m), texture, paint)}</g>`;
+    }
     if (frame && art.frame) s += art.frame(w, h, m, paint);
     for (const k of keepOut) s += art.corner ? art.corner(w, h, k.w, k.corner, paint) : "";
     return s;

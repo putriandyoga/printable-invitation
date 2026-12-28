@@ -6,6 +6,7 @@
 import { makeFace } from "../layout.js";
 import { photoOption, photoSlot, choosePhoto } from "../photoSlot.js";
 import { stockOption, stockOf, readCouple, sheet, report, warningsOf, ALL_EVENTS, LANGS } from "../common.js";
+import { textureOf } from "../tokens.js";
 
 const CW = 105;
 const CH = 148;
@@ -54,7 +55,7 @@ export default function thankYou(env) {
     const R = c.R;
     const stock = stockOf(tokens, ctx.options);
     const face = makeFace(env, { w: CW, h: CH, stock, corners: { tr: 24, bl: 24 }, warnings: [] });
-    face.add(face.background());
+    face.add(face.background({ texture: textureOf(tokens, "backs") }));
     face.stack([
       { t: "text", text: R.t("core.thanks"), style: "kicker", size: 3 },
       { t: "space", h: 4 },

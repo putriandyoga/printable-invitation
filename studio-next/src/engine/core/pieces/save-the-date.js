@@ -7,7 +7,7 @@ import { makeFace } from "../layout.js";
 import { photoOption, photoSlot, choosePhoto } from "../photoSlot.js";
 import { stockOption, stockOf, readCouple, sheet, report, warningsOf, ALL_EVENTS, LANGS } from "../common.js";
 import { eventRows } from "../texts.js";
-import { mix } from "../tokens.js";
+import { mix, textureOf } from "../tokens.js";
 
 const CW = 105;
 const CH = 148;
@@ -101,7 +101,7 @@ export default function saveTheDate(env) {
     const R = c.R;
     const stock = stockOf(tokens, ctx.options);
     const face = makeFace(env, { w: CW, h: CH, stock, corners: { tr: 24, bl: 24 }, warnings: [] });
-    face.add(face.background());
+    face.add(face.background({ texture: textureOf(tokens, "backs") }));
     const ev = eventRows(c.project, R);
     const ch = calendarHeight(c);
     face.stack([

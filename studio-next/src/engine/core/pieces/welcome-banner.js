@@ -10,6 +10,7 @@ import { makeFace } from "../layout.js";
 import { photoOption, photoSlot } from "../photoSlot.js";
 import { stockOption, stockOf, readCouple, report, warningsOf, ALL_EVENTS, LANGS } from "../common.js";
 import { parentsLine } from "../texts.js";
+import { textureOf } from "../tokens.js";
 
 const UNIT = 150; // the canvas's short side
 const TEXT_KEYS = ["core.welcome", "core.welcomeSub", "core.parents", "core.relation", "core.amp"];
@@ -69,8 +70,12 @@ export default function welcomeBanner(env) {
     let face;
     if (!withPhoto) {
       face = makeFace(env, { w: cw, h: ch, stock, corners: { tl: 52, tr: 34, bl: 34, br: 52 }, warnings: [] });
-      face.add(face.background());
+      face.add(face.background({ texture: textureOf(tokens, "banner") }));
+      // the theme's emblem, a little smaller than on the invitation: the banner's stack is taller
+      const em = tokens.emblem > 0 ? r2(tokens.emblem * 0.8) : 0;
+      const emblem = em ? [{ t: "draw", h: em, draw: (cx, top) => art.motif(cx, top + em / 2, em, face.paint) }, { t: "space", h: 4 }] : [];
       face.stack([
+        ...emblem,
         { t: "text", text: R.t("core.welcome"), style: "title", size: 19, maxLines: 2, w: 120 },
         { t: "space", h: 1.5 },
         { t: "text", text: R.t("core.welcomeSub"), style: "kicker", size: 3.6, maxLines: 2, w: 110 },
@@ -84,7 +89,7 @@ export default function welcomeBanner(env) {
     }
     if (wide) {
       face = makeFace(env, { w: cw, h: ch, stock, corners: { tr: 40, br: 30 }, warnings: [] });
-      face.add(face.background());
+      face.add(face.background({ texture: textureOf(tokens, "banner") }));
       const box = { x: 20, y: 20, w: r2(Math.min(cw * 0.46, (ch - 40) * 1.25)), h: ch - 40 };
       face.add(photoSlot({ ...ctx, art, paint: face.paint, card: tokens.card, warnings }, box).svg);
       const left = box.x + box.w + 10;
@@ -101,7 +106,7 @@ export default function welcomeBanner(env) {
       return face;
     }
     face = makeFace(env, { w: cw, h: ch, stock, corners: { bl: 40, br: 30 }, warnings: [] });
-    face.add(face.background());
+    face.add(face.background({ texture: textureOf(tokens, "banner") }));
     const box = { x: 24, y: 22, w: cw - 48, h: r2(Math.min(ch * 0.45, (cw - 48) * 1.1)) };
     face.add(photoSlot({ ...ctx, art, paint: face.paint, card: tokens.card, warnings }, box).svg);
     face.stack([

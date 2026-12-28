@@ -442,6 +442,58 @@ describe("numbers", () => {
   });
 });
 
+describe("texture and emblem (optional tokens)", () => {
+  // an art module that marks where its pattern and motif are drawn
+  const marked = {
+    ...sunflowerArt,
+    pattern: (x, y, w, h, op) => `<g data-tex="${op}" data-at="${x} ${y} ${w} ${h}"/>`,
+    motif: (cx, cy, size) => `<g data-motif="${size}"/>`,
+  };
+  const textured = { ...sunflowerTokens, texture: { backs: 0.1, banner: 0.07 }, emblem: 24 };
+  const make = (tk) => makeCorePieces("tx", tk, marked);
+  const draw = (list, kind, opts = {}) => render(list.find((p) => p.kind === kind), sampleProject({ lang: "id" }), opts);
+
+  it("draws the pattern inside the frame on the backs of the invitation, save the date and thank-you", () => {
+    const list = make(textured);
+    for (const kind of ["invitation", "save-the-date", "thank-you"]) {
+      const out = draw(list, kind, { photo: "none" });
+      expect(out.pages[0].svg, `${kind} front`).not.toContain('data-tex="0.1"');
+      expect(out.pages[1].svg, `${kind} back`).toContain('data-tex="0.1"');
+      expect(out.pages[1].svg, `${kind} back`).toMatch(/<clipPath id="tx-tex-[a-z0-9]+">/);
+    }
+    // inside the frame: the invitation's frame is 8 mm in from the trim
+    expect(draw(list, "invitation").pages[1].svg).toContain('data-at="8 8 132 194"');
+  });
+
+  it("draws the pattern on the welcome banner, with or without a photo", () => {
+    const list = make(textured);
+    expect(draw(list, "welcome-banner").pages[0].svg).toContain('data-tex="0.07"');
+    expect(draw(list, "welcome-banner", { photo: "" }).pages[0].svg).toContain('data-tex="0.07"');
+  });
+
+  it("draws the motif above the names on the classic invitation front and the banner without a photo", () => {
+    const list = make(textured);
+    expect(draw(list, "invitation").pages[0].svg).toContain('data-motif="24"');
+    expect(draw(list, "invitation", { layout: "photo-top" }).pages[0].svg).not.toContain('data-motif="24"');
+    expect(draw(list, "welcome-banner").pages[0].svg).toContain('data-motif="19.2"');
+  });
+
+  it("changes nothing for a theme without them", () => {
+    const list = make(sunflowerTokens);
+    for (const kind of ["invitation", "save-the-date", "thank-you", "welcome-banner"]) {
+      const svg = allSvg(draw(list, kind, { photo: "none" }));
+      expect(svg, kind).not.toContain("data-tex");
+      expect(svg, kind).not.toContain('data-motif="24"');
+    }
+  });
+
+  it("refuses a texture outside 0 to 1 and an emblem that isn't a size", () => {
+    expect(checkTokens(textured)).toEqual([]);
+    expect(checkTokens({ ...sunflowerTokens, texture: { backs: 2 } })).toEqual(["texture.backs must be an opacity from 0 to 1"]);
+    expect(checkTokens({ ...sunflowerTokens, emblem: "big" })).toEqual(["emblem must be a size in mm from 0 to 60"]);
+  });
+});
+
 describe("Sunflower core art", () => {
   it("draws its liner pattern smaller on small cards", () => {
     expect(sunflowerArt.pattern(0, 0, 50, 80, 1)).toMatch(/scale\(0\.42\)/);
