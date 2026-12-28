@@ -73,9 +73,29 @@ describe("DetailsForm", () => {
     await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
     expect(lastSaved().events).toHaveLength(1);
     expect(lastSaved().events[0].type).toBe("resepsi");
-    // switching back restores the akad event
+    expect(lastSaved().hiddenEvents).toHaveLength(1);
+  });
+
+  it("restores the akad details after a reload", async () => {
+    const seeded = base();
+    seeded.events[0] = { ...seeded.events[0], venue: "Masjid Agung", date: "2027-01-16", start: "07.30" };
+    qc.setQueryData(queryKeys.project("x"), seeded);
+    const first = view();
+    await userEvent.click(screen.getByRole("radio", { name: "Resepsi only" }));
+    await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
+    const saved = lastSaved();
+    first.unmount();
+    // a fresh page: new cache holding only what was saved
+    qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    qc.setQueryData(queryKeys.project("x"), { ...saved, updatedAt: "t2" });
+    view();
+    expect(screen.queryByText(/Akad nikah/)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("radio", { name: "Akad and Resepsi" }));
-    expect(screen.getByText(/1\. Akad nikah/)).toBeInTheDocument();
+    const akad = document.querySelector('[data-event="akad"]') as HTMLElement;
+    expect(within(akad).getByLabelText("Venue")).toHaveValue("Masjid Agung");
+    expect(within(akad).getByLabelText("Date")).toHaveValue("16/01/2027");
+    expect(within(akad).getByLabelText("Start")).toHaveValue("07.30");
+    await waitFor(() => expect(lastSaved().hiddenEvents).toEqual([]), { timeout: 3000 });
   });
 
   it("shows the formatted day under an event date", async () => {

@@ -18,6 +18,16 @@ const mk = (b = "Putri", g = "Yoga") => store.create({ themeId: "sunflower", lan
 const projectFile = (id: string, name = "project.json") => path.join(dir, "projects", id, name);
 const readFile = async (id: string, name?: string) => JSON.parse(await fs.readFile(projectFile(id, name), "utf8"));
 
+describe("hiddenEvents", () => {
+  test("the additive field survives save and get", async () => {
+    const p = await mk();
+    const hidden = [{ id: "akad", type: "akad", name: "Akad nikah", venue: "Masjid" }];
+    const saved = await store.save({ ...p, hiddenEvents: hidden });
+    expect(saved.hiddenEvents).toEqual(hidden);
+    expect((await store.get(p.id)).hiddenEvents).toEqual(hidden);
+  });
+});
+
 describe("create and get", () => {
   test("round-trips, ids are claimed, no theme is rejected", async () => {
     const p = await mk();

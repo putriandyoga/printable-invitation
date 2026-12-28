@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowDown, ArrowUp, ImageUp, Plus, Trash2, X } from "lucide-react";
 import FormInput from "@/components/FormInput";
 import { dateWords } from "@/engine/dates";
@@ -30,24 +30,26 @@ const modeOf = (events: PrintEvent[]): Mode => {
   return "custom";
 };
 
-type Props = { projectId: string; events: PrintEvent[]; lang: string; onChange: (events: PrintEvent[]) => void };
+type Props = {
+  projectId: string; events: PrintEvent[]; hiddenEvents?: PrintEvent[]; lang: string;
+  onChange: (patch: { events: PrintEvent[]; hiddenEvents?: PrintEvent[] }) => void;
+};
 
-export default function EventFields({ projectId, events, lang, onChange }: Props) {
-  // Switching to "Resepsi only" keeps the akad details here, so switching back restores them.
-  const stash = useRef<PrintEvent | null>(null);
+export default function EventFields({ projectId, events, hiddenEvents = [], lang, onChange: emit }: Props) {
+  const onChange = (next: PrintEvent[]) => emit({ events: next });
   const mode = modeOf(events);
 
+  // "Resepsi only" moves the akad into the project's hiddenEvents, so it survives a reload
+  // and switching back restores it. Pieces ignore hiddenEvents.
   const setMode = (next: Mode) => {
     if (next === mode) return;
+    const resepsi = events.find((e) => e.type === "resepsi") ?? blankEvent("resepsi", "resepsi", "Resepsi", "08.00");
     if (next === "resepsi") {
-      const akad = events.find((e) => e.type === "akad");
-      if (akad) stash.current = akad;
-      const resepsi = events.find((e) => e.type === "resepsi") ?? blankEvent("resepsi", "resepsi", "Resepsi", "08.00");
-      onChange([resepsi]);
+      const akad = events.filter((e) => e.type === "akad");
+      emit({ events: [resepsi], hiddenEvents: [...hiddenEvents.filter((h) => h.type !== "akad"), ...akad] });
     } else {
-      const akad = events.find((e) => e.type === "akad") ?? stash.current ?? blankEvent("akad", "akad", "Akad nikah", "07.00");
-      const resepsi = events.find((e) => e.type === "resepsi") ?? blankEvent("resepsi", "resepsi", "Resepsi", "08.00");
-      onChange([akad, resepsi]);
+      const akad = events.find((e) => e.type === "akad") ?? hiddenEvents.find((h) => h.type === "akad") ?? blankEvent("akad", "akad", "Akad nikah", "07.00");
+      emit({ events: [akad, resepsi], hiddenEvents: hiddenEvents.filter((h) => h.type !== "akad") });
     }
   };
 
