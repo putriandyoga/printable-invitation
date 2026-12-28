@@ -181,3 +181,77 @@ UI language is English, like the old studio. The UI uses daisyUI components them
 - The theme list and names in the table above.
 - UI in English.
 - Plan 2's unfinished Task 14 (remove-photo, legacy save, orphan folder cleanup, README) is folded into this design: the store and the guide here cover it.
+
+## Builder-check answers (Claude's calls; the owner asked not to be asked)
+
+### 1. Print sizes for the core pieces
+
+The default bleed is the studio bleed (3 mm). Sheets with several pieces get cut marks, as Sunflower's do.
+
+| Kind | Finished size | Sheet |
+|------|---------------|-------|
+| invitation | 148 × 210 mm card, front and back | 2-up on A4 landscape (also F4), duplex on the short edge |
+| save-the-date | A6, 105 × 148 mm | 4-up on A4 |
+| brochure | A4 landscape tri-fold, three 99 × 210 mm panels | outside and inside pages, duplex on the short edge |
+| guest-book | A4 landscape pages | cover, then inside pages in the styles lined, prompts and sign-in, with a pages count |
+| wish-cards | A6 | 4-up on A4 landscape |
+| welcome-banner | 75 × 100 cm default, width and height options, 5 mm own bleed | like Sunflower's |
+| thank-you | A6 | 4-up on A4 |
+| table-numbers | A6 standing card, count option | 4-up on A4 |
+| menu | 99 × 210 mm | 3-up on A4 landscape |
+| favor-tags | 50 × 80 mm with a hole mark | 12 per A4 (4 × 3) |
+| photo-prints | polaroid 88 × 107 mm, 4 per A4; framed print on A5 | |
+
+### 2. One piece-id scheme
+
+- Every piece declares a `kind`, one of the 11 above.
+- Sunflower's bespoke pieces declare the kinds they cover:
+  - invitation-flat → invitation;
+  - guest-book → guest-book;
+  - wish-cards → wish-cards;
+  - welcome-banner → welcome-banner.
+- Sunflower's extra pieces (folded invitation, date-night, voting poster, keepsake props, keepsake set) are `kind: "extra"`.
+- Sunflower also gets the core pieces for the kinds it lacks, through a Sunflower art module built on its `flora.js`. So all 10 themes offer all 11 kinds.
+- **Switching theme:** ticked pieces map by kind. Options carry over where the option id exists and the value is valid; otherwise they reset to defaults. A ticked piece with no match is unticked and named in a notice, and nothing is deleted silently.
+
+### 3. Sunflower stays unchanged
+
+The 13 ported pieces keep parity and get no new photo spots. Sunflower's photo spots come from its core pieces (save-the-date, brochure, thank-you, photo-prints, banner photo option) and from the keepsake props, which already take photos.
+
+### 4. Fonts and art quality
+
+- **Fonts:** only open-licence fonts (SIL OFL, from Google Fonts), bundled offline, with each licence file kept in the theme folder. This is safe for commercial sale.
+- **Art style:** refined line or engraved illustration drawn as SVG paths. Hydrangea and peony use soft layered translucent shapes, not a fake raster watercolour.
+- **Quality bar, per theme:** a design review of a screenshot sheet of every piece, checking that:
+  - nothing is clipped;
+  - text is at least 7 pt and legible on its background;
+  - the composition is balanced;
+  - ornaments are consistent across pieces and do not read as clip art.
+
+  Failing items get fixed before the theme is called done.
+
+### 5. Religion and language
+
+- The existing `religious {bismillah, islamic}` switches apply to every theme. Both are off for a new couple, and the neutral wording prints by default.
+- Emerald Arabesque only *suggests* turning them on, with a hint in the wizard.
+- Every theme writes id and en texts.
+- No Hijri or Javanese calendar dates.
+
+### 6. Old studio data
+
+- `studio-next` reads the same folder as the old studio, in place. `DATA_DIR` defaults to `../studio-data`, the old location.
+- Old projects without `theme` load as Sunflower. Their pieces are derived from the old per-piece options.
+- The store keeps atomic writes, `.bak` and the 409 `updatedAt` check, so using both apps is safe. The guide still says to use one at a time.
+
+### 7. Where tests run
+
+Tests run on Linux in development (Chromium and Ghostscript `gs` are present) and on her Windows machine. Ghostscript is detected as `gswin64c`, `gswin32c` or `gs`, as in the old studio. The Sunflower parity limits stay as Plan 2 set them. Scripts:
+- `bun run test`: Vitest;
+- `bun run test:print`: the Playwright parity and smoke tests.
+
+### 8. Photos
+
+- **Uploads:** JPEG, PNG or WebP, up to 25 MB each. The original is stored, plus a 1600 px preview made with `sharp`.
+- **Print and preview:** print uses the original; the screen preview uses the small copy.
+- **Low-resolution warning:** a photo whose effective resolution in its slot is below 200 dpi appears in "check before printing".
+- **Limits:** no limit on the number of couples or photos.
