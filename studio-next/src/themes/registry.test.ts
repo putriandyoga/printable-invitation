@@ -58,3 +58,11 @@ describe("registry", () => {
     expect(JSON.stringify(pub)).not.toContain("render");
   });
 });
+
+describe("publicTheme optional fields", () => {
+  it("carries suggestsIslamic and displayFont when set, omits them otherwise", () => {
+    const t = listThemes()[0];
+    expect(publicTheme(t)).not.toHaveProperty("suggestsIslamic");
+    expect(publicTheme({ ...t, suggestsIslamic: true })).toMatchObject({ suggestsIslamic: true, displayFont: t.displayFont });
+  });
+});

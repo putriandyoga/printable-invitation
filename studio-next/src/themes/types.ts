@@ -58,6 +58,10 @@ export type ThemeEntry = {
   texts: Record<string, any>;
   pieces: PieceModule[];
   tokens?: ThemeTokens;
+  /** CSS font-family for names on cards; the font comes from fontsHref. */
+  displayFont?: string;
+  /** The wizard hints that this theme suits Islamic wording. */
+  suggestsIslamic?: boolean;
 };
 
 export type PublicPiece = {

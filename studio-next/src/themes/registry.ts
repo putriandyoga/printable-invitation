@@ -21,6 +21,7 @@ const sunflower: ThemeEntry = {
   ],
   fontsHref: "/themes/sunflower/fonts.css",
   preview: "/themes/sunflower/preview.png",
+  displayFont: "'Dancing Script', cursive",
   texts: sunflowerTexts,
   pieces: [
     keepsakeSet, wishCards, dateNight, guestBook, votingPoster, welcomeBanner,
@@ -45,6 +46,8 @@ export function publicTheme(theme: ThemeEntry): PublicTheme {
   const { texts, pieces, ...rest } = theme;
   return {
     ...rest,
+    ...(theme.suggestsIslamic ? { suggestsIslamic: true } : {}),
+    ...(theme.displayFont ? { displayFont: theme.displayFont } : {}),
     pieces: pieces.map((p) => ({
       id: p.id, name: p.name, kind: p.kind, papers: p.papers, supports: p.supports, bleed: p.bleed,
       stocks: p.stocks, options: p.options, textKeys: p.textKeys,
