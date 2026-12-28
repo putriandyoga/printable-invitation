@@ -30,7 +30,7 @@ test("defaultProject events and unknown keys kept", () => {
   assert.equal(normalizeProject({ themeId: "t", extra: 1 }).extra, 1);
 });
 
-import { isSafeId, safeFileName } from "../server/paths.js";
+import { isSafeId, safeFileName } from "../server/paths";
 
 test("reserved Windows names", () => {
   assert.equal(isSafeId("con"), false);
