@@ -7,6 +7,7 @@ import { Plus, Search, Users, TriangleAlert } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import { IndicatorEmpty } from "@/components/IndicatorEmptyData";
 import { IndicatorError } from "@/components/IndicatorError";
+import ImportButton from "@/components/couples/ImportButton";
 import CoupleCard from "@/components/couples/CoupleCard";
 import { useProjectActions, useProjects } from "@/hooks/useProjects";
 import { useThemes } from "@/hooks/useThemes";
@@ -44,7 +45,7 @@ export default function CouplesPage() {
   };
 
   return (
-    <PageLayout title="Couples" subtitle="Every couple you have set up, saved as JSON." actions={couples.length > 0 ? newButton : undefined}>
+    <PageLayout title="Couples" subtitle="Every couple you have set up, saved as JSON." actions={<><ImportButton />{couples.length > 0 && newButton}</>}>
       {projects.isPending ? (
         <div role="status" aria-label="Loading couples" className={GRID}>
           {[0, 1, 2].map((i) => <div key={i} className="skeleton h-64 rounded-xl" />)}

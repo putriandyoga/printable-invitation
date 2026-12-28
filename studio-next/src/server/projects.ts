@@ -322,6 +322,57 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
     });
   }
 
+  // The files in a couple's photos folder (couple photos, QR and map images), not the previews.
+  async function photoFiles(id: string): Promise<string[]> {
+    await get(id);
+    const entries = await fs.readdir(path.join(projectDir(dataDir, id), "photos"), { withFileTypes: true }).catch(() => []);
+    return entries.filter((d) => d.isFile() && safeFileName(d.name) === d.name).map((d) => d.name).sort();
+  }
+
+  // A couple brought in from a project.json or a zip. It always gets a fresh id (the slug of the
+  // names, `-2`, `-3` ... when taken) and never replaces an existing couple. A missing themeId
+  // becomes Sunflower. `photos` lists the couple's photos, in the project's order, and only the
+  // files that really arrived stay; every other file is kept on disk (QR and map images).
+  async function importProject(raw: unknown, files: { name: string; bytes: Buffer }[] = []) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new ProjectError("That file is not a couple's project.");
+    const src = raw as Record<string, unknown>;
+    const given: string[] = Array.isArray(src.photos) ? src.photos.filter((f): f is string => typeof f === "string") : [];
+    const meta = src.photoMeta && typeof src.photoMeta === "object" && !Array.isArray(src.photoMeta) ? (src.photoMeta as Record<string, { role?: string }>) : {};
+    // check every image first, so a bad one imports nothing
+    const checked: { name: string; bytes: Buffer; preview: Buffer | null }[] = [];
+    for (const f of files) {
+      if (safeFileName(f.name) !== f.name) throw new ProjectError(`Unsafe photo name: ${f.name.slice(0, 80)}`);
+      if (f.bytes.length > MAX_PHOTO) throw new ProjectError(`${f.name} is larger than 25 MB`, "too_large");
+      const kind = sniffImage(f.bytes);
+      if (!kind) throw new ProjectError(`${f.name} must be a JPEG, PNG or WebP image`, "unsupported");
+      if (EXT_KIND[f.name.slice(f.name.lastIndexOf(".")).toLowerCase()] !== kind) throw new ProjectError(`${f.name} is not the image type its name says`, "unsupported");
+      await assertDecodable(f.bytes);
+      checked.push({ ...f, preview: await makePreview(f.bytes, kind) });
+    }
+    const here = new Set(checked.map((f) => f.name));
+    const photos = [...new Set(given)].filter((f) => here.has(f));
+    const missing = given.filter((f) => !here.has(f));
+
+    const p = normalizeProject({ ...src, themeId: typeof src.themeId === "string" && src.themeId ? src.themeId : LEGACY_THEME_ID }) as Project;
+    p.photos = photos;
+    p.photoMeta = Object.fromEntries(photos.map((f) => [f, { role: meta[f]?.role === "other" ? "other" : "prewedding" }]));
+    p.archived = false;
+    p.updatedAt = new Date().toISOString();
+    p.id = await claimId(p.couple.bride.short, p.couple.groom.short);
+    try {
+      const dir = path.join(projectDir(dataDir, p.id), "photos");
+      await fs.mkdir(path.join(dir, ".preview"), { recursive: true });
+      for (const f of checked) {
+        await fs.writeFile(path.join(dir, f.name), f.bytes);
+        if (f.preview && photos.includes(f.name)) await fs.writeFile(path.join(dir, ".preview", f.name), f.preview);
+      }
+    } catch (e) {
+      await fs.rm(projectDir(dataDir, p.id), { recursive: true, force: true }).catch(() => {});
+      throw e;
+    }
+    return { project: await writeClaimed(p), missingPhotos: missing };
+  }
+
   function photoPath(id: string, name: string, { preview = false }: { preview?: boolean } = {}) {
     if (!isSafeId(id)) throw new ProjectError("Unknown project", "not_found");
     const clean = safeFileName(name);
@@ -329,7 +380,7 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
     return path.join(projectDir(dataDir, id), "photos", ...(preview ? [".preview"] : []), clean);
   }
 
-  return { list, create, get, save, duplicate, archive, addPhoto, removePhoto, photoPath };
+  return { list, create, get, save, duplicate, archive, addPhoto, removePhoto, photoPath, photoFiles, importProject };
 }
 
 export type Store = ReturnType<typeof createStore>;

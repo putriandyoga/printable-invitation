@@ -8,3 +8,4 @@ export type NewProjectInput = { themeId: string; bride?: string; groom?: string;
 export type DuplicateInput = { bride?: string; groom?: string };
 export type PhotoPurpose = "qr" | "map";
 export type PhotoMeta = Record<string, { role: "prewedding" | "other" }>;
+export type ImportResult = { project: Project; missingPhotos: string[] };

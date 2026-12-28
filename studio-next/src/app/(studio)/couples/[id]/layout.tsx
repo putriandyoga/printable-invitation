@@ -6,6 +6,7 @@ import { IndicatorError } from "@/components/IndicatorError";
 import { IndicatorLoading } from "@/components/IndicatorLoading";
 import ConflictBanner from "@/components/couple/ConflictBanner";
 import { CoupleProvider, useCouple } from "@/components/couple/CoupleProvider";
+import DataMenu from "@/components/couple/DataMenu";
 import SaveStatus from "@/components/couple/SaveStatus";
 import { useProject } from "@/hooks/useProject";
 import { useThemes } from "@/hooks/useThemes";
@@ -29,7 +30,7 @@ function Header({ children }: { children: ReactNode }) {
       title={names}
       subtitle={`Theme: ${theme?.name ?? p.themeId}`}
       breadcrumb={[{ label: "Couples", path: "/couples" }, { label: names }]}
-      actions={<SaveStatus status={status} error={error} onRetry={retry} />}
+      actions={<><SaveStatus status={status} error={error} onRetry={retry} /><DataMenu /></>}
     >
       <div className="flex flex-col gap-6">
         {status === "conflict" && <ConflictBanner onReload={reload} />}
