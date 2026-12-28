@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Tabs } from "@/components/Tabs";
 import DetailsForm from "@/components/couple/DetailsForm";
 import PhotoGrid from "@/components/couple/PhotoGrid";
-import TabPlaceholder from "@/components/couple/TabPlaceholder";
+import ExportPanel from "@/components/export/ExportPanel";
 import PiecesTab from "@/components/pieces/PiecesTab";
 import TextsTab from "@/components/texts/TextsTab";
 import { isCoupleTab, useCoupleTab } from "@/stores/coupleTab";
@@ -23,7 +23,7 @@ function CoupleTabs() {
         { key: "photos", label: "Photos", content: <PhotoGrid /> },
         { key: "pieces", label: "Pieces", content: <PiecesTab /> },
         { key: "texts", label: "Texts", content: <TextsTab /> },
-        { key: "export", label: "Export", content: <TabPlaceholder title="Export is on its way" description="Check before printing, then download the PDFs here." /> },
+        { key: "export", label: "Export", content: <ExportPanel /> },
       ]}
     />
   );

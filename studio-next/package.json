@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:print": "node --test test-print/",
+    "test:print": "node test-print/run.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {

@@ -1,0 +1,164 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const update = vi.fn();
+vi.mock("@/services/api/projects", () => ({
+  projectsService: { update: (...a: unknown[]) => update(...a), get: vi.fn(), uploadPhoto: vi.fn(), photoUrl: vi.fn() },
+}));
+const run = vi.fn();
+const files = vi.fn();
+const reveal = vi.fn();
+const settings = vi.fn();
+vi.mock("@/services/api/exports", () => ({
+  exportsService: {
+    run: (...a: unknown[]) => run(...a),
+    files: (...a: unknown[]) => files(...a),
+    reveal: (...a: unknown[]) => reveal(...a),
+    fileUrl: (id: string, name: string, o: { download?: boolean } = {}) => `/api/projects/${id}/files/${name}${o.download ? "?download=1" : ""}`,
+  },
+  settingsService: { get: () => settings() },
+}));
+
+import { CoupleProvider } from "@/components/couple/CoupleProvider";
+import { sampleProject } from "@/engine/fixtures.js";
+import { queryKeys } from "@/hooks/queryKeys";
+import ExportPanel from "./ExportPanel";
+
+let qc: QueryClient;
+const view = () => render(<QueryClientProvider client={qc}><CoupleProvider id="x"><ExportPanel /></CoupleProvider></QueryClientProvider>);
+const seed = (pieces: Record<string, unknown>) =>
+  qc.setQueryData(queryKeys.project("x"), { ...sampleProject({ lang: "en" }), id: "x", updatedAt: "t1", photos: [], photoMeta: {}, texts: {}, pieces });
+const TICKED = { "wish-cards": { inOrder: true, options: {} }, "voting-poster": { inOrder: true, paper: "a2", options: {} }, "date-night-cards": { inOrder: false, options: {} }, "date-night": { inOrder: false, options: {} } };
+const gs = (found: boolean) => ({ dataDir: "/data", ghostscript: { found, path: found ? "/usr/bin/gs" : null }, version: "0.1.0", platform: "linux", canOpenFolder: true });
+const order = () => screen.getByRole("region", { name: "Pieces in this order" });
+
+beforeEach(() => {
+  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  update.mockReset();
+  run.mockReset();
+  reveal.mockReset();
+  files.mockReset().mockResolvedValue([]);
+  settings.mockReset().mockResolvedValue(gs(true));
+});
+
+describe("ExportPanel", () => {
+  it("lists only the ticked pieces, with their paper", async () => {
+    seed(TICKED);
+    view();
+    const items = within(order()).getAllByRole("listitem");
+    expect(items.map((li) => li.getAttribute("aria-label"))).toEqual(["Wish cards", "Voting poster"]);
+    expect(within(items[1]).getByText(/A2, 420 × 594 mm/)).toBeInTheDocument();
+    expect(screen.queryByRole("listitem", { name: "Date night cards" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Export all ticked (2)" })).toBeEnabled();
+  });
+
+  it("\"Export all ticked\" posts them with the RGB/CMYK and bleed choices, then lists the files", async () => {
+    seed(TICKED);
+    run.mockResolvedValue({
+      files: ["exports/wish-cards-a4-landscape-20270117-0800.pdf", "exports/voting-poster-a2-20270117-0800-bleed.pdf"],
+      warnings: [],
+      results: [
+        { pieceId: "wish-cards", name: "Wish cards", files: ["exports/wish-cards-a4-landscape-20270117-0800.pdf"], warnings: [] },
+        { pieceId: "voting-poster", name: "Voting poster", files: ["exports/voting-poster-a2-20270117-0800-bleed.pdf"], warnings: [] },
+      ],
+    });
+    view();
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: /CMYK copy/ })).toBeEnabled());
+    await userEvent.click(screen.getByRole("checkbox", { name: /Add 3 mm bleed/ }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /CMYK copy/ }));
+    expect(within(order()).getByText(/No bleed: printed several to a sheet/)).toBeInTheDocument();
+    const filesBefore = files.mock.calls.length;
+    await userEvent.click(screen.getByRole("button", { name: "Export all ticked (2)" }));
+    await waitFor(() => expect(run).toHaveBeenCalledWith("x", { pieces: ["wish-cards", "voting-poster"], cmyk: true, bleed: true }));
+    expect(await screen.findByText("2 PDFs saved. They are listed below.")).toBeInTheDocument();
+    expect(within(screen.getByRole("listitem", { name: "Voting poster" })).getByText(/Exported: voting-poster-a2-20270117-0800-bleed\.pdf/)).toBeInTheDocument();
+    await waitFor(() => expect(files.mock.calls.length).toBeGreaterThan(filesBefore));
+  });
+
+  it("one piece's Export button posts only that piece", async () => {
+    seed(TICKED);
+    run.mockResolvedValue({ files: [], warnings: [], results: [{ pieceId: "voting-poster", name: "Voting poster", files: ["exports/v.pdf"], warnings: [] }] });
+    view();
+    await userEvent.click(screen.getByRole("button", { name: "Export Voting poster" }));
+    await waitFor(() => expect(run).toHaveBeenCalledWith("x", { pieces: ["voting-poster"], cmyk: false, bleed: false }));
+  });
+
+  it("the CMYK checkbox is off with \"Install Ghostscript to export CMYK\" when Ghostscript isn't found", async () => {
+    settings.mockResolvedValue(gs(false));
+    seed(TICKED);
+    view();
+    expect(await screen.findByText(/Install Ghostscript to export CMYK/)).toBeInTheDocument();
+    const box = screen.getByRole("checkbox", { name: /CMYK copy/ });
+    expect(box).toBeDisabled();
+    expect(box).toHaveAccessibleDescription(/Install Ghostscript to export CMYK/);
+  });
+
+  it("warnings group per piece: the pre-check, then what the export found, and a failed piece", async () => {
+    seed(TICKED);
+    run.mockResolvedValue({
+      files: ["exports/w.pdf"],
+      warnings: [],
+      results: [
+        { pieceId: "wish-cards", name: "Wish cards", files: ["exports/w.pdf"], warnings: ["The photo small.jpg prints at about 120 dpi in its slot, under 200 dpi, so it may look soft. Use a larger file."] },
+        { pieceId: "voting-poster", name: "Voting poster", files: [], warnings: [], error: "The print view didn't finish loading: timeout" },
+      ],
+    });
+    view();
+    const check = screen.getByRole("region", { name: "Check before printing" });
+    expect(within(check).getByText(/Nothing to check/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Export all ticked (2)" }));
+    const wish = await within(check).findByRole("listitem", { name: "Wish cards" });
+    expect(within(wish).getByText(/small\.jpg prints at about 120 dpi/)).toBeInTheDocument();
+    const poster = within(check).getByRole("listitem", { name: "Voting poster" });
+    expect(within(poster).getByText("The export failed: The print view didn't finish loading: timeout")).toBeInTheDocument();
+    expect(within(poster).queryByText(/small\.jpg/)).not.toBeInTheDocument();
+    expect(screen.getByText("1 piece failed")).toBeInTheDocument();
+  });
+
+  it("the pre-check shows a piece's own warnings before any export", () => {
+    const p = sampleProject({ lang: "en" });
+    qc.setQueryData(queryKeys.project("x"), {
+      ...p, id: "x", updatedAt: "t1", photos: [], photoMeta: {}, texts: {},
+      events: p.events.map((e: Record<string, unknown>) => ({ ...e, date: "" })),
+      pieces: { "wish-cards": { inOrder: true, options: {} } },
+    });
+    view();
+    const group = within(screen.getByRole("region", { name: "Check before printing" })).getByRole("listitem", { name: "Wish cards" });
+    expect(within(group).getByText(/date/i)).toBeInTheDocument();
+  });
+
+  it("nothing ticked: says what to do and links to the Pieces tab", async () => {
+    seed({ "wish-cards": { inOrder: false, options: {} } });
+    view();
+    expect(screen.getByText("No pieces in this order yet")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Go to Pieces" })).toHaveAttribute("href", "?tab=pieces");
+    expect(screen.queryByRole("button", { name: /Export all ticked/ })).not.toBeInTheDocument();
+  });
+
+  it("lists the PDFs with Open, Download and Open folder", async () => {
+    seed(TICKED);
+    files.mockResolvedValue([{ name: "voting-poster-a2-20270117-0800-bleed-cmyk.pdf", size: 2_400_000, modified: "2027-01-17T08:00:00.000Z", cmyk: true, bleed: true }]);
+    reveal.mockResolvedValue({ ok: true });
+    view();
+    const row = await screen.findByRole("listitem", { name: "voting-poster-a2-20270117-0800-bleed-cmyk.pdf" });
+    expect(within(row).getByRole("link", { name: "Open" })).toHaveAttribute("href", "/api/projects/x/files/voting-poster-a2-20270117-0800-bleed-cmyk.pdf");
+    expect(within(row).getByRole("link", { name: "Download" })).toHaveAttribute("href", "/api/projects/x/files/voting-poster-a2-20270117-0800-bleed-cmyk.pdf?download=1");
+    expect(within(row).getByText("2.3 MB")).toBeInTheDocument();
+    expect(within(row).getByText("CMYK")).toBeInTheDocument();
+    await userEvent.click(within(row).getByRole("button", { name: "Open folder" }));
+    expect(reveal).toHaveBeenCalledWith("x", "voting-poster-a2-20270117-0800-bleed-cmyk.pdf");
+  });
+
+  it("hides Open folder when the studio runs on another computer", async () => {
+    settings.mockResolvedValue({ ...gs(true), canOpenFolder: false });
+    seed(TICKED);
+    files.mockResolvedValue([{ name: "a.pdf", size: 10, modified: "2027-01-17T08:00:00.000Z", cmyk: false, bleed: false }]);
+    view();
+    const row = await screen.findByRole("listitem", { name: "a.pdf" });
+    await waitFor(() => expect(qc.getQueryData(queryKeys.settings)).toBeDefined());
+    expect(within(row).getByRole("link", { name: "Download" })).toBeInTheDocument();
+    expect(within(row).queryByRole("button", { name: "Open folder" })).not.toBeInTheDocument();
+  });
+});
