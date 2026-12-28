@@ -13,6 +13,7 @@ import sunflowerCoreArt, { tokens as sunflowerTokens } from "./sunflower/core-ar
 import { makeCorePieces } from "@/engine/core/makeCorePieces.js";
 import { withCoreTexts } from "@/engine/core/texts.js";
 import type { PieceModule, PublicTheme, ThemeEntry } from "./types";
+// new-theme:imports (scripts/new-theme.mjs adds a line above this one)
 
 const sunflowerBespoke = [
   keepsakeSet, wishCards, dateNight, guestBook, votingPoster, welcomeBanner,
@@ -38,7 +39,10 @@ const sunflower: ThemeEntry = {
 };
 
 // Static imports: there is no filesystem scan.
-const THEMES: ThemeEntry[] = [sunflower];
+const THEMES: ThemeEntry[] = [
+  sunflower,
+  // new-theme:themes
+];
 
 export function listThemes(): ThemeEntry[] {
   return THEMES;
@@ -59,6 +63,7 @@ export function publicTheme(theme: ThemeEntry): PublicTheme {
     pieces: pieces.map((p) => ({
       id: p.id, name: p.name, kind: p.kind, papers: p.papers, supports: p.supports, bleed: p.bleed,
       stocks: p.stocks, options: p.options, textKeys: p.textKeys,
+      ...(p.core ? { core: true as const } : {}),
       ...(p.defaultPaper ? { defaultPaper: p.defaultPaper } : {}),
       ...(typeof p.paperFor === "function" ? { paperFor: true as const } : {}),
     })),

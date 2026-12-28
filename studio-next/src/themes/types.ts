@@ -41,6 +41,8 @@ export type PieceModule = {
   options: any[];
   textKeys: string[];
   render: (ctx: RenderCtx) => RenderResult;
+  /** Built by makeCorePieces (not a theme's own piece). */
+  core?: boolean;
   css?: string;
   fit?: (root: ShadowRoot) => void;
   [k: string]: any;
@@ -67,6 +69,6 @@ export type ThemeEntry = {
 export type PublicPiece = {
   id: string; name: string; kind: PieceKind; papers: Paper[]; supports: PieceModule["supports"];
   bleed: PieceModule["bleed"]; stocks: string[]; options: any[]; textKeys: string[];
-  defaultPaper?: string; paperFor?: true;
+  defaultPaper?: string; paperFor?: true; core?: true;
 };
 export type PublicTheme = Omit<ThemeEntry, "texts" | "pieces"> & { pieces: PublicPiece[] };

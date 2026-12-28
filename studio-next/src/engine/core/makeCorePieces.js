@@ -75,7 +75,7 @@ export function makeCorePieces(themeId, tokens, art, { only } = {}) {
   if (problems.length) throw new Error(`Theme ${themeId}: ${problems.join("; ")}`);
   const env = { themeId, tokens, art: withArtDefaults(art) };
   const kinds = Array.isArray(only) ? CORE_KINDS.filter((k) => only.includes(k)) : CORE_KINDS;
-  return kinds.map((k) => BUILDERS[k](env));
+  return kinds.map((k) => ({ ...BUILDERS[k](env), core: true }));
 }
 
 export default makeCorePieces;

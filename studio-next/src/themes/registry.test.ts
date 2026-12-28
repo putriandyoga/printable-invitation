@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { sampleProject } from "@/engine/fixtures.js";
 import { resolveTexts } from "@/engine/project.js";
@@ -75,4 +77,38 @@ describe("publicTheme optional fields", () => {
     expect(publicTheme(t)).not.toHaveProperty("suggestsIslamic");
     expect(publicTheme({ ...t, suggestsIslamic: true })).toMatchObject({ suggestsIslamic: true, displayFont: t.displayFont });
   });
+});
+
+// Every installed theme, the scaffolded ones included.
+describe("every theme", () => {
+  const pub = path.join(import.meta.dirname, "..", "..", "public");
+
+  it("has a unique id", () => {
+    const ids = listThemes().map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  for (const t of listThemes()) {
+    it(`${t.id}: offers every kind, with its fonts, licence and preview as local files`, () => {
+      const kinds = new Set(t.pieces.map((p) => p.kind));
+      for (const k of PIECE_KINDS.filter((k) => k !== "extra")) expect(kinds.has(k), k).toBe(true);
+      expect(new Set(t.pieces.map((p) => p.id)).size).toBe(t.pieces.length);
+      expect(t.fontsHref).toBe(`/themes/${t.id}/fonts.css`);
+      expect(t.preview).toBe(`/themes/${t.id}/preview.png`);
+      expect(fs.existsSync(path.join(pub, t.preview)), "preview.png (bun scripts/theme-sheet.mjs <id>)").toBe(true);
+      const dir = path.join(pub, "themes", t.id);
+      const css = fs.readFileSync(path.join(dir, "fonts.css"), "utf8");
+      const urls = [...css.matchAll(/url\(["']?([^"')]+)/g)].map((m) => m[1]);
+      expect(urls.length).toBeGreaterThan(0);
+      for (const u of urls) {
+        expect(u, "fonts are local files").not.toMatch(/^(https?:|\/\/)/);
+        expect(fs.existsSync(path.resolve(dir, u)), u).toBe(true);
+      }
+      expect(fs.readdirSync(path.join(dir, "fonts")).some((f) => /^OFL.*\.txt$/.test(f)), "an OFL licence").toBe(true);
+      for (const role of ["display", "serif", "sans", "script"]) {
+        const family = String(t.tokens?.fonts[role]).split(",")[0].replace(/["']/g, "").trim();
+        expect(css, `${role}: ${family}`).toContain(`font-family: "${family}"`);
+      }
+    });
+  }
 });
