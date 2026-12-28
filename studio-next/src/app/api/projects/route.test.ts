@@ -6,6 +6,7 @@ import { makeImage, rmDir, tempDir } from "@/server/testing";
 import { GET as listProjects, POST as createProject } from "./route";
 import { DELETE as archiveProject, GET as getProject, PUT as putProject } from "./[id]/route";
 import { POST as duplicateProject } from "./[id]/duplicate/route";
+import { POST as restoreProject } from "./[id]/restore/route";
 import { POST as uploadPhoto } from "./[id]/photos/route";
 import { DELETE as deletePhoto, GET as getPhoto } from "./[id]/photos/[file]/route";
 import { GET as getThemes } from "../themes/route";
@@ -182,5 +183,14 @@ describe("themes", () => {
     expect(themes.map((t: { id: string }) => t.id)).toContain("sunflower");
     expect(themes[0]).not.toHaveProperty("texts");
     expect(themes[0].pieces[0]).toHaveProperty("kind");
+  });
+
+  test("restore brings an archived couple back", async () => {
+    const { project } = await create();
+    await archiveProject(new Request(url("/"), { method: "DELETE" }), pid(project.id));
+    expect(await (await listProjects(new Request(url("/api/projects")))).json()).toHaveLength(0);
+    const res = await restoreProject(new Request(url("/"), { method: "POST" }), pid(project.id));
+    expect(res.status).toBe(200);
+    expect(await (await listProjects(new Request(url("/api/projects")))).json()).toHaveLength(1);
   });
 });

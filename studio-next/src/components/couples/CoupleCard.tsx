@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Copy, Archive, MoreVertical, FolderOpen, CalendarDays } from "lucide-react";
+import { Copy, Archive, ArchiveRestore, MoreVertical, FolderOpen, CalendarDays } from "lucide-react";
 import { fontStack } from "@/hooks/useThemeFonts";
 import { projectsService } from "@/services/api/projects";
 import type { ProjectSummary } from "@/services/types/project";
@@ -14,10 +14,11 @@ type Props = {
   theme?: PublicTheme;
   onDuplicate: (id: string) => void;
   onArchive: (id: string) => void;
+  onRestore: (id: string) => void;
   busy?: boolean;
 };
 
-export default function CoupleCard({ couple, theme, onDuplicate, onArchive, busy }: Props) {
+export default function CoupleCard({ couple, theme, onDuplicate, onArchive, onRestore, busy }: Props) {
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const names = `${couple.bride} & ${couple.groom}`;
@@ -31,7 +32,7 @@ export default function CoupleCard({ couple, theme, onDuplicate, onArchive, busy
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {thumb && <img src={thumb} alt="" className="size-full object-cover" loading="lazy" />}
         </div>
-        <div className="flex flex-col gap-1 p-4 pr-12">
+        <div className="flex min-w-0 flex-col gap-1 p-4 pr-12">
           <h2
             className="truncate text-2xl leading-tight text-base-content"
             style={{ fontFamily: fontStack(theme?.displayFont) }}
@@ -40,9 +41,10 @@ export default function CoupleCard({ couple, theme, onDuplicate, onArchive, busy
           </h2>
           <p className="flex items-center gap-1.5 text-sm text-base-content/70">
             <CalendarDays className="size-3.5 shrink-0" />
-            {date || "No date yet"}
+            <span className="truncate">{date || "No date yet"}</span>
+            {couple.archived && <span className="badge badge-sm badge-neutral ml-1 shrink-0">Archived</span>}
           </p>
-          <p className="truncate text-xs text-base-content/70">
+          <p className="line-clamp-2 break-words text-xs text-base-content/70">
             {theme?.name ?? couple.themeId} · Updated {timeAgo(couple.updatedAt)}
           </p>
         </div>
@@ -78,10 +80,17 @@ export default function CoupleCard({ couple, theme, onDuplicate, onArchive, busy
               </button>
             </li>
             <li role="none">
-              <button role="menuitem" type="button" className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-error hover:bg-base-200"
-                onClick={() => { setMenu(false); setConfirm(true); }}>
-                <Archive className="size-4" /> Archive
-              </button>
+              {couple.archived ? (
+                <button role="menuitem" type="button" className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-base-200"
+                  onClick={() => { setMenu(false); onRestore(couple.id); }}>
+                  <ArchiveRestore className="size-4" /> Restore
+                </button>
+              ) : (
+                <button role="menuitem" type="button" className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-error hover:bg-base-200"
+                  onClick={() => { setMenu(false); setConfirm(true); }}>
+                  <Archive className="size-4" /> Archive
+                </button>
+              )}
             </li>
           </ul>
         )}

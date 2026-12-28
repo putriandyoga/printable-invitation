@@ -9,8 +9,9 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...r }: { href: string; children: ReactNode }) => <a href={href} {...r}>{children}</a> }));
 const list = vi.fn();
 const archive = vi.fn();
+const restore = vi.fn();
 vi.mock("@/services/api/projects", () => ({
-  projectsService: { list: (...a: unknown[]) => list(...a), archive: (...a: unknown[]) => archive(...a), duplicate: vi.fn(), photoUrl: (id: string, f: string) => `/p/${id}/${f}` },
+  projectsService: { list: (...a: unknown[]) => list(...a), archive: (...a: unknown[]) => archive(...a), restore: (...a: unknown[]) => restore(...a), duplicate: vi.fn(), photoUrl: (id: string, f: string) => `/p/${id}/${f}` },
 }));
 vi.mock("@/services/api/themes", () => ({
   themesService: { list: async () => [{ id: "sunflower", name: "Sunflower Romance", description: "", preview: "/p.png", fontsHref: "/f.css", displayFont: "'Dancing Script'", pieces: [], stocks: [] }] },
@@ -21,7 +22,7 @@ import CouplesPage from "./page";
 const mk = (id: string, bride: string, groom: string) => ({ id, themeId: "sunflower", bride, groom, date: "2027-03-14", updatedAt: new Date(Date.now() - 2 * 86400e3).toISOString(), archived: false });
 const view = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><CouplesPage /></QueryClientProvider>);
 
-beforeEach(() => { push.mockReset(); list.mockReset(); archive.mockReset(); });
+beforeEach(() => { push.mockReset(); list.mockReset(); archive.mockReset(); restore.mockReset(); });
 
 describe("Couples page", () => {
   it("lists couples and filters by search", async () => {
@@ -61,5 +62,28 @@ describe("Couples page", () => {
     expect(archive).not.toHaveBeenCalled();
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Archive" }));
     await waitFor(() => expect(archive).toHaveBeenCalledWith("a"));
+  });
+
+  it("hides archived couples until Show archived is on, then Restore brings one back", async () => {
+    let archived = false;
+    list.mockImplementation(async (o: { archived?: boolean }) =>
+      [{ ...mk("a", "Nadia", "Yoga"), archived }, mk("b", "Sari", "Budi")].filter((c) => !c.archived || o?.archived));
+    archive.mockImplementation(async () => { archived = true; return {}; });
+    restore.mockImplementation(async () => { archived = false; return {}; });
+    view();
+    await screen.findByText("Nadia & Yoga");
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Nadia & Yoga" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /archive/i }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Archive" }));
+    await waitFor(() => expect(screen.queryByText("Nadia & Yoga")).not.toBeInTheDocument());
+    await userEvent.click(screen.getByRole("checkbox", { name: "Show archived" }));
+    expect(await screen.findByText("Nadia & Yoga")).toBeInTheDocument();
+    expect(screen.getByText("Archived")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Nadia & Yoga" }));
+    expect(screen.queryByRole("menuitem", { name: /^archive/i })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("menuitem", { name: /restore/i }));
+    await waitFor(() => expect(restore).toHaveBeenCalledWith("a"));
+    await waitFor(() => expect(screen.queryByText("Archived")).not.toBeInTheDocument());
+    expect(screen.getByText("Nadia & Yoga")).toBeInTheDocument();
   });
 });

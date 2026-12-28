@@ -13,6 +13,7 @@ export const projectsService = {
     crud.update(project.id, { ...project, removedPhotos }),
   duplicate: (id: string, input: DuplicateInput = {}) => api.apiRequest<Project>("POST", `/projects/${encodeURIComponent(id)}/duplicate`, input),
   archive: (id: string) => crud.delete(id) as Promise<Project>,
+  restore: (id: string) => api.apiRequest<Project>("POST", `/projects/${encodeURIComponent(id)}/restore`),
   uploadPhoto: (id: string, file: File, purpose?: PhotoPurpose) =>
     api.apiRequest<{ file: string }>("POST", `/projects/${encodeURIComponent(id)}/photos`, file, {
       params: { name: file.name, ...(purpose ? { for: purpose } : {}) },
