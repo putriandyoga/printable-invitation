@@ -9,83 +9,46 @@ This is the list of review findings that are still open in `studio-next/`. It ca
 
 ## Print and engine quality
 
-### 1. Peony welcome banner without a photo squeezes its title
-`src/engine/core/pieces/welcome-banner.js:72` (M, High)
-The large corner art leaves so little room that "Selamat Datang" breaks over two lines and "Welcome" shrinks to about half its size. Give Peony smaller banner corners, or let a theme set the corner sizes.
-
-### 2. Long names on tick rows are cut to the first word
-`src/engine/core/pieces/writing.js:46` (S, High)
-On guest book and wish card questions, "Muhammad Yoga ..." can print as "Muhammad", which is not what people call him. Use the couple's short name as entered, or at least warn.
-
-### 3. Deco corner fans are uneven and collide with photo frames
-`src/themes/deco/core-art.js:142` (S, Med)
-The two bottom fans differ in size, the top-right fan sits across the photo frame, and on the full-photo invitation the fans float like stamps. Cap all fans at about 20 to 22 mm and drop or move the lone ones.
-
-### 4. Very long venue and address print under 7 pt on the brochure
-`src/engine/core/pieces/brochure.js:206` (S, Med)
-With a map and a QR code on the same panel, the text shrinks below readable size. The app warns, but the fix is to allow more lines or make the map smaller.
-
-### 5. Small script lines are pale on the Deco ivory stock
-`src/themes/deco/core-art.js:36` (S, Med)
-The accent is about 3.55:1, just above the automatic fallback. Set a darker `scriptColor` for that stock.
-
-### 6. Fine lines and delicate script need a printed proof
-`src/themes/ivory/core-art.js:203` (S, Med)
-Ivory's second ring can be about 0.08 mm and may vanish on a home printer. Deco's gold hairlines on navy and Hydrangea's small script are also at risk. Set a 0.12 mm minimum, then print one proof of each.
-
-### 7. Save-the-date calendar has a fake italic month and heavy numbers
-`src/engine/core/pieces/save-the-date.js:30` (M, Med)
-Italic and weights are fixed in the engine, so fonts with no italic (Deco, Arabesque) are slanted by the browser and airy themes print heavy numbers. Make the calendar rows type roles a theme can change.
-
-### 8. Calendar day mark crowds the neighbouring date
-`src/engine/core/pieces/save-the-date.js:45` (S, Med)
-The small motif on the wedding day sits close to the row above (the 10 above the 17). Move it, or draw a smaller mark below 3 mm.
-
-### 9. Dark cards can get white edges when several are on a sheet
-`src/engine/core/layout.js:423` (M, Med)
-Menu and invitation sheets fill the paper, and home printers cannot print to the edge. The guide explains it; an engine option for a sheet margin or gutter would remove the problem.
-
-### 10. Ivory's text widths only just fit
+### 1. Ivory's text widths only just fit
 `src/themes/ivory/core-art.js:62` (S, Med)
 The serif width estimate has almost no room: a little higher shrinks the banner's parents line, a little lower can overflow the bold greeting. Make the greeting's weight a type role and re-measure.
 
-### 11. Kawung strip and gunungan read poorly in print
+
+### 2. Kawung strip and gunungan read poorly in print
 `src/themes/kawung/core-art.js:116` (M, Med)
 The parang strip looks like rope hatching and the gunungan (line 183) looks like a leaf. Use fewer, broader blades, a wider base and stepped shoulders.
 
-### 12. Eucalyptus olive crosses the frame line
+
+### 3. Print a proof of the finest lines and Hydrangea's small script
+`src/themes/hydrangea/core-art.js:40` (S, Med)
+Structural lines in Ivory, Deco and Hydrangea now print at least 0.12 mm, but nobody has printed them yet. Print one proof of each on a home inkjet and at a shop. Check Hydrangea's 3.3 mm Alex Brush line ("Dengan penuh cinta," on the favor tags) and the thin petal and leaf strokes other themes use for shading, which were left as drawn.
+
+### 4. Eucalyptus olive crosses the frame line
 `src/themes/eucalyptus/core-art.js:222` (S, Low)
 One fruit on large bottom-right corners overlaps the hairline. Lean the stem in or inset it on that side.
 
-### 13. Guest book and wish card covers sit low
-`src/engine/core/pieces/guest-book.js:35` (S, Low)
-The upper third is empty on frames with a wide arch, so the text looks bottom-heavy. Centre the cover block inside the frame.
 
-### 14. Big titles can shrink further than the 75 % limit on crowded cards
-`src/engine/core/layout.js:188` (S, Low)
-The limit is measured from the already reduced size. Pass a floor based on the role's own size, or note this in the themes README.
-
-### 15. Theme art polish: Peony, Boho, Hydrangea, Tropical
+### 5. Theme art polish: Peony, Boho, Hydrangea, Tropical
 `src/themes/peony/core-art.js:141` (M, Low)
 Peony blooms read like camellias; a Boho fan palm (`src/themes/boho/core-art.js:282`) looks detached; Hydrangea tag backs (`src/themes/hydrangea/core-art.js:389`) look a bit like grapes; the Tropical jungle tag back (`src/themes/tropical/core-art.js:620`) looks greyish.
 
-### 16. Ivory frame corners look uneven
+
+### 6. Ivory frame corners look uneven
 `src/themes/ivory/core-art.js:163` (S, Low)
 The diamond shows on only two of four corners, and overlapped rule ends look slightly darker in low-zoom previews. Draw the diamond in the frame and keep rule ends for frameless pieces.
 
-### 17. Ivory names could use Bodoni's display shapes
+
+### 7. Ivory names could use Bodoni's display shapes
 `src/themes/ivory/core-art.js:31` (M, Low)
 The optical size follows millimetres, so large names get less contrast than the font can give. Allow a per-role `font-variation-settings`.
 
-### 18. Emerald calendar highlight looks olive
-`src/engine/core/pieces/save-the-date.js:46` (S, Low)
-The soft gold mixed into dark green turns olive. Let a stock set its own day-highlight colour.
 
-### 19. Two neutral sentences read as repetitive
+### 8. Two neutral sentences read as repetitive
 `src/engine/core/texts.js:16` (S, Low)
 With Islamic wording off, "Dengan penuh sukacita" followed by "Tanpa mengurangi rasa hormat ..." is a bit much. Shorten one.
 
-### 20. Arabesque motif is wider than the space asked for
+
+### 9. Arabesque motif is wider than the space asked for
 `src/themes/arabesque/core-art.js:635` (S, Low)
 From 14 mm the vines make it about twice the requested width. Nothing collides today; note it in a comment or scale it.
 

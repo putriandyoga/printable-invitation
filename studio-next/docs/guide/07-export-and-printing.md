@@ -39,8 +39,20 @@ A page with bleed is bigger than its paper size, because it includes the bleed a
 Home printers cannot print right to the edge of the paper. On a dark card stock, sheets with several pieces then get thin white edges. Either:
 
 - send them to a print shop, which prints on larger paper and trims into the colour; or
+- tick **Leave a white margin for home printers** (see below); or
 - cut a hair inside the marks to take the white off; or
 - choose a light card stock for printing at home.
+
+### Leave a white margin for home printers
+
+The invitation, save the date, thank-you cards, table numbers, menu and wish cards have this option. It is off by default. Tick it and every card stays at least 5 mm inside the paper's edge, where any home printer can reach, so a dark card prints with its colour right to its trim marks.
+
+- **Fewer cards on each sheet.** The cards keep their size, so a sheet holds fewer: for example one invitation on A4 instead of two, or two wish cards instead of four. Print more sheets to make up the number.
+- **The sheet may turn.** When cards fit better on the paper turned sideways, the studio turns it. Print what it shows; the printer follows the file.
+- **The flip edge can change.** When the sheet turns, the backs go on the other edge too. Read the label on the backs page (for example "flipping on the long edge") and choose that edge in the print dialog.
+- **The wish sign** is scaled down a little to keep inside the margin as well.
+
+Favor tags already leave this margin.
 
 ## CMYK
 
