@@ -25,8 +25,10 @@
 [data-colour=sage] {--mark:#c4d0b2;--panel:#e8ebe1}
 [data-colour=rose] {--mark:#efc9c0;--panel:#f1e5e1;--ink:#43302e;--rule:#dccbc7}
 [data-colour=navy] {--mark:#c9d6ea;--panel:#dfe5ee;--ink:#24344f;--rule:#c5cdd9}
-[data-design=invitation]{--field:#fff;--mark:#f6c945;--panel:#fff;--on-field:#76543a;--ink:#5e4230;--rule:#dfceaa;--display:"Playfair Display",Georgia,serif}
-[data-design=invitation] [data-for=photos],[data-design=photos] [data-for=invitation]{display:none}
+[data-design=invitation],[data-design=postcard]{--field:#fff;--mark:#f6c945;--panel:#fff;--on-field:#76543a;--ink:#5e4230;--rule:#dfceaa;--display:"Playfair Display",Georgia,serif}
+[data-design=invitation] [data-for]:not([data-for~=invitation]){display:none}
+[data-design=postcard] [data-for]:not([data-for~=postcard]){display:none}
+[data-design=photos] [data-for]:not([data-for~=photos]){display:none}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;font:400 16px/1.45 var(--text);color:#2f3a2a;background:var(--desk)}
@@ -65,10 +67,10 @@ input[type=text],input[type=date],input[type=number],select{width:100%;padding:8
 .check{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;cursor:pointer}
 .check input,.under input[type=range]{accent-color:var(--action)}
 .check input{width:18px;height:18px;margin:3px 0 0;flex:none}
-.design{display:grid;grid-template-columns:1fr 1fr;border:0;padding:0;margin:20px 0 12px}
+.design{display:grid;grid-template-columns:repeat(3,1fr);border:0;padding:0;margin:20px 0 12px}
 .design legend{font-size:18px;font-weight:500;margin-bottom:8px;padding:0}
 .design label{position:relative;display:grid;place-items:center;min-height:44px;border:1px solid #9da897;background:#fff;cursor:pointer}
-.design label:first-of-type{border-radius:6px 0 0 6px}.design label:last-of-type{border-radius:0 6px 6px 0;border-left:0}
+.design label:first-of-type{border-radius:6px 0 0 6px}.design label+label{border-left:0}.design label:last-of-type{border-radius:0 6px 6px 0}
 .design input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .design label:has(:checked){background:var(--action);color:#fff;border-color:var(--action)}
 .design label:has(:focus-visible){outline:3px solid #1f6fb2;outline-offset:2px}
@@ -182,6 +184,40 @@ dialog .row{margin-top:18px}
 .test b{display:block;font-size:16pt;font-weight:500;margin-top:4mm}
 .test p{font-size:11pt;line-height:1.4;margin:14mm auto 0;max-width:140mm}
 
+/* postcard design: all positions are mm on the A5 page */
+.air{position:absolute;left:0;top:0;width:210mm;height:148mm}
+.stampbox{position:absolute;left:162mm;top:19mm;width:31mm;height:39mm}
+.stampbox>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stampbox .photo,.pcback .photo{left:3mm;top:3mm;right:3mm;bottom:10mm;width:auto;background:#fff}
+.stampbox p{position:absolute;left:0;right:0;bottom:4.4mm;margin:0;text-align:center;font:500 9.5pt/1 var(--display);font-variant-numeric:lining-nums;color:#76543a}
+.stampbox.big{left:152mm;top:20mm;width:41mm;height:51mm}
+.stampbox.big .photo{bottom:12mm}.stampbox.big p{font-size:12pt;bottom:5.4mm}
+[data-design=postcard] .blank{opacity:1}
+[data-design=postcard] .blank svg{width:24mm;height:24mm;display:block}
+[data-design=postcard] .big .blank svg{width:32mm;height:32mm}
+[data-design=postcard] .stage .add{display:none}
+.pcmark{position:absolute;left:0;top:0;width:210mm;height:148mm;pointer-events:none}
+.pctitle{position:absolute;left:15mm;top:18mm;margin:0;font:italic 500 30pt/1.1 var(--display);color:#76543a}
+.pcrule{position:absolute;left:132mm;top:47mm;bottom:16mm;border-left:.25mm solid #c9b48c}
+.post .grid{left:15mm;right:83mm;top:36mm;bottom:12.5mm;grid-template-rows:7mm}
+.post .day{padding:1.3mm 0 0 1mm}
+.post .top{gap:2mm}
+.post .ico{margin:0;padding:0}
+.post .fill .num,.post .ring .num{border:0;outline:.3mm solid #c98a1f;outline-offset:.35mm}
+.pcside{position:absolute;left:137mm;right:14mm;top:67mm;bottom:15mm;display:flex;flex-direction:column}
+.pcside ul{list-style:none;margin:0;padding:0;flex:none}
+.pcside li{display:grid;grid-template-columns:13mm 1fr;font-size:8pt;line-height:1.2;padding:.95mm 0}
+.pcside li b{font-weight:500}
+.pcside li span{overflow-wrap:anywhere}
+.pcside li svg{width:4.2mm;height:4.2mm;fill:currentColor;vertical-align:-1mm;margin-right:1mm}
+.pclines{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;margin-top:3mm}
+.pclines i{flex:none;height:7mm;border-bottom:.2mm solid var(--rule)}
+.pcaddr{position:absolute;left:47mm;top:86mm;width:118mm;color:#76543a}
+.pcaddr p{margin:0;padding:3mm 0 2.2mm;border-bottom:.25mm solid var(--rule);font:italic 500 13pt/1.1 var(--display);font-variant-numeric:lining-nums;min-height:10mm;overflow-wrap:anywhere}
+.pcaddr p:first-child{font-size:27pt}
+.pcback .photo{left:12mm;right:12mm;top:17mm;bottom:12mm}
+[data-design=postcard] .pcback .blank svg{width:70mm;height:70mm}
+
 /* photo side and back cover */
 .full .photo{inset:calc(-1*var(--b))}
 .closing{position:absolute;inset:calc(-1*var(--b));background:var(--field);color:var(--on-field);display:grid;place-content:center;font:italic 400 40pt/1 var(--display)}
@@ -213,12 +249,14 @@ dialog .row{margin-top:18px}
     <h1>Our calendar</h1>
     <div class="row">
       <button class="btn main" id="printBtn">Print or save PDF</button>
-      <button class="btn" id="bulkBtn" data-for="photos">Add photos</button>
+      <button class="btn" id="bulkBtn" data-for="photos postcard">Add photos</button>
     </div>
     <fieldset class="design"><legend>Design</legend>
+      <label><input type="radio" name="design" value="postcard"><span>Postcards</span></label>
       <label><input type="radio" name="design" value="invitation"><span>Sunflowers</span></label>
       <label><input type="radio" name="design" value="photos"><span>Our photos</span></label>
     </fieldset>
+    <p data-for="postcard">Twelve postcards, with the airmail edge from your wedding invitation. Tap a stamp to put your photo on it.</p>
     <p data-for="invitation">The sunflowers from your wedding invitation, on white paper to save ink.</p>
 
     <section style="margin-top:20px">
@@ -234,7 +272,8 @@ dialog .row{margin-top:18px}
         <label class="field">First name<input type="text" data-set="name1" maxlength="24"></label>
         <label class="field">Second name<input type="text" data-set="name2" maxlength="24"></label>
       </div>
-      <label class="field">Line under the names<input type="text" data-set="line" maxlength="60"></label>
+      <label class="field"><span data-for="invitation photos">Line under the names</span><span data-for="postcard">Words around the postmark</span><input type="text" data-set="line" maxlength="60"></label>
+      <label class="field" data-for="postcard">Line under the names<input type="text" data-set="postline" maxlength="60"></label>
     </section>
 
     <section>
@@ -243,13 +282,14 @@ dialog .row{margin-top:18px}
         <label class="field">Colour<select data-set="colour"><option value="sunflower">Sunflower</option><option value="sage">Sage</option><option value="rose">Rose</option><option value="navy">Navy</option></select></label>
         <label class="field">Photos<select data-set="tone"><option value="none">Original</option><option value="soft">Soft colour</option><option value="bw">Black and white</option></select></label>
       </div>
-      <div data-for="invitation">
+      <label class="check" data-for="postcard"><input type="checkbox" data-set="stamps"><span>Our photos on the stamps, where we’ve added one</span></label>
+      <div data-for="invitation postcard">
         <label class="field">Sunflower colour<select data-set="tint"><option value="1">1, same as the invitation file</option><option value="2">2, a little lighter</option><option value="3">3, lighter</option><option value="4">4, much lighter</option><option value="5">5, lightest</option></select></label>
         <p>Printers make colours darker. Print the test page, hold it next to your invitation, and choose the number that matches.</p>
         <button class="btn" id="testBtn" style="margin-bottom:16px">Print colour test</button>
       </div>
-      <label class="check"><input type="checkbox" data-set="notes"><span>Space for notes under each picture</span></label>
-      <label class="check"><input type="checkbox" data-set="backs"><span data-for="photos">Full-page photos on the back of each sheet</span><span data-for="invitation">Your initials and sunflowers on the back of each sheet</span></label>
+      <label class="check"><input type="checkbox" data-set="notes"><span>Space for notes</span></label>
+      <label class="check"><input type="checkbox" data-set="backs"><span data-for="postcard">The picture side of the postcard on the back of each sheet</span><span data-for="photos">Full-page photos on the back of each sheet</span><span data-for="invitation">Your initials and sunflowers on the back of each sheet</span></label>
     </section>
 
     <section>
@@ -262,8 +302,8 @@ dialog .row{margin-top:18px}
       <label class="check"><input type="checkbox" data-set="holidays"><span>Indonesian public holidays and cuti bersama</span></label>
       <label class="check"><input type="checkbox" data-set="national"><span>Other Indonesian days, such as Hari Kartini and Hari Ibu</span></label>
       <p id="holNote"></p>
-      <label class="field">Hijri date<select data-set="hijri"><option value="ar">Arabic numerals (١٧)</option><option value="lat">Latin numerals (17)</option><option value="off">Don’t show</option></select></label>
-      <p id="hijNote"></p>
+      <label class="field" data-for="invitation photos">Hijri date<select data-set="hijri"><option value="ar">Arabic numerals (١٧)</option><option value="lat">Latin numerals (17)</option><option value="off">Don’t show</option></select></label>
+      <p id="hijNote" data-for="invitation photos"></p>
     </section>
 
     <section>
@@ -314,7 +354,7 @@ dialog .row{margin-top:18px}
 const DEFAULTS = {
   name1:"Putri", name2:"Yoga", line:"Married 17 January 2027",
   year:2027, start:0, lang:"en", colour:"sunflower", tone:"none",
-  design:"invitation", tint:3, notes:true, backs:false, holidays:true, national:true, hijri:"ar", paper:"a5",
+  v:2, design:"postcard", stamps:true, postline:"Twelve postcards from our first year", tint:3, notes:true, backs:false, holidays:true, national:true, hijri:"ar", paper:"a5",
   events:[{id:"wedding", title:"Our wedding day", date:"2027-01-17", yearly:true, mark:"fill", icon:"diamond"}],
   hidden:[], photos:{}   // photos: slot -> {x,y,z}; image files live in the browser database
 };
@@ -409,8 +449,8 @@ function photo(slot,screen){
   // A photo side with no picture of its own borrows that month's picture.
   const src = !urls[slot] && slot[0]==="b" && slot!=="back" ? "m"+slot.slice(1) : slot;
   const own = src===slot, p = S.photos[src]||{x:50,y:50,z:1};
-  if(urls[src]) return `<div class="photo ${own?"has":""}" data-slot="${slot}" ${screen?`tabindex="0" role="button" aria-label="${own?"Photo. Drag or use the arrow keys to position it":"Choose a photo"}"`:""}><img alt="" decoding="sync" draggable="false" src="${urls[src]}" style="${crop(p)}"></div>`;
-  return `<div class="photo" data-slot="${slot}" ${screen?'tabindex="0" role="button" aria-label="Add a photo"':""}><div class="blank">${esc(initials())}</div>${screen?'<span class="add">Add a photo</span>':""}</div>`;
+  if(urls[src] && !(S.design==="postcard" && !S.stamps && slot[0]!=="b")) return `<div class="photo ${own?"has":""}" data-slot="${slot}" ${screen?`tabindex="0" role="button" aria-label="${own?"Photo. Drag or use the arrow keys to position it":"Choose a photo"}"`:""}><img alt="" decoding="sync" draggable="false" src="${urls[src]}" style="${crop(p)}"></div>`;
+  return `<div class="photo" data-slot="${slot}" ${screen?'tabindex="0" role="button" aria-label="Add a photo"':""}><div class="blank">${S.design==="postcard"?`<svg viewBox="0 0 100 100">${flower("sf",0,0,100)}</svg>`:esc(initials())}</div>${screen?'<span class="add">Add a photo</span>':""}</div>`;
 }
 const crop = p => `object-position:${p.x}% ${p.y}%;width:${p.z*100}%;height:${p.z*100}%;left:${p.x*(1-p.z)}%;top:${p.y*(1-p.z)}%`;
 
@@ -440,6 +480,52 @@ const invCover = () => framed(`<p class="yr">${S.year}</p><p class="nm">${joined
 const invBack = () => framed(`<p class="ini">${joined([S.name1.trim()[0],S.name2.trim()[0]])}</p>`);
 const isInv = () => S.design==="invitation";
 
+/* ---------- Postcard design ---------- */
+const isPost = () => S.design==="postcard";
+// Airmail stripes, cut to a 2.6mm frame that starts below the binding
+const airmail = (() => {
+  let d = ["",""];
+  for(let x=-150,i=0;x<215;x+=8,i++) d[i%2] += `M${x} 143L${x+133} 10h5L${x+5} 143z`;
+  return id => `<svg class="air" viewBox="0 0 210 148" aria-hidden="true"><clipPath id="${id}"><path clip-rule="evenodd" d="M6 11H204V142H6zM8.6 13.6V139.4H201.4V13.6z"/></clipPath><g clip-path="url(#${id})"><path d="${d[0]}" fill="#b9c4a1"/><path d="${d[1]}" fill="#f3c3ad"/></g></svg>`;
+})();
+function stampBox(slot,screen,big){
+  const w=big?41:31, h=big?51:39, nx=Math.round(w/2.6), ny=Math.round(h/2.6); let holes="";
+  for(let i=0;i<=nx;i++) for(const y of [0,h]) holes += `<circle cx="${i*w/nx}" cy="${y}" r=".85"/>`;
+  for(let i=1;i<ny;i++) for(const x of [0,w]) holes += `<circle cx="${x}" cy="${i*h/ny}" r=".85"/>`;
+  const label = (big?"":WORDS[S.lang].m[+slot.slice(1)].slice(0,3)+" ")+S.year;
+  return `<div class="stampbox ${big?"big":""}"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="#f4ecd8"/><g fill="#fff">${holes}<rect x="3" y="3" width="${w-6}" height="${h-6}"/></g></svg>${photo(slot,screen)}<p>${label}</p></div>`;
+}
+function postmark(x,y,mid,id){
+  const ring = [[S.name1,S.name2].filter(n=>n.trim()).join(" & "),S.line].filter(Boolean).join(", ").toUpperCase()+" ", size = Math.min(2.35,87/ring.length);
+  let waves=""; for(let i=0;i<5;i++) waves += `<path d="M${x-13} ${y-6+i*3}q-3 -2 -6 0t-6 0"/>`;
+  return `<svg class="pcmark" viewBox="0 0 210 148" aria-hidden="true"><g fill="none" stroke="#7f6048" stroke-width=".4" opacity=".8"><circle cx="${x}" cy="${y}" r="12.5"/><circle cx="${x}" cy="${y}" r="7.8"/>${waves}</g>
+    <path id="${id}" d="M${x-9.2} ${y}a9.2 9.2 0 1 1 18.4 0a9.2 9.2 0 1 1 -18.4 0" fill="none"/><g fill="#7f6048" text-anchor="middle"><text font-size="${size}" text-anchor="start" ${ring.length>24?'textLength="56"':""}><textPath href="#${id}">${esc(ring)}</textPath></text>
+    <text x="${x}" y="${y-.6}" font-size="3.2" font-weight="600">${mid[0]}</text><text x="${x}" y="${y+3}" font-size="2.8">${mid[1]}</text></g></svg>`;
+}
+const uid = (id,screen) => (screen?"s":"p")+id;
+function postCover(screen){
+  const wed = S.events.find(e=>e.id==="wedding");
+  return `<div class="page">${airmail(uid("aircover",screen))}${stampBox("cover",screen,true)}${postmark(140,38,wed?[dateLabel(wed),wed.date.slice(0,4)]:["01 Jan",S.year],uid("mkcover",screen))}
+    <svg class="pcmark" viewBox="0 0 210 148" aria-hidden="true" style="color:#b9c4a1"><use href="#sprig" x="20" y="100" width="16" height="27"/></svg>
+    <div class="pcaddr"><p>${esc([S.name1,S.name2].filter(n=>n.trim()).join(" & "))}</p><p>${esc(S.postline)}</p><p>${S.year}</p></div></div>`;
+}
+const postBack = (id,screen) => `<div class="page pcback">${airmail(uid("air"+id,screen))}${id==="back"?`<div class="photo"><div class="blank"><svg viewBox="0 0 100 100">${flower("sf",0,0,100)}</svg></div></div>`:photo(id,screen)}</div>`;
+// Everything marked in a month, with repeated names joined: "9, 12, 15  Cuti bersama Idulfitri"
+function monthList(m,n){
+  const rows = new Map(), add = (title,d,cls,ic="") => { const k=cls+title; rows.has(k) ? rows.get(k).d.push(d) : rows.set(k,{title,d:[d],cls,ic}); };
+  for(let d=1;d<=n;d++){
+    const key = `${S.year}-${pad(m+1)}-${pad(d)}`, hol = S.holidays && !S.hidden.includes(key) && holidayOn(key), nat = S.national && !S.hidden.includes("n"+key) && NATIONAL[key.slice(5)];
+    eventsOn(key).forEach(e => { const a=S.year-e.date.slice(0,4); add(e.title+(e.yearly&&a>0?", "+WORDS[S.lang].yr(a):""),d,"",icon(e.icon)); });
+    if(hol) add(hol,d,"red"); if(nat) add(nat,d,"nat");
+  }
+  return [...rows.values()].map(x => `<li class="${x.cls}"><b>${x.d.join(", ")}</b><span>${x.ic}${esc(x.title)}</span></li>`).join("");
+}
+function postMonth(m,n,grid,screen){
+  return `<div class="page month post">${airmail(uid("air"+m,screen))}${stampBox("m"+m,screen)}${postmark(152,31,[pad(m+1),S.year],uid("mk"+m,screen))}
+    <h3 class="pctitle">${WORDS[S.lang].m[m]}</h3><div class="pcrule"></div><div class="grid">${grid}</div>
+    <div class="pcside"><ul>${monthList(m,n)}</ul><div class="pclines">${S.notes?"<i></i>".repeat(5):""}</div></div></div>`;
+}
+
 function monthPage(m,screen){
   const w = WORDS[S.lang], y = S.year, first = new Date(y,m,1), lead = (first.getDay()-S.start+7)%7, n = new Date(y,m+1,0).getDate();
   let g = "";
@@ -450,16 +536,18 @@ function monthPage(m,screen){
     if(d<1||d>n){ g += '<div class="day"></div>'; continue; }
     const key = `${y}-${pad(m+1)}-${pad(d)}`, evs = eventsOn(key);
     const hol = S.holidays && !S.hidden.includes(key) ? holidayOn(key) : "";
-    const nat = S.national && !S.hidden.includes("n"+key) ? NATIONAL[key.slice(5)] : "", hj = S.hijri!=="off" && hijri(key);
+    const nat = S.national && !S.hidden.includes("n"+key) ? NATIONAL[key.slice(5)] : "", hj = !isPost() && S.hijri!=="off" && hijri(key);
     const red = hol || (i+ +S.start)%7===0, mark = evs.some(e=>e.mark==="fill")?"fill":evs.some(e=>e.mark==="ring")?"ring":"";
     const text = evs.map(e => { const a = y-e.date.slice(0,4); return `<p class="ev">${esc(e.title)}${e.yearly&&a>0?", "+w.yr(a):""}</p>`; }).join("") + (hol?`<p class="red">${esc(hol)}</p>`:"")+(nat?`<p class="nat">${esc(nat)}</p>`:"");
     const icons = evs.map(e=>icon(e.icon)).filter(Boolean).slice(0,2).join("");
-    g += `<div class="day ${mark}" data-d="${key}" ${screen?`tabindex="0" role="button" aria-label="${d} ${w.m[m]}"`:""}><div class="top"><span class="num ${red?"red":""}">${d}</span>${hj?`<span class="hij ${S.hijri}">${digits(hj.d)}</span>`:""}${icons?`<span class="ico">${icons}</span>`:""}</div>${text}</div>`;
+    g += `<div class="day ${mark}" data-d="${key}" ${screen?`tabindex="0" role="button" aria-label="${d} ${w.m[m]}"`:""}><div class="top"><span class="num ${red?"red":""}">${d}</span>${hj?`<span class="hij ${S.hijri}">${digits(hj.d)}</span>`:""}${icons?`<span class="ico">${icons}</span>`:""}</div>${isPost()?"":text}</div>`;
   }
+  if(isPost()) return postMonth(m,n,g,screen);
   return `<div class="page month ${S.notes?"notes":""}">${isInv()?garden():photo("m"+m,screen)}${S.notes?`<div class="notesbox"><b>${w.notes}</b>${"<i></i>".repeat(5)}</div>`:""}
     <div class="head"><h3>${w.m[m]}</h3><span>${y}${S.hijri!=="off"?`<small>${hijriSpan(`${y}-${pad(m+1)}-01`,`${y}-${pad(m+1)}-${n}`)}</small>`:""}</span></div><div class="grid">${g}</div></div>`;
 }
 function pageHTML(id,screen){
+  if(isPost() && id[0]!=="m") return id==="cover" ? postCover(screen) : postBack(id,screen);
   if(isInv() && id[0]!=="m") return id==="cover" ? invCover() : invBack();
   if(id==="cover"){ const y=String(S.year);
     return `<div class="page cover"><div class="fieldc"></div>${photo("cover",screen)}<p class="year"><span>${y.slice(0,2)}</span><span>${y.slice(2)}</span></p>
@@ -485,8 +573,9 @@ function render(){
   $("stage").innerHTML = `<div class="wire">${"<i></i>".repeat(34)}</div><div class="sheet">${pageHTML(current,true)}</div>`;
   fit(); controls(); lists();
   const cut = [...document.querySelectorAll("#stage .day[data-d]")].filter(c => c.scrollHeight>c.clientHeight+2).map(c => +c.dataset.d.slice(8));
-  $("hint").className = cut.length ? "hint warn" : "hint";
-  $("hint").textContent = cut.length ? `The text on ${cut.join(", ")} ${nameOf(current)} is too long for its box. Shorten it so it prints in full.`
+  const side = document.querySelector("#stage .pcside"), full = side && side.querySelector("ul").offsetHeight>side.clientHeight;
+  $("hint").className = cut.length||full ? "hint warn" : "hint";
+  $("hint").textContent = full ? `There are too many dates in ${nameOf(current)} to list them all. Hide or shorten a few so they print in full.` : cut.length ? `The text on ${cut.join(", ")} ${nameOf(current)} is too long for its box. Shorten it so it prints in full.`
     : current[0]==="m" ? "Tap a date to mark it." : "";
 }
 function fit(){
@@ -494,10 +583,10 @@ function fit(){
   const wide = innerWidth>900 ? Math.max(420,Math.min(room,(innerHeight-230)*210/148)) : room, k = wide/(210*mm);
   st.style.width = wide+"px"; st.style.height = 148*mm*k+"px"; st.querySelector(".sheet").style.transform = `scale(${k})`;
 }
-addEventListener("resize",fit);
+addEventListener("resize",() => { if($("stage").firstChild) fit(); });
 
 function controls(){
-  const o = order(), i = o.indexOf(current), slot = current==="back"||isInv()?null:current, own = slot && urls[slot];
+  const o = order(), i = o.indexOf(current), slot = current==="back"||isInv()||(isPost()&&!S.stamps&&current[0]!=="b")?null:current, own = slot && urls[slot];
   $("under").innerHTML = `<button class="btn" data-go="${o[i-1]||""}" ${i?"":"disabled"}>Previous</button>
     ${slot?`<button class="btn" data-pick="${slot}">${own?"Change photo":"Add a photo"}</button>`:""}
     ${own?`<label>Zoom <input type="range" id="zoom" min="1" max="3" step=".01" value="${S.photos[slot].z}"></label><button class="link" data-remove="${slot}">Remove photo</button>`:""}
@@ -549,8 +638,8 @@ document.querySelectorAll("[data-set]").forEach(el => el.addEventListener("input
 }));
 
 document.querySelectorAll("[name=design]").forEach(el => el.addEventListener("change",() => { S.design=el.value; save(); render(); }));
-// Calendars saved before there was a choice keep their photos on show.
-const adopt = o => ({...structuredClone(DEFAULTS),...(Object.keys(o.photos||{}).length?{design:"photos"}:{}),...o});
+// Calendars saved before postcards existed open on them once. Dates, photos and other choices are kept.
+const adopt = o => ({...structuredClone(DEFAULTS),...o,...(o.v?{}:{v:2,design:"postcard"})});
 
 /* ---------- Clicks ---------- */
 document.addEventListener("click",e => {
