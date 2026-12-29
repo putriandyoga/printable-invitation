@@ -210,14 +210,14 @@ describe("useSaveProject", () => {
 
   describe("asks before leaving the couple inside the studio", () => {
     let link: HTMLAnchorElement;
-    let followed: ReturnType<typeof vi.fn>;
+    let followed: ReturnType<typeof vi.fn<(e: Event) => void>>;
     beforeEach(() => {
       link = document.createElement("a");
       link.href = "/couples";
       link.textContent = "Couples";
       document.body.appendChild(link);
       // stands in for the app's own link handling (next/link)
-      followed = vi.fn((e: Event) => e.preventDefault());
+      followed = vi.fn<(e: Event) => void>((e) => e.preventDefault());
       document.body.addEventListener("click", followed);
     });
     afterEach(() => {
