@@ -46,6 +46,8 @@ export const tokens = {
     date: { weight: 600, track: 0.05 },
     bigdate: { weight: 500 },
     number: { weight: 400 },
+    // Cinzel has no italic: the calendar's month stands upright
+    calMonth: { italic: false },
   },
   // Cinzel is wide, and draws lower case as small capitals: names heavy in M and W (MUHAMMAD) run
   // to 0.77 em, so the estimate errs on that side.

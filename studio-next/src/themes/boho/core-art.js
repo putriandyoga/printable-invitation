@@ -59,6 +59,8 @@ export const tokens = {
     date: { weight: 600, track: 0.05 },
     bigdate: { weight: 500 },
     number: { weight: 500 },
+    // Cormorant Upright has no italic: the calendar's month stands upright
+    calMonth: { italic: false },
   },
   // Measured from the font files on the long-name fixture and real labels, plus a margin.
   // Sacramento's titles (the title font role) are estimated from their widest short word: the swash

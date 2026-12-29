@@ -45,6 +45,9 @@ export const tokens = {
     {
       id: "emerald", label: "Emerald card", color: "#10372B", labelColor: "#E3CB8A", scriptColor: "#D9BC6E",
       ink: "#F6F1E4", names: "#F6F1E4", accent: "#D9BC6E", accent2: "#C8A24A", muted: "#E3CB8A", line: "#C8A24A",
+      // the calendar's day disc: a lighter emerald (the gold mixed into the green read olive); the
+      // ivory number on it is 5.6:1
+      dayColor: "#2E6B52",
     },
   ],
   // Cinzel Decorative capitals for the names (static 400 and 700 only), Amiri for the text, Jost
@@ -64,6 +67,8 @@ export const tokens = {
     date: { font: "serif", weight: 700, nums: "lining-nums" },
     bigdate: { font: "serif", weight: 400, nums: "lining-nums" },
     number: { font: "serif", weight: 400, nums: "lining-nums" },
+    // Cinzel Decorative has no italic: the calendar's month stands upright
+    calMonth: { italic: false, weight: 400 },
   },
   // Average advances measured from the font files on the long-name fixture and real lines, plus a
   // margin (Cinzel Decorative is wide). Aref Ruqaa's Latin is Euler, whose M and W are twice its

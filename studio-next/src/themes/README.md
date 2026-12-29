@@ -35,7 +35,7 @@ export const tokens = {
     accent: "#8A5A2B",  // script titles and lines, "&", dividers; small labels too, unless label is set
     // label: "#6E5138", // optional: small capital labels (defaults to accent; see below)
     // script: "#6E5138", // optional: small script lines (defaults to accent, or label; see below)
-    accent2: "#C9A25E", // secondary: calendar day disc, photo placeholder tint
+    accent2: "#C9A25E", // secondary: photo placeholder tint; mixed into the paper for the calendar's day disc
     muted: "#6E5138",   // kickers
     line: "#C9A25E",    // frame and rule lines
   },
@@ -66,6 +66,15 @@ Two optional tokens give a theme more presence without layout code:
 - `emblem: 30`: draws `art.motif` this many mm tall above the first line of the classic invitation
   front, and at 0.8 of that above the banner's welcome when it has no photo.
 
+`bannerCorners: { tl: 36, br: 36 }` sets the size in mm of the corner ornaments on the welcome banner
+without a photo (defaults `tl` 52, `tr` 34, `bl` 34, `br` 52; each 0 to 75). The text keeps out of
+the corners, so large ones narrow the welcome: Peony's peony clusters squeezed "Selamat Datang" to
+half its size at 52 mm. Give only the corners you change.
+
+A stock's `dayColor` fills the disc behind the wedding day on the save the date's calendar. Leave it
+out and the disc is `accent2` mixed into the paper (35 % on a dark stock, 42 % on a light one). Set it
+when that mix turns muddy against the paper (Arabesque's emerald stock uses a green of its own).
+
 `label` colours the small capital labels the pieces print in the accent: the event labels (AKAD
 NIKAH, RESEPSI), the brochure's programme times, the menu's course headings and the quote's author.
 Leave it out and they take `accent`. Set it when the accent is too pale for 3 mm capitals (aim for at
@@ -90,6 +99,16 @@ set it only when you want them in a colour of their own. The large titles ("Teri
 (Eucalyptus, Peony and Boho use `muted`). The "&" between the names and the ornaments stay on `accent`.
 
 A dark stock needs its own `ink` (and usually `accent`, `muted`, `line`, `labelColor`).
+
+### Calendar type
+
+The save the date's calendar sets its text with four roles you can override in `type` like any other:
+`calMonth` (the month and year: display font, 4.6 mm, weight 500, italic, in `names`), `calWeekday`
+(the weekday initials: sans, 2.6 mm, 700, `muted`), `calDay` (the dates: serif, 3.4 mm, 600, `ink`,
+lining tabular figures) and `calMark` (what changes on the wedding day: weight 700, in `names`;
+it is laid over `calDay`). Turn `italic` off on `calMonth` when your display font has no italic
+face, or the browser slants it falsely (Deco, Arabesque, Kawung, Tropical and Boho do). A light
+serif reads better at 400 for the dates with the wedding day at 600 (Ivory, Hydrangea, Eucalyptus).
 
 ### Title font and metrics
 
@@ -118,7 +137,11 @@ so "Menu" fits its narrow band and "Selamat Datang" still fits the banner on one
 
 A title (the `title` role, or any role whose `type` sets `heading: true`) first shrinks to keep on
 one line, down to 75 % of its size and never under 7 pt. It wraps onto a second line only when it
-would need less than that. Other text keeps its own rule: it wraps once it would shrink below 86 %.
+would need less than that. On a crowded card the layout first reduces every row's size so the stack
+fits the card's height, and the 75 % is measured from that reduced size. A title can therefore print
+smaller than 75 % of its `TYPE` size without wrapping (Boho's welcome banner keeps "Selamat Datang"
+on one line this way). That is intended: wrapping a short title there adds a line's height and
+pushes the names into the corners, which reads worse than a slightly smaller title. Other text keeps its own rule: it wraps once it would shrink below 86 %.
 The couple's names go one above the other when they don't fit on one row; a long name then follows
 the same rule, wrapping onto a second line below 86 % and shrinking further only after that.
 
@@ -126,7 +149,12 @@ the same rule, wrapping onto a second line below 86 % and shrinking further only
 
 Each method returns an SVG fragment as a string, in millimetres. The last argument is the paint `o`:
 `{ paper, ink, names, accent, label, script, heading, accent2, muted, line, dark, stock, card, themeId, shape(x, y, w, h) }`.
-Always colour from `o`, so dark stocks work.
+Always colour from `o`, so dark stocks work. `o.day` is the calendar's day disc colour (see
+`dayColor`).
+
+`corner` also gets two flags in `o`: `o.framed` is `false` on a face drawn without its frame, and `o.overPhoto` is `true` when the
+corner sits on top of a photo. Most themes ignore them. Leave the corner out (return "") when your
+ornament hangs off the frame and would float, or would cover the photo (Deco's fans do both).
 
 | Method | Draws |
 |---|---|

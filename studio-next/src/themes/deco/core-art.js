@@ -10,6 +10,9 @@ import { withArtDefaults } from "../../engine/core/makeCorePieces.js";
 import { marginsFor } from "../../engine/core/layout.js";
 
 const r = (n) => Math.round(n * 100) / 100;
+// How far (mm) a corner fan reaches in from the trim, at most: 24 mm, and 0.17 of a smaller card's
+// short side (18 mm on an A6 card), so the corners a piece asks for in different sizes match.
+const FAN_REACH = 24;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DEG = Math.PI / 180;
 
@@ -33,8 +36,9 @@ export const tokens = {
   card: "deco",
   stocks: [
     { id: "midnight", label: "Midnight navy card", color: "#14213D", labelColor: "#C9A54C" },
+    // the small script lines in a deeper gold: the accent is 3.55:1 on ivory, pale for thin Italianno
     { id: "ivory", label: "Ivory card (gold and navy ink)", color: "#F6F0E1", ink: "#14213D", names: "#14213D",
-      accent: "#9A7A2E", accent2: "#C9A54C", muted: "#3E4A63", line: "#A8873A", labelColor: "#7D6224" },
+      accent: "#9A7A2E", accent2: "#C9A54C", muted: "#3E4A63", line: "#A8873A", labelColor: "#7D6224", scriptColor: "#806425" },
   ],
   // Poiret One (names, dates, numbers) and Italianno (titles, "&") have one weight each, so they are
   // never set bold. Cormorant SC has no italic: its small capitals carry the text upright.
@@ -52,6 +56,8 @@ export const tokens = {
     date: { weight: 400, track: 0.06 },
     bigdate: { weight: 400, track: 0.1 },
     number: { font: "sans", weight: 300 },
+    // Poiret One has no italic: the calendar's month stands upright
+    calMonth: { italic: false, weight: 400 },
   },
   // Measured from the font files on the long-name fixture and M-heavy names, plus a margin.
   metrics: { display: { em: 0.58, caps: 0.76 }, serif: { em: 0.54, caps: 0.77 }, sans: { em: 0.64, caps: 0.76 }, script: { em: 0.4, caps: 0.76 } },
@@ -82,7 +88,9 @@ function rays(cx, cy, r0, r1, a0, a1, n, rShort = r1) {
 }
 const diamond = (cx, cy, k, fill) =>
   `<path d="M${r(cx)} ${r(cy - k / 2)}L${r(cx + k / 2)} ${r(cy)}L${r(cx)} ${r(cy + k / 2)}L${r(cx - k / 2)} ${r(cy)}Z" fill="${fill}"/>`;
-const stroke = (d, color, sw, extra = "") => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${r(sw)}"${extra}/>`;
+// Gold hairlines on navy vanish on a home printer under about 0.12 mm: no line is drawn finer.
+const HAIRLINE = 0.12;
+const stroke = (d, color, sw, extra = "") => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${r(Math.max(HAIRLINE, sw))}"${extra}/>`;
 
 /* ---------- fans ---------- */
 
@@ -137,12 +145,15 @@ const art = {
     return `<pattern id="deco-fans-${o.stock || "x"}" width="${T}" height="${R}" patternUnits="userSpaceOnUse">${s}</pattern>`;
   },
 
-  // A quarter fan springing from the inner frame's outer step, opening toward the centre, and a fine
-  // line running on from it along each edge, a step in from the frame, to a small diamond.
+  // A quarter fan springing from the inner frame's outer step, opening toward the centre. Every fan
+  // reaches at most FAN_REACH mm from the trim, so the corners of one card match (a piece asks for
+  // larger and smaller corners). A fan belongs to the frame: on a piece
+  // without one (o.framed false) or laid over a photo's corner (o.overPhoto) it is left out.
   corner(w, h, size, which, o) {
+    if (o.framed === false || o.overPhoto) return "";
     const { m } = marginsFor(w, h);
     const g = gapOf(m);
-    const s = Math.min(size, clamp(Math.min(w, h) * 0.2, 9, 30));
+    const s = Math.min(size, FAN_REACH, clamp(Math.min(w, h) * 0.17, 10, 30));
     const b = notchOf(w - 2 * (m + g), h - 2 * (m + g)) / 2;
     const right = which === "tr" || which === "br";
     const bottom = which === "bl" || which === "br";
@@ -150,7 +161,7 @@ const art = {
     const Y = (v) => (bottom ? h - v : v);
     // the pivot: the inner frame's outermost step
     const p = m + g + b;
-    const R = Math.min(s - p - 0.8, 16);
+    const R = s - p - 0.8;
     if (R < 3) return diamond(X(p + 1.2), Y(p + 1.2), 1.2, o.accent);
     const a0 = right ? (bottom ? 180 : 90) : bottom ? 270 : 0;
     const sw = clamp(R * 0.018, 0.16, 0.24);
@@ -158,18 +169,11 @@ const art = {
     const n = R >= 10 ? 11 : R >= 6 ? 7 : 5;
     const cx = X(p);
     const cy = Y(p);
-    // a quarter pie on paper (so it also reads where a piece sets it over a photo's corner), its
-    // straight sides running on from the frame's step
+    // a quarter pie on paper, its straight sides running on from the frame's step
     let out = `<path d="M${r(cx)} ${r(cy)}L${P(pt(cx, cy, R, a0))}${arc(cx, cy, R, a0, a0 + 90).replace(/^M[^A]+/, "")}Z" fill="${o.paper}"/>`;
     out += stroke(`M${P(pt(cx, cy, R, a0))}L${r(cx)} ${r(cy)}L${P(pt(cx, cy, R, a0 + 90))}` + arc(cx, cy, R, a0, a0 + 90) + arc(cx, cy, R - 0.9, a0, a0 + 90) + arc(cx, cy, r0, a0, a0 + 90), o.accent, sw);
     out += stroke(rays(cx, cy, r0, R - 0.9, a0 + 90 / (n + 1), a0 + 90 - 90 / (n + 1), n, r0 + (R - 0.9 - r0) * 0.7), o.accent, sw * 0.8);
     out += `<path d="M${r(cx)} ${r(cy)}L${P(pt(cx, cy, r0 * 0.6, a0))}${arc(cx, cy, r0 * 0.6, a0, a0 + 90).replace(/^M[^A]+/, "")}Z" fill="${o.accent}"/>`;
-    // the bracket: on along each edge from the fan to a diamond
-    const end = s - 1.4;
-    if (end > p + R + 3) {
-      out += stroke(`M${r(X(p + R))} ${r(cy)}H${r(X(end))}M${r(cx)} ${r(Y(p + R))}V${r(Y(end))}`, o.accent, sw);
-      out += diamond(X(end + 0.6), cy, 1.1, o.accent) + diamond(cx, Y(end + 0.6), 1.1, o.accent);
-    }
     return out;
   },
 
@@ -226,7 +230,7 @@ const art = {
     const ring = S * 0.27;
     let s = stroke(rays(cx, cy, ring + S * 0.035, S * 0.48, -90, 270 - 360 / 48, 48, S * 0.4), o.accent, sw * 0.8);
     s += `<circle cx="${r(cx)}" cy="${r(cy)}" r="${r(ring)}" fill="${o.paper}" stroke="${o.accent}" stroke-width="${r(sw * 1.2)}"/>`;
-    s += `<circle cx="${r(cx)}" cy="${r(cy)}" r="${r(ring - S * 0.025)}" fill="none" stroke="${o.accent}" stroke-width="${r(sw * 0.6)}"/>`;
+    s += `<circle cx="${r(cx)}" cy="${r(cy)}" r="${r(ring - S * 0.025)}" fill="none" stroke="${o.accent}" stroke-width="${r(Math.max(HAIRLINE, sw * 0.6))}"/>`;
     const fs = r(S * 0.17);
     const base = r(cy + S * 0.06);
     const t = (x, ch) => `<text x="${r(x)}" y="${base}" text-anchor="middle" font-family="${DISPLAY}" font-size="${fs}" fill="${o.names}">${ch}</text>`;

@@ -62,6 +62,9 @@ export const tokens = {
     date: { weight: 500, track: 0.04 },
     bigdate: { weight: 500 },
     number: { weight: 500 },
+    // the calendar's numbers at the regular weight, the day itself a step bolder: an airy theme
+    calDay: { weight: 400 },
+    calMark: { weight: 600 },
   },
   // Measured with fontTools on the long-name fixture and real lines, plus a margin.
   metrics: { display: { em: 0.5, caps: 0.69 }, serif: { em: 0.5, caps: 0.62 }, sans: { em: 0.62, caps: 0.77 }, script: { em: 0.46, caps: 0.9 }, title: { em: 0.5 } },
@@ -469,7 +472,8 @@ const art = {
     let ring = `M${pt(0).map(r).join(" ")}`;
     for (let i = 1; i <= n; i++) ring += `A${r(chord * 0.56)} ${r(chord * 0.56)} 0 0 1 ${pt(i).map(r).join(" ")}`;
     let s = `<path d="${ring}Z" fill="none" stroke="${o.line}" stroke-width="${sw}"/>` +
-      `<circle cx="${r(cx)}" cy="${r(cy)}" r="${r(R - H * 0.045)}" fill="none" stroke="${o.line}" stroke-opacity=".6" stroke-width="${r(sw * 0.6)}"/>`;
+      // the inner ring no finer than 0.12 mm, the finest line a home printer holds
+      `<circle cx="${r(cx)}" cy="${r(cy)}" r="${r(R - H * 0.045)}" fill="none" stroke="${o.line}" stroke-opacity=".6" stroke-width="${r(Math.max(0.12, sw * 0.6))}"/>`;
     const fs = r(H * 0.24);
     const base = r(cy + H * 0.06);
     const t = (tx, ch) => `<text x="${r(tx)}" y="${base}" text-anchor="middle" font-family="${DISPLAY}" font-style="italic" font-weight="500" font-size="${fs}" fill="${o.names}">${ch}</text>`;

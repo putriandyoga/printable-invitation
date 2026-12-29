@@ -49,7 +49,8 @@ export const tokens = {
     names: { weight: 400, track: 0.08 },
     fullname: { weight: 400, track: 0.01 },
     amp: { weight: 400 },
-    title: { weight: 400, color: "muted" },
+    // Parisienne's descenders run deep: a two-line title (the banner's "Selamat Datang") needs the room
+    title: { weight: 400, color: "muted", lh: 1.3 },
     script: { weight: 400 },
     body: { weight: 500 },
     detail: { weight: 600 },
@@ -63,6 +64,9 @@ export const tokens = {
   // ("Menu" measures 0.65 em in the browser), so its estimate errs on that side.
   metrics: { display: { em: 0.56, caps: 0.75 }, serif: { em: 0.5, caps: 0.76 }, sans: { em: 0.56, caps: 0.8 }, script: { em: 0.65, caps: 1.1 } },
   emblem: 24,
+  // The large peony clusters in the 52 mm corners left the welcome 43 mm: "Selamat Datang" and
+  // "Welcome" printed at half size. 36 mm corners give the title its full width.
+  bannerCorners: { tl: 36, br: 36 },
 };
 
 const DISPLAY = tokens.fonts.display;

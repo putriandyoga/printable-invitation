@@ -66,6 +66,8 @@ export const tokens = {
     date: { font: "serif", weight: 500, track: 0.02, nums: "lining-nums" },
     bigdate: { font: "serif", weight: 500 },
     number: { font: "serif", weight: 500 },
+    // Marcellus has one upright weight: the calendar's month stands upright at it
+    calMonth: { italic: false, weight: 400 },
   },
   // Measured with fontTools on the long-name fixture and real lines, plus a margin.
   metrics: { display: { em: 0.57, caps: 0.75 }, sans: { em: 0.56, caps: 0.68 }, script: { em: 0.45, caps: 0.62 }, title: { em: 0.5 } },

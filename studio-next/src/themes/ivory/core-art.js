@@ -56,6 +56,9 @@ export const tokens = {
     date: { weight: 500, track: 0.03 },
     bigdate: { weight: 400, track: 0.08 },
     number: { weight: 400 },
+    // the calendar's numbers at the regular weight, the day itself a step bolder: an airy theme
+    calDay: { weight: 400 },
+    calMark: { weight: 600 },
   },
   // Measured from the font files on the long-name fixture and real labels, plus a margin.
   metrics: {
@@ -74,11 +77,14 @@ const DISPLAY = tokens.fonts.display;
 
 const pt = (cx, cy, rr, deg) => [cx + rr * Math.cos(deg * DEG), cy + rr * Math.sin(deg * DEG)];
 const P = (p) => `${r(p[0])} ${r(p[1])}`;
-const stroke = (d, color, sw, extra = "") => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${r(sw)}"${extra}/>`;
+// The finest line a home printer holds (the badge's inner ring was 0.08 mm): no line is drawn finer.
+const HAIRLINE = 0.12;
+const hair = (sw) => r(Math.max(HAIRLINE, sw));
+const stroke = (d, color, sw, extra = "") => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${hair(sw)}"${extra}/>`;
 const diamond = (cx, cy, k, fill) =>
   `<path d="M${r(cx)} ${r(cy - k / 2)}L${r(cx + k / 2)} ${r(cy)}L${r(cx)} ${r(cy + k / 2)}L${r(cx - k / 2)} ${r(cy)}Z" fill="${fill}"/>`;
 const dot = (cx, cy, rr, fill) => `<circle cx="${r(cx)}" cy="${r(cy)}" r="${r(rr)}" fill="${fill}"/>`;
-const ring = (cx, cy, rr, color, sw) => `<circle cx="${r(cx)}" cy="${r(cy)}" r="${r(rr)}" fill="none" stroke="${color}" stroke-width="${r(sw)}"/>`;
+const ring = (cx, cy, rr, color, sw) => `<circle cx="${r(cx)}" cy="${r(cy)}" r="${r(rr)}" fill="none" stroke="${color}" stroke-width="${hair(sw)}"/>`;
 function arc(cx, cy, rr, a0, a1) {
   const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
   const sweep = a1 > a0 ? 1 : 0;
