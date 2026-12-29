@@ -1,0 +1,68 @@
+# Export and printing
+
+## Export
+
+1. Open the couple and choose the **Export** tab. It lists the ticked pieces.
+2. Read **Check before printing** on the right. It lists what a piece cannot do for this couple, sample texts still in use, missing dates, and, after an export, photos that did not load or would print soft.
+3. Choose:
+   - **Add 3 mm bleed and crop marks**, for print shops.
+   - **Also make a CMYK copy**, if your print shop asks for it.
+4. Click **Export all ticked**, or **Export** beside one piece. Big pieces can take a minute.
+
+![The Export tab](img/export.png)
+
+The files are listed under **PDFs**: **Open**, **Download**, or **Open folder** (on the studio's own computer). They are saved in the couple's `exports` folder. The name shows the piece, the paper and the date and time, so a new export never replaces an old one. The CMYK copy ends in `-cmyk`.
+
+## Print at "Actual size"
+
+In the print window always choose **Actual size** (or 100%). Never choose "Fit to page": it shrinks the design and the cards come out the wrong size.
+
+Page labels say when a page prints on both sides, for example "Backs (print both sides, flipping on the short edge)". Set the printer's two-sided setting to match, and test one sheet first.
+
+## Bleed and crop marks
+
+Bleed is colour or art that runs past the cut line, so a slightly wrong cut leaves no white sliver.
+
+- **The studio's bleed is 3 mm.** You can add it to pieces printed one to a page: the brochure and guest book of the newer themes, and Sunflower's voting poster. Crop marks show where to cut.
+- **The welcome banner has its own bleed**, 5 mm on each side, which you can change in its options. The 3 mm box does not affect it.
+- **Cards printed several to a sheet** (invitations, save the date, thank you, table numbers, menu, favor tags and so on) have no bleed option. They have cut marks.
+
+A page with bleed is bigger than A4, because it includes the bleed and the marks. Do not print it "Actual size" on an A4 printer. Give it to the print shop, or print on a larger sheet and trim.
+
+## Dark cards and home printers
+
+Home printers cannot print right to the edge of the paper. On a dark card stock, sheets with several pieces then get thin white edges. Either:
+
+- send them to a print shop, which prints on larger paper and trims into the colour; or
+- cut a hair inside the marks to take the white off; or
+- choose a light card stock for printing at home.
+
+## CMYK
+
+Screens show RGB colour and print shops mix CMYK inks, so colours can shift, especially deep reds, greens and navy. **Ask the print shop to print one sample first** and check the colours before a large run. The RGB file is always saved too, so the shop can use whichever it prefers.
+
+## Folding the brochure
+
+The brochure has three panels, and one is a little narrower so that it folds in neatly.
+
+1. Print the outside and inside pages back to back.
+2. Lay the sheet with the inside facing up.
+3. Fold the narrow right-hand panel in first.
+4. Fold the left panel over it. The cover ends up on top.
+
+The short dashed marks show where to fold.
+
+## Paper suggestions
+
+| Piece | Suggested paper |
+| --- | --- |
+| Invitation, save the date | Matte card, 250 to 350 gsm. Bright white keeps white designs clean |
+| Wish cards, date night cards, thank you, menu | Matte, 160 to 210 gsm or heavier |
+| Keepsake props, table numbers, favor tags | Matte art carton or linen, 260 to 310 gsm |
+| Guest book inside pages | Matte, 120 to 160 gsm. Not glossy, so pens do not smudge |
+| Brochure | Matte, 150 to 200 gsm, so it folds without cracking |
+| Voting poster | Art carton, about 260 gsm, matte |
+| Photo prints | Photo paper, or matte card about 260 gsm |
+| Welcome banner | Ask the print shop for a banner material and size |
+
+Before printing a whole order, print one sheet and, for anything guests write on, try it with the pen they will use.
