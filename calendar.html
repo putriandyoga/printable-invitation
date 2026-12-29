@@ -79,6 +79,15 @@ input[type=text],input[type=date],input[type=number],select{width:100%;padding:8
 .events button{display:grid;grid-template-columns:64px 1fr;gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 4px;border-radius:4px;cursor:pointer;overflow-wrap:anywhere}
 .events button:hover{background:#e9ede5}
 .events svg{width:20px;height:20px;fill:currentColor;vertical-align:-4px;margin-right:7px}
+.colours{border:0;padding:0;margin:0 0 14px;min-width:0}
+.colours legend{padding:0;margin-bottom:4px}
+.colours>div{display:flex;flex-wrap:wrap;gap:6px}
+.colours label{position:relative;width:44px;height:44px;border-radius:6px;border:1px solid #9da897;background:var(--c);cursor:pointer}
+.colours label:has(:checked){outline:3px solid var(--action);outline-offset:1px}
+.colours label:has(:focus-visible){outline:3px solid #1f6fb2;outline-offset:1px}
+.colours input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.colours .own{width:auto;padding:0 12px;display:flex;align-items:center;gap:8px;background:none}
+.colours .own i{width:22px;height:22px;border-radius:4px;border:1px solid #9da897;background:var(--c)}
 .icons{border:0;padding:0;margin:0 0 14px;min-width:0}
 .icons legend{padding:0;margin-bottom:4px}
 .icons>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;max-height:172px;overflow-y:auto;padding:4px;border:1px solid #9da897;border-radius:6px}
@@ -149,12 +158,14 @@ dialog .row{margin-top:18px}
 .top{display:flex;align-items:center}
 .hij{font-size:7pt;line-height:1;margin-left:.5mm;opacity:.72}
 .hij.ar{font:400 9.5pt/1 var(--arabic)}
-.ico{margin-left:auto;display:flex;gap:.4mm;padding-right:.4mm}
+.day{position:relative}
+.ico{position:absolute;right:1mm;bottom:.8mm;display:flex;gap:.6mm}
 .ico svg{width:4.3mm;height:4.3mm;fill:currentColor;display:block}
 .red{color:var(--red)}
-.day.fill{background:color-mix(in srgb,var(--mark) 55%,#fff)}.fill .num{font-weight:600}
-.stage .day.fill[data-d]:hover{background:color-mix(in srgb,var(--mark) 70%,#fff)}
-.ring .num{border-color:var(--ink)}
+.day.fill{background:var(--day,color-mix(in srgb,var(--mark) 55%,#fff))}.fill .num{font-weight:600}
+.day.dark,.day.dark .red,.minis i.dark{color:#fff}.day.dark .hij{opacity:1}
+.stage .day.fill[data-d]:hover{background:var(--day,color-mix(in srgb,var(--mark) 55%,#fff));filter:brightness(.96)}
+.ring .num{border-color:var(--line,var(--ink))}
 
 /* sunflower invitation design */
 [data-design=invitation] .head h3{font-weight:500;font-size:31pt;letter-spacing:-.01em;color:#76543a}
@@ -203,8 +214,7 @@ dialog .row{margin-top:18px}
 .post .grid{left:15mm;right:83mm;top:36mm;bottom:12.5mm;grid-template-rows:7mm}
 .post .day{padding:1.3mm 0 0 1mm}
 .post .top{gap:2mm}
-.post .ico{margin:0;padding:0}
-.post .ring .num{border:0;outline:.3mm solid #c98a1f;outline-offset:.35mm}
+.post .ring .num{border:0;outline:.3mm solid var(--line,#c98a1f);outline-offset:.35mm}
 .pcside{position:absolute;left:137mm;right:14mm;top:67mm;bottom:15mm;display:flex;flex-direction:column}
 .pcside ul{list-style:none;margin:0;padding:0;flex:none}
 .pcside li{display:grid;grid-template-columns:13mm 1fr;font-size:8pt;line-height:1.2;padding:.95mm 0}
@@ -239,8 +249,8 @@ dialog .row{margin-top:18px}
 .lst li b{font-weight:500}.lst li span{overflow-wrap:anywhere}
 .lst li svg{width:4.2mm;height:4.2mm;fill:currentColor;vertical-align:-1mm;margin-right:1mm}
 .listed .day{padding:1.2mm 0 0 .8mm}
-.listed .top{gap:1mm}.listed .ico{margin:0;padding:0}
-[data-design=postcard] .listed .ring .num{border:0;outline:.3mm solid #c98a1f;outline-offset:.3mm}
+.listed .top{gap:1mm}
+[data-design=postcard] .listed .ring .num{border:0;outline:.3mm solid var(--line,#c98a1f);outline-offset:.3mm}
 /* two months on a page */
 .half{position:absolute;left:6mm;width:136mm;height:94.5mm}
 .half.one{top:11mm}.half.two{top:109.500mm}
@@ -308,6 +318,12 @@ dialog .row{margin-top:18px}
 .stampbox.tiny .photo{left:1.5mm;right:1.5mm;top:1.5mm;bottom:1.5mm}
 [data-design=postcard] .tiny .blank svg{width:var(--s);height:var(--s)}
 
+/* holidays: a red circle around the number */
+.page .day.hol .num{border:.35mm solid var(--red)}
+.page .day.hol.dark .num{border-color:#fff}
+.page .day.hol.ring .num{outline:.3mm solid var(--line,var(--ink));outline-offset:.3mm}
+[data-design=photos] .half .blank{font-size:17pt}
+
 /* whole year */
 .yr12 .ttl{left:14mm;top:17mm;font-size:46pt;line-height:1;font-variant-numeric:lining-nums}
 .yr12 .nm{position:absolute;left:14mm;top:37mm;margin:0;font:500 14pt/1.2 var(--display);color:var(--on-field)}
@@ -321,7 +337,8 @@ dialog .row{margin-top:18px}
 .minis div div{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:3.75mm;text-align:center;font-size:6.3pt;line-height:3.75mm}
 .minis b{font-weight:500;opacity:.75}
 .minis i{font-style:normal;border-radius:50%;width:3.75mm;margin:0 auto}
-.minis i.fill{background:var(--mark);border-radius:.6mm;font-weight:600}.minis i.ring{box-shadow:none;outline:.2mm solid #c98a1f;outline-offset:-.1mm}
+.minis i.fill{background:var(--day,var(--mark));border-radius:.6mm;font-weight:600}.minis i.ring{box-shadow:none;outline:.2mm solid var(--line,#c98a1f);outline-offset:-.1mm}
+.minis i.hol{outline:.2mm solid var(--red);outline-offset:-.1mm}.minis i.hol.dark{outline-color:#fff}
 .stage .minis i{cursor:pointer}
 .yfoot{position:absolute;left:14mm;right:14mm;top:185mm;bottom:10mm;columns:2;column-gap:6mm;font-size:7pt;line-height:1.25;overflow:hidden;margin:0;padding:0;list-style:none}
 .yfoot li{display:grid;grid-template-columns:12mm 1fr;break-inside:avoid;padding:.35mm 0}
@@ -360,7 +377,7 @@ dialog .row{margin-top:18px}
 
   <aside class="side">
     <h1>Our calendar</h1>
-    <p class="ver">Version 4, 29 December 2026</p>
+    <p class="ver">Version 5, 29 December 2026</p>
     <div class="row">
       <button class="btn main" id="printBtn">Print or save PDF</button>
       <button class="btn" id="bulkBtn" data-for="photos postcard">Add photos</button>
@@ -451,6 +468,7 @@ dialog .row{margin-top:18px}
     <label class="field">Date<input type="date" id="fDate" required></label>
     <fieldset class="icons"><legend>Icon</legend><div id="fIcons"></div></fieldset>
     <label class="field">Mark<select id="fMark"><option value="fill">Coloured box</option><option value="ring">Outlined circle</option><option value="none">Text only</option></select></label>
+    <fieldset class="colours" id="fColours"><legend>Colour</legend><div></div></fieldset>
     <label class="check"><input type="checkbox" id="fYearly"><span>Repeat every year, and count the years from this date</span></label>
     <div id="holBox"></div>
     <div class="row">
@@ -474,7 +492,7 @@ dialog .row{margin-top:18px}
 const DEFAULTS = {
   name1:"Putri", name2:"Yoga", line:"Married 17 January 2027",
   year:2027, start:0, lang:"en", colour:"sunflower", tone:"none",
-  v:4, design:"postcard", layout:"duo", stamps:true, postline:"Twelve postcards from our first year", tint:3, notes:false, backs:false, holidays:true, national:true, hijri:"off", paper:"a5",
+  v:5, design:"postcard", layout:"duo", stamps:true, postline:"Twelve postcards from our first year", tint:3, notes:false, backs:false, holidays:true, national:true, hijri:"off", paper:"a5",
   events:[{id:"wedding", title:"Our wedding day", date:"2027-01-17", yearly:true, mark:"fill", icon:"diamond"}],
   hidden:[], photos:{}   // photos: slot -> {x,y,z}; image files live in the browser database
 };
@@ -655,8 +673,16 @@ function postMonth(m,n,grid,screen){
     <div class="pcside"><ul>${monthList(m,n)}</ul><div class="pclines">${"<i></i>".repeat(5)}</div></div></div>`;
 }
 
+// How a date is marked: a coloured box wins over a circle. No colour chosen means the design's own colour.
+const isHex = c => /^#[0-9a-f]{6}$/i.test(c||"");
+function dayMark(evs){
+  const e = evs.find(x=>x.mark==="fill") || evs.find(x=>x.mark==="ring"); if(!e) return {cls:"",css:""};
+  if(!isHex(e.color)) return {cls:e.mark,css:""};
+  const [r,g,b] = [1,3,5].map(i=>parseInt(e.color.slice(i,i+2),16)), dark = e.mark==="fill" && (r*299+g*587+b*114)/1000<140;
+  return {cls:e.mark+(dark?" dark":""),css:`style="--day:${e.color};--line:color-mix(in srgb,${e.color} 60%,#5e4230)"`};
+}
 // The dates of one month. Names go in a list, never inside the boxes.
-function monthGrid(m,screen,tight){
+function monthGrid(m,screen){
   const w = WORDS[S.lang], y = S.year, first = new Date(y,m,1), lead = (first.getDay()-S.start+7)%7, n = new Date(y,m+1,0).getDate();
   let g = "";
   for(let i=0;i<7;i++){ const d=(i+ +S.start)%7; g += `<div class="dow ${d===0?"red":""}">${w.d[d]}</div>`; }
@@ -667,9 +693,9 @@ function monthGrid(m,screen,tight){
     const key = `${y}-${pad(m+1)}-${pad(d)}`, evs = eventsOn(key);
     const hol = S.holidays && !S.hidden.includes(key) ? holidayOn(key) : "";
     const nat = S.national && !S.hidden.includes("n"+key) ? NATIONAL[key.slice(5)] : "", hj = !isPost() && S.hijri!=="off" && hijri(key);
-    const red = hol || (i+ +S.start)%7===0, mark = evs.some(e=>e.mark==="fill")?"fill":evs.some(e=>e.mark==="ring")?"ring":"";
-    const icons = evs.map(e=>icon(e.icon)).filter(Boolean).slice(0,tight?(hj?0:1):2).join("");
-    g += `<div class="day ${mark}" data-d="${key}" ${screen?`tabindex="0" role="button" aria-label="${d} ${w.m[m]}"`:""}><div class="top"><span class="num ${red?"red":""}">${d}</span>${hj?`<span class="hij ${S.hijri}">${digits(hj.d)}</span>`:""}${icons?`<span class="ico">${icons}</span>`:""}</div></div>`;
+    const red = hol || (i+ +S.start)%7===0, mark = dayMark(evs);
+    const icons = evs.map(e=>icon(e.icon)).filter(Boolean).slice(0,2).join("");
+    g += `<div class="day ${mark.cls} ${hol?"hol":""}" ${mark.css} data-d="${key}" ${screen?`tabindex="0" role="button" aria-label="${d} ${w.m[m]}"`:""}><div class="top"><span class="num ${red?"red":""}">${d}</span>${hj?`<span class="hij ${S.hijri}">${digits(hj.d)}</span>`:""}</div>${icons?`<span class="ico">${icons}</span>`:""}</div>`;
   }
   return g;
 }
@@ -688,7 +714,7 @@ function halfPage(m,screen,pos){
   }
   const pic = isPost() ? stampBox("m"+m,screen,false,"left:107.500mm;top:5.5mm")+postmark(100,12.8,[pad(m+1),S.year],uid("mk"+m,screen),.6)+'<div class="pcrule"></div>'
     : isInv() ? bloom() : photo("m"+m,screen);
-  return `<div class="half listed ${pos}" data-m="${m}">${pic}${title(m)}<div class="grid">${monthGrid(m,screen,true)}</div><div class="lst"><ul>${monthList(m,lastDay(m))}</ul>${lines(7)}</div></div>`;
+  return `<div class="half listed ${pos}" data-m="${m}">${pic}${title(m)}<div class="grid">${monthGrid(m,screen)}</div><div class="lst"><ul>${monthList(m,lastDay(m))}</ul>${lines(7)}</div></div>`;
 }
 function tallPage(m,screen){
   if(S.design==="photos") return `<div class="page tall pic listed">${photo("m"+m,screen)}${title(m)}${flow(m,monthGrid(m,screen))}</div>`;
@@ -704,14 +730,15 @@ function yearPage(screen){
     c += "<span></span>".repeat(lead);
     for(let d=1;d<=lastDay(m);d++){
       const key = `${y}-${pad(m+1)}-${pad(d)}`, evs = eventsOn(key), red = (S.holidays && !S.hidden.includes(key) && holidayOn(key)) || new Date(y,m,d).getDay()===0;
-      c += `<i class="${red?"red":""} ${evs.some(e=>e.mark==="fill")?"fill":evs.some(e=>e.mark==="ring")?"ring":""}" data-d="${key}" ${screen?`tabindex="0" role="button" aria-label="${d} ${w.m[m]}"`:""}>${d}</i>`;
+      const mark = dayMark(evs), hol = S.holidays && !S.hidden.includes(key) && holidayOn(key);
+      c += `<i class="${red?"red":""} ${mark.cls} ${hol?"hol":""}" ${mark.css} data-d="${key}" ${screen?`tabindex="0" role="button" aria-label="${d} ${w.m[m]}"`:""}>${d}</i>`;
     }
     g += `<div><h4>${w.m[m]}</h4><div>${c}</div></div>`;
   }
   const evs = S.events.filter(e => +e.date.slice(0,4)===y || (e.yearly && e.date.slice(0,4)<y)).sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5)));
   const pic = isPost() ? airmail(uid("airyear",screen))+stampBox("cover",screen,false,"left:111mm;top:16mm")+postmark(103,24,[initials()||"01",y],uid("mkyear",screen),.62) : isInv() ? bloom() : photo("cover",screen);
   return `<div class="page yr12">${pic}<h3 class="ttl">${y}</h3><p class="nm">${esc([S.name1,S.name2].filter(n=>n.trim()).join(" & "))}</p><div class="minis">${g}</div>
-    <ul class="yfoot">${evs.map(e => `<li><span>${dateLabel(e)}</span><span>${icon(e.icon)}${esc(e.title)}</span></li>`).join("")}</ul></div>`;
+    <ul class="yfoot" ${evs.length>6?'style="columns:3;column-gap:4mm"':""}>${evs.map(e => `<li><span>${dateLabel(e)}</span><span>${icon(e.icon)}${esc(e.title)}</span></li>`).join("")}</ul></div>`;
 }
 
 function monthPage(m,screen){
@@ -828,7 +855,7 @@ document.querySelectorAll("[data-set]").forEach(el => el.addEventListener("input
 
 document.querySelectorAll("[name=design]").forEach(el => el.addEventListener("change",() => { S.design=el.value; save(); render(); }));
 // Calendars saved by an older version switch to the new look once. Dates, photos and other choices are kept.
-const adopt = o => ({...structuredClone(DEFAULTS),...o,...(o.v?{}:{design:"postcard"}),...(o.v>=3?{}:{layout:"duo",notes:false,hijri:"off"}),v:4});
+const adopt = o => ({...structuredClone(DEFAULTS),...o,...(o.v?{}:{design:"postcard"}),...(o.v>=3?{}:{layout:"duo",notes:false,hijri:"off"}),v:5});
 
 /* ---------- Clicks ---------- */
 document.addEventListener("click",e => {
@@ -886,7 +913,7 @@ function openDialog(ev,key){
   $("dlgTitle").textContent = ev ? "Edit date" : d ? `${d.getDate()} ${WORDS.en.m[d.getMonth()]}` : "Add a date";
   $("dayEvents").innerHTML = on.map(eventRow).join("");
   $("fTitle").value = ev?ev.title:""; $("fDate").value = ev?ev.date:key||`${S.year}-01-01`;
-  $("fMark").value = ev?ev.mark:"fill"; $("fYearly").checked = ev?ev.yearly:true; $("delBtn").hidden = !ev;
+  $("fMark").value = ev?ev.mark:"fill"; showColours(); setColour(ev&&ev.color||""); $("fYearly").checked = ev?ev.yearly:true; $("delBtn").hidden = !ev;
   document.querySelector(`#fIcons input[value="${ev&&Object.hasOwn(ICONS,ev.icon||"")?ev.icon:""}"]`).checked = true;
   const names = key ? [[key,S.holidays&&holidayOn(key)],["n"+key,S.national&&NATIONAL[key.slice(5)]]].filter(x=>x[1]) : [];
   $("holBox").innerHTML = names.map(([k,n]) => `<button type="button" class="link" data-hide="${k}">${S.hidden.includes(k)?"Show":"Hide"} “${esc(n)}”</button>`).join("<br>");
@@ -896,9 +923,22 @@ function openDialog(ev,key){
 $("holBox").onclick = e => { const k=e.target.dataset.hide; if(k){ S.hidden = S.hidden.includes(k)?S.hidden.filter(x=>x!==k):[...S.hidden,k]; done(); } };
 $("fIcons").innerHTML = `<label>None<input type="radio" name="icon" value=""></label>` + Object.keys(ICONS).map(k => `<label title="${ICONS[k][0]}">${icon(k)}<input type="radio" name="icon" value="${k}" aria-label="${ICONS[k][0]}"></label>`).join("");
 function done(){ $("dlg").close(); save(); render(); }
+// Soft colours, because paper and printers make them darker. "Other" is any colour.
+const COLOURS = [["","Calendar colour"],["#fbd3bd","Peach"],["#f5c6cb","Rose"],["#f0b7a6","Terracotta"],["#d3dfbf","Sage"],["#c3e0da","Mint"],["#c8dcef","Sky blue"],["#dcd0ee","Lavender"]];
+$("fColours").querySelector("div").innerHTML = COLOURS.map(([c,n]) => `<label title="${n}" style="--c:${c||"color-mix(in srgb,var(--mark) 55%,#fff)"}"><input type="radio" name="color" value="${c}" aria-label="${n}"></label>`).join("")
+  + `<label class="own" id="ownColour" style="--c:#ffffff"><input type="radio" name="color" value="own" tabindex="-1" aria-hidden="true"><i></i>Other<input type="color" id="fOwn" value="#e8b4bc" aria-label="Choose any colour"></label>`;
+function setColour(c){
+  const preset = COLOURS.some(x=>x[0]===c), own = !preset && isHex(c);
+  $("fColours").querySelector(`[name=color][value="${own?"own":preset?c:""}"]`).checked = true;
+  if(own) $("fOwn").value = c;
+  $("ownColour").style.setProperty("--c",own?c:"conic-gradient(#f5c6cb,#fbe29a,#d3dfbf,#c8dcef,#dcd0ee,#f5c6cb)");
+}
+const showColours = () => { $("fColours").hidden = $("fMark").value==="none"; };
+$("fOwn").onclick = $("fOwn").oninput = () => setColour($("fOwn").value);
+$("fMark").onchange = showColours;
 $("form").onsubmit = e => {
   e.preventDefault(); const title=$("fTitle").value.trim(); if(!title){ $("fTitle").value=""; $("fTitle").reportValidity(); return; }
-  const ev={id:editing||"e"+Date.now().toString(36),title,date:$("fDate").value,yearly:$("fYearly").checked,mark:$("fMark").value,icon:$("form").elements.icon.value};
+  const ev={id:editing||"e"+Date.now().toString(36),title,date:$("fDate").value,yearly:$("fYearly").checked,mark:$("fMark").value,icon:$("form").elements.icon.value,color:$("form").elements.color.value==="own"?$("fOwn").value:$("form").elements.color.value};
   S.events = editing ? S.events.map(x=>x.id===editing?ev:x) : [...S.events,ev];
   current = pageOf(ev.date.slice(5,7)-1); done();
 };
@@ -931,7 +971,7 @@ $("pickBackup").onchange = async e => {
   try{
     db = await openDB();
     const s = await tx("readonly",o => o.get("state")), old = s && JSON.parse(s); if(old) S=adopt(old);
-    if(!old || !(old.v>=4)) current = pageOf(0);
+    if(!old || !(old.v>=5)) current = pageOf(0);
     for(const k of Object.keys(S.photos)){ const b=await tx("readonly",o => o.get("photo:"+k)); b ? setBlob(k,b) : delete S.photos[k]; }
   }catch{ saveFailed(); }
   render(); document.fonts.ready.then(render);
