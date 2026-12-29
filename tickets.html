@@ -17,7 +17,10 @@ input[type=text],select{height:44px;padding:0 12px;border:1px solid #a58d7c;bord
 .btn{height:44px;padding:0 18px;border-radius:22px;border:2px solid #4b352a;background:#fff;cursor:pointer}
 .btn.main{background:#4b352a;color:#fff}
 .btn:hover{filter:brightness(.95)}
-#list{max-width:1240px;margin:auto;padding:6px 20px 50px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:22px}
+#list{max-width:1240px;margin:auto;padding:6px 20px 50px}
+#list h2,summary{font:400 25px/1.2 "Titan One",sans-serif;margin:22px 0 14px}
+summary{cursor:pointer;color:#8c2440;margin-top:34px;padding:6px 0}summary small{display:block;font:500 16px/1.4 Jost,sans-serif;color:#4b352a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:22px}
 .item{min-width:0}
 .item.off .open{opacity:.4}
 .open{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:12px;transition:transform .15s}
@@ -83,7 +86,7 @@ const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"
 // bg: ticket colour, on: words on that colour, deep: words on white
 const COL = {
   berry:["Berry","#ee6079","#fff4e6","#cf3a56"], mint:["Mint","#a5dcc9","#6b4a3a","#2f8069"], butter:["Butter","#f9d264","#6b4a3a","#a8690a"],
-  sky:["Sky","#a9cdf0","#35496e","#336299"], lilac:["Lilac","#cdbaf0","#4e3c74","#7350b3"], peach:["Peach","#fbb58f","#6b3f2e","#bd5328"]};
+  sky:["Sky","#a9cdf0","#35496e","#336299"], lilac:["Lilac","#cdbaf0","#4e3c74","#7350b3"], peach:["Peach","#fbb58f","#6b3f2e","#bd5328"], wine:["Wine","#a63a58","#fff1e0","#8c2440"]};
 
 /* ---------- Pictures, each drawn in a 100 x 100 box ---------- */
 const D = "#4b352a", face = (x,y,s=1,sleep) => `<g transform="translate(${x} ${y}) scale(${s})">${sleep?`<path d="M-11 0q3 3.500 6 0M5 0q3 3.500 6 0" fill="none" stroke="${D}" stroke-width="1.800" stroke-linecap="round"/>`:`<circle cx="-8" r="2.300" fill="${D}"/><circle cx="8" r="2.300" fill="${D}"/><circle cx="-7.300" cy="-.8" r=".7" fill="#fff"/><circle cx="8.700" cy="-.8" r=".7" fill="#fff"/>`}<path d="M-3 2.500q1.500 2.500 3 0q1.500 2.500 3 0" fill="none" stroke="${D}" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-13" cy="4" rx="3.200" ry="2" fill="#f58a9b" opacity=".75"/><ellipse cx="13" cy="4" rx="3.200" ry="2" fill="#f58a9b" opacity=".75"/></g>`;
@@ -118,10 +121,16 @@ shopping:["Shopping bag",`<path d="M68 38q0-16 9-16t9 16" fill="none" stroke="#2
 phone:["Sleeping phone",`<g transform="rotate(-7 50 54)"><rect x="24" y="8" width="52" height="88" rx="10" fill="#4e3c74"/><rect x="28" y="13" width="44" height="78" rx="6" fill="#d9ccf5"/><rect x="42" y="15.500" width="16" height="4" rx="2" fill="#4e3c74"/>${face(50,42,1.3,1)}<path d="M20 60q30-9 60 0v29q0 8-8 8H28q-8 0-8-8z" fill="#f7a8b8"/><path d="M20 60q30-9 60 0v8q-30-9-60 0z" fill="#fff"/>${heart(36,81,.5,"#fff")}${heart(63,83,.5,"#fff")}</g><g fill="#8b77cf" font-family="Titan One"><text x="78" y="26" font-size="14">z</text><text x="88" y="14" font-size="10">z</text></g>${star(12,24,4.500,"#f9cf5e")}`],
 bath:["Bubble bath",`<path d="M78 48V20q0-9 8-9t8 8" fill="none" stroke="#c9b6a4" stroke-width="4.500" stroke-linecap="round"/><g fill="#fff" stroke="#a9d4ea" stroke-width="1.800"><circle cx="20" cy="46" r="10"/><circle cx="66" cy="45" r="11"/><circle cx="34" cy="38" r="12"/><circle cx="52" cy="36" r="13"/><circle cx="17" cy="16" r="5"/><circle cx="32" cy="9" r="3.500"/><circle cx="68" cy="17" r="4.500"/></g><g transform="translate(43 25)"><ellipse rx="11" ry="8" fill="#ffd34f"/><circle cx="-7" cy="-9" r="7.500" fill="#ffd34f"/><circle cx="-9" cy="-10" r="1.300" fill="${D}"/><path d="M-14-8l-6 2 6 2z" fill="#f58a3c"/><path d="M1 0q5 4 8-2" stroke="#e5ae2a" stroke-width="2" fill="none" stroke-linecap="round"/></g><path d="M10 51h80q0 38-24 38H34Q10 89 10 51z" fill="#fbb0bd"/><rect x="4" y="46" width="92" height="9" rx="4.500" fill="#f58fa2"/><path d="M28 88l-4 8M72 88l4 8" stroke="#d9a441" stroke-width="5" stroke-linecap="round"/>${face(50,70,1.25)}`],
 dinner:["Fancy dinner",`${star(13,22,4.500,"#f9cf5e")}${star(88,24,5,"#f9cf5e")}${star(80,8,3,"#f9cf5e")}<circle cx="50" cy="15" r="6.500" fill="#e9a62c"/><path d="M13 72q0-52 37-52t37 52z" fill="#d5dee8"/><path d="M23 60q3-24 19-31" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>${face(52,53,1.45)}<rect x="4" y="71" width="92" height="9" rx="4.500" fill="#b4c1cf"/><path d="M50 89l-17-7v15zM50 89l17-7v15z" fill="#e5566c" stroke="#e5566c" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="89.500" r="4.500" fill="#b83a52"/>`],
-mic:["Microphone",`<g transform="rotate(24 50 50)"><path d="M39 52h22l-5 43q-6 4-12 0z" fill="#5a4a86"/><rect x="45" y="63" width="10" height="7" rx="3" fill="#ffd34f"/><circle cx="50" cy="30" r="25" fill="#f58a9b"/><path d="M27 21q23-9 46 0M34 11q16-6 32 0" stroke="#fbc0ca" stroke-width="2.500" fill="none"/><rect x="33" y="48" width="34" height="9" rx="4.500" fill="#ffd34f"/></g>${face(60,31,1.25)}<g fill="#7350b3"><ellipse cx="13" cy="42" rx="5" ry="4"/><ellipse cx="82" cy="83" rx="5" ry="4"/><ellipse cx="96" cy="79" rx="5" ry="4"/></g><path d="M17 42V22l9 5M86 83V64l14-4v19" stroke="#7350b3" stroke-width="2.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${star(18,72,4.500,"#f9cf5e")}`]};
+mic:["Microphone",`<g transform="rotate(24 50 50)"><path d="M39 52h22l-5 43q-6 4-12 0z" fill="#5a4a86"/><rect x="45" y="63" width="10" height="7" rx="3" fill="#ffd34f"/><circle cx="50" cy="30" r="25" fill="#f58a9b"/><path d="M27 21q23-9 46 0M34 11q16-6 32 0" stroke="#fbc0ca" stroke-width="2.500" fill="none"/><rect x="33" y="48" width="34" height="9" rx="4.500" fill="#ffd34f"/></g>${face(60,31,1.25)}<g fill="#7350b3"><ellipse cx="13" cy="42" rx="5" ry="4"/><ellipse cx="82" cy="83" rx="5" ry="4"/><ellipse cx="96" cy="79" rx="5" ry="4"/></g><path d="M17 42V22l9 5M86 83V64l14-4v19" stroke="#7350b3" stroke-width="2.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${star(18,72,4.500,"#f9cf5e")}`],
+candle:["Candle",`${heart(17,34,.6,"#f7a8b8")}${heart(85,44,.8,"#f7a8b8")}<circle cx="50" cy="21" r="20" fill="#ffe9a8" opacity=".7"/><path d="M50 2q15 16 8 27-8 9-16 0-6-10 8-27z" fill="#ffb02e"/><path d="M50 14q8 9 4 15-4 4-8 0-4-6 4-15z" fill="#fff1b8"/><path d="M50 30v9" stroke="${D}" stroke-width="2.500" stroke-linecap="round"/><path d="M28 42q0-5 5-5h34q5 0 5 5v44H28z" fill="#fff1e0"/><path d="M28 42q0-5 5-5h34q5 0 5 5v9q-3 6-6 0-3-4-6 0v7q-4 5-7 0v-7q-4-5-8 0-4 6-8 0-5-4-9 1z" fill="#f5c9b0"/>${face(50,69,1.15)}<ellipse cx="50" cy="88" rx="38" ry="8" fill="#c78b3c"/><ellipse cx="50" cy="85" rx="32" ry="5.500" fill="#eab65c"/>`],
+record:["Slow music",`<rect x="6" y="42" width="88" height="50" rx="8" fill="#a9643f"/><rect x="6" y="42" width="88" height="10" rx="5" fill="#c07c50"/><ellipse cx="43" cy="42" rx="35" ry="13" fill="#3d2f3a"/><ellipse cx="43" cy="42" rx="25" ry="9" fill="none" stroke="#6b5766" stroke-width="1.200"/><ellipse cx="43" cy="42" rx="12" ry="4.500" fill="#ee6079"/><path d="M84 36v-7q0-4-4-4L58 36" fill="none" stroke="#eab65c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="59" width="62" height="25" rx="10" fill="#fbdca4"/>${face(50,70,1.15)}<rect x="14" y="92" width="10" height="5" rx="2" fill="#6b3f2e"/><rect x="76" y="92" width="10" height="5" rx="2" fill="#6b3f2e"/><g fill="#8c2440"><ellipse cx="24" cy="21" rx="4.500" ry="3.500"/><path d="M26.500 21V5l8 4v3l-5.500-3v12z"/></g>${heart(48,13,.6,"#ee6079")}${heart(92,13,.5,"#ee6079")}`],
+letter:["Love letter",`${heart(18,14,.7,"#f7a8b8")}${heart(83,12,.9,"#f7a8b8")}${heart(51,9,.5,"#ee6079")}<rect x="6" y="27" width="88" height="62" rx="8" fill="#fbc5cd"/><path d="M9 86l33-29h16l33 29q-2 3-6 3H15q-4 0-6-3z" fill="#f9b1bd"/><path d="M7 32q2-5 7-5h72q5 0 7 5L56 61q-6 5-12 0z" fill="#fde1e4"/>${heart(50,56,1.150,"#d43f5b")}${face(50,76,1.100)}`],
+door:["Door sign",`<path d="M50 3a21 21 0 0 1 21 21v8q8 1 8 9v47q0 8-8 8H29q-8 0-8-8V41q0-8 8-9v-8A21 21 0 0 1 50 3z" fill="#8c3a55"/><circle cx="50" cy="25" r="12.500" fill="#fff"/><rect x="27" y="43" width="46" height="47" rx="6" fill="#fff1e0"/>${face(50,58,1.250,1)}<g fill="#8c3a55" font-family="Titan One" text-anchor="middle"><text x="50" y="82" font-size="13">shhh</text></g>${heart(11,58,.6,"#f7a8b8")}${heart(90,66,.75,"#f7a8b8")}${star(88,18,4.500,"#f9cf5e")}${star(13,24,3.500,"#f9cf5e")}`],
+pillow:["Pillows",`${star(16,17,4.500,"#f9cf5e")}${star(86,21,5.500,"#f9cf5e")}${heart(52,11,.7,"#f7a8b8")}<path d="M22 31q28-7 60 0 9-4 9 4-5 17 0 34 0 8-9 5-30 6-60 0-9 3-8-5 5-17 0-34 0-7 8-4z" fill="#b9a4ec" transform="rotate(-6 50 50)"/><path d="M15 48q35-7 70 0 10-4 10 5-5 17 0 36 0 9-10 5-35 6-70 0-10 4-10-5 5-18 0-36 0-9 10-5z" fill="#fff6e8" stroke="#ead3b8" stroke-width="1.800"/>${face(50,71,1.500)}`],
+rose:["Rose",`<path d="M50 48q4 26-4 49" stroke="#5c9a5f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M51 74q17-19 31-10-9 17-31 10zM48 84q-17-15-29-5 9 15 29 5z" fill="#7dbb6d"/><path d="M22 27q2-13 14-14 7-11 19-7 12-3 17 8 11 6 7 19-2 26-29 27-27-3-28-33z" fill="#d43f5b"/><path d="M34 21q8-12 22-7 10 4 9 12-9-9-17-3-10-6-14-2z" fill="#ee7a8c"/><path d="M23 30q12 12 27 3 14 9 28-1" stroke="#b02f49" stroke-width="2.500" fill="none" stroke-linecap="round"/>${face(50,44,1.100)}${heart(13,54,.6,"#f7a8b8")}${heart(89,46,.7,"#f7a8b8")}`]};
 
 /* ---------- Ticket ---------- */
-const DEF = () => ({v:2,style:"white",to:"",from:"",tickets:[
+const DEF = () => ({v:3,style:"white",to:"",from:"",tickets:[
   ["Voucher for a","Home-made dinner","cooked by me","so tasty!","berry","noodles"],["Voucher for an","Ice cream date","with me","yum!","mint","icecream"],
   ["Redeem for a","Movie night","you pick the film","pop pop!","sky","popcorn"],["Good for one","Breakfast in bed","coffee included","morning!","butter","toast"],
   ["Good for one","Weekend drive","snacks and playlist by me","beep beep","peach","car"],["Good for one","Lazy sleep-in","no alarm, I promise","shhh...","lilac","moon"],
@@ -133,8 +142,14 @@ const DEF = () => ({v:2,style:"white",to:"",from:"",tickets:[
   ["Good for one","Grocery run","I go, you rest","got it!","mint","basket"],["Good for one","Laundry day off","washed and folded by me","so fresh!","sky","laundry"],
   ["Good for one","Shopping day","I carry all the bags","ooh!","berry","shopping"],["Good for one","No phone evening","just you and me","shhh...","lilac","phone"],
   ["Good for one","Me time day","I take care of the house","relax!","mint","bath"],["Good for one","Fancy dinner date","dress up, my treat","ooh la la","butter","dinner"],
-  ["Good for one","Midnight noodles","with an egg, of course","slurp!","peach","noodles"],["Good for one","Karaoke night","I clap for every song","la la la!","lilac","mic"]
- ].map(([top,title,bottom,note,color,art],i)=>({id:"t"+i,top,title,bottom,note,color,art,stars:1,copies:1}))});
+  ["Good for one","Midnight noodles","with an egg, of course","slurp!","peach","noodles"],["Good for one","Karaoke night","I clap for every song","la la la!","lilac","mic"],
+  ["Good for one","Candlelight evening","lights low, phones away","mmm...","wine","candle"],["Good for one","Slow dance","in our room, no shoes","la la...","berry","record"],
+  ["Good for","A hundred kisses","you choose where","mwah!","berry","letter"],["For one night","Do not disturb","door locked, only us","shhh...","wine","door"],
+  ["Good for one","Early to bed","but not to sleep","wink wink","lilac","pillow"],["Good for one","Shower for two","to save water, of course","splash!","berry","bath"],
+  ["Good for one","Your wish tonight","whisper it in my ear","tell me!","wine","rose"],["Good for one","Head to toe massage","take all the time you want","ooh...","lilac","lotion"]
+ ].map(([top,title,bottom,note,color,art],i)=>({id:"t"+i,top,title,bottom,note,color,art,stars:1,copies:i<24?1:0,set:setOf("t"+i)}))});
+const setOf = id => id[0]!=="t" ? "own" : +id.slice(1)<12 ? "fun" : +id.slice(1)<24 ? "home" : "two";
+const SETS = [["own","Your own tickets"],["fun","Dates and treats"],["home","Married life"],["two","Just for the two of you"]];
 const ctx = document.createElement("canvas").getContext("2d");
 const wide = (t,f) => { ctx.font = `100px "${f}"`; return ctx.measureText(t).width/100; };
 // Big words go on one or two lines, whichever lets them be larger.
@@ -173,9 +188,10 @@ function ticket(t){
 /* ---------- Page ---------- */
 let S = DEF(), editing = null;
 try{ const o = JSON.parse(localStorage.getItem("our-tickets")); if(o&&Array.isArray(o.tickets)) {
-  S = {...DEF(),...o,v:2};
-  // Tickets saved before the married-life ones existed get them added once, after your own.
-  if(!(o.v>=2)) S.tickets = [...o.tickets,...DEF().tickets.slice(12).filter(t=>!o.tickets.some(x=>x.id===t.id))];
+  S = {...DEF(),...o,v:3};
+  // Newer tickets are added once to a list saved earlier, and changes are kept.
+  const from = o.v>=3 ? 99 : o.v>=2 ? 24 : 12;
+  S.tickets = [...o.tickets,...DEF().tickets.slice(from).filter(t=>!o.tickets.some(x=>x.id===t.id))].map(t=>({...t,set:t.set||setOf(t.id)}));
 } }catch{}
 const save = () => { try{ localStorage.setItem("our-tickets",JSON.stringify(S)); }catch{} };
 const find = id => S.tickets.find(t=>t.id===id);
@@ -184,8 +200,11 @@ function render(){
   draw();
 }
 function draw(){
-  $("list").innerHTML = S.tickets.map(t=>`<div class="item ${t.copies?"":"off"}"><button class="open" data-open="${esc(t.id)}" aria-label="Edit ${esc(t.title)}">${ticket(t)}</button><div class="row"><button class="link" data-open="${esc(t.id)}">Edit</button><span class="qty"><button data-less="${esc(t.id)}" aria-label="Print fewer">−</button><b>${t.copies}</b><button data-more="${esc(t.id)}" aria-label="Print more">+</button></span></div></div>`).join("");
-  const n = S.tickets.reduce((a,t)=>a+t.copies,0), p = Math.ceil(n/4);
+  const card = t=>`<div class="item ${t.copies?"":"off"}"><button class="open" data-open="${esc(t.id)}" aria-label="Edit ${esc(t.title)}">${ticket(t)}</button><div class="row"><button class="link" data-open="${esc(t.id)}">Edit</button><span class="qty"><button data-less="${esc(t.id)}" aria-label="Print fewer">−</button><b>${t.copies}</b><button data-more="${esc(t.id)}" aria-label="Print more">+</button></span></div></div>`, shown = $("list").querySelector("details")?.open;
+  $("list").innerHTML = SETS.map(([k,name]) => { const a = S.tickets.filter(t=>t.set===k); if(!a.length) return "";
+    const grid = `<div class="grid">${a.map(card).join("")}</div>`, n = a.reduce((x,t)=>x+t.copies,0);
+    return k==="two" ? `<details ${shown?"open":""}><summary>${name}<small>${n?n+" to print":"Private. Nothing here prints until you tap +."}</small></summary><button class="link" id="allTwo">Print one of each here</button>${grid}</details>` : `<section><h2>${name}</h2>${grid}</section>`; }).join("");
+  const n = S.tickets.reduce((a,t)=>a+t.copies,0), p = pages().length;
   $("sum").textContent = n ? `${n} ticket${n>1?"s":""} on ${p} A4 sheet${p>1?"s":""}. Print at 100% with no margins, and turn on background graphics.` : "Choose at least one ticket to print.";
   $("printBtn").disabled = !n; save();
 }
@@ -201,11 +220,14 @@ $("dlg").addEventListener("input",e=>{ const t=find(editing), k=e.target.dataset
 $("dlg").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.type==="text"){ e.preventDefault(); $("dlg").close(); } });
 $("del").onclick = () => { S.tickets=S.tickets.filter(t=>t.id!==editing); $("dlg").close(); draw(); };
 $("list").onclick = e => { const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
+  if(b.id==="allTwo"){ S.tickets.forEach(t=>{ if(t.set==="two") t.copies=1; }); return draw(); }
   if(d.open) return open(d.open); const id=d.more||d.less, t=find(id); t.copies=Math.max(0,Math.min(20,t.copies+(d.more?1:-1))); draw(); document.querySelector(`[data-${d.more?"more":"less"}="${id}"]`).focus(); };
-$("add").onclick = () => { const id="n"+Date.now().toString(36); S.tickets.push({id,top:"Good for one",title:"Your idea",bottom:"with me",note:"yay!",color:"butter",art:"flower",stars:1,copies:1}); draw(); open(id); };
+$("add").onclick = () => { const id="n"+Date.now().toString(36); S.tickets.push({id,set:"own",top:"Good for one",title:"Your idea",bottom:"with me",note:"yay!",color:"butter",art:"flower",stars:1,copies:1}); draw(); open(id); };
 $("to").oninput = e => { S.to=e.target.value; draw(); }; $("from").oninput = e => { S.from=e.target.value; draw(); }; $("style").onchange = e => { S.style=e.target.value; draw(); };
-function build(){ const a=S.tickets.flatMap(t=>Array(t.copies).fill(t)); let o=""; for(let i=0;i<a.length;i+=4) o+=`<div class="sheet">${a.slice(i,i+4).map(ticket).join("")}</div>`; $("print").innerHTML=o; }
-$("all").onclick = () => { S.tickets.forEach(t=>t.copies=1); draw(); }; $("none").onclick = () => { S.tickets.forEach(t=>t.copies=0); draw(); };
+// Private tickets always get their own sheets.
+function pages(){ const out=[]; for(const two of [false,true]){ const a=S.tickets.filter(t=>(t.set==="two")===two).flatMap(t=>Array(t.copies).fill(t)); for(let i=0;i<a.length;i+=4) out.push(a.slice(i,i+4)); } return out; }
+function build(){ $("print").innerHTML = pages().map(a=>`<div class="sheet">${a.map(ticket).join("")}</div>`).join(""); }
+$("all").onclick = () => { S.tickets.forEach(t=>t.copies=t.set==="two"?t.copies:1); draw(); }; $("none").onclick = () => { S.tickets.forEach(t=>t.copies=0); draw(); };
 addEventListener("beforeprint",build); $("printBtn").onclick = () => { build(); print(); };
 Promise.all([document.fonts.load('100px "Titan One"'),document.fonts.load('500 100px Jost')]).then(render,render);
 </script></body></html>
