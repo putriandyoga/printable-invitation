@@ -576,17 +576,18 @@ const art = {
   },
 
   // A sand band around the photo in its own shape; larger windows also get a terracotta hairline
-  // outside it, on a paper mat that runs from the band out past the hairline, so nothing behind
-  // (the favor-tag back's pattern) shows between the two lines.
+  // outside it. Every line stays within 1.6 mm of the window (the favor-tag back's paper panel is
+  // that much larger than its window), and a paper mat fills the gap between the band and the
+  // hairline, so nothing behind them shows between the two lines.
   photoFrame(x, y, w, h, o) {
     const c = inks(o);
-    const g = 1.2;
+    const g = 0.75;
     const bw = r(clamp(Math.min(w, h) * 0.011, 0.35, 0.7));
     const at = (k) => o.shape(x - g * k, y - g * k, w + 2 * g * k, h + 2 * g * k);
     let s = "";
     if (Math.min(w, h) >= 30) {
-      s += `<path d="${at(1.6)}" fill="none" stroke="${o.paper}" stroke-width="${r(g * 1.3)}"/>`;
-      s += `<path d="${at(2.1)}" fill="none" stroke="${o.line}" stroke-width=".2"/>`;
+      s += `<path d="${at(1.5)}" fill="none" stroke="${o.paper}" stroke-width="${r(g * 1.2)}"/>`;
+      s += `<path d="${at(1.95)}" fill="none" stroke="${o.line}" stroke-width=".2"/>`;
     }
     return s + `<path d="${at(1)}" fill="none" stroke="${c.band}" stroke-width="${bw}"/>`;
   },
