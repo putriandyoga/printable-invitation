@@ -110,7 +110,9 @@ export default function ExportPanel() {
 
   const groups: CheckGroup[] = ticked.map((p) => {
     const last = results[p.id];
-    return { pieceId: p.id, name: p.name, warnings: [...new Set([...(prechecks[p.id] ?? []), ...(last?.warnings ?? [])])], error: last?.error };
+    // "exported without bleed" is already said beside the piece, so it isn't something to check
+    const found = (last?.warnings ?? []).filter((w) => !w.endsWith("so it was exported without bleed."));
+    return { pieceId: p.id, name: p.name, warnings: [...new Set([...(prechecks[p.id] ?? []), ...found])], error: last?.error };
   });
 
   if (!ticked.length) {

@@ -30,7 +30,7 @@ export default function CoupleCard({ couple, theme, onDuplicate, onArchive, onRe
 
   return (
     <article className="relative flex flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100 transition-shadow hover:shadow-md">
-      <Link href={`/couples/${couple.id}`} aria-label={`Open ${names}`} className="flex flex-col focus-visible:outline-2 focus-visible:outline-primary">
+      <Link href={`/couples/${couple.id}`} aria-label={`Open ${names}`} className="flex flex-col rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
         <div className="aspect-3/2 w-full overflow-hidden bg-base-200">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {thumb && <img src={thumb} alt="" className="size-full object-cover" loading="lazy" />}
