@@ -78,6 +78,11 @@ describe("ExportPanel", () => {
     // "Export", then "Exported"
     expect(within(poster).getByRole("button", { name: "Export Voting poster" })).toHaveTextContent("Exported");
     await waitFor(() => expect(files.mock.calls.length).toBeGreaterThan(filesBefore));
+    // the file no longer matches once the bleed choice changes
+    await userEvent.click(screen.getByRole("checkbox", { name: /Add 3 mm bleed/ }));
+    expect(within(poster).getByRole("button", { name: "Export Voting poster" })).toHaveTextContent(/^Export$/);
+    await userEvent.click(screen.getByRole("checkbox", { name: /Add 3 mm bleed/ }));
+    expect(within(poster).getByRole("button", { name: "Export Voting poster" })).toHaveTextContent("Exported");
   });
 
   it("says why a piece has no bleed: several to a sheet, folded or bound", async () => {

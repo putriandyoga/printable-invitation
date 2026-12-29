@@ -5,7 +5,7 @@
 // PORT (default 3000) is the port; the API guard reads the same variable.
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -78,6 +78,10 @@ function openBrowser() {
 }
 
 async function main() {
+  if (!/^\d{1,5}$/.test(port)) {
+    console.error(`PORT must be a number, such as 3000 (it is "${port}").`);
+    process.exit(1);
+  }
   if (!existsSync(nextBin)) {
     console.error("The studio's parts are not installed. Run setup.bat first.");
     process.exit(1);
@@ -124,4 +128,6 @@ async function main() {
   if (server.exitCode === null) console.log(`The studio is slow to answer. Open ${url} in your browser in a moment.`);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) void main();
+// run as a program, also when reached through a symlink or junction
+const real = (f) => { try { return realpathSync(f); } catch { return path.resolve(f); } };
+if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.url))) void main();

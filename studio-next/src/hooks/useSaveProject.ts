@@ -14,13 +14,17 @@ export const AUTOSAVE_MS = 800;
 // stays live) and sends the whole project, with the updatedAt it last loaded, after 800 ms of
 // quiet. Deleted photos wait in a pending list that rides on the next save and is cleared once
 // that save succeeds. A 409 stops saving, fetches the server's copy into `serverProject` and
-// sets status "conflict" until `reload()` adopts it.
+// sets status "conflict" until `reload()` adopts it. Status "saving" means an edit is waiting or
+// being sent; `sending` is true only while the request is in flight.
 export function useSaveProject(id: string) {
   const qc = useQueryClient();
   const key = useMemo(() => queryKeys.project(id), [id]);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [serverProject, setServerProject] = useState<Project | null>(null);
+  // A request is on its way. Status "saving" also covers an edit still waiting for the autosave;
+  // "Save now" stays usable then and is disabled only while this is true.
+  const [sending, setSending] = useState(false);
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dirty = useRef(false);
@@ -44,6 +48,7 @@ export function useSaveProject(id: string) {
     const sentRemoved = [...removed.current];
     dirty.current = false;
     inFlight.current = true;
+    setSending(true);
     failed.current = false;
     setStatus("saving");
     setError(null);
@@ -69,6 +74,7 @@ export function useSaveProject(id: string) {
       }
     } finally {
       inFlight.current = false;
+      setSending(false);
     }
     if (dirty.current && !blocked.current && !failed.current) schedule();
   }, [id, key, qc, schedule]);
@@ -123,5 +129,5 @@ export function useSaveProject(id: string) {
   // Leaving the page sends what is still waiting.
   useEffect(() => () => { void flushRef.current(); }, []);
 
-  return { status, error, save, flush, removePhoto, reload, retry, serverProject, pendingRemovedPhotos: removed };
+  return { status, sending, error, save, flush, removePhoto, reload, retry, serverProject, pendingRemovedPhotos: removed };
 }

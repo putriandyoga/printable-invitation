@@ -1,5 +1,5 @@
 import { ProjectError } from "@/engine/project.js";
-import { noBleedReason, pieceEntry } from "@/engine/options.js";
+import { noBleedNote, pieceEntry } from "@/engine/options.js";
 import { exportPiece, planExport } from "@/server/export";
 import { getTheme } from "@/themes/registry";
 import { getStore } from "@/server/projects";
@@ -50,7 +50,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     const results: PieceResult[] = [];
     for (const { pieceId, piece, bleed: withBleed } of plans) {
-      const note = bleed && !piece.bleed ? [`${piece.name} is ${noBleedReason(piece)}, so it was exported without bleed.`] : [];
+      const note = bleed && !piece.bleed ? [noBleedNote(piece)] : [];
       try {
         const out = await exportPiece({ projectId: id, pieceId, paperId: body.paper, bleed: withBleed, cmyk });
         results.push({ pieceId, name: piece.name, files: out.files, warnings: [...note, ...out.warnings] });

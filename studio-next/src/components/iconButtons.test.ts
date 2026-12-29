@@ -18,8 +18,8 @@ describe("icon-only buttons", () => {
     for (const f of files(src)) {
       const text = readFileSync(f, "utf8");
       // the opening tag of each button or label styled as a square or round icon button
-      for (const m of text.matchAll(/<(button|label|a)\b[^>]*?className=[^>]*?\bbtn-(square|circle)\b[^>]*>/g)) {
-        if (!/\btitle=/.test(m[0])) missing.push(`${path.relative(src, f)}: ${m[0].slice(0, 90)}`);
+      for (const m of text.matchAll(/<(button|label|a)\b(?:=>|[^>])*?>/g)) {
+        if (/\bbtn-(square|circle)\b/.test(m[0]) && !/\btitle=/.test(m[0])) missing.push(`${path.relative(src, f)}: ${m[0].slice(0, 90)}`);
       }
     }
     expect(missing).toEqual([]);

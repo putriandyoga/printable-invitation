@@ -68,6 +68,23 @@ describe("DetailsForm", () => {
     expect(lastSaved().couple.groom.full).toBe("");
   });
 
+  it("Save now stays usable while an edit waits, saves at once, and is disabled while sending", async () => {
+    let finish!: () => void;
+    update.mockImplementationOnce((p) => new Promise((res) => { finish = () => res({ ...p, updatedAt: "t2" }); }));
+    view();
+    await userEvent.type(within(screen.getByRole("group", { name: "Bride" })).getByLabelText("Full name"), "Nadia");
+    const saveNow = screen.getByRole("button", { name: "Save now" });
+    expect(screen.getByText("Saving…")).toBeInTheDocument();
+    expect(saveNow).toBeEnabled();
+    await userEvent.click(saveNow);
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(lastSaved().couple.bride.full).toBe("Nadia");
+    expect(saveNow).toBeDisabled();
+    finish();
+    expect(await screen.findByText("Saved")).toBeInTheDocument();
+    expect(saveNow).toBeEnabled();
+  });
+
   it("Resepsi only hides the akad fields and saves one event", async () => {
     view();
     expect(screen.getByText(/1\. Akad nikah/)).toBeInTheDocument();

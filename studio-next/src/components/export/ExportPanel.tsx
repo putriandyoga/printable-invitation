@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { CircleCheck, CircleX, FileDown, LayoutTemplate } from "lucide-react";
 import Alert from "@/components/Alert";
@@ -8,11 +9,12 @@ import { useCouple } from "@/components/couple/CoupleProvider";
 import { IndicatorError } from "@/components/IndicatorError";
 import { IndicatorLoading } from "@/components/IndicatorLoading";
 import { kindLabel } from "@/constants/pieceKinds";
-import { noBleedReason, optionsWithDefaults, paperOf, pieceEntry } from "@/engine/options.js";
+import { noBleedNote, noBleedReason, optionsWithDefaults, paperOf, pieceEntry } from "@/engine/options.js";
 import { resolveTexts } from "@/engine/project.js";
 import { pieceWarnings } from "@/engine/warnings.js";
 import { useRunExport, useSettings } from "@/hooks/useExports";
 import { useProject } from "@/hooks/useProject";
+import { queryKeys } from "@/hooks/queryKeys";
 import type { ExportPieceResult } from "@/services/types/export";
 import { getTheme } from "@/themes/registry";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
@@ -60,14 +62,16 @@ function bleedNote(piece: PieceModule, bleed: boolean) {
  * bleed choices, "check before printing" per piece, and the couple's PDFs.
  */
 export default function ExportPanel() {
-  const { id, status, flush } = useCouple();
+  const { id, status, sending, flush } = useCouple();
+  const qc = useQueryClient();
   const { data: project, isPending, error, refetch } = useProject(id);
   const settings = useSettings();
   const run = useRunExport(id);
   const [bleed, setBleed] = useState(false);
   const [cmyk, setCmyk] = useState(false);
   const [running, setRunning] = useState<string[]>([]);
-  const [results, setResults] = useState<Record<string, ExportPieceResult>>({});
+  // each result remembers what it was made from, so "Exported" goes once that changes
+  const [results, setResults] = useState<Record<string, ExportPieceResult & { made: string }>>({});
   const [summary, setSummary] = useState<{ files: number; failed: number } | null>(null);
 
   const theme = project ? getTheme(project.themeId) : undefined;
@@ -90,7 +94,9 @@ export default function ExportPanel() {
   const cmykOff = !settings.data || gsMissing;
   const cmykOn = cmyk && !cmykOff;
   const busy = running.length > 0;
-  const saving = status === "saving";
+  // an edit only waiting is sent by the export itself; a save on its way has to finish first
+  const saving = sending;
+  const madeFrom = (updatedAt: string | undefined, b: boolean, c: boolean) => `${updatedAt}|${b}|${c}`;
   const conflict = status === "conflict";
 
   const exportPieces = async (pieces: string[]) => {
@@ -99,7 +105,8 @@ export default function ExportPanel() {
     try {
       await flush(); // the export reads the saved couple: send what is still waiting first
       const out = await run.mutateAsync({ pieces, cmyk: cmykOn, bleed });
-      setResults((prev) => ({ ...prev, ...Object.fromEntries(out.results.map((r) => [r.pieceId, r])) }));
+      const made = madeFrom(qc.getQueryData<Project>(queryKeys.project(id))?.updatedAt, bleed, cmykOn);
+      setResults((prev) => ({ ...prev, ...Object.fromEntries(out.results.map((r) => [r.pieceId, { ...r, made }])) }));
       setSummary({ files: out.files.length, failed: out.results.filter((r) => r.error).length });
     } catch {
       /* run.error shows it */
@@ -111,7 +118,7 @@ export default function ExportPanel() {
   const groups: CheckGroup[] = ticked.map((p) => {
     const last = results[p.id];
     // "exported without bleed" is already said beside the piece, so it isn't something to check
-    const found = (last?.warnings ?? []).filter((w) => !w.endsWith("so it was exported without bleed."));
+    const found = (last?.warnings ?? []).filter((w) => w !== noBleedNote(p));
     return { pieceId: p.id, name: p.name, warnings: [...new Set([...(prechecks[p.id] ?? []), ...found])], error: last?.error };
   });
 
@@ -187,7 +194,7 @@ export default function ExportPanel() {
               const last = results[p.id];
               const note = bleedNote(p, bleed);
               const mine = running.includes(p.id);
-              const done = !!last && !last.error && !mine;
+              const done = !!last && !last.error && !mine && last.made === madeFrom(project.updatedAt, bleed, cmykOn);
               return (
                 <li key={p.id} aria-label={p.name} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
                   <div className="min-w-0 flex-1">

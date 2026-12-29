@@ -42,6 +42,21 @@ describe("useSaveProject", () => {
     expect((qc.getQueryData(queryKeys.project("x")) as { updatedAt: string }).updatedAt).toBe("t2");
   });
 
+  it("sending is true only while the request is in flight, not while an edit waits", async () => {
+    let finish!: () => void;
+    update.mockImplementationOnce((p) => new Promise((res) => { finish = () => res({ ...p, updatedAt: "t2" }); }));
+    const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+    act(() => { result.current.save({ lang: "id" }); });
+    expect(result.current.status).toBe("saving");
+    expect(result.current.sending).toBe(false);
+    act(() => { void result.current.flush(); });
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(result.current.sending).toBe(true);
+    await act(async () => { finish(); await vi.advanceTimersByTimeAsync(0); });
+    expect(result.current.sending).toBe(false);
+    expect(result.current.status).toBe("saved");
+  });
+
   it("sends removed photos with the next save, then clears them", async () => {
     const { result } = renderHook(() => useSaveProject("x"), { wrapper });
     act(() => { result.current.removePhoto("b.jpg"); });

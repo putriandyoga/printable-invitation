@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileImage } from "lucide-react";
 import { assetUrl, renderPages } from "@/engine/renderPages.js";
-import type { PieceModule, Project } from "@/themes/types";
-import type { ThemeEntry } from "@/themes/types";
+import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
 import PageView, { type DrawnPage } from "./PageView";
 
 const THUMB_DELAY = 1200;

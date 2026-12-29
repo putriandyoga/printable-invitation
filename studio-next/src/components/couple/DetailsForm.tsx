@@ -72,7 +72,7 @@ function SectionNav() {
 
 /** Every couple field, in cards. Each edit goes straight to the autosave. */
 export default function DetailsForm() {
-  const { id, save, flush, status } = useCouple();
+  const { id, save, flush, sending } = useCouple();
   const { data: project, isPending, error, refetch } = useProject(id);
 
   if (isPending) return <IndicatorLoading text="Loading details" />;
@@ -130,7 +130,7 @@ export default function DetailsForm() {
           />
         </FormSection>
       </div>
-      <FormActions onSubmit={() => void flush()} saving={status === "saving"} backTo="/couples" />
+      <FormActions onSubmit={() => void flush()} saving={sending} backTo="/couples" />
     </form>
   );
 }

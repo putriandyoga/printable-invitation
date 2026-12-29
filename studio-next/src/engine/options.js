@@ -61,3 +61,8 @@ export function paperOf(piece, project) {
 export function noBleedReason(piece) {
   return (piece && typeof piece.noBleed === "string" && piece.noBleed) || "printed several to a sheet";
 }
+
+/** The export's note for a piece made without the bleed that was asked for. */
+export function noBleedNote(piece) {
+  return `${piece.name} is ${noBleedReason(piece)}, so it was exported without bleed.`;
+}

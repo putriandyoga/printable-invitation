@@ -14,6 +14,7 @@ import { useCoupleTab } from "@/stores/coupleTab";
 import { getTheme } from "@/themes/registry";
 import PieceList from "./PieceList";
 import PieceOptions from "./PieceOptions";
+import ScrollPanel from "./ScrollPanel";
 
 const card = "rounded-xl border border-base-300 bg-base-100 p-4 sm:p-5";
 
@@ -35,9 +36,9 @@ export default function PiecesTab() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
-      <aside className={`${card} lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto`}>
+      <ScrollPanel className={`${card} lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto`}>
         <PieceList theme={theme} project={project} selected={piece.id} onSelect={setPieceId} />
-      </aside>
+      </ScrollPanel>
       <div className="flex min-w-0 flex-col gap-6">
         <section aria-labelledby="piece-title" className={card}>
           <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-base-300 pb-3">
