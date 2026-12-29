@@ -4,7 +4,7 @@
 // address, wishes and blessings, marriage tips, and (option) a "who is more ...?" question with
 // tick boxes, the questions in a per-couple order. An optional table sign comes first.
 import { makeFace } from "../layout.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, intOption, shuffle, seedOf, homeMarginOption, layoutFor, sheetLayout, turnedNote, HOME_MARGIN, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, intOption, shuffle, seedOf, homeMarginOption, layoutFor, sheetPaper, sheetLayout, turnedNote, HOME_MARGIN, ALL_EVENTS, LANGS } from "../common.js";
 import { sheetSvg } from "../layout.js";
 import { labelRow, tickRow, planTicks } from "./writing.js";
 import { inFrame } from "./guest-book.js";
@@ -14,6 +14,8 @@ const CH = 105;
 const PW = 297;
 const PH = 210;
 const PAPERS = [{ id: "a4-landscape", w: PW, h: PH }];
+// the piece's own grid of cards on a sheet of its paper (layoutFor fits the margin into it)
+const GRID = () => ({ PW, PH, cw: CW, ch: CH, cols: 2, rows: 2 });
 // cards on a sheet, without and with the home-printer margin (the option's label says both)
 const PER = sheetLayout({ PW, PH, cw: CW, ch: CH, cols: 2, rows: 2 }).per;
 const PER_MARGIN = sheetLayout({ PW, PH, cw: CW, ch: CH, cols: 2, rows: 2, margin: HOME_MARGIN }).per;
@@ -112,7 +114,7 @@ export default function wishCards(env) {
     const questions = ask ? shuffle(R.list("core.questions").filter(Boolean), seedOf(c.iso)) : [];
     const whoList = R.list("core.who").filter(Boolean).slice(0, 3);
     // one face per question (the order repeats after the last one); no question: one face for all
-    const lay = layoutFor(opts, { PW, PH, cw: CW, ch: CH, cols: 2, rows: 2 });
+    const lay = layoutFor(opts, GRID());
     const per = lay.per;
     const distinct = questions.length ? Math.min(questions.length, sheets * per) : 1;
     const faces = [];
@@ -145,6 +147,8 @@ export default function wishCards(env) {
     name: "Wish cards",
     supports: { events: ALL_EVENTS, langs: LANGS },
     papers: PAPERS,
+    // the sheet the PDF really prints on: the paper turned when the margin turns the sheet
+    sheetFor: (paper, options) => sheetPaper(paper, layoutFor(options, GRID(paper))),
     defaultPaper: "a4-landscape",
     bleed: false,
     stocks: tokens.stocks.map((s) => s.id),

@@ -32,6 +32,9 @@ export const TYPE = {
   title: { font: "title", size: 12, weight: 700, color: "heading", lh: 1.1, heading: true },
   script: { font: "script", size: 6, weight: 600, color: "muted", lh: 1.2 },
   body: { font: "serif", size: 3.7, weight: 600, italic: true, color: "ink", lh: 1.34 },
+  // the Islamic greeting and closing (Assalamu'alaikum ...): the body, upright and bold. base: the
+  // role starts from the theme's own body, so only the weight and slant are the greeting's
+  greeting: { base: "body", italic: false, weight: 700 },
   detail: { font: "serif", size: 3.9, weight: 700, color: "ink", lh: 1.28 },
   small: { font: "serif", size: 3.3, weight: 600, italic: true, color: "ink", lh: 1.28 },
   date: { font: "display", size: 4.6, weight: 700, color: "names", lh: 1.25 },
@@ -46,9 +49,12 @@ export const TYPE = {
 };
 
 export function styleOf(tokens, role, over) {
-  const base = TYPE[role] || TYPE.body;
+  const own = TYPE[role] || TYPE.body;
   const theme = (tokens && tokens.type && tokens.type[role]) || {};
-  return { ...base, ...theme, ...(over || {}) };
+  // a role with a base starts from that role as the theme sets it
+  const { base, ...rest } = own;
+  const from = base ? styleOf(tokens, base) : {};
+  return { ...from, ...rest, ...theme, ...(over || {}) };
 }
 
 // Frame margin and inner padding of a card: the frame sits m mm in from the trim, text p mm inside it.
@@ -150,7 +156,7 @@ export function makeFace(env, o) {
     // lining figures for numbers that line up (calendars, dates, table numbers); serif fonts default to old-style
     (st.nums ? ` style="font-variant-numeric:${attr(st.nums)}"` : "");
   const colorOf = (st) => tone[st.color] || tone.ink;
-  const metricsOf = (st, size) => ({ size, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: tokens.metrics });
+  const metricsOf = (st, size) => ({ size, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: tokens.metrics, italic: !!st.italic, weight: st.weight });
   const show = (s, st) => (st.caps ? String(s).toLocaleUpperCase("id") : String(s));
   // baseline of a line whose box starts at top, lh tall
   const baseline = (top, lh, size, st) => top + lh / 2 + size * (st.font === "script" || st.font === "title" ? 0.3 : 0.34);
@@ -405,8 +411,12 @@ export function grid(PW, PH, cw, ch, cols, rows, { back = false } = {}) {
 
 // Crop marks for a grid of cards: in the sheet margin where there is room, else short ticks on the
 // inner cut lines at the sheet edge (they fall on the cut). edge: how far in from the paper's edge
-// the marks may start (the home-printer margin: a printer cannot reach the strip outside it). A mark
-// that leaves less than 1 mm inside it is left out; there the dark card's own edge shows the cut.
+// the marks may start (the home-printer margin: a printer cannot reach the strip outside it).
+// Where a full mark has less than 1 mm inside that margin (the menu's turned sheet keeps only 1 mm
+// beside its cards), a shorter mark sits closer to the card instead: it starts MARK_REACH from the
+// paper's edge, which most home printers still print, and stops half a millimetre short of the cut.
+// Only when even that leaves under 1.5 mm is the mark left out.
+export const MARK_REACH = 3.5;
 export function cutMarks(PW, PH, cw, ch, cols, rows, edge = 0) {
   const x0 = (PW - cols * cw) / 2;
   const y0 = (PH - rows * ch) / 2;
@@ -417,18 +427,26 @@ export function cutMarks(PW, PH, cw, ch, cols, rows, edge = 0) {
   let d = "";
   const GAP = 1;
   const LEN = 4;
+  // the span [from, to] of a mark ending before the cut at c (mm from the paper's edge), or null
+  const span = (c) => {
+    const a = Math.max(edge, c - GAP - LEN);
+    if (c - GAP - a >= 1) return [a, c - GAP];
+    if (!edge) return null;
+    const t = Math.max(MARK_REACH, c - 0.5 - LEN);
+    return c - 0.5 - t >= 1.5 ? [t, c - 0.5] : null;
+  };
+  const sy = span(y0);
   xs.forEach((x, i) => {
     const inner = i > 0 && i < cols;
     if (y0 >= GAP + 2) {
-      const a = Math.max(edge, y0 - GAP - LEN);
-      if (y0 - GAP - a >= 1) d += `M${x} ${r2(a)}V${r2(y0 - GAP)}M${x} ${r2(PH - y0 + GAP)}V${r2(Math.min(PH - edge, PH - y0 + GAP + LEN))}`;
+      if (sy) d += `M${x} ${r2(sy[0])}V${r2(sy[1])}M${x} ${r2(PH - sy[1])}V${r2(PH - sy[0])}`;
     } else if (inner) d += `M${x} 0V${LEN}M${x} ${PH - LEN}V${PH}`;
   });
+  const sx = span(x0);
   ys.forEach((y, j) => {
     const inner = j > 0 && j < rows;
     if (x0 >= GAP + 2) {
-      const a = Math.max(edge, x0 - GAP - LEN);
-      if (x0 - GAP - a >= 1) d += `M${r2(a)} ${y}H${r2(x0 - GAP)}M${r2(PW - x0 + GAP)} ${y}H${r2(Math.min(PW - edge, PW - x0 + GAP + LEN))}`;
+      if (sx) d += `M${r2(sx[0])} ${y}H${r2(sx[1])}M${r2(PW - sx[1])} ${y}H${r2(PW - sx[0])}`;
     } else if (inner) d += `M0 ${y}H${LEN}M${PW - LEN} ${y}H${PW}`;
   });
   return d ? `<g class="cut-marks"><path d="${d}" stroke="#9A8F84" stroke-width=".2" fill="none"/></g>` : `<g class="cut-marks"></g>`;

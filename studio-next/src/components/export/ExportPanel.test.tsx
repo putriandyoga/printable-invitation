@@ -59,6 +59,13 @@ describe("ExportPanel", () => {
     expect(screen.getByRole("button", { name: "Export all ticked (2)" })).toBeEnabled();
   });
 
+  it("names a sheet the white margin turns as it really prints", async () => {
+    seed({ "wish-cards": { inOrder: true, options: { homeMargin: true } } });
+    view();
+    const items = within(order()).getAllByRole("listitem");
+    expect(within(items[0]).getByText(/A4 portrait, 210 × 297 mm/)).toBeInTheDocument();
+  });
+
   it("\"Export all ticked\" posts them with the RGB/CMYK and bleed choices, then lists the files", async () => {
     seed(TICKED);
     run.mockResolvedValue({

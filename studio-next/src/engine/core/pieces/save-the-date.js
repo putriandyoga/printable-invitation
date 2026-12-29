@@ -5,13 +5,15 @@
 // day marked, the place and "formal invitation to follow".
 import { makeFace, styleOf, TYPE } from "../layout.js";
 import { photoOption, photoSlot, choosePhoto } from "../photoSlot.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, flipOf, turnedNote, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, sheetPaper, flipOf, turnedNote, ALL_EVENTS, LANGS } from "../common.js";
 import { eventRows } from "../texts.js";
 import { textureOf } from "../tokens.js";
 
 const CW = 105;
 const CH = 148;
 const PAPERS = [{ id: "a4", w: 210, h: 297 }];
+// the piece's own grid of cards on a sheet of its paper (layoutFor fits the margin into it)
+const GRID = () => ({ PW: 210, PH: 297, cw: CW, ch: CH, cols: 2, rows: 2 });
 const TEXT_KEYS = ["core.saveTheDate", "core.stdMessage", "core.stdMessagePlain", "core.formalFollows", "core.weekdays", "core.amp"];
 const r2 = (n) => Math.round(n * 100) / 100;
 
@@ -133,7 +135,7 @@ export default function saveTheDate(env) {
     const fr = front({ ...ctx, options: opts }, c, warnings);
     const bk = back({ ...ctx, options: opts }, c);
     const defs = art.defs(fr.paint);
-    const lay = layoutFor(opts, { PW: 210, PH: 297, cw: CW, ch: CH, cols: 2, rows: 2 });
+    const lay = layoutFor(opts, GRID());
     const common = { PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, edge: lay.edge, defs };
     const flip = flipOf(lay, "long");
     const f = fr.svg();
@@ -151,6 +153,8 @@ export default function saveTheDate(env) {
     name: "Save the date",
     supports: { events: ALL_EVENTS, langs: LANGS },
     papers: PAPERS,
+    // the sheet the PDF really prints on: the paper turned when the margin turns the sheet
+    sheetFor: (paper, options) => sheetPaper(paper, layoutFor(options, GRID(paper))),
     defaultPaper: "a4",
     bleed: false,
     stocks: tokens.stocks.map((s) => s.id),

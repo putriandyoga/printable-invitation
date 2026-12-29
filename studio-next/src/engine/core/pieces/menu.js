@@ -2,11 +2,13 @@
 // Core menu cards: 99 x 210 mm, three to an A4 landscape sheet. The courses come from the text
 // core.menu ([course, dishes separated by ", "]); the theme's sample menu prints with a warning.
 import { makeFace } from "../layout.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, turnedNote, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, sheetPaper, turnedNote, ALL_EVENTS, LANGS } from "../common.js";
 
 const CW = 99;
 const CH = 210;
 const PAPERS = [{ id: "a4-landscape", w: 297, h: 210 }];
+// the piece's own grid of cards on a sheet of its paper (layoutFor fits the margin into it)
+const GRID = () => ({ PW: 297, PH: 210, cw: CW, ch: CH, cols: 3, rows: 1 });
 const TEXT_KEYS = ["core.menuTitle", "core.menuSub", "core.menu", "core.amp"];
 
 export default function menu(env) {
@@ -51,7 +53,7 @@ export default function menu(env) {
     face.stack(rows, {});
     face.accents([{ x: 16, y: 176, size: 5.4 }, { x: 84, y: 172, size: 3.6 }, { x: 82, y: 58, size: 4 }]);
     const s = face.svg();
-    const lay = layoutFor(ctx.options, { PW: 297, PH: 210, cw: CW, ch: CH, cols: 3, rows: 1 });
+    const lay = layoutFor(ctx.options, GRID());
     const pages = [sheet({ PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, edge: lay.edge, defs: art.defs(face.paint), faces: Array(lay.per).fill(s), label: `Menu cards${turnedNote(lay)}` })];
     return { pages, warnings: warningsOf(warnings, face), layout: report({ w: CW, h: CH }, lay.per, { front: face }) };
   }
@@ -62,6 +64,8 @@ export default function menu(env) {
     name: "Menu cards",
     supports: { events: ALL_EVENTS, langs: LANGS },
     papers: PAPERS,
+    // the sheet the PDF really prints on: the paper turned when the margin turns the sheet
+    sheetFor: (paper, options) => sheetPaper(paper, layoutFor(options, GRID(paper))),
     defaultPaper: "a4-landscape",
     bleed: false,
     stocks: tokens.stocks.map((s) => s.id),

@@ -3,7 +3,7 @@
 import { Info } from "lucide-react";
 import { useCouple } from "@/components/couple/CoupleProvider";
 import { usePhotos } from "@/hooks/usePhotos";
-import { paperOf, pieceEntry } from "@/engine/options.js";
+import { optionsWithDefaults, paperOf, pieceEntry, sheetOf } from "@/engine/options.js";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
 import { paperLabel } from "@/utils/paper";
 import OptionControl, { type PhotoChoice } from "./OptionControl";
@@ -28,6 +28,8 @@ export default function PieceOptions({ piece, project, theme }: Props) {
   const paper = paperOf(piece, project);
   const stocks = (piece.stocks ?? []).map((s) => theme.stocks.find((t) => t.id === s)).filter((s) => !!s);
   const options = piece.options ?? [];
+  // each paper as the sheet really prints with these options (the white margin can turn it)
+  const chosen = optionsWithDefaults(piece, entry.options);
   // a piece with a card stock option shows the stocks there; the others list the stocks they suit
   const stockList = stocks.length > 0 && !options.some((o) => o.key === "stock");
   const photos = options.some((o) => o.choicesFrom === "photos") ? photoChoices(project, (f) => url(f, "preview")) : [];
@@ -69,7 +71,7 @@ export default function PieceOptions({ piece, project, theme }: Props) {
                 onClick={() => savePiece(save, piece.id, () => ({ paper: p.id }))}
                 className={`btn btn-sm join-item ${p.id === paper ? "btn-neutral" : "bg-base-100"}`}
               >
-                {paperLabel(p)}
+                {paperLabel(sheetOf(piece, p, chosen))}
               </button>
             ))}
           </div>

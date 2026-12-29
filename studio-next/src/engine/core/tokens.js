@@ -17,8 +17,9 @@
 //            // dayColor: the disc behind the wedding day on the save-the-date calendar; defaults to
 //            // the accent2 mixed into the paper
 //   type?:   { [role]: { font?, size?, weight?, italic?, caps?, track?, color?, lh?, heading? } },  // see layout.js TYPE
-//   metrics?: { [fontRole]: { em?, caps?, glyphs? } },  // per font role (title included), see fitText.js
+//   metrics?: { [fontRole]: { em?, caps?, glyphs?, italic?, bold? } },  // per font role (title included), see fitText.js;
 //            // EM; glyphs: { [char]: em }, single glyphs far from the average (mixed case, emFor)
+//            // italic, bold (600 and up): { em?, caps?, glyphs? } of that style
 //   texture?: { backs?, banner? },  // opacity (0-1) of art.pattern inside the frame on the backs of
 //                                   // the invitation, save the date and thank-you, and on the banner
 //   emblem?: number,                // mm: art.motif drawn above the classic invitation front's first
@@ -74,16 +75,25 @@ export function checkTokens(tokens) {
   }
   const met = tokens.metrics;
   if (met != null && typeof met === "object") {
-    for (const [role, m] of Object.entries(met)) {
-      const g = m && m.glyphs;
-      if (g == null) continue;
+    const glyphsOf = (name, g) => {
+      if (g == null) return;
       if (typeof g !== "object") {
-        out.push(`metrics.${role}.glyphs must map characters to widths`);
-        continue;
+        out.push(`metrics.${name}.glyphs must map characters to widths`);
+        return;
       }
       for (const [ch, v] of Object.entries(g)) {
-        if (Array.from(ch).length !== 1) out.push(`metrics.${role}.glyphs keys must be single characters`);
-        else if (typeof v !== "number" || !(v > 0 && v < 3)) out.push(`metrics.${role}.glyphs.${ch} must be a width in em`);
+        if (Array.from(ch).length !== 1) out.push(`metrics.${name}.glyphs keys must be single characters`);
+        else if (typeof v !== "number" || !(v > 0 && v < 3)) out.push(`metrics.${name}.glyphs.${ch} must be a width in em`);
+      }
+    };
+    for (const [role, m] of Object.entries(met)) {
+      glyphsOf(role, m && m.glyphs);
+      // a style's own widths: { em, caps, glyphs } for the role's italic and bold
+      for (const v of ["italic", "bold"]) {
+        const sub = m && m[v];
+        if (sub == null) continue;
+        if (typeof sub !== "object") out.push(`metrics.${role}.${v} must be { em, caps, glyphs }`);
+        else glyphsOf(`${role}.${v}`, sub.glyphs);
       }
     }
   }

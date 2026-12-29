@@ -66,3 +66,10 @@ export function noBleedReason(piece) {
 export function noBleedNote(piece) {
   return `${piece.name} is ${noBleedReason(piece)}, so it was exported without bleed.`;
 }
+
+// The sheet a piece really prints on with these options: what its sheetFor gives (the paper turned
+// when the white margin for home printers turns it), else the paper itself.
+export function sheetOf(piece, paper, options) {
+  if (!paper || typeof piece.sheetFor !== "function") return paper;
+  return piece.sheetFor(paper, options || {}) || paper;
+}

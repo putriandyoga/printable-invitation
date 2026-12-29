@@ -8,7 +8,7 @@ import { fill, textVars, escHtml } from "../../../engine/text.js";
 import { SYMBOLS, bouquetHtml } from "../flora.js";
 import { css as partsCss, PIN_SYMBOL, NICKNAME_STYLES, NICKNAME_OPTION, frontCover, people, families, times, location, greeting } from "./invitation/parts.js";
 import { fitText, placeNotes, fitFamilies, fitBack } from "./invitation/fit.js";
-import { HOME_MARGIN, homeMarginOption, sheetLayout, turnedNote } from "../../../engine/core/common.js";
+import { HOME_MARGIN, homeMarginOption, sheetLayout, sheetPaper, turnedNote } from "../../../engine/core/common.js";
 import { cutMarks } from "../../../engine/core/layout.js";
 
 const CARD_W = 148.5;
@@ -194,6 +194,10 @@ export default {
   name: "Invitation, flat cards",
   supports: { events: ["akad+resepsi", "resepsi"], langs: ["id", "en"] },
   papers: PAPERS,
+  // the sheet the PDF really prints on: with the margin, the A4 or F4 paper turned upright
+  sheetFor: (paper, options) => (options.homeMargin === true && paper.id !== "a5"
+    ? sheetPaper(paper, sheetLayout({ PW: paper.w, PH: paper.h, cw: CARD_W, ch: CARD_H, cols: 2, rows: 1, margin: HOME_MARGIN }))
+    : paper),
   bleed: false,
   stocks: ["ivory"],
   options: OPTIONS,

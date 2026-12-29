@@ -9,7 +9,7 @@ import { useCouple } from "@/components/couple/CoupleProvider";
 import { IndicatorError } from "@/components/IndicatorError";
 import { IndicatorLoading } from "@/components/IndicatorLoading";
 import { kindLabel } from "@/constants/pieceKinds";
-import { noBleedNote, noBleedReason, optionsWithDefaults, paperOf, pieceEntry } from "@/engine/options.js";
+import { noBleedNote, noBleedReason, optionsWithDefaults, paperOf, pieceEntry, sheetOf } from "@/engine/options.js";
 import { resolveTexts } from "@/engine/project.js";
 import { pieceWarnings } from "@/engine/warnings.js";
 import { useRunExport, useSettings } from "@/hooks/useExports";
@@ -29,6 +29,10 @@ const BROWSER_HELP = "/guide/10-troubleshooting#the-pdf-maker-isnt-installed";
 function paperFor(piece: PieceModule, project: Project) {
   const options = optionsWithDefaults(piece, pieceEntry(project, piece.id).options);
   return typeof piece.paperFor === "function" ? piece.paperFor(options) : piece.papers.find((p) => p.id === paperOf(piece, project));
+}
+// The paper as the sheet really prints, for the row's label (the white margin can turn it).
+function sheetFor(piece: PieceModule, project: Project) {
+  return sheetOf(piece, paperFor(piece, project), optionsWithDefaults(piece, pieceEntry(project, piece.id).options));
 }
 
 // What can be known before printing, without a browser: the piece's own limits and the
@@ -199,7 +203,7 @@ export default function ExportPanel() {
 
           <ul className="flex flex-col divide-y divide-base-300 rounded-lg border border-base-300">
             {ticked.map((p) => {
-              const paper = paperFor(p, project);
+              const paper = sheetFor(p, project);
               const last = results[p.id];
               const note = bleedNote(p, bleed);
               const mine = running.includes(p.id);

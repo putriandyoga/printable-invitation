@@ -6,7 +6,7 @@
 import { fill, textVars, escHtml } from "../../../engine/text.js";
 import { firstDate } from "../../../engine/events.js";
 import { SYMBOLS, bouquet, corners, frame, divider, names, cutMarks } from "../flora.js";
-import { HOME_MARGIN, homeMarginOption, sheetLayout, turnedNote } from "../../../engine/core/common.js";
+import { HOME_MARGIN, homeMarginOption, sheetLayout, sheetPaper, turnedNote } from "../../../engine/core/common.js";
 import { cutMarks as marginMarks } from "../../../engine/core/layout.js";
 
 const W = 297;
@@ -186,6 +186,8 @@ export default {
   name: "Wish cards",
   supports: { events: ["akad+resepsi", "resepsi"], langs: ["id", "en"] },
   papers: [{ id: "a4-landscape", w: W, h: H }],
+  // the sheet the PDF really prints on: with the margin, the sheet turned upright
+  sheetFor: (paper, options) => (options.homeMargin === true ? sheetPaper(paper, MARGIN_LAY) : paper),
   bleed: false,
   stocks: ["ivory"],
   options: OPTIONS,

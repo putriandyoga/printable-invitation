@@ -29,4 +29,15 @@ describe("planExport with core pieces", () => {
     expect(planExport(project(), { pieceId: "guest-book", bleed: true }).bleed).toBe(true);
     for (const id of ["wish-cards", "photo-prints"]) expect(() => planExport(project(), { pieceId: id, bleed: true })).toThrow(/no bleed option/);
   });
+  it("names the sheet as it really prints when the white margin turns it", () => {
+    const plan = planExport(project(), { pieceId: "menu" });
+    expect(plan.sheet).toEqual(plan.paper);
+    const turned = project({ pieces: { menu: { inOrder: true, options: { homeMargin: true } } } });
+    const t = planExport(turned, { pieceId: "menu" });
+    // the print view still asks for the piece's paper; the file name and labels use the sheet
+    expect(t.paper).toEqual({ id: "a4-landscape", w: 297, h: 210 });
+    expect(t.sheet).toEqual({ id: "a4-portrait", name: "A4 portrait", w: 210, h: 297, turned: true });
+    const std = planExport(project({ pieces: { "save-the-date": { inOrder: true, options: { homeMargin: true } } } }), { pieceId: "save-the-date" });
+    expect(std.sheet.id).toBe("a4-landscape");
+  });
 });

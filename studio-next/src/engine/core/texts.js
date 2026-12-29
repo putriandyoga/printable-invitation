@@ -15,7 +15,8 @@ const ID = {
   "core.opening": "Assalamu'alaikum Warahmatullahi Wabarakatuh",
   "core.openingPlain": "Dengan penuh sukacita,",
   "core.message": "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami:",
-  "core.messagePlain": "Tanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i pada acara pernikahan putra-putri kami:",
+  // after "Dengan penuh sukacita," a second formal opener ("Tanpa mengurangi rasa hormat, ...") was one too many
+  "core.messagePlain": "Kami bermaksud mengundang Bapak/Ibu/Saudara/i pada acara pernikahan putra-putri kami:",
   // the relation line, the father, the mother, the word joining them
   "core.parents": ["{relation} dari", "Bapak {name}", "Ibu {name}", "&"],
   // the relation printed when the couple has none: bride, groom

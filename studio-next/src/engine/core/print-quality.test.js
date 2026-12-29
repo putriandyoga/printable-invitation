@@ -7,6 +7,7 @@ import { withCoreTexts } from "./texts.js";
 import { MIN_SIZE } from "./fitText.js";
 import { checkTokens } from "./tokens.js";
 import { sheetLayout, HOME_MARGIN } from "./common.js";
+import { MARK_REACH } from "./layout.js";
 import sunflowerArt, { tokens as sunflowerTokens } from "@/themes/sunflower/core-art.js";
 import sunflowerTexts from "@/themes/sunflower/texts.js";
 import { sampleProject } from "@/engine/fixtures.js";
@@ -236,12 +237,13 @@ describe("white margin for home printers", () => {
           expect(page.w - x - w, kind).toBeGreaterThanOrEqual(HOME_MARGIN - 0.01);
           expect(page.h - y - h, kind).toBeGreaterThanOrEqual(HOME_MARGIN - 0.01);
         }
-        // crop marks only inside the margin, where a home printer reaches
+        // crop marks inside the margin, where a home printer reaches; a mark with no room there
+        // (the menu's turned sheet) comes closer, but no nearer the paper's edge than MARK_REACH
         for (const m of page.svg.matchAll(/<g class="cut-marks">(?:<path d="([^"]*)")?/g)) {
           for (const n of (m[1] || "").matchAll(/[MVH]([\d.]+)(?: ([\d.]+))?/g)) {
             for (const v of [n[1], n[2]].filter(Boolean).map(Number)) {
-              expect(v, kind).toBeGreaterThanOrEqual(HOME_MARGIN - 0.01);
-              expect(v, kind).toBeLessThanOrEqual(Math.max(page.w, page.h) - HOME_MARGIN + 0.01);
+              expect(v, kind).toBeGreaterThanOrEqual(kind === "menu" ? MARK_REACH : HOME_MARGIN - 0.01);
+              expect(v, kind).toBeLessThanOrEqual(Math.max(page.w, page.h) - (kind === "menu" ? MARK_REACH : HOME_MARGIN - 0.01));
             }
           }
         }

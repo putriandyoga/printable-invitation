@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { Browser } from "playwright";
 import { ProjectError } from "../engine/project.js";
-import { noBleedReason, optionsWithDefaults, paperOf, pieceEntry } from "../engine/options.js";
+import { noBleedReason, optionsWithDefaults, paperOf, pieceEntry, sheetOf } from "../engine/options.js";
 import { pieceWarnings } from "../engine/warnings.js";
 import { getTheme } from "../themes/registry";
 import type { Paper, PieceModule, Project, ThemeEntry } from "../themes/types";
@@ -117,7 +117,9 @@ export async function exportPdf({ url, outFile }: { url: string; outFile: string
 
 // ---- what to export -------------------------------------------------------------------------
 
-export type ExportPlan = { theme: ThemeEntry; piece: PieceModule; paper: Paper; bleed: boolean };
+// paper: what the print view is asked for; sheet: the paper as the PDF really prints it (turned by the
+// white margin for home printers), which names the file.
+export type ExportPlan = { theme: ThemeEntry; piece: PieceModule; paper: Paper; sheet: Paper; bleed: boolean };
 
 // Checks one piece of a project can be exported as asked; the messages are the old studio's.
 // bleed: true on a piece without bleed (most are printed several to a sheet) is refused; a piece with its own bleed
@@ -136,7 +138,8 @@ export function planExport(project: Project, { pieceId, paperId, bleed = false }
     throw new ProjectError(`${piece.name} can't be printed on paper ${wanted}`);
   }
   if (bleed && !piece.bleed) throw new ProjectError(`${piece.name} is ${noBleedReason(piece)}, so it has no bleed option`);
-  return { theme, piece, paper, bleed: !!bleed && piece.bleed !== "own" };
+  const sheet = sheetOf(piece, paper, optionsWithDefaults(piece, pieceEntry(project, piece.id).options));
+  return { theme, piece, paper, sheet, bleed: !!bleed && piece.bleed !== "own" };
 }
 
 const z = (n: number) => String(n).padStart(2, "0");
@@ -183,7 +186,7 @@ export function exportPiece({ projectId, pieceId, paperId, bleed = false, cmyk =
     const plan = planExport(project, { pieceId, paperId, bleed });
     const dir = path.join(projectDir(config.dataDir, project.id), "exports");
     await fs.mkdir(dir, { recursive: true });
-    const name = await exportName(dir, { pieceId: plan.piece.id, paperId: plan.paper.id, bleed: plan.bleed });
+    const name = await exportName(dir, { pieceId: plan.piece.id, paperId: plan.sheet.id, bleed: plan.bleed });
     const result = await exportPdf({
       url: printUrl(internalBaseUrl(), { projectId: project.id, pieceId: plan.piece.id, paperId: plan.paper.id, bleed: plan.bleed }),
       outFile: path.join(dir, name),

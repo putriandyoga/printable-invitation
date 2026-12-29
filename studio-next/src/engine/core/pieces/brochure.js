@@ -151,7 +151,7 @@ export default function brochure(env) {
     ];
     face.stack([
       ...(R.bismillah ? [{ t: "text", text: R.t("core.bismillah"), style: "script", size: 5, over: { color: "script" } }, { t: "space", h: 1.5 }] : []),
-      ...(R.islamic ? [{ t: "text", text: R.t("core.opening"), style: "body", size: 3.4, maxLines: 2, w: 76, over: { italic: false, weight: 700 } }, { t: "space", h: 4 }] : []),
+      ...(R.islamic ? [{ t: "text", text: R.t("core.opening"), style: "greeting", size: 3.4, maxLines: 2, w: 76 }, { t: "space", h: 4 }] : []),
       { t: "text", text: R.t("core.couple"), style: "title", size: 9.5 },
       { t: "space", h: 6 },
       ...person(cp.bride, 0),

@@ -79,6 +79,15 @@ export function sheetLayout({ PW, PH, cw, ch, cols, rows, margin = 0 }) {
 }
 // The sheet layout a piece's options ask for (homeMargin).
 export const layoutFor = (options, grid) => sheetLayout({ ...grid, margin: options && options.homeMargin === true ? HOME_MARGIN : 0 });
+// The paper a sheet really prints on: the piece's paper, or on a turned sheet that paper the other
+// way round, named for how it lies ("A4 portrait"), so the studio's paper chip and the export's file
+// name say what the PDF holds.
+export function sheetPaper(paper, lay) {
+  if (!lay || !lay.turned) return paper;
+  const size = String(paper.id).split("-")[0];
+  const way = lay.PW > lay.PH ? "landscape" : "portrait";
+  return { id: `${size}-${way}`, name: `${size.toUpperCase()} ${way}`, w: lay.PW, h: lay.PH, turned: true };
+}
 // What a page label adds when the sheet is turned: the print dialog's paper chip still names the
 // piece's paper (A4 landscape), so say which way round the page really is.
 export const turnedNote = (lay) => (lay.turned ? `, sheet turned to ${lay.PW} × ${lay.PH} mm` : "");
