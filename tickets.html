@@ -52,7 +52,7 @@ fieldset{border:0;padding:0;margin:14px 0 0;min-width:0}legend{padding:0;margin-
 </style></head><body>
 <header>
   <h1>Our tickets</h1>
-  <p>Tap a ticket to change its words, colour or picture. Four fit on one A4 sheet.</p>
+  <p>Tap a ticket to change its words, colour or picture. Four fit on one A4 sheet. Every ticket is a rectangle, so you only cut straight lines.</p>
   <div class="bar">
     <label>For<input type="text" id="to" maxlength="16" placeholder="Write by hand"></label>
     <label>From<input type="text" id="from" maxlength="16" placeholder="Write by hand"></label>
@@ -129,11 +129,8 @@ function bigWords(text,w,h){
   return best;
 }
 const small = (t,max,w) => Math.min(max,w/Math.max(.1,wide(t,"Jost")*1.12));
-function shape(full){
-  if(full) return "M6 0H135L140 5L145 0H180L186 6V56L180 62H145L140 57L135 62H6L0 56V6z";
-  let r="",l=""; for(let i=0;i<7;i++){ r += `v2.400a2.300 2.300 0 0 0 0 4.600`; l += `v-2.400a2.300 2.300 0 0 0 0 -4.600`; }
-  return `M4 0H135.500a4.500 4.500 0 0 0 9 0H182q4 0 4 4v1.300${r}V58q0 4-4 4H144.500a4.500 4.500 0 0 0 -9 0H4q-4 0-4-4V56.700${l}V4q0-4 4-4z`;
-}
+// A plain rectangle, so it only needs straight cuts. The notches are just unprinted paper.
+const shape = full => full ? "M0 0H135L140 5L145 0H186V62H145L140 57L135 62H0z" : "M0 0H135.500a4.500 4.500 0 0 0 9 0H186V62H144.500a4.500 4.500 0 0 0 -9 0H0z";
 function bars(x,y,w,h,seed){ let n=0,o="",s=7; for(const c of seed) s=(s*31+c.charCodeAt(0))%99991; while(n<h-1.200){ s=(s*137+71)%99991; const b=.35+(s%4)*.28, g=.4+(s%3)*.25; o+=`<rect x="${x}" y="${(y+n).toFixed(2)}" width="${w}" height="${Math.min(b,h-n).toFixed(2)}"/>`; n+=b+g; } return o; }
 function ticket(t){
   const full = S.style==="full", [,bg,on,deep] = COL[t.color]||COL.berry, art = (ART[t.art]||ART.flower)[1], ink = full?on:deep, sub = full?on:"#5b4336", big = bigWords(t.title,70,30);
