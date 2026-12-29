@@ -15,6 +15,7 @@ import { withCoreTexts } from "@/engine/core/texts.js";
 import type { PieceModule, PublicTheme, ThemeEntry } from "./types";
 import kawungTheme from "./kawung/theme";
 import eucalyptusTheme from "./eucalyptus/theme";
+import peonyTheme from "./peony/theme";
 // new-theme:imports (scripts/new-theme.mjs adds a line above this one)
 
 const sunflowerBespoke = [
@@ -45,6 +46,7 @@ const THEMES: ThemeEntry[] = [
   sunflower,
   kawungTheme,
   eucalyptusTheme,
+  peonyTheme,
   // new-theme:themes
 ];
 
