@@ -1,12 +1,12 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { projectsService } from "@/services/api/projects";
 import type { DuplicateInput, NewProjectInput } from "@/services/types/project";
 import { queryKeys } from "./queryKeys";
 
 export function useProjects(opts: { archived?: boolean } = {}) {
-  return useQuery({ queryKey: queryKeys.projects(!!opts.archived), queryFn: () => projectsService.list(opts), placeholderData: keepPreviousData });
+  return useQuery({ queryKey: queryKeys.projects(!!opts.archived), queryFn: () => projectsService.list(opts) });
 }
 
 export function useProjectActions() {

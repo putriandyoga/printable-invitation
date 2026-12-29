@@ -56,7 +56,8 @@ export function DateField({ id, label, value, onChange, min, max, required, disa
     setText(next);
     setTyped(true);
     const date = parseDateText(next);
-    if (date !== value) onChange(date);
+    // A half-typed date keeps the last full one; only an empty box saves no date.
+    if (date ? date !== value : !next && value) onChange(date);
   };
 
   const openCalendar = () => {

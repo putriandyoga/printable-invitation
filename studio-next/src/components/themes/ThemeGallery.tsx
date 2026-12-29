@@ -35,7 +35,7 @@ function Card({ theme }: { theme: PublicTheme }) {
           <span className="ml-auto text-xs text-base-content/70">{theme.pieces.length} pieces</span>
         </div>
         {theme.suggestsIslamic && <p className="text-xs text-base-content/70">Suggests Islamic wording</p>}
-        <Link href={`/couples/new?theme=${theme.id}`} className="btn btn-outline btn-sm relative z-10 border-base-300">
+        <Link href={`/couples/new?theme=${theme.id}`} aria-describedby={titleId} className="btn btn-outline btn-sm relative z-10 border-base-300">
           Use this theme
         </Link>
       </div>

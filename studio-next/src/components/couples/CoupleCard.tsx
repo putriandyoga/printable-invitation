@@ -37,6 +37,7 @@ export default function CoupleCard({ couple, theme, onDuplicate, onArchive, onRe
         </div>
         <div className="flex min-w-0 flex-col gap-1 p-4 pr-12">
           <h2
+            title={`${couple.bride} & ${couple.groom}`}
             className="truncate text-2xl leading-tight text-base-content"
             style={{ fontFamily: fontStack(theme?.displayFont) }}
           >

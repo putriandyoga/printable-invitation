@@ -66,6 +66,6 @@ The preview redraws after each change. Use **Fit to width** or **100%**, and the
 2. Pick the new theme and read **What will change**: which ticked pieces are kept, which are dropped because the new theme has nothing like them, and which options go back to the default.
 3. Click **Change theme**, or **Cancel** to leave things as they are.
 
-Your details and photos stay. Check the Pieces tab afterwards.
+Your details and photos stay. Check the Pieces tab afterwards. Dropped pieces and reset options are not kept: if you switch back later, they start from the defaults.
 
 ![The Change theme window](img/change-theme.png)

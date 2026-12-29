@@ -202,7 +202,7 @@ export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: 
         ) : (
           <div className="flex flex-wrap items-center gap-2">
             {photos.length > 0 && !busy && (
-              <button type="button" className="btn btn-ghost" onClick={() => setPhotos([])}>Skip photos</button>
+              <button type="button" className="btn btn-ghost" onClick={() => setPhotos([])}>Remove all</button>
             )}
             <button type="button" className="btn btn-primary gap-2" disabled={busy} onClick={finish}>
               {busy && <Loader2 className="size-4 animate-spin" />}

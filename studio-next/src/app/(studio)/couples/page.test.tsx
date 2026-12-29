@@ -37,6 +37,22 @@ describe("Couples page", () => {
     expect(screen.getByText("Nadia & Yoga")).toBeInTheDocument();
   });
 
+  it("shows the full names when hovering a card, since long names are cut off", async () => {
+    list.mockResolvedValue([mk("a", "Nadia Putri Kusumawardhani", "Muhammad Yoga Pratama")]);
+    view();
+    expect(await screen.findByRole("heading", { name: "Nadia Putri Kusumawardhani & Muhammad Yoga Pratama" })).toHaveAttribute("title", "Nadia Putri Kusumawardhani & Muhammad Yoga Pratama");
+  });
+
+  it("does not show the old list while the archived list loads", async () => {
+    list.mockResolvedValueOnce([mk("a", "Nadia", "Yoga")]);
+    view();
+    await screen.findByText("Nadia & Yoga");
+    list.mockImplementationOnce(() => new Promise(() => {}));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Show archived" }));
+    expect(screen.queryByText("Nadia & Yoga")).not.toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading couples" })).toBeInTheDocument();
+  });
+
   it("marks a duplicate that wasn't renamed yet as (copy)", async () => {
     list.mockResolvedValue([{ ...mk("a-2", "Nadia", "Yoga"), copy: true }, mk("a", "Nadia", "Yoga")]);
     view();

@@ -106,7 +106,11 @@ export default function ThemeSwitchDialog({ project, current, themes, onApply, o
                     </ul>
                   )}
                 </div>
-                <p className="text-base-content/70">You can switch back later; this theme is remembered in the couple&apos;s history.</p>
+                <p className="text-base-content/70">
+                  {result.dropped.length || result.reset.length
+                    ? "Dropped pieces and reset options are not kept, so switching back later starts them from the defaults."
+                    : "You can switch back later; this theme is remembered in the couple's history."}
+                </p>
               </section>
             )}
           </>

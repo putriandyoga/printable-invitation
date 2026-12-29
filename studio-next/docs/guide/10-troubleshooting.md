@@ -8,6 +8,8 @@ The same couple is open twice and the other one saved first. Nothing was overwri
 2. Click **Reload**.
 3. Type it again, and keep only one tab per couple.
 
+Until you click **Reload**, nothing is saved and **Change theme** is greyed out.
+
 You can also meet this after using the old studio on the same couple.
 
 ## "Not saved"

@@ -37,6 +37,8 @@ describe("ThemeGallery", () => {
     const card = await cardOf("Kawung Heritage");
     expect(within(card).getByRole("link", { name: "Kawung Heritage" })).toHaveAttribute("href", "/themes/kawung");
     expect(within(card).getByRole("link", { name: "Use this theme" })).toHaveAttribute("href", "/couples/new?theme=kawung");
+    // a screen reader hears which theme each "Use this theme" is for
+    expect(within(card).getByRole("link", { name: "Use this theme" })).toHaveAccessibleDescription("Kawung Heritage");
   });
 
   it("notes only the themes that suggest Islamic wording", async () => {

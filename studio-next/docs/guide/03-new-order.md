@@ -20,7 +20,7 @@ You can show couples the **Themes** page first. It draws every piece of a theme 
 ## 3. Photos (optional)
 
 1. Drop the pre-wedding photos in the box, or click **Choose photos**.
-2. Click **Create couple**. You can also skip the photos and add them later.
+2. Click **Create couple**. You can also skip the photos and add them later. **Remove all** takes the chosen photos off the list again.
 
 ## 4. Fill in the details
 
@@ -32,6 +32,8 @@ The couple opens on the **Details** tab. The row of buttons at its top (Couple, 
 4. **Reply by** (optional): the date guests should answer by.
 5. **Families**: one family per line.
 6. **Religious and language**: "Bismillah" and "Islamic greetings and verse" are off until you switch them on. With them off, every piece prints neutral wording.
+
+Dates are typed day, month, then year. A date is saved once it is complete: while you retype one, the old date stays until the new one is whole. To remove a date, clear the box.
 
 ![The Details tab](img/details.png)
 

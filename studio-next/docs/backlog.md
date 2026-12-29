@@ -91,83 +91,35 @@ From 14 mm the vines make it about twice the requested width. Nothing collides t
 
 ## App and UX
 
-### 1. Changing theme during a conflict silently does nothing
-`src/components/couple/ChangeThemeButton.tsx:20` (S, Med)
-The save is ignored while blocked, but the dialog closes as if the theme changed. Disable the button while the status is "conflict".
-
-### 2. "You can switch back later" is only half true
-`src/components/couple/ThemeSwitchDialog.tsx:109` (S, Med)
-Options and ticks of pieces the new theme lacks are thrown away (`src/engine/switchTheme.js:47`). Keep them in the project, or say they will not be kept.
-
-### 3. Coming back to a couple can raise a needless conflict
-`src/hooks/useProject.ts:9` (S, Med)
-A cached copy is shown without refetching, so the next edit can hit "changed in another window". Refetch when no edit is waiting, or invalidate the couple after archive and restore.
-
-### 4. A half-typed date is saved as empty
-`src/components/DateField.tsx:55` (S, Med)
-Pausing while retyping a date saves no date. Keep the last valid date until the new one is complete, and save empty only when the box is cleared.
-
-### 5. Archived list flashes the old list while loading
-`src/hooks/useProjects.ts:9` (S, Low)
-Ticking "Show archived" briefly shows the previous list. Drop the placeholder data or dim the list while it loads.
-
-### 6. Long names are cut off on couple cards
-`src/components/couples/CoupleCard.tsx:39` (S, Low)
-There is no tooltip with the full names. Add a `title`.
-
-### 7. "Skip photos" in the wizard really clears them
-`src/components/couples/NewCoupleWizard.tsx:205` (S, Low)
-It only shows after photos are added. Rename it to "Remove all".
-
-### 8. Theme gallery links all have the same name
-`src/components/themes/ThemeGallery.tsx:39` (S, Low)
-A screen reader hears "Use this theme" ten times. Add `aria-describedby` with the theme name.
-
-### 9. Theme gallery can stutter and jump while scrolling
+### 1. Theme gallery can stutter and jump while scrolling
 `src/components/preview/PiecePreview.tsx:97` (S, Low)
 Gallery previews all draw at once, and the placeholder height (`src/components/themes/LazyMount.tsx:22`) differs from the real cards. Share the thumbnail queue and reserve the real shape.
 
-### 10. A failed font load is never retried in the preview
+### 2. A failed font load is never retried in the preview
 `src/engine/renderPages.js:17` (S, Low)
 The preview uses a fallback font until you reload the page. Remove the cache entry when a load fails or times out.
 
-### 11. An old project's location QR cannot be picked from its photos
+### 3. An old project's location QR cannot be picked from its photos
 `src/components/couple/EventFields.tsx:176` (M, Low)
 The old studio let you choose an existing photo as the QR; this one only uploads. Add a picker only if you meet such a project.
 
 ## Data safety and robustness
 
-### 1. A backup download can silently miss your latest edits
-`src/components/couple/DataMenu.tsx:36` (S, High)
-If saving fails, the download still runs and holds the older copy. Stop and show a message when `flush()` returns false, as Export does.
-
-### 2. Edits are dropped without warning after a failed save if you click away
-`src/hooks/useSaveProject.ts:149` (M, High)
-The "leave site?" prompt is removed with the page, so closing the tab after moving elsewhere in the app loses them. Keep the unsaved edits and the guard above the couple page, or block in-app navigation.
-
-### 3. A save that never answers blocks saving and export
-`src/hooks/useSaveProject.ts:91` (S, Med)
-The save request has no time limit (`src/services/api/apiClient.ts:4`), so later saves wait forever. Add a timeout that ends in the normal "Not saved" state.
-
-### 4. Windows start scripts and "Open folder" were never run on Windows
+### 1. Windows start scripts and "Open folder" were never run on Windows
 `scripts/start.mjs:72` (S, Med)
 `start.bat`, `setup.bat` and the Explorer call (`src/server/reveal.ts:34`) were tested on Linux only, and stopping the server there is forceful. Run through them once on your PC.
 
-### 5. Upload limits are loose
+### 2. Upload limits are loose
 `src/app/api/projects/[id]/photos/route.ts:19` (M, Low)
 The 25 MB cap trusts the declared length, JSON bodies have no cap (`src/server/respond.ts:20`) and very large pixel sizes are accepted (`src/server/photos.ts:22`). Fine on your own computer; fix before hosting it.
 
-### 6. Unused files pile up in a couple's folder
+### 3. Unused files pile up in a couple's folder
 `src/server/projects.ts:313` (S, Low)
 A failed upload record leaves a stray photo, and replacing a QR or map leaves the old file. Delete on failure; clean up unused event images.
 
-### 7. Closing the tab within a second of typing only warns
-`src/hooks/useSaveProject.ts:153` (S, Low)
+### 4. Closing the tab within a second of typing only warns
+`src/hooks/useSaveProject.ts:193` (S, Low)
 The waiting edit is not sent in the background. Send it with `keepalive` when the page is hidden.
-
-### 8. Two small gaps in the save logic
-`src/hooks/useSaveProject.ts:95` (S, Low)
-`flush()` can report success while a newer edit is waiting, and an early return in `send()` (line 48) would leave it stuck. Neither is reachable in normal use today.
 
 ## Tests
 
@@ -181,7 +133,7 @@ The comparison prints the original HTML pages from the repository. Copy them int
 
 ### 3. Autosave and photo upload interactions are only partly tested
 `src/hooks/useSaveProject.test.tsx:28` (S, Med)
-No test covers leaving the page with an edit waiting, an upload followed by a save (in the hook or the store), or `apiClient`.
+No test covers the page unmounting with an edit waiting, an upload followed by a save (in the hook or the store), or `apiClient`.
 
 ### 4. Three themes have no tests of their own
 `src/themes/kawung/core-art.js:1` (M, Low)
