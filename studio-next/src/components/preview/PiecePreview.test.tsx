@@ -28,4 +28,16 @@ describe("PiecePreview", () => {
     expect(screen.getByRole("img", { name: "Test piece, page 2 of 2: Back" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Page 2, Back" })).toHaveAttribute("aria-current", "page");
   });
+
+  it("bare: draws only the first page, each in its own shadow root, with no toolbar", async () => {
+    const page = (label: string) => ({ w: 210, h: 297, label, svg: `<text>${label}</text>` });
+    const piece = { ...base, render: () => ({ pages: [page("Front"), page("Back")] }) } as unknown as PieceModule;
+    render(<PiecePreview project={project} theme={theme} piece={piece} bare />);
+    const img = await screen.findByRole("img", { name: "Test piece, page 1 of 2" });
+    expect(img.firstElementChild!.shadowRoot!.querySelector("svg")).toHaveTextContent("Front");
+    expect(img.firstElementChild!.shadowRoot!.querySelector("svg")).toHaveAttribute("width", "100%");
+    expect(screen.getByText("First of 2 pages")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Zoom" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next page" })).not.toBeInTheDocument();
+  });
 });

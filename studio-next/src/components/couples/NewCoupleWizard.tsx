@@ -21,7 +21,7 @@ export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: 
   const { create } = useProjectActions();
   const themes = useThemes();
   const [step, setStep] = useState(0);
-  const [themeId, setThemeId] = useState(initialTheme);
+  const [pickedId, setThemeId] = useState(initialTheme);
   const [basics, setBasics] = useState<Basics>({ bride: "", groom: "", lang: "" });
   const [showErrors, setShowErrors] = useState(false);
   const [photos, setPhotos] = useState<Picked[]>([]);
@@ -35,7 +35,9 @@ export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: 
 
   useEffect(() => () => urls.current.forEach((u) => u && URL.revokeObjectURL?.(u)), []);
 
-  const theme = useMemo(() => themes.data?.find((t) => t.id === themeId), [themes.data, themeId]);
+  // A ?theme= that isn't installed counts as nothing picked.
+  const theme = useMemo(() => themes.data?.find((t) => t.id === pickedId), [themes.data, pickedId]);
+  const themeId = theme?.id ?? "";
 
   const addFiles = (list: FileList | File[] | null) => {
     if (!list) return;

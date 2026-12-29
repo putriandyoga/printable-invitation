@@ -9,7 +9,8 @@ const MM_PX = 96 / 25.4;
 
 // Puts the drawn page into el, sized for the zoom; returns the clean-up.
 function mountPage(el: HTMLElement, { node, w, h }: DrawnPage, zoom: Zoom) {
-  const svg = node.querySelector(":scope > svg");
+  // an SVG page is the node's own child, or its shadow root's (where ":scope >" matches nothing)
+  const svg = [...(node.shadowRoot ?? node).children].find((c) => c.localName === "svg");
   const box = node.shadowRoot?.querySelector<HTMLElement>(".page-box") ?? null;
   Object.assign(node.style, {
     background: "#fff",

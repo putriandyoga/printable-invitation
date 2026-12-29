@@ -18,9 +18,22 @@ type Props = {
   fonts?: FontsStatus;
   /** Smaller toolbar, for the Texts tab. */
   compact?: boolean;
+  /** Only the first page, with no toolbar or warnings, for the theme gallery. */
+  bare?: boolean;
 };
 
-type Drawn = { pages: DrawnPage[]; warnings: string[] };
+// Height a bare preview may take: a tall banner is narrowed to fit it.
+const BARE_MAX_PX = 440;
+const MM_PX = 96 / 25.4;
+
+// SVG ids (clip paths, gradients, symbols) are document wide: with many pieces on one page each
+// drawing gets its own shadow root, or one piece would paint with another's.
+function isolate(node: HTMLElement) {
+  if (node.shadowRoot || !node.querySelector(":scope > svg")) return;
+  node.attachShadow({ mode: "open" }).append(...node.childNodes);
+}
+
+type Drawn = { pages: DrawnPage[]; warnings: string[]; total: number };
 
 // The project without its save stamp: a save that lands changes nothing on the page.
 const contentKey = (p: Project) => JSON.stringify({ ...p, updatedAt: undefined });
@@ -31,7 +44,7 @@ const contentKey = (p: Project) => JSON.stringify({ ...p, updatedAt: undefined }
  * list. Edits redraw it 250 ms after the last one. Give it key={piece.id} so a new piece starts
  * fresh.
  */
-export default function PiecePreview({ project, theme, piece, fonts = "ready", compact = false }: Props) {
+export default function PiecePreview({ project, theme, piece, fonts = "ready", compact = false, bare = false }: Props) {
   const [drawn, setDrawn] = useState<Drawn | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,14 +70,16 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
       const p = structuredClone(latest.current);
       try {
         const out = await renderPages(stage, {
-          piece, project: p, theme, bleed,
+          piece, project: p, theme, bleed, maxPages: bare ? 1 : undefined,
           assetUrl: (file: string) => assetUrl(p.id, file, { preview: true }),
         });
         if (my !== token.current) return;
         const nodes = [...stage.children] as HTMLElement[];
+        if (bare) nodes.forEach(isolate);
         setDrawn({
           pages: nodes.map((node, i) => ({ node, w: out.pages[i].w, h: out.pages[i].h, label: out.pages[i].label })),
           warnings: out.warnings,
+          total: out.pages.length,
         });
         setError(null);
       } catch (e) {
@@ -74,7 +89,7 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
       setBusy(false);
     }, delay);
     return () => clearTimeout(timer);
-  }, [key, piece, theme, bleed, attempt]);
+  }, [key, piece, theme, bleed, bare, attempt]);
 
   const pages = drawn?.pages ?? [];
   const current = Math.min(index, Math.max(0, pages.length - 1));
@@ -82,6 +97,40 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
   const warnings = [...new Set([...pieceWarnings(piece, project), ...(drawn?.warnings ?? [])])];
   const status = fonts === "loading" ? "Loading the theme's fonts…" : drawn ? "Updating the preview…" : "Drawing the preview…";
   const pageName = (i: number) => [`Page ${i + 1}`, pages[i]?.label].filter(Boolean).join(", ");
+
+  const errorBox = error && (
+    <div role="alert" className="flex flex-col items-center gap-3 py-10 text-center">
+      <AlertCircle aria-hidden className="size-7 text-error" />
+      <p className="font-medium">The preview couldn&apos;t be drawn</p>
+      <p className="max-w-md text-sm text-base-content/70">{error}</p>
+      <button type="button" className="btn btn-sm btn-outline" onClick={() => setAttempt((n) => n + 1)}>
+        <RefreshCw className="size-4" /> Try again
+      </button>
+    </div>
+  );
+  const loading = (
+    <div className="flex flex-col items-center justify-center gap-2 py-16 text-sm text-base-content/70">
+      <span className="loading loading-dots loading-md" aria-hidden />
+      {status}
+    </div>
+  );
+  const empty = <p className="py-10 text-center text-sm text-base-content/70">This piece has no pages to show with these options.</p>;
+
+  if (bare) {
+    const total = drawn?.total ?? 0;
+    return (
+      <section aria-label={`Preview of ${piece.name}`} className="flex min-w-0 flex-col gap-2">
+        <div aria-busy={busy} className="flex min-h-64 flex-col justify-center overflow-hidden rounded-lg bg-base-200 p-4">
+          {errorBox || (page ? (
+            <div className={`mx-auto w-full transition-opacity ${busy ? "opacity-60" : ""}`} style={{ maxWidth: Math.min(page.w * MM_PX, (BARE_MAX_PX * page.w) / page.h) }}>
+              <PageView page={page} zoom="fit" label={`${piece.name}, page 1 of ${total}`} />
+            </div>
+          ) : drawn ? empty : loading)}
+        </div>
+        {total > 1 && !error && <p className="text-xs text-base-content/70">First of {total} pages</p>}
+      </section>
+    );
+  }
 
   return (
     <section aria-label={`Preview of ${piece.name}`} className="flex min-w-0 flex-col gap-3">
@@ -153,27 +202,11 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
         aria-busy={busy}
         className={`relative min-h-64 rounded-xl border border-base-300 bg-base-200 p-3 sm:p-6 ${zoom === "actual" ? "max-h-[80vh] overflow-auto" : "overflow-hidden"}`}
       >
-        {error ? (
-          <div role="alert" className="flex flex-col items-center gap-3 py-10 text-center">
-            <AlertCircle aria-hidden className="size-7 text-error" />
-            <p className="font-medium">The preview couldn&apos;t be drawn</p>
-            <p className="max-w-md text-sm text-base-content/70">{error}</p>
-            <button type="button" className="btn btn-sm btn-outline" onClick={() => setAttempt((n) => n + 1)}>
-              <RefreshCw className="size-4" /> Try again
-            </button>
-          </div>
-        ) : page ? (
+        {errorBox || (page ? (
           <div className={`transition-opacity ${busy ? "opacity-60" : ""}`}>
             <PageView page={page} zoom={zoom} label={`${piece.name}, page ${current + 1} of ${pages.length}${page.label ? `: ${page.label}` : ""}`} />
           </div>
-        ) : drawn ? (
-          <p className="py-10 text-center text-sm text-base-content/70">This piece has no pages to show with these options.</p>
-        ) : (
-          <div className="flex flex-col items-center justify-center gap-2 py-16 text-sm text-base-content/70">
-            <span className="loading loading-dots loading-md" aria-hidden />
-            {status}
-          </div>
-        )}
+        ) : drawn ? empty : loading)}
       </div>
     </section>
   );

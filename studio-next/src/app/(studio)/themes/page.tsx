@@ -1,9 +1,10 @@
 import PageLayout from "@/components/PageLayout";
+import ThemeGallery from "@/components/themes/ThemeGallery";
 
 export default function ThemesPage() {
   return (
-    <PageLayout title="Themes" subtitle="The ten stationery themes.">
-      <p className="text-body text-base-content/70">Coming soon.</p>
+    <PageLayout title="Themes" subtitle="Pick a look, see every piece in it, then start a couple with it.">
+      <ThemeGallery />
     </PageLayout>
   );
 }
