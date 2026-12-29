@@ -100,9 +100,11 @@ dialog .row{margin-top:18px}
 }
 
 /* ---------- Calendar paper. Everything is in mm / pt so print is exact ---------- */
-.sheet{--b:0mm;position:relative;width:210mm;height:148mm;overflow:hidden;background:#fff;color:var(--ink)}
-.page{position:absolute;left:0;top:0;width:210mm;height:148mm;font:400 7pt/1.2 var(--text)}
-.sheet.bleed{--b:3mm;width:216mm;height:154mm}
+:root{--W:210mm;--H:148mm}
+[data-shape=portrait]{--W:148mm;--H:210mm}
+.sheet{--b:0mm;position:relative;width:var(--W);height:var(--H);overflow:hidden;background:#fff;color:var(--ink)}
+.page{position:absolute;left:0;top:0;width:var(--W);height:var(--H);font:400 7pt/1.2 var(--text)}
+.sheet.bleed{--b:3mm;width:calc(var(--W) + 6mm);height:calc(var(--H) + 6mm)}
 .sheet.bleed .page{left:3mm;top:3mm}
 /* --b is how far colour and photos run past the trim. Keep it 0 without bleed: when a photo box
    starts above the top of a printed page, Chrome stops clipping it and it covers the calendar. */
@@ -180,12 +182,12 @@ dialog .row{margin-top:18px}
 .test{padding:16mm 10mm;text-align:center;color:#5e4230}
 .test h3{font:500 22pt/1.2 var(--display);margin:0 0 14mm}
 .test div{display:flex;justify-content:space-between}
-.test span{width:35mm}.test svg{display:block;width:35mm;height:35mm}
+.test span{width:18.5%}.test svg{display:block;width:100%;height:auto}
 .test b{display:block;font-size:16pt;font-weight:500;margin-top:4mm}
 .test p{font-size:11pt;line-height:1.4;margin:14mm auto 0;max-width:140mm}
 
 /* postcard design: all positions are mm on the A5 page */
-.air{position:absolute;left:0;top:0;width:210mm;height:148mm}
+.air{position:absolute}
 .stampbox{position:absolute;left:162mm;top:19mm;width:31mm;height:39mm}
 .stampbox>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .stampbox .photo,.pcback .photo{left:3mm;top:3mm;right:3mm;bottom:10mm;width:auto;background:#fff}
@@ -196,7 +198,7 @@ dialog .row{margin-top:18px}
 [data-design=postcard] .blank svg{width:24mm;height:24mm;display:block}
 [data-design=postcard] .big .blank svg{width:32mm;height:32mm}
 [data-design=postcard] .stage .add{display:none}
-.pcmark{position:absolute;left:0;top:0;width:210mm;height:148mm;pointer-events:none}
+.pcmark{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .pctitle{position:absolute;left:15mm;top:18mm;margin:0;font:italic 500 30pt/1.1 var(--display);color:#76543a}
 .pcrule{position:absolute;left:132mm;top:47mm;bottom:16mm;border-left:.25mm solid #c9b48c}
 .post .grid{left:15mm;right:83mm;top:36mm;bottom:12.5mm;grid-template-rows:7mm}
@@ -218,6 +220,79 @@ dialog .row{margin-top:18px}
 .pcback .photo{left:12mm;right:12mm;top:17mm;bottom:12mm}
 [data-design=postcard] .pcback .blank svg{width:70mm;height:70mm}
 
+/* ---------- Portrait formats ---------- */
+[data-shape=portrait] .wire i{width:1.35%}
+[data-shape=portrait] .cover .photo{left:calc(-1*var(--b));top:calc(-1*var(--b));right:calc(-1*var(--b));bottom:auto;height:calc(130mm + var(--b))}
+[data-shape=portrait] .cover .fieldc{display:none}
+[data-shape=portrait] .cover .year{top:138mm;left:10mm;font-size:122pt}
+[data-shape=portrait] .cover .year span{display:inline}
+[data-shape=portrait] .cover .who{left:12mm;width:124mm;bottom:11mm}
+[data-shape=portrait] .pcaddr{left:20mm;top:112mm;width:108mm}
+[data-shape=portrait] .stampbox.big{left:88mm}
+.ttl{position:absolute;margin:0;color:var(--on-field);font:500 21pt/1.1 var(--display);white-space:nowrap}
+[data-design=postcard] .ttl{font-style:italic}
+[data-design=photos] .ttl{font-weight:400}
+.ttl small{font:400 6.6pt/1 var(--text);margin-left:2.5mm;color:var(--ink)}
+.bloom{position:absolute}
+.lst{position:absolute;display:flex;flex-direction:column}
+.lst ul{list-style:none;margin:0;padding:0;flex:none}
+.lst li{display:grid;grid-template-columns:13mm 1fr;font-size:8pt;line-height:1.2;padding:.8mm 0}
+.lst li b{font-weight:500}.lst li span{overflow-wrap:anywhere}
+.lst li svg{width:4.2mm;height:4.2mm;fill:currentColor;vertical-align:-1mm;margin-right:1mm}
+.listed .day{padding:1.2mm 0 0 .8mm}
+.listed .top{gap:1mm}.listed .ico{margin:0;padding:0}
+[data-design=postcard] .listed .fill .num,[data-design=postcard] .listed .ring .num{border:0;outline:.3mm solid #c98a1f;outline-offset:.3mm}
+/* two months on a page */
+.half{position:absolute;left:6mm;width:136mm;height:94.5mm}
+.half.one{top:11mm}.half.two{top:109.500mm}
+.half .ttl{left:6mm;top:5mm}
+.half .grid{left:6mm;right:46mm;top:16.5mm;bottom:5mm;grid-template-rows:5mm}
+.half .dow{font-size:6.6pt;padding-left:.8mm}
+.half .num{width:5mm;height:5mm;font-size:9.2pt}
+.half .day{padding-top:.9mm}
+.half .top{gap:.7mm}.half .hij.ar{font-size:8.4pt}.half .hij{font-size:6pt;margin:0}.half .ico svg{width:3.8mm;height:3.8mm}
+.half .lst{left:96mm;right:5.5mm;top:38.500mm;bottom:5.5mm}
+.half .lst li{font-size:6.7pt;grid-template-columns:10.5mm 1fr;padding:.5mm 0}
+.half .lst li svg{width:3.4mm;height:3.4mm;vertical-align:-.8mm}
+.half .pclines{margin-top:2mm}.half .pclines i{height:5.6mm}
+.half>.photo{left:96mm;top:5.5mm;width:34.500mm;height:30mm}
+.half .bloom{left:98mm;top:4mm;width:31mm;height:31mm}
+.half .pcrule{left:93.300mm;top:20mm;bottom:6mm}
+.fold{position:absolute;left:12mm;right:12mm;top:107.200mm;border-top:.2mm solid var(--rule)}
+.stampbox.mini .photo{left:2.2mm;right:2.2mm;top:2.2mm;bottom:7mm}
+.stampbox.mini p{font-size:7pt;bottom:3.4mm}
+[data-design=postcard] .mini .blank svg{width:17.5mm;height:17.5mm}
+/* one month, portrait */
+.tall .ttl{left:14mm;top:18mm;font-size:32pt}
+.tall .ttl small{display:block;margin:2mm 0 0;font-size:7.5pt}
+.tall .grid{left:14mm;right:13mm;top:93mm;bottom:12mm;grid-template-rows:6mm}
+.tall .lst{left:14mm;width:64mm;top:41mm;height:48mm}
+.tall .pclines.apart{position:absolute;left:84mm;right:14mm;top:60mm;bottom:122mm;margin:0}
+.tall .bloom{left:90mm;top:15mm;width:44mm;height:44mm}
+.tall .stampbox{left:103mm;top:18mm}
+.tall.pic .photo{left:calc(-1*var(--b));right:calc(-1*var(--b));top:calc(-1*var(--b));height:calc(76mm + var(--b))}
+.tall.pic .ttl{left:9mm;top:80mm;font-size:28pt}
+.tall.pic .ttl small{display:inline;margin-left:4mm}
+.tall.pic .grid{left:9mm;right:9mm;top:94mm;bottom:7mm}
+/* whole year */
+.yr12 .ttl{left:14mm;top:17mm;font-size:46pt;line-height:1;font-variant-numeric:lining-nums}
+.yr12 .nm{position:absolute;left:14mm;top:37mm;margin:0;font:500 14pt/1.2 var(--display);color:var(--on-field)}
+[data-design=photos] .yr12 .nm{font-weight:400}
+.yr12 .bloom{left:104mm;top:14mm;width:32mm;height:32mm}
+.yr12>.photo{left:92mm;top:16mm;width:43mm;height:31mm}
+.yr12 .stampbox{left:111mm;top:17mm}
+.minis{position:absolute;left:14mm;right:14mm;top:52mm;height:131mm;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:0 6mm}
+.minis h4{margin:0 0 .8mm;font:500 9.5pt/1.1 var(--display);color:var(--on-field)}
+[data-design=postcard] .minis h4{font-style:italic}
+.minis div div{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:3.75mm;text-align:center;font-size:6.3pt;line-height:3.75mm}
+.minis b{font-weight:500;opacity:.75}
+.minis i{font-style:normal;border-radius:50%;width:3.75mm;margin:0 auto}
+.minis i.fill{background:var(--mark)}.minis i.ring{box-shadow:none;outline:.2mm solid #c98a1f;outline-offset:-.1mm}
+.stage .minis i{cursor:pointer}
+.yfoot{position:absolute;left:14mm;right:14mm;top:185mm;bottom:10mm;columns:2;column-gap:6mm;font-size:7pt;line-height:1.25;overflow:hidden;margin:0;padding:0;list-style:none}
+.yfoot li{display:grid;grid-template-columns:12mm 1fr;break-inside:avoid;padding:.35mm 0}
+.yfoot svg{width:3.4mm;height:3.4mm;fill:currentColor;vertical-align:-.8mm;margin-right:.8mm}
+
 /* photo side and back cover */
 .full .photo{inset:calc(-1*var(--b))}
 .closing{position:absolute;inset:calc(-1*var(--b));background:var(--field);color:var(--on-field);display:grid;place-content:center;font:italic 400 40pt/1 var(--display)}
@@ -231,8 +306,12 @@ dialog .row{margin-top:18px}
   .paper{break-after:page;break-inside:avoid;overflow:hidden;position:relative}
   .paper:last-child{break-after:auto}
   .paper.a4{width:210mm;height:296.8mm}
-  .a4 .sheet+.sheet{margin-top:.8mm}
+  .paper.a4.twoup{width:297mm;height:209.8mm;display:flex;gap:1mm}
+  .paper.big{width:calc(var(--W)*1.4142);height:calc(var(--H)*1.4142 - .3mm)}
+  .paper.big .sheet{transform:scale(1.4142);transform-origin:0 0}
+  .a4:not(.twoup) .sheet+.sheet{margin-top:.8mm}
   .a4::after{content:"";position:absolute;left:0;right:0;top:148.3mm;border-top:.2mm dashed #888}
+  .a4.twoup::after{left:148.4mm;right:auto;top:0;bottom:0;border-top:0;border-left:.2mm dashed #888}
 }
 </style>
 </head>
@@ -256,6 +335,11 @@ dialog .row{margin-top:18px}
       <label><input type="radio" name="design" value="invitation"><span>Sunflowers</span></label>
       <label><input type="radio" name="design" value="photos"><span>Our photos</span></label>
     </fieldset>
+    <label class="field">Format<select data-set="layout">
+      <option value="land">Landscape, 1 month per page</option>
+      <option value="duo">Portrait, 2 months per page</option>
+      <option value="port">Portrait, 1 month per page</option>
+      <option value="year">Portrait, whole year on 1 page</option></select></label>
     <p data-for="postcard">Twelve postcards, with the airmail edge from your wedding invitation. Tap a stamp to put your photo on it.</p>
     <p data-for="invitation">The sunflowers from your wedding invitation, on white paper to save ink.</p>
 
@@ -309,8 +393,9 @@ dialog .row{margin-top:18px}
     <section>
       <h2>Printing</h2>
       <label class="field">Paper<select data-set="paper">
-        <option value="a5">A5 landscape</option>
+        <option value="a5">A5</option>
         <option value="a4">A4, two pages per sheet to cut</option>
+        <option value="big">A4, one big page per sheet</option>
         <option value="bleed">Print shop, A5 with 3 mm bleed</option></select></label>
       <p id="printNote"></p>
     </section>
@@ -354,7 +439,7 @@ dialog .row{margin-top:18px}
 const DEFAULTS = {
   name1:"Putri", name2:"Yoga", line:"Married 17 January 2027",
   year:2027, start:0, lang:"en", colour:"sunflower", tone:"none",
-  v:2, design:"postcard", stamps:true, postline:"Twelve postcards from our first year", tint:3, notes:true, backs:false, holidays:true, national:true, hijri:"ar", paper:"a5",
+  v:2, design:"postcard", layout:"land", stamps:true, postline:"Twelve postcards from our first year", tint:3, notes:true, backs:false, holidays:true, national:true, hijri:"ar", paper:"a5",
   events:[{id:"wedding", title:"Our wedding day", date:"2027-01-17", yearly:true, mark:"fill", icon:"diamond"}],
   hidden:[], photos:{}   // photos: slot -> {x,y,z}; image files live in the browser database
 };
@@ -443,6 +528,13 @@ function hijriSpan(a,b){ // e.g. "Rajab, Syakban 1448 H"
 }
 const icon = id => Object.hasOwn(ICONS,id||"") ? `<svg viewBox="0 0 256 256" aria-hidden="true">${ICONS[id][1]}</svg>` : "";
 
+/* ---------- Formats ---------- */
+const isTall = () => S.layout!=="land", W = () => isTall()?148:210, Hh = () => isTall()?210:148;
+const pageOf = m => S.layout==="duo" ? "d"+Math.floor(m/2) : S.layout==="year" ? "year" : "m"+m;
+// Photo places on a page. Two months on a page means two photos.
+const slotsOn = id => id==="back" ? [] : id==="year" ? ["cover"] : id[0]==="d" ? ["m"+id.slice(1)*2,"m"+(id.slice(1)*2+1)] : [id];
+const usable = id => isInv() || (isPost() && !S.stamps && id[0]!=="b") ? [] : slotsOn(id);
+
 /* ---------- Drawing pages ---------- */
 const initials = () => [S.name1,S.name2].map(n => n.trim()[0]).filter(Boolean).join(" & ");
 function photo(slot,screen){
@@ -482,31 +574,31 @@ const isInv = () => S.design==="invitation";
 
 /* ---------- Postcard design ---------- */
 const isPost = () => S.design==="postcard";
-// Airmail stripes, cut to a 2.6mm frame that starts below the binding
-const airmail = (() => {
-  let d = ["",""];
-  for(let x=-150,i=0;x<215;x+=8,i++) d[i%2] += `M${x} 143L${x+133} 10h5L${x+5} 143z`;
-  return id => `<svg class="air" viewBox="0 0 210 148" aria-hidden="true"><clipPath id="${id}"><path clip-rule="evenodd" d="M6 11H204V142H6zM8.6 13.6V139.4H201.4V13.6z"/></clipPath><g clip-path="url(#${id})"><path d="${d[0]}" fill="#b9c4a1"/><path d="${d[1]}" fill="#f3c3ad"/></g></svg>`;
-})();
-function stampBox(slot,screen,big){
-  const w=big?41:31, h=big?51:39, nx=Math.round(w/2.6), ny=Math.round(h/2.6); let holes="";
-  for(let i=0;i<=nx;i++) for(const y of [0,h]) holes += `<circle cx="${i*w/nx}" cy="${y}" r=".85"/>`;
-  for(let i=1;i<ny;i++) for(const x of [0,w]) holes += `<circle cx="${x}" cy="${i*h/ny}" r=".85"/>`;
-  const label = (big?"":WORDS[S.lang].m[+slot.slice(1)].slice(0,3)+" ")+S.year;
-  return `<div class="stampbox ${big?"big":""}"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="#f4ecd8"/><g fill="#fff">${holes}<rect x="3" y="3" width="${w-6}" height="${h-6}"/></g></svg>${photo(slot,screen)}<p>${label}</p></div>`;
+// Airmail stripes, cut to a thin frame. x, y, w, h are the outside of the frame in mm.
+function airmail(id,x=6,y=11,w=W()-12,h=Hh()-17,t=2.6){
+  const d = ["",""];
+  for(let a=-h,i=0;a<w+8;a+=8,i++) d[i%2] += `M${a} ${h}L${a+h} 0h5L${a+5} ${h}z`;
+  return `<svg class="air" viewBox="0 0 ${w} ${h}" style="left:${x}mm;top:${y}mm;width:${w}mm;height:${h}mm" aria-hidden="true"><clipPath id="${id}"><path clip-rule="evenodd" d="M0 0H${w}V${h}H0zM${t} ${t}V${h-t}H${w-t}V${t}z"/></clipPath><g clip-path="url(#${id})"><path d="${d[0]}" fill="#b9c4a1"/><path d="${d[1]}" fill="#f3c3ad"/></g></svg>`;
 }
-function postmark(x,y,mid,id){
+function stampBox(slot,screen,big,mini){
+  const w=big?41:mini?23:31, h=big?51:mini?29:39, in_=mini?2.2:3, nx=Math.round(w/2.6), ny=Math.round(h/2.6); let holes="";
+  for(let i=0;i<=nx;i++) for(const y of [0,h]) holes += `<circle cx="${i*w/nx}" cy="${y}" r="${mini?.7:.85}"/>`;
+  for(let i=1;i<ny;i++) for(const x of [0,w]) holes += `<circle cx="${x}" cy="${i*h/ny}" r="${mini?.7:.85}"/>`;
+  const label = (slot==="cover"?"":WORDS[S.lang].m[+slot.slice(1)].slice(0,3)+" ")+S.year;
+  return `<div class="stampbox ${big?"big":mini?"mini":""}" ${mini?`style="width:23mm;height:29mm;${mini}"`:""}><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="#f4ecd8"/><g fill="#fff">${holes}<rect x="${in_}" y="${in_}" width="${w-2*in_}" height="${h-2*in_}"/></g></svg>${photo(slot,screen)}<p>${label}</p></div>`;
+}
+function postmark(x,y,mid,id,k=1){
   const ring = [[S.name1,S.name2].filter(n=>n.trim()).join(" & "),S.line].filter(Boolean).join(", ").toUpperCase()+" ", size = Math.min(2.35,87/ring.length);
-  let waves=""; for(let i=0;i<5;i++) waves += `<path d="M${x-13} ${y-6+i*3}q-3 -2 -6 0t-6 0"/>`;
-  return `<svg class="pcmark" viewBox="0 0 210 148" aria-hidden="true"><g fill="none" stroke="#7f6048" stroke-width=".4" opacity=".8"><circle cx="${x}" cy="${y}" r="12.5"/><circle cx="${x}" cy="${y}" r="7.8"/>${waves}</g>
-    <path id="${id}" d="M${x-9.2} ${y}a9.2 9.2 0 1 1 18.4 0a9.2 9.2 0 1 1 -18.4 0" fill="none"/><g fill="#7f6048" text-anchor="middle"><text font-size="${size}" text-anchor="start" ${ring.length>24?'textLength="56"':""}><textPath href="#${id}">${esc(ring)}</textPath></text>
-    <text x="${x}" y="${y-.6}" font-size="3.2" font-weight="600">${mid[0]}</text><text x="${x}" y="${y+3}" font-size="2.8">${mid[1]}</text></g></svg>`;
+  let waves=""; for(let i=0;i<5;i++) waves += `<path d="M-13 ${-6+i*3}q-3 -2 -6 0t-6 0"/>`;
+  return `<svg class="pcmark" viewBox="0 0 10 10" style="width:10mm;height:10mm" aria-hidden="true"><g transform="translate(${x} ${y}) scale(${k})"><g fill="none" stroke="#7f6048" stroke-width=".4" opacity=".8"><circle r="12.5"/><circle r="7.8"/>${waves}</g>
+    <path id="${id}" d="M-9.2 0a9.2 9.2 0 1 1 18.4 0a9.2 9.2 0 1 1 -18.4 0" fill="none"/><g fill="#7f6048" text-anchor="middle"><text font-size="${size}" text-anchor="start" ${ring.length>24?'textLength="56"':""}><textPath href="#${id}">${esc(ring)}</textPath></text>
+    <text y="-.6" font-size="3.2" font-weight="600">${mid[0]}</text><text y="3" font-size="2.8">${mid[1]}</text></g></g></svg>`;
 }
 const uid = (id,screen) => (screen?"s":"p")+id;
 function postCover(screen){
   const wed = S.events.find(e=>e.id==="wedding");
-  return `<div class="page">${airmail(uid("aircover",screen))}${stampBox("cover",screen,true)}${postmark(140,38,wed?[dateLabel(wed),wed.date.slice(0,4)]:["01 Jan",S.year],uid("mkcover",screen))}
-    <svg class="pcmark" viewBox="0 0 210 148" aria-hidden="true" style="color:#b9c4a1"><use href="#sprig" x="20" y="100" width="16" height="27"/></svg>
+  return `<div class="page">${airmail(uid("aircover",screen))}${stampBox("cover",screen,true)}${postmark(isTall()?76:140,38,wed?[dateLabel(wed),wed.date.slice(0,4)]:["01 Jan",S.year],uid("mkcover",screen))}
+    <svg class="pcmark" viewBox="0 0 16 27" aria-hidden="true" style="color:#b9c4a1;width:16mm;height:27mm;${isTall()?"left:112mm;top:166mm":"left:20mm;top:100mm"}"><use href="#sprig" width="16" height="27"/></svg>
     <div class="pcaddr"><p>${esc([S.name1,S.name2].filter(n=>n.trim()).join(" & "))}</p><p>${esc(S.postline)}</p><p>${S.year}</p></div></div>`;
 }
 const postBack = (id,screen) => `<div class="page pcback">${airmail(uid("air"+id,screen))}${id==="back"?`<div class="photo"><div class="blank"><svg viewBox="0 0 100 100">${flower("sf",0,0,100)}</svg></div></div>`:photo(id,screen)}</div>`;
@@ -526,7 +618,8 @@ function postMonth(m,n,grid,screen){
     <div class="pcside"><ul>${monthList(m,n)}</ul><div class="pclines">${S.notes?"<i></i>".repeat(5):""}</div></div></div>`;
 }
 
-function monthPage(m,screen){
+// The dates of one month. listed: names go in a list beside the grid instead of inside the boxes.
+function monthGrid(m,screen,listed,tight){
   const w = WORDS[S.lang], y = S.year, first = new Date(y,m,1), lead = (first.getDay()-S.start+7)%7, n = new Date(y,m+1,0).getDate();
   let g = "";
   for(let i=0;i<7;i++){ const d=(i+ +S.start)%7; g += `<div class="dow ${d===0?"red":""}">${w.d[d]}</div>`; }
@@ -539,14 +632,55 @@ function monthPage(m,screen){
     const nat = S.national && !S.hidden.includes("n"+key) ? NATIONAL[key.slice(5)] : "", hj = !isPost() && S.hijri!=="off" && hijri(key);
     const red = hol || (i+ +S.start)%7===0, mark = evs.some(e=>e.mark==="fill")?"fill":evs.some(e=>e.mark==="ring")?"ring":"";
     const text = evs.map(e => { const a = y-e.date.slice(0,4); return `<p class="ev">${esc(e.title)}${e.yearly&&a>0?", "+w.yr(a):""}</p>`; }).join("") + (hol?`<p class="red">${esc(hol)}</p>`:"")+(nat?`<p class="nat">${esc(nat)}</p>`:"");
-    const icons = evs.map(e=>icon(e.icon)).filter(Boolean).slice(0,2).join("");
-    g += `<div class="day ${mark}" data-d="${key}" ${screen?`tabindex="0" role="button" aria-label="${d} ${w.m[m]}"`:""}><div class="top"><span class="num ${red?"red":""}">${d}</span>${hj?`<span class="hij ${S.hijri}">${digits(hj.d)}</span>`:""}${icons?`<span class="ico">${icons}</span>`:""}</div>${isPost()?"":text}</div>`;
+    const icons = evs.map(e=>icon(e.icon)).filter(Boolean).slice(0,tight?(hj?0:1):2).join("");
+    g += `<div class="day ${mark}" data-d="${key}" ${screen?`tabindex="0" role="button" aria-label="${d} ${w.m[m]}"`:""}><div class="top"><span class="num ${red?"red":""}">${d}</span>${hj?`<span class="hij ${S.hijri}">${digits(hj.d)}</span>`:""}${icons?`<span class="ico">${icons}</span>`:""}</div>${listed?"":text}</div>`;
   }
+  return g;
+}
+const bloom = () => `<svg class="bloom" viewBox="0 0 100 100" aria-hidden="true">${flower("sf",0,0,100)}</svg>`;
+const hijriOf = m => !isPost() && S.hijri!=="off" ? `<small>${hijriSpan(`${S.year}-${pad(m+1)}-01`,`${S.year}-${pad(m+1)}-${new Date(S.year,m+1,0).getDate()}`)}</small>` : "";
+const title = m => `<h3 class="ttl">${WORDS[S.lang].m[m]}${hijriOf(m)}</h3>`;
+const lines = (n,c="") => `<div class="pclines ${c}">${S.notes?"<i></i>".repeat(n):""}</div>`;
+const lastDay = m => new Date(S.year,m+1,0).getDate();
+
+function halfPage(m,screen,pos){
+  const pic = isPost() ? airmail(uid("air"+m,screen),0,0,136,94.5,2.1)+stampBox("m"+m,screen,false,"left:107.500mm;top:5.5mm")+postmark(100,12.8,[pad(m+1),S.year],uid("mk"+m,screen),.6)+'<div class="pcrule"></div>'
+    : isInv() ? bloom() : photo("m"+m,screen);
+  return `<div class="half listed ${pos}" data-m="${m}">${pic}${title(m)}<div class="grid">${monthGrid(m,screen,true,true)}</div><div class="lst"><ul>${monthList(m,lastDay(m))}</ul>${lines(7)}</div></div>`;
+}
+function tallPage(m,screen){
+  if(S.design==="photos") return `<div class="page tall pic">${photo("m"+m,screen)}${title(m)}<div class="grid">${monthGrid(m,screen)}</div></div>`;
+  const pic = isPost() ? airmail(uid("air"+m,screen))+stampBox("m"+m,screen)+postmark(93,30,[pad(m+1),S.year],uid("mk"+m,screen)) : bloom();
+  return `<div class="page tall listed" data-m="${m}">${pic}${title(m)}<div class="lst"><ul>${monthList(m,lastDay(m))}</ul></div>${lines(4,"apart")}<div class="grid">${monthGrid(m,screen,true)}</div></div>`;
+}
+function yearPage(screen){
+  const w = WORDS[S.lang], y = S.year; let g = "";
+  for(let m=0;m<12;m++){
+    const lead = (new Date(y,m,1).getDay()-S.start+7)%7; let c = "";
+    for(let i=0;i<7;i++){ const d=(i+ +S.start)%7; c += `<b class="${d?"":"red"}">${w.d[d][0]}</b>`; }
+    c += "<span></span>".repeat(lead);
+    for(let d=1;d<=lastDay(m);d++){
+      const key = `${y}-${pad(m+1)}-${pad(d)}`, evs = eventsOn(key), red = (S.holidays && !S.hidden.includes(key) && holidayOn(key)) || new Date(y,m,d).getDay()===0;
+      c += `<i class="${red?"red":""} ${evs.some(e=>e.mark==="fill")?"fill":evs.some(e=>e.mark==="ring")?"ring":""}" data-d="${key}" ${screen?`tabindex="0" role="button" aria-label="${d} ${w.m[m]}"`:""}>${d}</i>`;
+    }
+    g += `<div><h4>${w.m[m]}</h4><div>${c}</div></div>`;
+  }
+  const evs = S.events.filter(e => +e.date.slice(0,4)===y || (e.yearly && e.date.slice(0,4)<y)).sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5)));
+  const pic = isPost() ? airmail(uid("airyear",screen))+stampBox("cover",screen,false,"left:111mm;top:16mm")+postmark(103,24,[initials()||"01",y],uid("mkyear",screen),.62) : isInv() ? bloom() : photo("cover",screen);
+  return `<div class="page yr12">${pic}<h3 class="ttl">${y}</h3><p class="nm">${esc([S.name1,S.name2].filter(n=>n.trim()).join(" & "))}</p><div class="minis">${g}</div>
+    <ul class="yfoot">${evs.map(e => `<li><span>${dateLabel(e)}</span><span>${icon(e.icon)}${esc(e.title)}</span></li>`).join("")}</ul></div>`;
+}
+
+function monthPage(m,screen){
+  const w = WORDS[S.lang], y = S.year, n = lastDay(m), g = monthGrid(m,screen,isPost());
+  if(isTall()) return tallPage(m,screen);
   if(isPost()) return postMonth(m,n,g,screen);
   return `<div class="page month ${S.notes?"notes":""}">${isInv()?garden():photo("m"+m,screen)}${S.notes?`<div class="notesbox"><b>${w.notes}</b>${"<i></i>".repeat(5)}</div>`:""}
     <div class="head"><h3>${w.m[m]}</h3><span>${y}${S.hijri!=="off"?`<small>${hijriSpan(`${y}-${pad(m+1)}-01`,`${y}-${pad(m+1)}-${n}`)}</small>`:""}</span></div><div class="grid">${g}</div></div>`;
 }
 function pageHTML(id,screen){
+  if(id==="year") return yearPage(screen);
+  if(id[0]==="d"){ const m=id.slice(1)*2; return `<div class="page">${halfPage(m,screen,"one")}${isPost()?"":'<div class="fold"></div>'}${halfPage(m+1,screen,"two")}</div>`; }
   if(isPost() && id[0]!=="m") return id==="cover" ? postCover(screen) : postBack(id,screen);
   if(isInv() && id[0]!=="m") return id==="cover" ? invCover() : invBack();
   if(id==="cover"){ const y=String(S.year);
@@ -559,38 +693,39 @@ function pageHTML(id,screen){
 /* A leaf is one physical sheet: [front, back]. The photo for a month sits on the back of
    the leaf before it, so it faces the other side of the desk while that month is showing. */
 function leaves(){
-  const f = ["cover",...Array.from({length:12},(_,i)=>"m"+i)];
-  return f.map((id,i) => S.backs ? [id, i<12 ? "b"+i : "back"] : [id]);
+  if(S.layout==="year") return [S.backs ? ["year","back"] : ["year"]];
+  const step = S.layout==="duo"?2:1, f = ["cover",...Array.from({length:12/step},(_,i)=>pageOf(i*step))];
+  return f.map((id,i) => S.backs ? [id, i<f.length-1 ? "b"+i*step : "back"] : [id]);
 }
 const order = () => leaves().flat();
-const nameOf = id => id==="cover"?"Cover":id==="back"?"Back cover":WORDS.en.m[+id.slice(1)]+(id[0]==="b"?" back":"");
+const nameOf = id => id==="year"?"the year":id[0]==="d"?slotsOn(id).map(s=>WORDS.en.m[s.slice(1)]).join(" and "):id==="cover"?"Cover":id==="back"?"Back cover":WORDS.en.m[+id.slice(1)]+(id[0]==="b"?" back":"");
 
 function render(){
-  document.documentElement.dataset.colour=S.colour; document.documentElement.dataset.tone=S.tone; document.documentElement.dataset.design=S.design; document.documentElement.style.cssText=tint(S.tint);
-  if(!order().includes(current)) current = "cover";
-  $("tabs").innerHTML = ["cover",...Array.from({length:12},(_,i)=>"m"+i)].map(id =>
-    `<button data-go="${id}" ${id===current?'aria-current="page"':""}>${id==="cover"?"Cover":WORDS.en.m[+id.slice(1)].slice(0,3)}</button>`).join("");
-  $("stage").innerHTML = `<div class="wire">${"<i></i>".repeat(34)}</div><div class="sheet">${pageHTML(current,true)}</div>`;
+  document.documentElement.dataset.colour=S.colour; document.documentElement.dataset.tone=S.tone; document.documentElement.dataset.design=S.design; document.documentElement.dataset.shape=isTall()?"portrait":"landscape"; document.documentElement.style.cssText=tint(S.tint);
+  if(!order().includes(current)) current = /^[mbd]\d/.test(current) ? pageOf(current.slice(1)*(current[0]==="d"?2:1)) : order()[0];
+  const short = id => id==="cover"?"Cover":id==="year"?S.year:slotsOn(id).map(s=>WORDS.en.m[s.slice(1)].slice(0,3)).join(", ");
+  $("tabs").innerHTML = order().filter(id=>id[0]!=="b").map(id => `<button data-go="${id}" ${id===current?'aria-current="page"':""}>${short(id)}</button>`).join("");
+  $("stage").innerHTML = `<div class="wire">${"<i></i>".repeat(isTall()?24:34)}</div><div class="sheet">${pageHTML(current,true)}</div>`;
   fit(); controls(); lists();
   const cut = [...document.querySelectorAll("#stage .day[data-d]")].filter(c => c.scrollHeight>c.clientHeight+2).map(c => +c.dataset.d.slice(8));
-  const side = document.querySelector("#stage .pcside"), full = side && side.querySelector("ul").offsetHeight>side.clientHeight;
+  const full = [...document.querySelectorAll("#stage .pcside,#stage .lst")].some(x => x.querySelector("ul").offsetHeight>x.clientHeight) || [...document.querySelectorAll("#stage .yfoot")].some(x => x.scrollWidth>x.clientWidth+2||x.scrollHeight>x.clientHeight+2);
   $("hint").className = cut.length||full ? "hint warn" : "hint";
   $("hint").textContent = full ? `There are too many dates in ${nameOf(current)} to list them all. Hide or shorten a few so they print in full.` : cut.length ? `The text on ${cut.join(", ")} ${nameOf(current)} is too long for its box. Shorten it so it prints in full.`
-    : current[0]==="m" ? "Tap a date to mark it." : "";
+    : /^[mdy]/.test(current) ? "Tap a date to mark it." : "";
 }
 function fit(){
   const st = $("stage"), mm = 96/25.4, room = Math.min($("tabs").parentElement.clientWidth-(innerWidth>900?56:24),1000);
-  const wide = innerWidth>900 ? Math.max(420,Math.min(room,(innerHeight-230)*210/148)) : room, k = wide/(210*mm);
-  st.style.width = wide+"px"; st.style.height = 148*mm*k+"px"; st.querySelector(".sheet").style.transform = `scale(${k})`;
+  const wide = innerWidth>900 ? Math.max(isTall()?480:420,Math.min(room,(innerHeight-230)*W()/Hh())) : room, k = wide/(W()*mm);
+  st.style.width = wide+"px"; st.style.height = Hh()*mm*k+"px"; st.querySelector(".sheet").style.transform = `scale(${k})`;
 }
 addEventListener("resize",() => { if($("stage").firstChild) fit(); });
 
 function controls(){
-  const o = order(), i = o.indexOf(current), slot = current==="back"||isInv()||(isPost()&&!S.stamps&&current[0]!=="b")?null:current, own = slot && urls[slot];
-  $("under").innerHTML = `<button class="btn" data-go="${o[i-1]||""}" ${i?"":"disabled"}>Previous</button>
-    ${slot?`<button class="btn" data-pick="${slot}">${own?"Change photo":"Add a photo"}</button>`:""}
-    ${own?`<label>Zoom <input type="range" id="zoom" min="1" max="3" step=".01" value="${S.photos[slot].z}"></label><button class="link" data-remove="${slot}">Remove photo</button>`:""}
-    <button class="btn" data-go="${o[i+1]||""}" ${i<o.length-1?"":"disabled"}>Next</button>`;
+  const o = order(), i = o.indexOf(current), slots = usable(current), nm = s => slots.length>1 ? WORDS.en.m[s.slice(1)]+" " : "";
+  $("under").innerHTML = `<button class="btn" data-go="${o[i-1]||""}" ${i>0?"":"disabled"}>Previous</button>`
+    + slots.map(s => `<button class="btn" data-pick="${s}">${urls[s]?`Change ${nm(s)}photo`:`Add ${nm(s)||"a "}photo`}</button>`
+      + (urls[s]?`<label>Zoom <input type="range" id="${slots.length>1?"zoom"+s:"zoom"}" data-zoom="${s}" min="1" max="3" step=".01" value="${S.photos[s].z}"></label><button class="link" data-remove="${s}">Remove ${nm(s)}photo</button>`:"")).join("")
+    + `<button class="btn" data-go="${o[i+1]||""}" ${i<o.length-1?"":"disabled"}>Next</button>`;
 }
 const dateLabel = e => +e.date.slice(8)+" "+WORDS.en.m[e.date.slice(5,7)-1].slice(0,3);
 const eventRow = e => `<li><button type="button" data-ev="${esc(e.id)}"><span>${dateLabel(e)}</span><span>${icon(e.icon)}${esc(e.title)}${e.yearly?"":" ("+e.date.slice(0,4)+" only)"}</span></button></li>`;
@@ -598,29 +733,38 @@ function lists(){
   $("events").innerHTML = [...S.events].sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5))).map(eventRow).join("");
   $("holNote").textContent = HOLIDAYS[S.year] ? "Tap a holiday on the calendar to hide it." : `Only 2027 has the full holiday list. ${S.year} shows the five fixed-date holidays, so add the others yourself.`;
   $("hijNote").textContent = S.hijri==="off" ? "" : S.year===2027 ? "Follows the Kemenag calendar. Ramadan, Syawal and Zulhijah can still move a day after sidang isbat." : `For ${S.year} these are estimates and can be a day off from the Kemenag calendar.`;
-  const p = {a5:"Choose A5 paper, landscape, no margins, 100% scale, and turn on background graphics.",
-    a4:"Choose A4 paper, portrait, no margins, 100% scale, and turn on background graphics. Cut along the dashed line.",
-    bleed:"Save as PDF and send it to the print shop. Pages are 216 × 154 mm and trim down to A5."}[S.paper];
-  $("printNote").textContent = p + (S.backs ? ` Print double-sided, flipping on the ${S.paper==="a4"?"long":"short"} edge.` : "") + " Bind along the top edge.";
+  const way = isTall()?"portrait":"landscape", common = "no margins, 100% scale, and turn on background graphics.";
+  const p = {a5:`Choose A5 paper, ${way}, ${common}`,
+    a4:`Choose A4 paper, ${isTall()?"landscape":"portrait"}, ${common} Cut along the dashed line.`,
+    big:`Choose A4 paper, ${way}, ${common} Everything prints 1.4 times bigger, good for a wall.`,
+    bleed:`Save as PDF and send it to the print shop. Pages are ${W()+6} × ${Hh()+6} mm and trim down to A5.`}[S.paper];
+  const longEdge = S.paper==="a4" ? !isTall() : isTall();
+  $("printNote").textContent = p + (S.backs ? ` Print double-sided, flipping on the ${longEdge?"long":"short"} edge.` : "") + (S.layout==="year" ? "" : " Bind along the top edge.");
   document.querySelector(`[name=design][value=${S.design}]`).checked = true;
   document.querySelectorAll("[data-set]").forEach(el => { if(el===document.activeElement) return; el.type==="checkbox" ? el.checked=!!S[el.dataset.set] : el.value=S[el.dataset.set]; });
 }
 function toast(t){ $("toast").textContent=t; $("toast").hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>$("toast").hidden=true,4500); }
 
 /* ---------- Printing ---------- */
+function pageSize(){
+  const [w,h] = {a5:[W(),Hh()],a4:isTall()?[297,210]:[210,297],big:isTall()?[210,297]:[297,210],bleed:[W()+6,Hh()+6]}[S.paper];
+  $("pageSize").textContent = `@page{size:${w}mm ${h}mm;margin:0}`;
+}
 function buildPrint(){
-  const L = leaves(), sh = id => id ? `<div class="sheet ${S.paper==="bleed"?"bleed":""}">${pageHTML(id,false)}</div>` : "";
+  const L = leaves(), sh = id => `<div class="sheet ${S.paper==="bleed"?"bleed":""}">${id?pageHTML(id,false):""}</div>`;
   let out = "";
-  if(S.paper==="a4") for(let i=0;i<L.length;i+=2) for(let side=0;side<(S.backs?2:1);side++)
-    out += `<div class="paper a4">${sh(L[i][side])}${L[i+1]?sh(L[i+1][side]):""}</div>`;
-  else out = L.flat().map(id => `<div class="paper">${sh(id)}</div>`).join("");
-  $("pageSize").textContent = `@page{size:${{a5:"210mm 148mm",a4:"210mm 297mm",bleed:"216mm 154mm"}[S.paper]};margin:0}`;
-  $("print").innerHTML = out;
+  if(S.paper==="a4") for(let i=0;i<L.length;i+=2) for(let side=0;side<(S.backs?2:1);side++){
+    const two = [L[i][side],L[i+1]&&L[i+1][side]];
+    // Side by side, turning the paper over swaps left and right, so the backs are swapped to match.
+    out += `<div class="paper a4 ${isTall()?"twoup":""}">${(isTall()&&side?two.reverse():two).map(sh).join("")}</div>`;
+  }
+  else out = L.flat().map(id => `<div class="paper ${S.paper==="big"?"big":""}">${sh(id)}</div>`).join("");
+  pageSize(); $("print").innerHTML = out;
 }
 addEventListener("beforeprint",() => { if(!buildPrint.ready) buildPrint(); });
 addEventListener("afterprint",() => { buildPrint.ready=false; });
 $("testBtn").onclick = () => {
-  $("pageSize").textContent = `@page{size:${S.paper==="a4"?"210mm 297mm":"210mm 148mm"};margin:0}`;
+  pageSize();
   $("print").innerHTML = colourTest(); buildPrint.ready = true; window.print();
 };
 $("printBtn").onclick = async () => {
@@ -649,8 +793,8 @@ document.addEventListener("click",e => {
   else if(t.dataset.remove){ storePhoto(t.dataset.remove,null); render(); }
   else if(t.dataset.ev) openDialog(S.events.find(x=>x.id===t.dataset.ev));
 });
-$("under").addEventListener("input",e => { if(e.target.id==="zoom"){ S.photos[current].z=+e.target.value; applyCrop(); save(); } });
-function applyCrop(){ const i=$("stage").querySelector(".photo img"); if(i) i.style.cssText=crop(S.photos[current]); }
+$("under").addEventListener("input",e => { const z=e.target.dataset.zoom; if(z){ S.photos[z].z=+e.target.value; applyCrop(z); save(); } });
+function applyCrop(slot){ const i=$("stage").querySelector(`.photo[data-slot="${slot}"] img`); if(i) i.style.cssText=crop(S.photos[slot]); }
 
 const stage = $("stage"); let drag=null;
 stage.addEventListener("click",e => {
@@ -658,19 +802,19 @@ stage.addEventListener("click",e => {
   if(day) openDialog(null,day.dataset.d);
   else if(ph && !ph.classList.contains("has")){ pickSlot=ph.dataset.slot; $("pick").click(); }
 });
-function nudge(dx,dy){
-  const box=stage.querySelector(".photo"), img=box.querySelector("img"), r=box.getBoundingClientRect(), p=S.photos[current];
+function nudge(box,dx,dy){
+  const slot=box.dataset.slot, img=box.querySelector("img"), r=box.getBoundingClientRect(), p=S.photos[slot];
   const k=Math.max(r.width/img.naturalWidth,r.height/img.naturalHeight)*p.z, ox=img.naturalWidth*k-r.width, oy=img.naturalHeight*k-r.height;
   const lim=v=>Math.max(0,Math.min(100,v));
   if(ox>1) p.x=lim(p.x-dx/ox*100); if(oy>1) p.y=lim(p.y-dy/oy*100);
-  applyCrop(); save();
+  applyCrop(slot); save();
 }
-stage.addEventListener("pointerdown",e => { const p=e.target.closest(".photo.has"); if(p){ drag=[e.clientX,e.clientY]; p.setPointerCapture(e.pointerId); } });
-stage.addEventListener("pointermove",e => { if(drag){ nudge(e.clientX-drag[0],e.clientY-drag[1]); drag=[e.clientX,e.clientY]; } });
+stage.addEventListener("pointerdown",e => { const p=e.target.closest(".photo.has"); if(p){ drag=[e.clientX,e.clientY,p]; p.setPointerCapture(e.pointerId); } });
+stage.addEventListener("pointermove",e => { if(drag){ nudge(drag[2],e.clientX-drag[0],e.clientY-drag[1]); drag=[e.clientX,e.clientY,drag[2]]; } });
 ["pointerup","pointercancel"].forEach(n => stage.addEventListener(n,() => drag=null));
 stage.addEventListener("keydown",e => {
   const a={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];
-  if(a && e.target.matches(".photo.has")){ e.preventDefault(); nudge(...a); }
+  if(a && e.target.matches(".photo.has")){ e.preventDefault(); nudge(e.target,...a); }
   if((e.key==="Enter"||e.key===" ") && e.target.matches("[role=button]")){ e.preventDefault(); e.target.click(); }
 });
 
@@ -683,7 +827,7 @@ $("pick").onchange = async e => {
 $("bulkBtn").onclick = () => $("pickMany").click();
 $("pickMany").onchange = async e => {
   const files=[...e.target.files]; e.target.value="";
-  const free=order().filter(s=>s!=="back"&&!urls[s]).sort((a,b)=>(a[0]==="b")-(b[0]==="b")); let n=0, bad=null;
+  const free=order().flatMap(slotsOn).filter(s=>!urls[s]).sort((a,b)=>(a[0]==="b")-(b[0]==="b")); let n=0, bad=null;
   for(const f of files){ if(n>=free.length) break; try{ await storePhoto(free[n],await shrink(f)); n++; }catch{ bad=f; } }
   render();
   toast(bad ? badPhoto(bad) : n<files.length ? `Added ${n} of ${files.length} photos. Every page now has one.` : `Added ${n} ${n===1?"photo":"photos"} to the empty pages.`);
@@ -711,7 +855,7 @@ $("form").onsubmit = e => {
   e.preventDefault(); const title=$("fTitle").value.trim(); if(!title){ $("fTitle").value=""; $("fTitle").reportValidity(); return; }
   const ev={id:editing||"e"+Date.now().toString(36),title,date:$("fDate").value,yearly:$("fYearly").checked,mark:$("fMark").value,icon:$("form").elements.icon.value};
   S.events = editing ? S.events.map(x=>x.id===editing?ev:x) : [...S.events,ev];
-  current = "m"+(ev.date.slice(5,7)-1); done();
+  current = pageOf(ev.date.slice(5,7)-1); done();
 };
 $("addEvent").onclick = () => openDialog(null);
 $("cancelBtn").onclick = () => $("dlg").close();
