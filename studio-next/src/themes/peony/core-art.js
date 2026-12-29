@@ -154,8 +154,11 @@ function bloom(cx, cy, R, o, { tilt = 0, seed = 1, under = true, open = 1 } = {}
   const sw = r(clamp(R * 0.012, 0.05, 0.14));
   const petal = (pts, fill, op, edge = 0.34) =>
     `<path d="${smooth(pts.map(T))}" fill="${fill}" fill-opacity="${r(Math.min(0.95, op * c.k))}" stroke="${c.edge}" stroke-opacity="${edge}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  // under 3 mm a crinkle per lobe prints as noise: small blooms and buds get half the lobes
+  const lob = (n) => (R < 3 ? Math.max(1, Math.ceil(n / 2)) : n);
   // a fan petal about (ox, oy): from radius r0 at angle a out to a ruffled rim at r1; sq squashes y
-  const fan = (ox, oy, a, half, r0, r1, sq, lobes) => {
+  const fan = (ox, oy, a, half, r0, r1, sq, many) => {
+    const lobes = lob(many);
     const at = (rad, ang) => [ox + rad * Math.cos(ang), oy + rad * Math.sin(ang) * sq];
     const pts = [at(r0, a), at(r1 * 0.55, a - half * 0.8), at(r1 * 0.88, a - half)];
     // a crinkled rim: rounded lobes with small notches between them (a camellia's rim is smooth)
@@ -169,7 +172,8 @@ function bloom(cx, cy, R, o, { tilt = 0, seed = 1, under = true, open = 1 } = {}
     return pts;
   };
   // a front-wall petal: a broad shield from the bloom's lower edge up to a ruffled lip
-  const shield = (xc, wid, top, bottom, lobes) => {
+  const shield = (xc, wid, top, bottom, many) => {
+    const lobes = lob(many);
     const x0 = xc - wid / 2;
     const x1 = xc + wid / 2;
     const pts = [];

@@ -33,6 +33,9 @@ export const tokens = {
   type: {
     kicker: { track: 0.2 },
     names: { weight: 500, track: 0.04 },
+    // the "&" between the names follows the titles' colour, so on the white card it is the same
+    // deeper honey as "Save the Date" beside it (the mahogany card keeps its bright honey)
+    amp: { color: "heading" },
   },
 };
 

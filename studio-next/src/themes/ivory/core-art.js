@@ -15,6 +15,82 @@ const r = (n) => Math.round(n * 100) / 100;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DEG = Math.PI / 180;
 
+// Libre Caslon Text's advances in em, by class: each key the width (rounded up) of the characters
+// in its string. Measured with getComputedTextLength in Chromium, for the metrics below.
+const CASLON = {
+  roman: {
+    "0.20": "`",
+    "0.25": "'",
+    "0.30": " ,.:;|‘’·",
+    "0.35": "!()[]ijl{}í",
+    "0.40": "\"/IJ\\ft",
+    "0.45": "1?r",
+    "0.50": "*-^s“”",
+    "0.55": "7$+<>acgzáàçä",
+    "0.60": "234569=evy~éè",
+    "0.65": "08Sbdkopquxóúñüö",
+    "0.70": "#FLPZ_hn",
+    "0.75": "BERVY–É",
+    "0.80": "ACKTU",
+    "0.85": "&DGNOQX…",
+    "0.90": "%@Hw",
+    "1.00": "m",
+    "1.05": "M",
+    "1.10": "—",
+    "1.15": "W",
+  },
+  italic: {
+    "0.15": "`",
+    "0.25": "'",
+    "0.30": " /|‘’",
+    "0.35": "!,.fijl·í",
+    "0.40": "\":;IJ[]t",
+    "0.45": "()*?s{}",
+    "0.50": "17=er“”éè",
+    "0.55": "5+-<>^cgkyz~ç",
+    "0.60": "234689$S\\bdhopquxóúüö",
+    "0.65": "0Fanváàñä",
+    "0.70": "#BLPY",
+    "0.75": "CEKRTVXZ_É",
+    "0.80": "ADGOQU–…",
+    "0.85": "HN",
+    "0.90": "@mw",
+    "0.95": "%&",
+    "1.00": "M",
+    "1.05": "W",
+    "1.15": "—",
+  },
+  bold: {
+    "0.25": "`",
+    "0.30": " '|",
+    "0.35": "!.‘’",
+    "0.40": ",/:;ijl·í",
+    "0.45": "\"()IJ[]ft{}",
+    "0.50": "*+?s",
+    "0.55": "1-<>r",
+    "0.60": "57=\\^cgz~“”ç",
+    "0.65": "2348$Seoyéèóö",
+    "0.70": "69#FLPabdhknpquvxáàúñüä",
+    "0.75": "0BEZÉ",
+    "0.80": "ARTVY_",
+    "0.85": "CKUX–",
+    "0.90": "DGNOQ…",
+    "0.95": "H",
+    "1.00": "&",
+    "1.05": "@mw",
+    "1.10": "%M",
+    "1.15": "—",
+    "1.25": "W",
+  },
+};
+
+// { width: "chars" } to the metrics' { char: width }
+function byWidth(classes) {
+  const out = {};
+  for (const [w, chars] of Object.entries(classes)) for (const c of chars) out[c] = Number(w);
+  return out;
+}
+
 export const tokens = {
   palette: {
     paper: "#FFFDF8",
@@ -65,23 +141,17 @@ export const tokens = {
   // Measured from the font files on the long-name fixture and real labels, plus a margin.
   // Libre Caslon Text's italic runs narrower and its bold wider than its roman: one estimate for
   // all three had to be the bold's, which shrank the long italic lines (the banner's parents lines
-  // printed at 3.1 mm instead of 3.6). Each style now has its own, fitted in Chromium so no line the
-  // pieces print is underestimated: the em covers the narrow letters, and every capital, m, w, &
-  // and the wide a, n and d are listed at their own advance (rounded up). Long lines then come out
-  // 3 to 30 percent over their real width, short words never under it.
+  // printed at 3.1 mm instead of 3.6). Each style now lists every character of printable ASCII (and
+  // the common accents, quotes and dashes) by its advance, measured in Chromium and rounded up to
+  // the next 0.05 em above it (CASLON below; bold covers 600, 700 and bold italic). No line of
+  // these characters is estimated narrower than it prints, and none more than about 0.05 em per
+  // character wider. A character not listed takes the em, as wide as a wide lower-case letter.
   metrics: {
     display: { em: 0.56, caps: 0.79 },
     serif: {
-      em: 0.515, caps: 0.78,
-      glyphs: { A: 0.76, B: 0.72, C: 0.79, D: 0.83, E: 0.71, F: 0.66, G: 0.82, H: 0.88, K: 0.79, L: 0.67, M: 1.03, N: 0.84, O: 0.85, P: 0.67, Q: 0.85, R: 0.75, S: 0.62, T: 0.76, U: 0.79, V: 0.74, W: 1.13, X: 0.81, Y: 0.72, Z: 0.7, m: 0.96, w: 0.87, "&": 0.81, a: 0.55, n: 0.65, d: 0.63 },
-      italic: {
-        em: 0.525,
-        glyphs: { A: 0.75, B: 0.69, C: 0.74, D: 0.78, E: 0.7, F: 0.62, G: 0.79, H: 0.84, K: 0.74, L: 0.66, M: 0.97, N: 0.8, O: 0.79, P: 0.65, Q: 0.79, R: 0.71, S: 0.56, T: 0.7, U: 0.77, V: 0.75, W: 1.03, X: 0.73, Y: 0.69, Z: 0.72, m: 0.87, w: 0.89, "&": 0.94, a: 0.6, n: 0.61, d: 0.6 },
-      },
-      bold: {
-        em: 0.545,
-        glyphs: { A: 0.78, B: 0.75, C: 0.81, D: 0.87, E: 0.73, F: 0.68, G: 0.85, H: 0.92, K: 0.8, L: 0.7, M: 1.07, N: 0.87, O: 0.86, P: 0.69, Q: 0.86, R: 0.77, S: 0.64, T: 0.77, U: 0.82, V: 0.78, W: 1.2, X: 0.84, Y: 0.74, Z: 0.73, m: 1, w: 0.95, "&": 0.82, a: 0.58, n: 0.69, d: 0.67 },
-      },
+      em: 0.7, caps: 0.78, glyphs: byWidth(CASLON.roman),
+      italic: { em: 0.7, glyphs: byWidth(CASLON.italic) },
+      bold: { em: 0.75, glyphs: byWidth(CASLON.bold) },
     },
     sans: { em: 0.57, caps: 0.72 },
     script: { em: 0.46, caps: 0.74 },

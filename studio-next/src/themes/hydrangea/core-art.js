@@ -399,8 +399,9 @@ const art = {
     const cols = [c.mid, c.pale, c.deep, c.lilac];
     let tile = "";
     const fl = (x, y, rad) => floret(x, y, rad, rand() * 90, o, { fill: cols[Math.floor(rand() * 4)], op: 0.55, shape: Math.floor(rand() * 3), eye: false });
-    for (const [x, y, R, seed] of [[5.5, 5.8, 3.3, 3], [14.8, 15, 2.7, 7]]) {
-      tile += leaf(x - R * 0.2, y + R * 0.45, R * 1.25, 150, o, { op: 0.5, under: false }) + leaf(x + R * 0.2, y + R * 0.45, R * 1.15, 35, o, { op: 0.5, under: false });
+    // (the heads lead: at the size of their leaves the tile read as leaf sprigs)
+    for (const [x, y, R, seed] of [[5.5, 5.8, 3.9, 3], [14.6, 14.8, 3.3, 7]]) {
+      tile += leaf(x - R * 0.2, y + R * 0.5, R * 0.95, 150, o, { op: 0.38, under: false }) + leaf(x + R * 0.2, y + R * 0.5, R * 0.85, 35, o, { op: 0.38, under: false });
       tile += head(x, y, R, o, { seed, under: false, density: 0.8 });
     }
     tile += fl(14.5, 4.5, 0.8) + fl(5, 15.5, 0.75) + fl(10.2, 10.6, 0.6) + fl(19.5, 8.5, 0.6);

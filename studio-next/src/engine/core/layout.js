@@ -48,13 +48,19 @@ export const TYPE = {
   calMark: { weight: 700, color: "names" },
 };
 
-export function styleOf(tokens, role, over) {
-  const own = TYPE[role] || TYPE.body;
-  const theme = (tokens && tokens.type && tokens.type[role]) || {};
-  // a role with a base starts from that role as the theme sets it
-  const { base, ...rest } = own;
-  const from = base ? styleOf(tokens, base) : {};
-  return { ...from, ...rest, ...theme, ...(over || {}) };
+// A role with a base starts from that role as the theme sets it. The built-in base (TYPE) adds
+// the role's own defaults on top; a base the theme gives (tokens.type.<role>.base) replaces them,
+// so the role is the base role plus what the theme sets. A loop of bases is cut where it closes:
+// that role then keeps its own defaults.
+export function styleOf(tokens, role, over, seen = []) {
+  const { base: builtIn, ...own } = TYPE[role] || TYPE.body;
+  const { base: given, ...theme } = (tokens && tokens.type && tokens.type[role]) || {};
+  const extra = { ...(over || {}) };
+  delete extra.base;
+  const base = given || builtIn;
+  const ok = base && base !== role && !seen.includes(base);
+  const from = ok ? styleOf(tokens, base, undefined, [...seen, role]) : {};
+  return { ...from, ...(given && ok ? {} : own), ...theme, ...extra };
 }
 
 // Frame margin and inner padding of a card: the frame sits m mm in from the trim, text p mm inside it.

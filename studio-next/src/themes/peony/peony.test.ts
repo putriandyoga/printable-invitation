@@ -50,4 +50,11 @@ describe("Blush Peony", () => {
     const curves = petals.map((m) => (m[1].match(/C/g) || []).length);
     expect(Math.max(...curves)).toBeGreaterThanOrEqual(16);
   });
+
+  it("gives small blooms half the rim crinkles, which would print as noise under 3 mm", () => {
+    const o = paintOf("blush");
+    const most = (svg: string) => Math.max(...[...svg.matchAll(/<path d="([^"]+)" fill="#[0-9A-F]{6}" fill-opacity="[\d.]+" stroke=/gi)].map((m) => (m[1].match(/C/g) || []).length));
+    // a 6 mm motif's bloom is under 3 mm in radius, a 24 mm one's well over
+    expect(most(art.motif(25, 25, 6, o))).toBeLessThan(most(art.motif(25, 25, 24, o)) * 0.8);
+  });
 });

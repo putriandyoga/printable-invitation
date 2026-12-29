@@ -62,6 +62,19 @@ describe("the greeting's type role", () => {
     expect(own).toMatchObject({ font: "display", lh: 1.5, italic: false, weight: 600 });
     expect(own.base).toBeUndefined();
   });
+  it("lets a theme start a role from another with base, in place of the role's own defaults", () => {
+    const tk = { type: { detail: { size: 2.2, color: "muted" }, small: { base: "detail", weight: 600 } } };
+    const small = styleOf(tk, "small");
+    expect(small).toMatchObject({ ...styleOf(tk, "detail"), weight: 600 });
+    expect(small.base).toBeUndefined();
+    // a theme's base replaces the built-in one; the role's own settings still win over it
+    const g = styleOf({ type: { greeting: { base: "detail", weight: 600 } } }, "greeting");
+    expect(g).toMatchObject({ font: TYPE.detail.font, size: TYPE.detail.size, weight: 600 });
+    // a loop of bases stops instead of recursing forever
+    const loop = { type: { body: { base: "greeting" }, greeting: { base: "body", weight: 500 } } };
+    expect(styleOf(loop, "greeting").weight).toBe(500);
+    expect(styleOf(loop, "body").base).toBeUndefined();
+  });
   it("sets the Islamic opening and closing of the invitation and the brochure", () => {
     const tokens = { ...sunflowerTokens, type: { ...sunflowerTokens.type, greeting: { weight: 600 } } };
     const pieces = makeCorePieces("t", tokens, sunflowerArt);
@@ -90,12 +103,32 @@ describe("Ivory's serif estimates", () => {
     ["Kediaman Keluarga Mempelai Wanita", { weight: 500 }, 18.44],
     ["Penyambutan tamu", { weight: 600 }, 9.71],
     ["Putra Bungsu dari Bapak Priyo Gunawan & Ibu Nani Elliawati", { weight: 700 }, 31.47],
+    // digits and the wide h, u, o, b, k: addresses, phone numbers, times, prices
+    ["Jl. Kebon Jeruk No. 108, RT 004/009, Kel. 16418", { italic: true }, 21.944],
+    ["Jl. Kebon Jeruk No. 108, RT 004/009, Kel. 16418", { weight: 500 }, 22.791],
+    ["Jl. Kebon Jeruk No. 108, RT 004/009, Kel. 16418", { weight: 700 }, 23.441],
+    ["Telp. 0812-3456-7890", { italic: true }, 10.199],
+    ["Telp. 0812-3456-7890", { weight: 700 }, 10.663],
+    ["08.00 – 10.00 WIB", { weight: 500 }, 9.042],
+    ["2027 · 10 · 08", { italic: true }, 6.253],
+    ["Rp 1.250.000", { weight: 500 }, 6.237],
+    ["Subuh", { italic: true }, 2.827],
+    ["Subuh", { weight: 700 }, 3.302],
+    ["Buku Tamu", { weight: 500 }, 5.61],
   ];
   it("never estimates a line narrower than it prints, and keeps long lines within a fifth of it", () => {
     for (const [text, style, real] of REAL) {
       const est = textWidth(text, { size: 1, font: "serif", metrics: ivory.tokens.metrics, ...style });
       expect(est, text).toBeGreaterThanOrEqual(real);
       if (text.length > 24) expect(est, text).toBeLessThan(real * 1.2);
+    }
+  });
+  it("lists every digit and lower-case letter in each style, so no ordinary text falls to a guess", () => {
+    const { serif } = ivory.tokens.metrics;
+    for (const m of [serif, { ...serif, ...serif.italic }, { ...serif, ...serif.bold }]) {
+      for (const c of "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ .,:;-/()&'") expect(typeof m.glyphs[c], c).toBe("number");
+      // a character not listed is estimated as a wide lower-case letter
+      expect(m.em).toBeGreaterThanOrEqual(Math.max(...[..."abcdefghijklnopqrstuvxyz"].map((c) => m.glyphs[c])));
     }
   });
   it("estimates the italic narrower than the bold, so the banner's parents lines grow", () => {
@@ -192,6 +225,34 @@ describe("script and title colours on every theme's stocks", () => {
         expect(contrast(o.script, o.paper), `${t.id} ${s.id} script`).toBeGreaterThanOrEqual(4.5);
         expect(contrast(o.heading, o.paper), `${t.id} ${s.id} heading`).toBeGreaterThanOrEqual(3);
         expect(contrast(o.label, o.paper), `${t.id} ${s.id} label`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+});
+
+describe("Sunflower's ampersand", () => {
+  it("takes the deeper honey on the white card and keeps its bright honey on mahogany", () => {
+    const pieces = makeCorePieces("sf", sunflowerTokens, sunflowerArt);
+    const amp = (stock) => {
+      const svg = render(byKind(pieces, "save-the-date"), sampleProject({ lang: "id" }), { stock }).pages.map((p) => p.svg).join("");
+      return [...svg.matchAll(/<tspan [^>]*fill="(#[0-9A-Fa-f]+)"[^>]*>&amp;<\/tspan>/g)].map((m) => m[1]);
+    };
+    expect(new Set(amp("ivory"))).toEqual(new Set(["#946A1C"]));
+    expect(new Set(amp("mahogany"))).toEqual(new Set([toneFor(sunflowerTokens, "mahogany").accent]));
+  });
+});
+
+describe("the favor tag's thank-you line", () => {
+  it("wraps onto its second line at full size rather than shrinking on one", () => {
+    for (const t of listThemes()) {
+      const tags = t.pieces.find((p) => p.kind === "favor-tags");
+      if (!tags) continue;
+      for (const lang of ["id", "en"]) {
+        const out = render(tags, sampleProject({ lang }), {}, t);
+        if (!out.layout) continue;
+        const sub = out.layout.boxes.filter((b) => /celebrating|kehadiran/.test(b.text));
+        // the line is 3 mm; on one line it may give up at most 5 % before it wraps
+        for (const b of sub) expect(b.size, `${t.id} ${lang}`).toBeGreaterThanOrEqual(2.85);
       }
     }
   });

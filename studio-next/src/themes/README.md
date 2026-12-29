@@ -117,7 +117,8 @@ serif reads better at 400 for the dates with the wedding day at 600 (Ivory, Hydr
 The Islamic opening and the closing wassalam use the `greeting` role. It takes everything from
 `body` (`base: "body"`) but sets the line upright at weight 700. Override it like any other role:
 Ivory sets `greeting: { weight: 600 }`, firm but no heavier than its light type. A role in `type`
-may itself name a `base` role to start from.
+may itself name a `base` role to start from: `small: { base: "detail", weight: 600 }` is the
+`detail` role as your theme sets it, at 600, in place of `small`'s own defaults.
 
 ### Room below a title
 
@@ -153,10 +154,12 @@ A role can give its italic and its bold (weight 600 and up) their own `{ em, cap
 `italic` and `bold`, when they run clearly narrower or wider than the roman: a line is then
 estimated by its own style (the bold's for a bold italic). Without them one estimate has to cover
 the widest style, and the narrow italic lines shrink for nothing. Ivory fits all three of its
-Libre Caslon styles this way: the em covers the narrow letters, and every capital and the few
-wide lower-case letters are listed at their real advance. Measure in a browser with the font
-loaded under its exact family name (`getComputedTextLength` of an SVG `<text>`): a name that does
-not match measures the fallback font.
+Libre Caslon styles this way: every printable character is listed by its measured advance,
+rounded up to the next 0.05 em, so no line is estimated narrower than it prints (digits, `h`, `u`
+and `—` included) and long lines come out only 5 to 16 % wide. Listing only the widest glyphs is
+not enough: digits and letters such as `b h k o u` sit above a fair average em. Measure in a
+browser with the font loaded under its exact family name (`getComputedTextLength` of an SVG
+`<text>`): a name that does not match measures the fallback font.
 
 ### How titles fit
 
