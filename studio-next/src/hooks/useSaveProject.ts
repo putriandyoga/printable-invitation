@@ -15,7 +15,10 @@ export const AUTOSAVE_MS = 800;
 // quiet. Deleted photos wait in a pending list that rides on the next save and is cleared once
 // that save succeeds. A 409 stops saving, fetches the server's copy into `serverProject` and
 // sets status "conflict" until `reload()` adopts it. Status "saving" means an edit is waiting or
-// being sent; `sending` is true only while the request is in flight.
+// being sent; `sending` is true only while the request is in flight. `flush()` resolves true when
+// nothing is left unsaved (nothing waited, or the save landed) and false on a conflict or error,
+// so a caller that needs the saved copy (the export) can stop. While an edit waits, a save is on
+// its way or the last save failed, closing or reloading the tab asks first.
 export function useSaveProject(id: string) {
   const qc = useQueryClient();
   const key = useMemo(() => queryKeys.project(id), [id]);
@@ -33,18 +36,16 @@ export function useSaveProject(id: string) {
   const failed = useRef(false); // last save errored; wait for the next edit or retry
   const removed = useRef<string[]>([]);
 
-  const flushRef = useRef<() => Promise<void>>(async () => {});
+  const flushRef = useRef<() => Promise<boolean>>(async () => true);
+  const current = useRef<Promise<boolean> | null>(null); // the save on its way, if any
   const schedule = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => void flushRef.current(), AUTOSAVE_MS);
   }, []);
 
-  const flush = useCallback(async () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    if (inFlight.current || blocked.current || !dirty.current) return;
+  const send = useCallback(async (): Promise<boolean> => {
     const snapshot = qc.getQueryData<Project>(key);
-    if (!snapshot) return;
+    if (!snapshot) return false;
     const sentRemoved = [...removed.current];
     dirty.current = false;
     inFlight.current = true;
@@ -58,6 +59,7 @@ export function useSaveProject(id: string) {
       // Edits made while saving stay: adopt only the new updatedAt, send them next.
       qc.setQueryData<Project>(key, (cur) => (dirty.current && cur ? { ...cur, updatedAt: saved.updatedAt } : saved));
       setStatus(dirty.current ? "saving" : "saved");
+      return true;
     } catch (e) {
       const err = normalizeApiError(e);
       dirty.current = true; // keep the edits so a retry sends them
@@ -72,12 +74,29 @@ export function useSaveProject(id: string) {
         setStatus("error");
         setError(err.message);
       }
+      return false;
     } finally {
       inFlight.current = false;
       setSending(false);
+      current.current = null;
+      if (dirty.current && !blocked.current && !failed.current) schedule();
     }
-    if (dirty.current && !blocked.current && !failed.current) schedule();
   }, [id, key, qc, schedule]);
+
+  // Send what is waiting now. True once nothing is left unsaved; false on a conflict or error.
+  // A save already on its way is awaited first, then anything edited meanwhile is sent too.
+  const flush = useCallback(async (): Promise<boolean> => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    if (current.current) {
+      if (!(await current.current)) return false;
+      return flushRef.current();
+    }
+    if (blocked.current) return false;
+    if (!dirty.current) return true;
+    current.current = send();
+    return current.current;
+  }, [send]);
   useEffect(() => { flushRef.current = flush; }, [flush]);
 
   const save = useCallback(
@@ -128,6 +147,20 @@ export function useSaveProject(id: string) {
 
   // Leaving the page sends what is still waiting.
   useEffect(() => () => { void flushRef.current(); }, []);
+
+  // Closing or reloading the tab would drop an edit still waiting, a save on its way, or edits
+  // whose save failed (for example the studio window was closed), so the browser asks first.
+  const unsaved = status === "saving" || status === "error" || status === "conflict" || sending;
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      if (!dirty.current && !inFlight.current) return;
+      e.preventDefault();
+      e.returnValue = ""; // older browsers need this to show the prompt
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
 
   return { status, sending, error, save, flush, removePhoto, reload, retry, serverProject, pendingRemovedPhotos: removed };
 }

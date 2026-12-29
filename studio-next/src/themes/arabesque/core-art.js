@@ -4,8 +4,8 @@
 //   the mihrab   an ogee niche arch (round shoulders rising to a pointed, reversed tip) inside a
 //                gold rectangular border, as on a prayer-niche panel;
 //   the khatam   an eight-point star made of two squares, set in a lattice of octagons (the texture);
-//   arabesque    gold vine scrolls (islimi): two stems that interlace at the corner, run along the
-//                edges and curl into spirals, with split palmettes and hooked half-palmette leaves.
+//   arabesque    gold vine scrolls (islimi): one stem waving along the band, with branches that
+//                curl into spirals ending in buds, and a hooked half-palmette leaf on each crest.
 // There is no calligraphy and no Arabic script: the bismillah is the engine's own Latin line.
 import { withArtDefaults } from "../../engine/core/makeCorePieces.js";
 import { marginsFor } from "../../engine/core/layout.js";
@@ -95,25 +95,21 @@ const DISPLAY = tokens.fonts.display;
 /* ---------- colour ---------- */
 
 // The colours the art draws in on a stock: gold for the arabesque and the border, emerald for the
-// arch line, paper for the gaps of the interlace.
+// arch line, paper for the leaf veins.
 function inks(o) {
   if (o.dark) {
     return {
       gold: o.accent2,
-      goldDeep: mix(o.accent2, o.paper, 0.18),
       goldSoft: mix(o.accent2, o.paper, 0.45),
       emer: mix(o.paper, "#8FC4AC", 0.55),
-      emerSoft: mix(o.paper, "#8FC4AC", 0.3),
       vein: o.paper,
       lattice: o.accent2,
     };
   }
   return {
     gold: o.accent2,
-    goldDeep: mix(o.accent2, o.ink, 0.25),
     goldSoft: mix(o.accent2, o.paper, 0.5),
     emer: o.accent,
-    emerSoft: mix(o.accent, o.paper, 0.55),
     vein: o.paper,
     lattice: mix(o.accent2, o.ink, 0.3),
   };
@@ -582,8 +578,8 @@ const art = {
     return `<pattern id="arabesque-khatam-${o.stock || "x"}" width="${T}" height="${T}" patternUnits="userSpaceOnUse">${tile}</pattern>`;
   },
 
-  // Top corners: the corner piece in the spandrel between the gold border and the arch, made smaller
-  // until it clears the arch. Bottom corners: the corner piece inside the frame's floor corners.
+  // The corner piece inside the frame's corners. On an arch card the top corners draw nothing: the
+  // frame fills the arch's spandrels with arabesque instead.
   corner(w, h, size, which, o) {
     const { m } = marginsFor(w, h);
     const right = which === "tr" || which === "br";
@@ -652,7 +648,7 @@ const art = {
       for (const d of [-1, 1]) {
         const p0 = [cx + d * R * 1.02, cy];
         const p1 = [cx + d * size * 1.05, cy];
-        const G = resample(d > 0 ? [p0, p1] : [p0, p1], 0.25);
+        const G = resample([p0, p1], 0.25);
         const hw = G.map((q, i) => size * 0.17 * (1 - 0.45 * (i / G.length)));
         s += runningScroll(G, hw, o, { wStem: clamp(size * 0.014, 0.18, 0.4), first: -1, maxR: size * 0.11, wave: 2.2 });
       }

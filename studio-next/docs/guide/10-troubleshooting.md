@@ -12,7 +12,15 @@ You can also meet this after using the old studio on the same couple.
 
 ## "Not saved"
 
-The top of the page shows why. Click **Try again**. Check that the black window is still open and that your disk is not full.
+The top of the page shows why. Click **Try again**. Check that the black window is still open and that your disk is not full. If the black window was closed, double-click `start.bat` first, then click **Try again**. Don't close or reload the tab until it says **Saved**: the edits are only in the browser until then.
+
+## "Not exported: the latest changes aren't saved"
+
+The Export tab saves your changes before it makes a PDF. That save failed, so nothing was exported: the PDF would not have matched the screen. Fix it as for **Not saved** above, then export again.
+
+## The browser asks "Leave site?" or "Reload site?"
+
+The studio asks this when you close or reload the tab while a change isn't saved yet: it is still waiting to be saved, it is being saved, or its save failed. Choose **Cancel** and wait until the top of the page says **Saved**. If it says **Not saved**, see above. Leaving anyway loses those changes.
 
 ## The port is already in use
 
@@ -43,6 +51,7 @@ The hidden browser that makes the PDFs is missing; the Export tab says so and li
 ## A warning about photos
 
 - "No pre-wedding photos yet": add photos, or ignore it for a proof.
+- "None of the chosen photos are left": the photos picked for the photo prints were all removed. They print every pre-wedding photo instead (or placeholders if there are none). Choose again in the piece's options in **Pieces**.
 - "isn't one of this couple's photos any more": choose another photo in the piece's options.
 - "A photo didn't load": the file is missing from the data folder. Remove it in **Photos** and upload it again.
 - "prints at about ... dpi": use a larger file.

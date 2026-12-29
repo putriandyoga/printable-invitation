@@ -110,15 +110,17 @@ When a few glyphs are far wider or narrower than the rest (Aref Ruqaa's Latin ha
 twice its average letter), list them as `glyphs`, widths in em of single characters:
 `metrics: { script: { em: 0.56, glyphs: { M: 1.01, W: 1.1, m: 0.91 } } }`. Mixed-case text is then
 estimated glyph by glyph (characters not listed take `em`); capitals text keeps `caps`. A title
-role inherits the script's glyphs, as it inherits its `em`. Emerald Arabesque lists every letter,
+role inherits the script's glyphs, as it inherits its `em`, even when `fonts.title` names another
+face: set `metrics.title.glyphs` (or `{}`) when `fonts.title` is a different face. Emerald Arabesque lists every letter,
 so "Menu" fits its narrow band and "Selamat Datang" still fits the banner on one line.
 
 ### How titles fit
 
 A title (the `title` role, or any role whose `type` sets `heading: true`) first shrinks to keep on
 one line, down to 75 % of its size and never under 7 pt. It wraps onto a second line only when it
-would need less than that. Other text keeps its own rule: it wraps once it would shrink below 86 %,
-and names shrink to fit.
+would need less than that. Other text keeps its own rule: it wraps once it would shrink below 86 %.
+The couple's names go one above the other when they don't fit on one row; a long name then follows
+the same rule, wrapping onto a second line below 86 % and shrinking further only after that.
 
 ## 3. Art
 

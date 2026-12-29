@@ -81,7 +81,9 @@ function Choice({ opt, value, photos, onChange }: { opt: any; value: unknown; ph
 
 /** Several of the couple's photos. None picked means every pre-wedding photo. */
 function PhotoPicker({ opt, value, photos, onChange }: { opt: any; value: unknown; photos: PhotoChoice[]; onChange: (v: string[]) => void }) {
-  const picked = Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+  // a chosen photo that was deleted since isn't shown, so it isn't counted, numbered or kept either
+  const kept = new Set(photos.map((p) => p.file));
+  const picked = Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && kept.has(v)) : [];
   const all = picked.length === 0;
   const toggle = (file: string) => onChange(picked.includes(file) ? picked.filter((f) => f !== file) : [...picked, file]);
   return (

@@ -73,6 +73,8 @@ export default function ExportPanel() {
   // each result remembers what it was made from, so "Exported" goes once that changes
   const [results, setResults] = useState<Record<string, ExportPieceResult & { made: string }>>({});
   const [summary, setSummary] = useState<{ files: number; failed: number } | null>(null);
+  // the last export stopped because the latest changes couldn't be saved first
+  const [unsaved, setUnsaved] = useState(false);
 
   const theme = project ? getTheme(project.themeId) : undefined;
   const ticked = useMemo(
@@ -102,10 +104,17 @@ export default function ExportPanel() {
   const exportPieces = async (pieces: string[]) => {
     setRunning(pieces);
     setSummary(null);
+    setUnsaved(false);
     try {
-      await flush(); // the export reads the saved couple: send what is still waiting first
-      const out = await run.mutateAsync({ pieces, cmyk: cmykOn, bleed });
+      // The export prints the saved couple, so send what is still waiting first. If that save
+      // fails (a conflict or an error), the PDF would not match the screen: stop here.
+      if (!(await flush())) {
+        setUnsaved(true);
+        return;
+      }
+      // what this export is made from, read before a later edit can land
       const made = madeFrom(qc.getQueryData<Project>(queryKeys.project(id))?.updatedAt, bleed, cmykOn);
+      const out = await run.mutateAsync({ pieces, cmyk: cmykOn, bleed });
       setResults((prev) => ({ ...prev, ...Object.fromEntries(out.results.map((r) => [r.pieceId, { ...r, made }])) }));
       setSummary({ files: out.files.length, failed: out.results.filter((r) => r.error).length });
     } catch {
@@ -246,6 +255,13 @@ export default function ExportPanel() {
             </span>
           </div>
           {conflict && <div className="mt-4"><Alert tone="warning" title="Reload before exporting">This couple was changed in another tab. Reload it at the top of the page, then export.</Alert></div>}
+          {unsaved && !conflict && !busy && status === "error" && (
+            <div className="mt-4">
+              <Alert tone="error" title="Not exported: the latest changes aren't saved">
+                The PDF would not match the screen, so nothing was exported. Use &quot;Try again&quot; beside &quot;Not saved&quot; at the top of the page (if the black window was closed, double-click start.bat first), then export.
+              </Alert>
+            </div>
+          )}
           {run.error && !busy && (
             <div className="mt-4">
               {(run.error as { code?: string }).code === "browser_missing" ? (

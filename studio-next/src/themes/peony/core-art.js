@@ -417,7 +417,7 @@ const art = {
       bloom(cx, cy, R, o, { seed: 21, under: false });
   },
 
-  // A peony with a bud and leaves; a single bloom when small; a blush dot when tiny.
+  // A peony with a bud and leaves; a single bloom when small; three petals and a gold dot when tiny.
   motif(cx, cy, size, o) {
     const c = inks(o);
     if (size < 4) {

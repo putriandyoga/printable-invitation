@@ -521,7 +521,7 @@ const art = {
   },
 
   // The notched ticket outline in green, a beaded canang row of gold just inside it following the
-  // notches, and a gold bead in each notch.
+  // notches, and a small frangipani in each notch.
   frame(w, h, margin, o) {
     const c = inks(o);
     const x = margin;

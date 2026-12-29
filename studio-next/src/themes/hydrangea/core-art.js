@@ -199,7 +199,7 @@ function head(cx, cy, R, o, { seed = 1, squash = 0.86, under = true, density = 1
   }
   const body = smooth(rim);
   let s = under ? `<path d="${body}" fill="${c.under}"/>` : "";
-  s += `<path d="${body}" fill="${c.body}" fill-opacity="${o.dark ? 0.6 : 0.6}"/>`;
+  s += `<path d="${body}" fill="${c.body}" fill-opacity="0.6"/>`;
   for (const p of pts) {
     // light from the upper left: florets there pale, lower right deep
     // (drawn mirrored in some corners: the light stays on the card's upper left)

@@ -911,6 +911,24 @@ describe("photo prints", () => {
     // a deep script descender (Sacramento's g) reaches 0.53 em below the baseline
     expect(date.y - baseline).toBeGreaterThanOrEqual(0.55 * names.size);
   });
+  it("falls back to every pre-wedding photo when every chosen photo is gone, and says so", () => {
+    const out = render(piece, six, { photos: ["gone.jpg", "lost.jpg"] });
+    expect(out.pages).toHaveLength(2);
+    expect(out.layout.photos).toEqual(["1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg", "6.jpg"]);
+    const said = out.warnings.join(" ");
+    expect(said).toContain("gone.jpg");
+    expect(said).toContain("lost.jpg");
+    expect(said).toMatch(/None of the chosen photos are left, so every pre-wedding photo is printed/);
+    expect(said).not.toMatch(/No pre-wedding photos/);
+  });
+  it("every chosen photo gone and no pre-wedding photo left: placeholders, without claiming there are no photos", () => {
+    const p = sampleProject({ lang: "id", project: { photos: ["venue.jpg"], photoMeta: { "venue.jpg": { role: "other" } } } });
+    const out = render(piece, p, { photos: ["gone.jpg"] });
+    expect(allSvg(out)).toContain('data-photo="placeholder"');
+    const said = out.warnings.join(" ");
+    expect(said).toMatch(/None of the chosen photos are left: the prints show placeholders/);
+    expect(said).not.toMatch(/No pre-wedding photos/);
+  });
   it("prints placeholders and a warning with no photos yet", () => {
     const out = render(piece, sampleProject({ lang: "id" }));
     expect(out.pages).toHaveLength(1);

@@ -9,6 +9,8 @@
    - **Also make a CMYK copy**, if your print shop asks for it.
 4. Click **Export all ticked**, or **Export** beside one piece. Big pieces can take a minute. When a piece is done its button says **Exported**, with the file name under the piece; click it again to make a fresh copy.
 
+The export prints what is saved, so it first saves any change still waiting. If that save fails, nothing is exported, because the PDF would not match the screen. The Export tab then says **Not exported: the latest changes aren't saved**, or **Reload before exporting** if the couple was changed in another tab. Fix the save first (see [Troubleshooting](10-troubleshooting.md)), then export again.
+
 ![The Export tab](img/export.png)
 
 The files are listed under **PDFs**: **Open**, **Download**, or **Open folder** (on the studio's own computer). They are saved in the couple's `exports` folder. The name shows the piece, the paper and the date and time, so a new export never replaces an old one. The CMYK copy ends in `-cmyk`.

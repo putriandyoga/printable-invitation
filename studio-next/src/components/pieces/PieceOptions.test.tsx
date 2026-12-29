@@ -151,6 +151,27 @@ describe("PieceOptions", () => {
     await waitFor(() => expect(update.mock.calls.at(-1)![0].pieces.fixture.options.prints).toEqual([]), { timeout: 3000 });
   });
 
+  it("a deleted photo still in the picks isn't counted, numbered or kept", async () => {
+    seed({
+      photos: ["a.jpg", "b.jpg"], photoMeta: {},
+      pieces: { fixture: { inOrder: true, options: { prints: ["gone.jpg", "b.jpg", "a.jpg"] } } },
+    });
+    view(<Options piece={fixture} />);
+    expect(screen.getByText("2 chosen, printed in the order shown by the numbers.")).toBeInTheDocument();
+    const b = within(group("Photos to print")).getByRole("button", { name: "b.jpg (pre-wedding)" });
+    expect(b).toHaveAttribute("aria-pressed", "true");
+    expect(within(b).getByText("1")).toBeInTheDocument();
+    await userEvent.click(within(group("Photos to print")).getByRole("button", { name: "a.jpg (pre-wedding)" }));
+    expect((await saved()).pieces.fixture.options.prints).toEqual(["b.jpg"]);
+  });
+
+  it("when every picked photo was deleted, it shows \"All pre-wedding photos\", as it prints", () => {
+    seed({ photos: ["a.jpg"], photoMeta: {}, pieces: { fixture: { inOrder: true, options: { prints: ["gone.jpg"] } } } });
+    view(<Options piece={fixture} />);
+    expect(pressed("Photos to print")).toEqual(["All pre-wedding photos"]);
+    expect(screen.queryByText(/chosen, printed in the order/)).not.toBeInTheDocument();
+  });
+
   it("edits counts with steppers and shows the total", async () => {
     seed();
     view(<Options piece={fixture} />);
