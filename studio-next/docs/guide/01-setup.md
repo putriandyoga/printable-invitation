@@ -48,7 +48,7 @@ Every couple is saved in a folder called `studio-data`. It sits next to the `stu
 
 Open **Settings** to see the exact path.
 
-To keep the couples somewhere else, set `DATA_DIR` before you start the studio. On Windows, run `setx DATA_DIR "D:\Wedding data"` once in Command Prompt, close that window, then double-click `start.bat`. Copy your old `studio-data` contents to the new place first.
+To keep the couples somewhere else, set `DATA_DIR` before you start the studio. The old studio does not read this setting, so the two then stop sharing couples. On Windows, run `setx DATA_DIR "D:\Wedding data"` once in Command Prompt, close that window, then double-click `start.bat`. Copy your old `studio-data` contents to the new place first.
 
 ## After the studio is updated
 

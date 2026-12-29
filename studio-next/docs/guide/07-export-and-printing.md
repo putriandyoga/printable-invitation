@@ -23,11 +23,14 @@ Page labels say when a page prints on both sides, for example "Backs (print both
 
 Bleed is colour or art that runs past the cut line, so a slightly wrong cut leaves no white sliver.
 
-- **The studio's bleed is 3 mm.** You can add it to pieces printed one to a page: the brochure and guest book of the newer themes, and Sunflower's voting poster. Crop marks show where to cut.
+- **The studio's bleed is 3 mm.** Tick the box on the Export tab to add it, with crop marks that show where to cut. It works on:
+  - the **Brochure** of every theme, Sunflower Romance included;
+  - the **Guest book** of every theme except Sunflower Romance;
+  - Sunflower Romance's **Voting poster**.
 - **The welcome banner has its own bleed**, 5 mm on each side, which you can change in its options. The 3 mm box does not affect it.
-- **Cards printed several to a sheet** (invitations, save the date, thank you, table numbers, menu, favor tags and so on) have no bleed option. They have cut marks.
+- **Everything else** has no bleed option. That includes the cards printed several to a sheet (invitations, save the date, thank you, table numbers, menu, favor tags and so on), which have cut marks or thin cut lines, and Sunflower Romance's guest book.
 
-A page with bleed is bigger than A4, because it includes the bleed and the marks. Do not print it "Actual size" on an A4 printer. Give it to the print shop, or print on a larger sheet and trim.
+A page with bleed is bigger than its paper size, because it includes the bleed and the marks. A brochure with bleed does not fit on an A4 printer at "Actual size". Give it to the print shop, or print on a larger sheet and trim.
 
 ## Dark cards and home printers
 

@@ -25,6 +25,7 @@ The full instructions, including the fonts and the quality bar, are in `src/them
 ## Selling the templates
 
 - The fonts are under the SIL Open Font License (OFL). The licence file for each font is kept with the theme in `public/themes`.
+- The font files in the studio are cut down to the letters the studio needs, and keep their original family names.
 - The PDFs embed the fonts they use. That is allowed, so you can sell the PDFs and printed cards.
 - Do not sell or hand out the font files themselves.
 - The repository `putriandyoga/printable-invitation` was public when this guide was written, so anyone could see your designs. Before you sell, make it private: on github.com open the repository, go to **Settings**, then **General**, scroll to **Danger Zone**, and choose **Change visibility**.

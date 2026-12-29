@@ -21,7 +21,7 @@ Emerald Arabesque suits Islamic wording, and the studio reminds you that you can
 
 ## The kinds of piece
 
-Every theme offers all of these. The **Kind** is the label on a piece in the list; the **Piece name** is what it is called.
+Every theme offers all of these kinds. The **Kind** is the label on a piece in the list; the **Piece name** is what it is called. The sizes are for the shared pieces: Sunflower Romance's own invitation, guest book, wish cards and banner have their own layouts.
 
 | Kind | Piece name | Finished size | How it prints |
 | --- | --- | --- | --- |
@@ -48,11 +48,12 @@ Click a piece to see only the options it has. The common ones:
 
 - **In this order**: the same as the Order tick in the list.
 - **Paper**: the sheet size, such as A4 or F4.
-- **Card stock**: the colour the piece is designed on. Some themes have a dark stock.
-- **Front layout** (invitation): Classic, Photo on top or Full photo, and a space for the guest's name.
-- **Inside pages** (guest book): Lined, Prompts or Sign-in, and how many pages.
+- **Card stock**: the colour the piece is designed on. Every theme has at least one dark card, and Midnight Deco starts on its dark one. Sunflower Romance's own pieces have no such choice.
+- **Front layout** (invitation, every theme except Sunflower Romance): Classic, Photo on top or Full photo, and a space for the guest's name.
+- **Inside pages** (guest book, every theme except Sunflower Romance): Lined, Prompts or Sign-in, and how many pages. Sunflower Romance's guest book has **Style** instead, with its six styles.
 - **How many tables** (table numbers) and **sheets of cards** (wish cards): how much to print.
-- **Width, height and bleed** (welcome banner). The banner has no photo until you choose one.
+- **Width, height and bleed** (welcome banner).
+- **Photo** (welcome banner, every theme except Sunflower Romance): it starts on **No photo**. Sunflower Romance's banner cannot take a photo.
 - **How many of each** (keepsake pieces): open the list and use the plus and minus buttons.
 
 The preview redraws after each change. Use **Fit to width** or **100%**, and the page numbers to look through every page. Pieces with a 3 mm bleed also have a box to show it.

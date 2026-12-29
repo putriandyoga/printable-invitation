@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Upload } from "lucide-react";
 import { projectsService } from "@/services/api/projects";
+import type { ImportResult } from "@/services/types/project";
 
 /** Brings in a couple from a project .json or a .zip made by "Download data and photos". */
 export default function ImportButton() {
@@ -14,20 +15,20 @@ export default function ImportButton() {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
-  const [note, setNote] = useState("");
+  const [result, setResult] = useState<(ImportResult & { fromJson: boolean }) | null>(null);
 
   const pick = async (file: File | undefined) => {
     if (input.current) input.current.value = "";
     if (!file) return;
     setError("");
-    setNote("");
+    setResult(null);
     setBusy(true);
     setProgress(0);
     try {
       const { project, missingPhotos } = await projectsService.importFile(file, setProgress);
       await qc.invalidateQueries({ queryKey: ["projects"] });
-      if (missingPhotos.length) setNote(`Imported, but ${missingPhotos.length} photo${missingPhotos.length > 1 ? "s were" : " was"} not in the file.`);
-      router.push(`/couples/${project.id}`);
+      // stay here until the summary is read: leaving the page would take it with us
+      setResult({ project, missingPhotos, fromJson: /\.json$/i.test(file.name) });
     } catch (e) {
       setError((e as Error).message || "The import did not work.");
     } finally {
@@ -50,7 +51,43 @@ export default function ImportButton() {
         </div>
       )}
       {error && <p role="alert" className="max-w-72 text-right text-xs text-error">{error}</p>}
-      {note && <p role="status" className="max-w-72 text-right text-xs text-base-content/70">{note}</p>}
+      {result && <ImportSummary {...result} onOpen={() => router.push(`/couples/${result.project.id}`)} onClose={() => setResult(null)} />}
+    </div>
+  );
+}
+
+type SummaryProps = ImportResult & { fromJson: boolean; onOpen: () => void; onClose: () => void };
+
+const count = (n: number) => `${n} photo${n === 1 ? "" : "s"}`;
+
+/** What an import brought in, and what it could not. */
+function ImportSummary({ project, missingPhotos, fromJson, onOpen, onClose }: SummaryProps) {
+  const names = [project.couple?.bride?.short, project.couple?.groom?.short].filter(Boolean).join(" & ") || "a couple";
+  const missing = missingPhotos.length;
+  // a .json has no images at all, so an event's QR code or map is gone too
+  const lostImages = fromJson && (project.events ?? []).some((e: { qr?: string; map?: string }) => e.qr || e.map);
+  return (
+    <div className="modal modal-open text-left" role="dialog" aria-modal="true" aria-labelledby="import-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
+      <div className="modal-box">
+        <h2 id="import-title" className="text-lg font-medium">{`Imported ${names}`}</h2>
+        <div className="flex flex-col gap-2 py-3 text-body">
+          <p>{`${count(project.photos?.length ?? 0)} imported.`}</p>
+          {missing > 0 && (
+            <>
+              <p>{`${count(missing)} ${missing === 1 ? "is" : "are"} missing: ${missing === 1 ? "it was" : "they were"} not in the file. Add ${missing === 1 ? "it" : "them"} in the Photos tab.`}</p>
+              <ul className="max-h-32 overflow-y-auto break-all pl-5 text-sm text-base-content/70 [list-style:disc]">
+                {missingPhotos.map((f) => <li key={f}>{f}</li>)}
+              </ul>
+            </>
+          )}
+          {lostImages && <p>A .json file carries no pictures, so upload the QR codes and venue maps again in the Details tab.</p>}
+        </div>
+        <div className="modal-action">
+          <button type="button" className="btn btn-ghost" onClick={onClose}>Close</button>
+          <button type="button" className="btn btn-primary" autoFocus onClick={onOpen}>Open couple</button>
+        </div>
+      </div>
+      <div className="modal-backdrop" onClick={onClose} />
     </div>
   );
 }

@@ -19,6 +19,7 @@ The top of the page shows why. Click **Try again**. Check that the black window 
 The window says "address already in use" (EADDRINUSE).
 
 - Most likely the studio is already running in another window. Use that one, or close it and start again.
+- With `bun run dev` you may not see that message: it picks another port, such as 3001. If so, check for another studio window first.
 - If another program needs port 3000, start the studio on another port. On Windows, run `set PORT=3001` in Command Prompt in the `studio-next` folder, then `bun run start` (or `bun run dev`), and open `http://localhost:3001`.
 
 ## "This address isn't allowed to use the studio"

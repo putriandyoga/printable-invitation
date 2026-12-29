@@ -24,7 +24,7 @@
 The three-dot button on a card offers:
 
 - **Open**.
-- **Duplicate**: a new couple with the same theme, language, event names and times, and piece options. Photos, dates, venues, families, parents and full names start empty, and no piece is ticked. Check the short names before you go on.
+- **Duplicate**: a new couple with the same theme, language, event names and times, religious switches, piece options and your changed wording (but not personal texts such as the love story or quote). Photos, dates, venues, families, parents and full names start empty, and no piece is ticked. Check the short names and the **Texts** tab before you go on.
 - **Archive**: takes the couple off your list. Nothing is deleted. Tick **Show archived** to see it, and use **Restore** to bring it back.
 
 ## Saving
