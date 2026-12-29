@@ -88,7 +88,7 @@ export default function brochure(env) {
       { t: "space", h: 7 },
       { t: "draw", h: 5, draw: (cx, top) => art.divider(cx, top + 2.5, 14, face.paint) },
       { t: "space", h: 4 },
-      { t: "text", text: R.t("core.withLove"), style: "script", size: 5.2, over: { color: "accent" } },
+      { t: "text", text: R.t("core.withLove"), style: "script", size: 5.2, over: { color: "script" } },
       { t: "space", h: 1 },
       { t: "couple", bride: c.bride, groom: c.groom, size: 5.2, ampSize: 5.4, w: 72 },
       { t: "space", h: 1.6 },
@@ -150,7 +150,7 @@ export default function brochure(env) {
         : fams.map((n) => ({ t: "text", text: n, style: "small", size: 3.3, maxLines: 2, w: 78 }))),
     ];
     face.stack([
-      ...(R.bismillah ? [{ t: "text", text: R.t("core.bismillah"), style: "script", size: 5, over: { color: "accent" } }, { t: "space", h: 1.5 }] : []),
+      ...(R.bismillah ? [{ t: "text", text: R.t("core.bismillah"), style: "script", size: 5, over: { color: "script" } }, { t: "space", h: 1.5 }] : []),
       ...(R.islamic ? [{ t: "text", text: R.t("core.opening"), style: "body", size: 3.4, maxLines: 2, w: 76, over: { italic: false, weight: 700 } }, { t: "space", h: 4 }] : []),
       { t: "text", text: R.t("core.couple"), style: "title", size: 9.5 },
       { t: "space", h: 6 },
@@ -257,7 +257,7 @@ export default function brochure(env) {
     }
     if (!map && !qr) {
       rows.push({ t: "space", h: 10 }, { t: "draw", h: 16, draw: (cx, top) => art.motif(cx, top + 8, 16, face.paint) }, { t: "space", h: 5 },
-        { t: "text", text: R.t("core.seeYou"), style: "script", size: 6.4, over: { color: "accent" } });
+        { t: "text", text: R.t("core.seeYou"), style: "script", size: 6.4, over: { color: "script" } });
     }
     face.stack(rows, {});
     return { face, map, qr };

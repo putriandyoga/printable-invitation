@@ -1,7 +1,7 @@
 // Every core piece of every installed theme, rendered by the built studio's print view in a real
 // browser with the Putri fixture and the long-name fixture: no console errors, every <text> inside
 // its page's trim and inside its own card ([data-card] with data-w and data-h), no narrower than its box (data-maxw) and at least 7 pt, and the theme's four
-// font families really loaded.
+// font families (five with the optional fonts.title) really loaded.
 //   node test-print/run.mjs test-print/themes.test.js      (THEME=<id> checks one theme)
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -10,6 +10,7 @@ import { baseOf, startStudio } from "./helpers.js";
 import { createCouple, longFixture, putriFixture } from "./themeFixtures.js";
 
 const ROLES = ["display", "serif", "sans", "script"];
+const OPTIONAL_ROLES = ["title"];
 const only = process.env.THEME;
 
 let srv, browser;
@@ -107,7 +108,7 @@ test("every theme's core pieces print cleanly", { timeout: 1200000 }, async (t) 
     await t.test(theme.id, async () => {
       const pieces = theme.pieces.filter((p) => p.core && p.kind !== "extra");
       assert.ok(pieces.length, "no core pieces");
-      const fonts = ROLES.map((r) => [r, theme.tokens.fonts[r]]);
+      const fonts = [...ROLES, ...OPTIONAL_ROLES.filter((r) => theme.tokens.fonts[r])].map((r) => [r, theme.tokens.fonts[r]]);
       const darkest = theme.stocks[theme.stocks.length - 1].id;
       const all = (options) => Object.fromEntries(pieces.map((p) => [p.id, { inOrder: true, options: options(p) }]));
       // Putri with a pre-wedding photo on the default stock; the long names without a photo on the

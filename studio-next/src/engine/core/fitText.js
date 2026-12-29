@@ -17,6 +17,9 @@ export const EM = {
 };
 // No text prints under 7 pt (2.47 mm) unless it can't fit any other way.
 export const MIN_SIZE = 2.5;
+// A title (o.title in fitLines: the title role, or any role marked heading) shrinks to as little as
+// this share of its size, never under MIN_SIZE, to stay on one line before it wraps.
+export const TITLE_FLOOR = 0.75;
 
 // Copied from keepsake-props.js: the size (<= base) at which text fits maxW, with letter spacing ls.
 export function fitSize(text, base, maxW, ls = 0, em = 0.62) {
@@ -26,11 +29,17 @@ export function fitSize(text, base, maxW, ls = 0, em = 0.62) {
 }
 export const sz = (text, base, maxW, ls) => ' font-size="' + fitSize(text, base, maxW, ls) + '"';
 
-// The em of a font role (display | serif | sans | script), for mixed case or capitals.
+// A font role with no estimate of its own takes its parent's: the title font (fonts.title, which
+// defaults to fonts.script) is estimated as the script, theme metrics included, unless
+// tokens.metrics.title says otherwise.
+export const FONT_PARENT = { title: "script" };
+
+// The em of a font role (display | serif | sans | script | title), for mixed case or capitals.
 export function emOf(font = "serif", caps = false, metrics) {
-  const own = metrics && metrics[font];
-  const base = EM[font] || EM.serif;
-  const m = { ...base, ...(own || {}) };
+  const own = (metrics && metrics[font]) || {};
+  const parent = FONT_PARENT[font];
+  const base = parent ? { ...EM[parent], ...((metrics && metrics[parent]) || {}) } : EM[font] || EM.serif;
+  const m = { ...base, ...own };
   return caps ? m.caps : m.em;
 }
 
@@ -151,6 +160,8 @@ export function balance(text, n) {
  * Lines and a size for a text block in maxW: one line first (shrinking down to `shrink` of the
  * size), then wrapped onto up to maxLines lines, smaller step by step down to `min`. When it still
  * won't fit it is balanced over maxLines and shrunk below min, and `small` is set (the piece warns).
+ * o.title: a title, which stays on one line down to TITLE_FLOOR of its size (never under 7 pt)
+ * and wraps only when it needs less than that; other text wraps below 86 % (o.shrink overrides both).
  * @returns {{ lines: string[], size: number, small: boolean }}
  */
 export function fitLines(text, maxW, o) {
@@ -159,9 +170,12 @@ export function fitLines(text, maxW, o) {
   const maxLines = Math.max(1, o.maxLines || 1);
   const t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
   if (!t) return { lines: [], size, small: false };
-  const shrink = o.shrink == null ? (maxLines > 1 ? 0.86 : 0) : o.shrink;
+  const title = !!o.title && maxLines > 1;
+  const shrink = o.shrink == null ? (title ? TITLE_FLOOR : maxLines > 1 ? 0.86 : 0) : o.shrink;
+  // a title never goes under 7 pt to stay on one line
+  const floor = title ? Math.max(size * shrink, Math.min(size, MIN_SIZE)) : size * shrink;
   const one = fitText(t, maxW, { ...o, size, force: true });
-  if (one >= size * shrink && one >= min) return { lines: [t], size: Math.min(size, one), small: false };
+  if (one >= floor && one >= min) return { lines: [t], size: Math.min(size, one), small: false };
   if (maxLines > 1) {
     // size, 95 %, 90 % ... and last of all min itself
     for (let i = 0, s = size; ; i++) {

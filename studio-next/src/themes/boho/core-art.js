@@ -31,10 +31,8 @@ export const tokens = {
     display: "Cormorant Upright, Georgia, serif",
     serif: "Lora, Georgia, serif",
     sans: "Karla, system-ui, sans-serif",
+    // also the titles' font: fonts.title defaults to the script, with its own estimate (metrics.title)
     script: "Sacramento, cursive",
-    // the same Sacramento under its own role, so the large titles get their own width estimate
-    // (see metrics); the four roles above are the ones the checks require
-    title: "Sacramento, cursive",
   },
   card: "arch",
   stocks: [
@@ -53,7 +51,7 @@ export const tokens = {
     names: { weight: 500, track: 0.08 },
     fullname: { weight: 600, track: 0.01 },
     amp: { weight: 400 },
-    title: { font: "title", weight: 400, color: "muted", lh: 1.6 },
+    title: { weight: 400, color: "muted", lh: 1.6 },
     script: { weight: 400 },
     body: { weight: 400 },
     detail: { weight: 500 },
@@ -63,9 +61,10 @@ export const tokens = {
     number: { weight: 500 },
   },
   // Measured from the font files on the long-name fixture and real labels, plus a margin.
-  // Sacramento's titles are estimated from their widest short word: the swash of the capital M
-  // makes "Menu" 0.65 em wide in the browser, against 0.42 for long lines. Short script lines
-  // (the tag's "Dengan penuh cinta,") keep the long-line estimate, so they are not shrunk under 7 pt.
+  // Sacramento's titles (the title font role) are estimated from their widest short word: the swash
+  // of the capital M makes "Menu" 0.65 em wide in the browser, against 0.42 for long lines. Short
+  // script lines (the tag's "Dengan penuh cinta,") keep the long-line estimate, so they are not
+  // shrunk under 7 pt.
   metrics: {
     display: { em: 0.52, caps: 0.66 },
     serif: { em: 0.58, caps: 0.71 },

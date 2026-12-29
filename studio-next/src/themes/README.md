@@ -32,8 +32,9 @@ export const tokens = {
     paper: "#F4EBDD",   // card colour on the default stock
     ink: "#3B2416",     // body text
     names: "#3B2416",   // optional: names, dates, big numbers (defaults to ink)
-    accent: "#8A5A2B",  // script titles, "&", dividers; small labels too, unless label is set
+    accent: "#8A5A2B",  // script titles and lines, "&", dividers; small labels too, unless label is set
     // label: "#6E5138", // optional: small capital labels (defaults to accent; see below)
+    // script: "#6E5138", // optional: small script lines (defaults to accent, or label; see below)
     accent2: "#C9A25E", // secondary: calendar day disc, photo placeholder tint
     muted: "#6E5138",   // kickers
     line: "#C9A25E",    // frame and rule lines
@@ -43,6 +44,7 @@ export const tokens = {
     serif: "Cormorant Garamond, Georgia, serif",
     sans: "Jost, system-ui, sans-serif",
     script: "Great Vibes, cursive",
+    // title: "Great Vibes, cursive", // optional: the large titles (defaults to script; see below)
   },
   card: "rect",         // rect | arch | scallop | ticket | deco
   stocks: [             // the first is the default; each may override palette colours
@@ -51,7 +53,7 @@ export const tokens = {
       accent: "#C9A25E", muted: "#D9C4A0", line: "#C9A25E" },
   ],
   type: { kicker: { track: 0.2 } },                 // optional: override TYPE roles (layout.js)
-  metrics: { display: { em: 0.6, caps: 0.74 } },    // optional: average glyph widths, in em
+  metrics: { display: { em: 0.6, caps: 0.74 } },    // optional: average glyph widths per font role, in em
 };
 ```
 
@@ -71,14 +73,50 @@ least 4.5:1 against the paper); script titles, "&" and ornaments stay on `accent
 own as `labelColor` (its `label` is its name in the studio). On a stock that flips the paper's tone
 without a `labelColor`, the palette's `label` is ignored and the stock's accent is used.
 
-A dark stock needs its own `ink` (and usually `accent`, `muted`, `line`, `labelColor`). Set `metrics` when a font
-is clearly wider than Playfair, Cormorant, DM Sans or Dancing Script, or long names will overflow
-(the checks tell you).
+`script` colours the small and medium script lines: "dengan" between the families, "Dengan penuh
+cinta," ("With love,"), "Undangan resmi akan menyusul", "Sampai jumpa di sana" and the bismillah.
+Each stock resolves it in this order:
+
+1. the stock's `scriptColor`;
+2. `palette.script` (ignored on a stock that flips the paper's tone, like `label`);
+3. the stock's label colour (`labelColor`, else `palette.label`), when the accent is under 3:1
+   against that stock's paper;
+4. the accent.
+
+So a theme with a pale accent and a `label` gets readable script lines without setting `script`;
+set it only when you want them in a colour of their own. The large titles ("Terima Kasih", "Menu",
+"Selamat Datang") take `heading`, which is the accent, or the label colour under the same 3:1 rule;
+`palette.script` does not apply to them. A theme can still colour its titles with `type.title.color`
+(Eucalyptus, Peony and Boho use `muted`). The "&" between the names and the ornaments stay on `accent`.
+
+A dark stock needs its own `ink` (and usually `accent`, `muted`, `line`, `labelColor`).
+
+### Title font and metrics
+
+`fonts.title` is the font of the `title` role (the large script titles). Leave it out and the titles
+use `fonts.script`. Give it when the titles want another face than the short script lines.
+
+`metrics` gives the average glyph widths of a font role, `{ em, caps }` in em for mixed case and
+capitals, so the layout can estimate how wide a line prints. The roles are `display`, `serif`,
+`sans`, `script` and `title`. The defaults were measured on Playfair Display, Cormorant Garamond,
+DM Sans and Dancing Script (display .56/.68, serif .49/.67, sans .58/.70, script .47/.62).
+`metrics.title` starts from the script's own (yours included) and overrides what it sets. Set
+`metrics` when a font is clearly wider, or long names will overflow (the checks tell you). A
+swashed script is often widest on a short word with a capital ("Menu"): if the estimate that word
+needs would shrink the short script lines too much, set it as `metrics.title` and keep `script`
+for the lines, as Boho does.
+
+### How titles fit
+
+A title (the `title` role, or any role whose `type` sets `heading: true`) first shrinks to keep on
+one line, down to 75 % of its size and never under 7 pt. It wraps onto a second line only when it
+would need less than that. Other text keeps its own rule: it wraps once it would shrink below 86 %,
+and names shrink to fit.
 
 ## 3. Art
 
 Each method returns an SVG fragment as a string, in millimetres. The last argument is the paint `o`:
-`{ paper, ink, names, accent, label, accent2, muted, line, dark, stock, card, themeId, shape(x, y, w, h) }`.
+`{ paper, ink, names, accent, label, script, heading, accent2, muted, line, dark, stock, card, themeId, shape(x, y, w, h) }`.
 Always colour from `o`, so dark stocks work.
 
 | Method | Draws |
@@ -133,7 +171,7 @@ bun scripts/theme-sheet.mjs kawung    # docs/theme-sheets/kawung.png and preview
 ```
 
 The browser check fails on console errors, text outside the trim, off its own card or wider than its box, text under
-7 pt, and fonts that did not load. It uses Putri & Yoga and a long-name couple.
+7 pt, and fonts that did not load (`fonts.title` too, when it is set). It uses Putri & Yoga and a long-name couple.
 
 The sheet script also builds first; `--no-build` reuses the last build. Sunflower keeps its own
 `preview.png` unless you add `--preview`.

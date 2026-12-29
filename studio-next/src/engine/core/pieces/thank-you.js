@@ -65,7 +65,7 @@ export default function thankYou(env) {
       { t: "space", h: 5 },
       { t: "draw", h: 5, draw: (cx, top) => art.divider(cx, top + 2.5, 12, face.paint) },
       { t: "space", h: 3 },
-      { t: "text", text: R.t("core.withLove"), style: "script", size: 5.2, over: { color: "accent" } },
+      { t: "text", text: R.t("core.withLove"), style: "script", size: 5.2, over: { color: "script" } },
       { t: "space", h: 1 },
       { t: "couple", bride: c.bride, groom: c.groom, size: 5, ampSize: 5.2, w: 70 },
     ], {});

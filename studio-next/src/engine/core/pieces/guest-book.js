@@ -64,7 +64,7 @@ export default function guestBook(env) {
       { t: "space", h: 5 },
       { t: "draw", h: 6, draw: (cx, top) => art.divider(cx, top + 3, 30, face.paint) },
       { t: "space", h: 5 },
-      { t: "text", text: R.t("core.withLove"), style: "script", size: 6.4, over: { color: "accent" } },
+      { t: "text", text: R.t("core.withLove"), style: "script", size: 6.4, over: { color: "script" } },
       { t: "space", h: 1 },
       { t: "couple", bride: c.bride, groom: c.groom, size: 6.4, ampSize: 7, w: 150 },
     ], {});

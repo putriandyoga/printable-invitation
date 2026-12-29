@@ -1,7 +1,7 @@
 // Terracotta Boho: its accent is too pale for small capitals, and Sacramento's titles take their
 // own width estimate. The checks those two choices need.
 import { describe, expect, it } from "vitest";
-import { luminance, toneFor } from "@/engine/core/tokens.js";
+import { fontOf, luminance, toneFor } from "@/engine/core/tokens.js";
 import { styleOf } from "@/engine/core/layout.js";
 import { textWidth } from "@/engine/core/fitText.js";
 import { getTheme } from "../registry";
@@ -33,7 +33,9 @@ describe("Terracotta Boho", () => {
     const tokens = theme.tokens!;
     const title = styleOf(tokens, "title");
     const script = styleOf(tokens, "script");
-    expect(tokens.fonts[title.font]).toBe(tokens.fonts.script);
+    // the title font role, which defaults to the script (fonts.title is left out)
+    expect(title.font).toBe("title");
+    expect(fontOf(tokens, title.font)).toBe(tokens.fonts.script);
     const at = (font: string) => textWidth("Menu", { size: 10, font, metrics: tokens.metrics });
     // "Menu" prints about 0.65 em wide (the swash of the M); the title estimate must cover it
     expect(at(title.font)).toBeGreaterThanOrEqual(4 * 10 * 0.65);

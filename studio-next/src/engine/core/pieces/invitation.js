@@ -149,14 +149,14 @@ export default function invitation(env) {
       { t: "text", text: parentsLine(p, which, R), style: "small", size: 3.3, maxLines: 2, w: 112 },
     ];
     face.stack([
-      ...(R.bismillah ? [{ t: "text", text: R.t("core.bismillah"), style: "script", size: 5.2, over: { color: "accent" } }, { t: "space", h: 1.5 }] : []),
+      ...(R.bismillah ? [{ t: "text", text: R.t("core.bismillah"), style: "script", size: 5.2, over: { color: "script" } }, { t: "space", h: 1.5 }] : []),
       { t: "text", text: R.rel("core.opening"), style: "body", size: 3.8, over: R.islamic ? { italic: false, weight: 700 } : {} },
       { t: "space", h: 1.5 },
       { t: "text", text: R.rel("core.message"), style: "body", size: 3.6, maxLines: 3, w: 112 },
       { t: "space", h: 5 },
       ...person(couple.bride, 0),
       { t: "space", h: 1 },
-      { t: "text", text: R.t("core.and"), style: "script", size: 6, over: { color: "accent" } },
+      { t: "text", text: R.t("core.and"), style: "script", size: 6, over: { color: "script" } },
       { t: "space", h: 0.4 },
       ...person(couple.groom, 1),
       { t: "space", h: 4 },

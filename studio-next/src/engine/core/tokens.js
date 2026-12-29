@@ -3,15 +3,19 @@
 // a card stock (a "tone"), font families, and the outline of the theme's card shape.
 //
 // ThemeTokens = {
-//   palette: { paper, ink, accent, accent2, muted, line, names?, label? },   // hex colours; label:
-//            // the small capital labels (event labels, menu courses, the quote's author); defaults to
-//            // the accent. Set it when the accent is too pale for small text. A stock sets its own as
-//            // labelColor (a stock's `label` is its name)
-//   fonts:   { display, serif, sans, script },                       // CSS font-family values
+//   palette: { paper, ink, accent, accent2, muted, line, names?, label?, script? },   // hex colours;
+//            // label: the small capital labels (event labels, menu courses, the quote's author);
+//            // defaults to the accent. Set it when the accent is too pale for small text. A stock
+//            // sets its own as labelColor (a stock's `label` is its name).
+//            // script: the small script lines ("dengan", "With love,", the bismillah); defaults to
+//            // the accent, or to the label colour where the accent is under 3:1 on the stock. A
+//            // stock sets its own as scriptColor.
+//   fonts:   { display, serif, sans, script, title? },               // CSS font-family values;
+//            // title (the large script titles) defaults to script
 //   card:    "rect" | "arch" | "scallop" | "ticket" | "deco",
-//   stocks:  [{ id, label, color, ink?, names?, accent?, accent2?, muted?, line?, labelColor? }],
-//   type?:   { [role]: { font?, size?, weight?, italic?, caps?, track?, color?, lh? } },  // see layout.js TYPE
-//   metrics?: { [fontRole]: { em?, caps? } },                        // see fitText.js EM
+//   stocks:  [{ id, label, color, ink?, names?, accent?, accent2?, muted?, line?, labelColor?, scriptColor? }],
+//   type?:   { [role]: { font?, size?, weight?, italic?, caps?, track?, color?, lh?, heading? } },  // see layout.js TYPE
+//   metrics?: { [fontRole]: { em?, caps? } },  // per font role (title included), see fitText.js EM
 //   texture?: { backs?, banner? },  // opacity (0-1) of art.pattern inside the frame on the backs of
 //                                   // the invitation, save the date and thank-you, and on the banner
 //   emblem?: number,                // mm: art.motif drawn above the classic invitation front's first
@@ -19,7 +23,9 @@
 // }
 
 export const CARD_SHAPES = ["rect", "arch", "scallop", "ticket", "deco"];
+// the font roles every theme sets, and the optional ones (with the role each defaults to)
 export const FONT_ROLES = ["display", "serif", "sans", "script"];
+export const OPTIONAL_FONT_ROLES = { title: "script" };
 export const PALETTE_KEYS = ["paper", "ink", "accent", "accent2", "muted", "line"];
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -33,8 +39,10 @@ export function checkTokens(tokens) {
   for (const k of PALETTE_KEYS) if (!HEX.test(String(p[k] || ""))) out.push(`palette.${k} must be a hex colour like #1E1E1E`);
   if (p.names != null && !HEX.test(String(p.names))) out.push("palette.names must be a hex colour");
   if (p.label != null && !HEX.test(String(p.label))) out.push("palette.label must be a hex colour");
+  if (p.script != null && !HEX.test(String(p.script))) out.push("palette.script must be a hex colour");
   const f = tokens.fonts || {};
   for (const k of FONT_ROLES) if (typeof f[k] !== "string" || !f[k].trim()) out.push(`fonts.${k} must be a CSS font-family`);
+  for (const k of Object.keys(OPTIONAL_FONT_ROLES)) if (f[k] != null && (typeof f[k] !== "string" || !f[k].trim())) out.push(`fonts.${k} must be a CSS font-family`);
   if (!CARD_SHAPES.includes(tokens.card)) out.push(`card must be one of ${CARD_SHAPES.join(", ")}`);
   const stocks = tokens.stocks;
   if (!Array.isArray(stocks) || !stocks.length) out.push("stocks must list at least one card stock");
@@ -47,6 +55,7 @@ export function checkTokens(tokens) {
       if (!s || !s.label) out.push(`stock ${s && s.id} needs a label`);
       if (!s || !HEX.test(String(s.color || ""))) out.push(`stock ${s && s.id} needs a hex color`);
       if (s && s.labelColor != null && !HEX.test(String(s.labelColor))) out.push(`stock ${s.id} labelColor must be a hex colour`);
+      if (s && s.scriptColor != null && !HEX.test(String(s.scriptColor))) out.push(`stock ${s.id} scriptColor must be a hex colour`);
     }
   }
   const tex = tokens.texture;
@@ -88,6 +97,14 @@ export function luminance(hex) {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 export const isDark = (hex) => luminance(hex) < 0.18;
+// The WCAG contrast ratio of two colours, 1 to 21.
+export function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+// Under this contrast against the paper, an accent is too pale for script lines (and titles) when
+// the theme has a darker label colour to give them.
+export const SCRIPT_CONTRAST = 3;
 
 // a mixed toward b by t (0 = a, 1 = b).
 export function mix(a, b, t) {
@@ -100,7 +117,9 @@ export function mix(a, b, t) {
  * The colours a card prints in on one stock: the theme palette with the stock as paper. A stock
  * may set its own ink, names, accent, accent2, muted and line; a stock that is dark where the
  * palette's paper is light (or the other way round) without its own ink swaps ink and paper.
- * @returns {{ paper: string, ink: string, names: string, accent: string, label: string, accent2: string, muted: string, line: string, dark: boolean, stock: string }}
+ * Derived: label (small capitals), script (small script lines) and heading (large titles), each
+ * the accent unless the theme says otherwise or the accent is too pale on this stock.
+ * @returns {{ paper: string, ink: string, names: string, accent: string, label: string, script: string, heading: string, accent2: string, muted: string, line: string, dark: boolean, stock: string }}
  */
 export function toneFor(tokens, stockId) {
   const p = tokens.palette;
@@ -111,14 +130,23 @@ export function toneFor(tokens, stockId) {
   const flipped = dark !== isDark(p.paper);
   const ink = s.ink || (flipped ? p.paper : p.ink);
   const accent = s.accent || p.accent;
+  // the theme's own label colour for this stock: the stock's, else the palette's (not on a stock
+  // that flips the paper's tone, where it would vanish)
+  const ownLabel = s.labelColor || (!flipped && p.label) || "";
+  // an accent too pale for text on this stock gives way to the label colour, when there is one
+  const legible = ownLabel && contrast(accent, paper) < SCRIPT_CONTRAST ? ownLabel : accent;
   return {
     paper,
     ink,
     names: s.names || s.ink || (flipped ? p.paper : p.names || p.ink),
     accent,
-    // small capital labels: the stock's own, else the palette's (not on a stock that flips the
-    // paper's tone, where it would vanish), else the accent
-    label: s.labelColor || (!flipped && p.label) || accent,
+    // small capital labels: the theme's label colour, else the accent
+    label: ownLabel || accent,
+    // small script lines: the stock's scriptColor, else palette.script (not on a flipped stock),
+    // else the accent, or the label colour where the accent is under 3:1
+    script: s.scriptColor || (!flipped && p.script) || legible,
+    // large titles: the accent, or the label colour where the accent is under 3:1
+    heading: legible,
     accent2: s.accent2 || p.accent2,
     muted: s.muted || (flipped ? mix(ink, paper, 0.25) : p.muted),
     line: s.line || (flipped ? p.accent : p.line),
@@ -127,9 +155,11 @@ export function toneFor(tokens, stockId) {
   };
 }
 
+// The CSS font-family of a font role; an optional role left out takes the role it defaults to
+// (fonts.title -> fonts.script).
 export function fontOf(tokens, role) {
   const f = (tokens && tokens.fonts) || {};
-  return f[role] || f.serif || "serif";
+  return f[role] || f[OPTIONAL_FONT_ROLES[role]] || f.serif || "serif";
 }
 
 /* ---------- card shapes (path data, mm) ---------- */

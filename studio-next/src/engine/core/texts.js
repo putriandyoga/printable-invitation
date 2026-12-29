@@ -64,7 +64,7 @@ const ID = {
   "core.brochureTitle": "Susunan Acara",
   // one moment a line; "09.00 | Kirab pengantin" prints the time too
   "core.programme": ["Penyambutan tamu", "Kedatangan kedua mempelai", "Sambutan keluarga", "Ramah tamah & santap siang", "Foto bersama kedua mempelai"],
-  "core.brochureNote": "Kehadiran dan restu Anda adalah hadiah terindah bagi kami.",
+  "core.brochureNote": "Kehadiran dan restu Bapak/Ibu/Saudara/i adalah hadiah terindah bagi kami.",
   "core.venueTitle": "Lokasi Acara",
   "core.scanQr": "Pindai untuk petunjuk arah",
   "core.seeYou": "Sampai jumpa di sana",
@@ -77,9 +77,9 @@ const ID = {
   "core.guestBook": "Buku Tamu",
   "core.guestBookTagline": "Ucapan & doa untuk kebahagiaan kami",
   "core.guestBookSignin": "Silakan isi buku tamu & rayakan bersama kami",
-  "core.guestBookHint": "Tulis nama dan alamat, lalu ucapan & doa Anda",
+  "core.guestBookHint": "Tulis nama dan alamat, lalu ucapan & doa Bapak/Ibu/Saudara/i",
   "core.guestBookHeads": ["No", "Nama", "Alamat", "Tanda Tangan"],
-  "core.guestBookFooter": "Terima kasih atas doa dan kehadiran Anda",
+  "core.guestBookFooter": "Terima kasih atas doa dan kehadiran Bapak/Ibu/Saudara/i",
   // wish cards (the guest book's prompts style uses the rows, questions and who too)
   "core.wishSign": "Titip Ucapan & Doa",
   "core.wishSignText": "Ambil satu kartu, tuliskan ucapan & doa untuk kami, lalu masukkan ke dalam kotak. Terima kasih!",

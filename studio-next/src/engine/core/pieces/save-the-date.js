@@ -113,7 +113,7 @@ export default function saveTheDate(env) {
       { t: "space", h: 4 },
       { t: "draw", h: 5, draw: (cx, top) => art.divider(cx, top + 2.5, 12, face.paint) },
       { t: "space", h: 2.5 },
-      { t: "text", text: R.t("core.formalFollows"), style: "script", size: 5, over: { color: "accent" } },
+      { t: "text", text: R.t("core.formalFollows"), style: "script", size: 5, over: { color: "script" } },
     ], {});
     return face;
   }

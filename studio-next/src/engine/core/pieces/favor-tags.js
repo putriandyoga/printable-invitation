@@ -46,7 +46,7 @@ export default function favorTags(env) {
     face.add(art.photoFrame(panel.x + 1.6, panel.y + 1.6, panel.w - 3.2, panel.h - 3.2, face.paint));
     face.add(hole(face.tone));
     face.stack([
-      { t: "text", text: c.R.t("core.withLove"), style: "script", size: 4, over: { color: "accent" } },
+      { t: "text", text: c.R.t("core.withLove"), style: "script", size: 4, over: { color: "script" } },
       { t: "space", h: 1.2 },
       { t: "couple", bride: c.bride, groom: c.groom, stacked: true, size: 4.6, ampSize: 4.6, w: 29, nameLines: 3 },
       { t: "space", h: 1.6 },

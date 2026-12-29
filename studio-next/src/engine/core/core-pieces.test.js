@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { makeCorePieces, CORE_KINDS, ART_METHODS, withArtDefaults } from "./makeCorePieces.js";
 import { coreTexts, withCoreTexts, relationEn, parentsLine, textReader } from "./texts.js";
-import { fitText, fitLines, textWidth, balance, wrap } from "./fitText.js";
-import { checkTokens, toneFor, shapePath, CARD_SHAPES } from "./tokens.js";
+import { fitText, fitLines, textWidth, balance, wrap, emOf, EM } from "./fitText.js";
+import { checkTokens, toneFor, shapePath, CARD_SHAPES, fontOf, contrast } from "./tokens.js";
+import { styleOf } from "./layout.js";
 import { photoSlot, choosePhoto } from "./photoSlot.js";
 import sunflowerArt, { tokens as sunflowerTokens } from "@/themes/sunflower/core-art.js";
 import sunflowerTexts from "@/themes/sunflower/texts.js";
@@ -511,8 +512,9 @@ describe("label colour (optional token)", () => {
     const bro = allSvg(draw(withLabel, "brochure"));
     expect(new Set(fills(bro, "AKAD NIKAH"))).toEqual(new Set([LABEL]));
     expect(new Set(fills(bro, "SAINT-EXUP"))).toEqual(new Set([LABEL]));
-    // the script lines and the ampersand stay on accent
-    expect(new Set(fills(inv.pages[1].svg, "dengan"))).toEqual(new Set([sunflowerTokens.palette.accent]));
+    // Sunflower's honey accent is under 3:1 on its white stock, so with a label set the script line
+    // "dengan" takes it too (the script colour); the ampersand stays on accent
+    expect(new Set(fills(inv.pages[1].svg, "dengan"))).toEqual(new Set([LABEL]));
   });
 
   it("takes a stock's own labelColor first", () => {
@@ -537,6 +539,131 @@ describe("label colour (optional token)", () => {
   });
 });
 
+describe("titles: one line first", () => {
+  const T = "Selamat Datang";
+  // the width the title needs at size s
+  const at = (s) => textWidth(T, { size: s, font: "script" });
+  const o = { font: "script", maxLines: 2 };
+  it("shrinks a title down to 75 % of its size to keep it on one line", () => {
+    const f = fitLines(T, at(12 * 0.8), { ...o, size: 12, title: true });
+    expect(f.lines).toEqual([T]);
+    expect(f.size).toBeCloseTo(9.6, 1);
+    expect(fitLines(T, at(12 * 0.76), { ...o, size: 12, title: true }).lines).toEqual([T]);
+    // body text keeps its own rule: at 80 % it wraps
+    expect(fitLines(T, at(12 * 0.8), { ...o, size: 12 }).lines).toHaveLength(2);
+  });
+  it("wraps a title that would need less than 75 %", () => {
+    const f = fitLines(T, at(12 * 0.72), { ...o, size: 12, title: true });
+    expect(f.lines).toEqual(["Selamat", "Datang"]);
+    expect(f.size).toBeGreaterThan(12 * 0.72);
+  });
+  it("never shrinks a title under 7 pt to keep it on one line", () => {
+    // 77 % of 3.2 mm is 2.46 mm, under 7 pt (2.5 mm): it wraps instead
+    expect(fitLines(T, at(3.2 * 0.77), { ...o, size: 3.2, title: true }).lines).toHaveLength(2);
+    expect(fitLines(T, at(3.2 * 0.8), { ...o, size: 3.2, title: true }).lines).toEqual([T]);
+  });
+  it("applies to the title role and any role or row marked as a heading", () => {
+    expect(styleOf(sunflowerTokens, "title").heading).toBe(true);
+    expect(styleOf(sunflowerTokens, "body").heading).toBeFalsy();
+    const titleTk = { ...sunflowerTokens, type: { ...sunflowerTokens.type, kicker: { heading: true } } };
+    expect(styleOf(titleTk, "kicker").heading).toBe(true);
+  });
+  it("puts Boho's banner, wish-card and brochure titles on one line (they wrapped at 86 %)", async () => {
+    const boho = await import("@/themes/boho/core-art.js");
+    const list = makeCorePieces("boho", boho.tokens, boho.default);
+    const draw = (kind, opts = {}) => render(list.find((p) => p.kind === kind), sampleProject({ lang: "id" }), opts);
+    const lines = (out, re) => out.layout.boxes.filter((b) => re.test(b.text)).map((b) => b.text);
+    expect(lines(draw("welcome-banner"), /Selamat|Datang/)).toEqual(["Selamat Datang"]);
+    expect(lines(draw("wish-cards", { sheets: 1 }), /Titip|Ucapan & Doa$/).slice(0, 1)).toEqual(["Titip Ucapan & Doa"]);
+    expect(lines(draw("brochure"), /Susunan|Acara$/).slice(0, 1)).toEqual(["Susunan Acara"]);
+  });
+});
+
+describe("script colour (contrast-safe)", () => {
+  const WHITE = { id: "white", label: "White card", color: "#FFFFFF" };
+  const pale = (palette = {}, stock = {}) => ({
+    ...sunflowerTokens,
+    palette: { ...sunflowerTokens.palette, accent: "#8FA58C", ...palette },
+    stocks: [{ ...WHITE, ...stock }, { id: "navy", label: "Navy card", color: "#14213D", ink: "#F6F0E1", accent: "#C9A54C" }],
+  });
+  it("1. takes the stock's scriptColor first", () => {
+    expect(toneFor(pale({ script: "#222222", label: "#333333" }, { scriptColor: "#111111", labelColor: "#444444" }), "white").script).toBe("#111111");
+  });
+  it("2. then palette.script (not on a stock that flips the paper's tone)", () => {
+    const tk = pale({ script: "#222222", label: "#333333" }, { labelColor: "#444444" });
+    expect(toneFor(tk, "white").script).toBe("#222222");
+    expect(toneFor(tk, "navy").script).toBe("#C9A54C");
+  });
+  it("3. then the label colour when the accent is under 3:1 on that stock", () => {
+    expect(contrast("#8FA58C", "#FFFFFF")).toBeLessThan(3);
+    expect(toneFor(pale({ label: "#333333" }, { labelColor: "#444444" }), "white").script).toBe("#444444");
+    expect(toneFor(pale({ label: "#333333" }), "white").script).toBe("#333333");
+  });
+  it("4. else the accent: a dark enough accent, or no label colour to take", () => {
+    const deep = pale({ accent: "#8A5A2B", label: "#333333" });
+    expect(contrast("#8A5A2B", "#FFFFFF")).toBeGreaterThanOrEqual(3);
+    expect(toneFor(deep, "white").script).toBe("#8A5A2B");
+    expect(toneFor(pale(), "white").script).toBe("#8FA58C");
+    // the navy stock's gold accent is well over 3:1
+    expect(toneFor(pale({ label: "#333333" }), "navy").script).toBe("#C9A54C");
+  });
+  it("leaves every Sunflower and Kawung stock on its accent, script lines and titles alike", async () => {
+    const kawung = (await import("@/themes/kawung/core-art.js")).tokens;
+    for (const tk of [sunflowerTokens, kawung]) {
+      for (const st of tk.stocks) {
+        const t = toneFor(tk, st.id);
+        expect(t.script).toBe(t.accent);
+        expect(t.heading).toBe(t.accent);
+      }
+    }
+  });
+  it("prints the small script lines in it; large titles only switch under 3:1", () => {
+    const fills = (svg, word) => [...svg.matchAll(/<text [^>]*fill="(#[0-9A-Fa-f]+)"[^>]*>([^<]*)</g)].filter((m) => m[2].includes(word)).map((m) => m[1]);
+    const tk = pale({ script: "#2A2A2A" });
+    const list = makeCorePieces("sc", tk, sunflowerArt);
+    const draw = (kind, opts = {}) => render(list.find((p) => p.kind === kind), sampleProject({ lang: "id", islamic: true, bismillah: true }), { stock: "white", ...opts });
+    const inv = draw("invitation", { photo: "none" });
+    expect(new Set(fills(inv.pages[1].svg, "dengan"))).toEqual(new Set(["#2A2A2A"]));
+    expect(fills(inv.pages[1].svg, "Bismillah").length + fills(inv.pages[1].svg, "بِسْمِ").length).toBeGreaterThan(0);
+    for (const f of [...fills(inv.pages[1].svg, "Bismillah"), ...fills(inv.pages[1].svg, "بِسْمِ")]) expect(f).toBe("#2A2A2A");
+    expect(new Set(fills(allSvg(draw("thank-you")), "Dengan penuh cinta"))).toEqual(new Set(["#2A2A2A"]));
+    expect(new Set(fills(allSvg(draw("save-the-date")), "Undangan resmi"))).toEqual(new Set(["#2A2A2A"]));
+    // the "Menu" title keeps the accent: palette.script is for script lines, titles follow only the 3:1 rule
+    expect(new Set(fills(allSvg(draw("menu")), "Menu"))).toEqual(new Set(["#8FA58C"]));
+    const labelled = makeCorePieces("sc2", pale({ label: "#333333" }), sunflowerArt);
+    const menu = render(labelled.find((p) => p.kind === "menu"), sampleProject({ lang: "id" }), { stock: "white" });
+    expect(new Set(fills(allSvg(menu), "Menu"))).toEqual(new Set(["#333333"]));
+  });
+  it("refuses a script colour that isn't a hex colour", () => {
+    expect(checkTokens({ ...sunflowerTokens, palette: { ...sunflowerTokens.palette, script: "rose" } })).toContain("palette.script must be a hex colour");
+    const bad = { ...sunflowerTokens, stocks: [{ ...sunflowerTokens.stocks[0], scriptColor: "rose" }] };
+    expect(checkTokens(bad)).toContain(`stock ${sunflowerTokens.stocks[0].id} scriptColor must be a hex colour`);
+  });
+});
+
+describe("fonts.title and per-role metrics", () => {
+  it("accepts fonts.title, which defaults to fonts.script", () => {
+    expect(checkTokens({ ...sunflowerTokens, fonts: { ...sunflowerTokens.fonts, title: "Sacramento, cursive" } })).toEqual([]);
+    expect(checkTokens({ ...sunflowerTokens, fonts: { ...sunflowerTokens.fonts, title: " " } })).toContain("fonts.title must be a CSS font-family");
+    expect(fontOf(sunflowerTokens, "title")).toBe(sunflowerTokens.fonts.script);
+    expect(fontOf({ fonts: { ...sunflowerTokens.fonts, title: "Sacramento, cursive" } }, "title")).toBe("Sacramento, cursive");
+    expect(styleOf(sunflowerTokens, "title").font).toBe("title");
+  });
+  it("estimates the title role from the script metrics unless metrics.title is set", () => {
+    expect(emOf("title")).toBe(EM.script.em);
+    expect(emOf("title", true, { script: { caps: 0.8 } })).toBe(0.8);
+    expect(emOf("title", false, { script: { em: 0.5 }, title: { em: 0.66 } })).toBe(0.66);
+    expect(emOf("title", true, { script: { caps: 0.8 }, title: { em: 0.66 } })).toBe(0.8);
+    expect(emOf("script", false, { title: { em: 0.66 } })).toBe(EM.script.em);
+  });
+  it("prints titles in fonts.title and script lines in fonts.script", () => {
+    const tk = { ...sunflowerTokens, fonts: { ...sunflowerTokens.fonts, title: "Title Face, cursive" } };
+    const out = allSvg(render(makeCorePieces("ft", tk, sunflowerArt).find((p) => p.kind === "thank-you"), sampleProject({ lang: "id" })));
+    expect(out).toMatch(/font-family="Title Face, cursive"[^>]*>Terima Kasih</);
+    expect(out).toMatch(/font-family="Dancing Script, cursive"[^>]*>Dengan penuh cinta/);
+  });
+});
+
 describe("Sunflower core art", () => {
   it("draws its liner pattern smaller on small cards", () => {
     expect(sunflowerArt.pattern(0, 0, 50, 80, 1)).toMatch(/scale\(0\.42\)/);
@@ -552,6 +679,10 @@ describe("core texts", () => {
     }
     for (const [k, v] of Object.entries(coreTexts.id)) if (k.endsWith("Plain")) expect(JSON.stringify(v), k).not.toMatch(/Allah|InsyaAllah|Assalamu/);
     for (const [k, v] of Object.entries(coreTexts.en)) if (k.endsWith("Plain")) expect(JSON.stringify(v), k).not.toMatch(/Allah|InsyaAllah|Assalamu/);
+  });
+  it("addresses guests as Bapak/Ibu/Saudara/i, never Anda, in Indonesian", () => {
+    for (const [k, v] of Object.entries(coreTexts.id)) expect(JSON.stringify(v), k).not.toMatch(/\bAnda\b/);
+    expect(coreTexts.id["core.brochureNote"]).toBe("Kehadiran dan restu Bapak/Ibu/Saudara/i adalah hadiah terindah bagi kami.");
   });
   it("lets the theme's own wording win over the core defaults", () => {
     const t = withCoreTexts({ en: { "core.thanks": "Thanks a bunch" }, id: {} });
@@ -744,6 +875,14 @@ describe("photo prints", () => {
     expect(svg.indexOf("5.jpg")).toBeLessThan(svg.indexOf("2.jpg"));
     expect(svg).not.toContain("1.jpg");
     expect(out.warnings.join(" ")).toContain("gone.jpg");
+  });
+  it("leaves room under the script names for their descenders before the date", () => {
+    const out = render(piece, six);
+    const names = out.layout.boxes.find((b) => b.text.includes("&"));
+    const date = out.layout.boxes.find((b) => b.y > names.y && b !== names);
+    const baseline = names.y + names.h / 2 + names.size * 0.3;
+    // a deep script descender (Sacramento's g) reaches 0.53 em below the baseline
+    expect(date.y - baseline).toBeGreaterThanOrEqual(0.55 * names.size);
   });
   it("prints placeholders and a warning with no photos yet", () => {
     const out = render(piece, sampleProject({ lang: "id" }));

@@ -59,6 +59,7 @@ export const tokens = {
     serif: "Cormorant Garamond, Georgia, serif",
     sans: "DM Sans, system-ui, sans-serif",
     script: "Dancing Script, cursive",
+    // title: "Great Vibes, cursive",   // optional: the large titles (defaults to script)
   },
   card: "rect",
   stocks: [

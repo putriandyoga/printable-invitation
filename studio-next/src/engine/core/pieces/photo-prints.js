@@ -53,7 +53,9 @@ export default function photoPrints(env) {
       if (caption) {
         face.stack([
           { t: "couple", bride: c.bride, groom: c.groom, style: "script", ampStyle: "script", size: 6.2, ampSize: 6, w: 70, over: { color: "names" }, ampOver: { color: "accent" } },
-          { t: "space", h: 0.6 },
+          // script descenders (the Y and g of "Yoga") reach about 0.55 em under the baseline, past
+          // the names' line box: room for them before the date's capitals
+          { t: "space", h: 1.8 },
           { t: "text", text: c.dots, style: "label", size: 2.5 },
         ], { top: box.y + box.h + 2.5, bottom: L.ch - 4.5 });
       }

@@ -18,14 +18,16 @@ const r2 = (n) => Math.round(n * 100) / 100;
 const attr = (s) => escHtml(String(s));
 
 // The type hierarchy. font: a tokens.fonts role; size and lh in mm; track: letter spacing in em;
-// color: a tone key (ink, names, accent, label, accent2, muted). A theme can change any role in tokens.type.
+// color: a tone key (ink, names, accent, label, script, heading, accent2, muted); heading: a title,
+// which shrinks to 75 % of its size to stay on one line before it wraps (fitLines' title option).
+// A theme can change any role in tokens.type (a row can mark itself with over: { heading: true }).
 export const TYPE = {
   kicker: { font: "sans", size: 3, weight: 700, caps: true, track: 0.2, color: "muted", lh: 1.3 },
   label: { font: "sans", size: 2.7, weight: 700, caps: true, track: 0.16, color: "muted", lh: 1.3 },
   names: { font: "display", size: 12, weight: 500, caps: true, track: 0.03, color: "names", lh: 1.12 },
   fullname: { font: "display", size: 5, weight: 600, caps: false, track: 0.01, color: "names", lh: 1.2 },
   amp: { font: "script", size: 9, weight: 700, color: "accent", lh: 1.05 },
-  title: { font: "script", size: 12, weight: 700, color: "accent", lh: 1.1 },
+  title: { font: "title", size: 12, weight: 700, color: "heading", lh: 1.1, heading: true },
   script: { font: "script", size: 6, weight: 600, color: "muted", lh: 1.2 },
   body: { font: "serif", size: 3.7, weight: 600, italic: true, color: "ink", lh: 1.34 },
   detail: { font: "serif", size: 3.9, weight: 700, color: "ink", lh: 1.28 },
@@ -138,7 +140,7 @@ export function makeFace(env, o) {
   const metricsOf = (st, size) => ({ size, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: tokens.metrics });
   const show = (s, st) => (st.caps ? String(s).toLocaleUpperCase("id") : String(s));
   // baseline of a line whose box starts at top, lh tall
-  const baseline = (top, lh, size, st) => top + lh / 2 + size * (st.font === "script" ? 0.3 : 0.34);
+  const baseline = (top, lh, size, st) => top + lh / 2 + size * (st.font === "script" || st.font === "title" ? 0.3 : 0.34);
 
   face.line = (id, text, cx, top, maxW, st, size, lh, anchor = "middle") => {
     const s = show(text, st);
@@ -183,7 +185,7 @@ export function makeFace(env, o) {
     const size = Math.max(Math.min(row.size || st.size, row.min || st.min || MIN_SIZE), base);
     const maxW = Math.min(availW, row.w || availW);
     const text = show(row.text, st);
-    const fit = fitLines(text, maxW, { ...metricsOf(st, size), min: row.min || st.min || MIN_SIZE, maxLines: row.maxLines || 1, shrink: row.shrink });
+    const fit = fitLines(text, maxW, { ...metricsOf(st, size), min: row.min || st.min || MIN_SIZE, maxLines: row.maxLines || 1, shrink: row.shrink, title: !!st.heading });
     const lh = fit.size * (st.lh || 1.25);
     return { st, lines: fit.lines, size: fit.size, lh, h: fit.lines.length * lh, maxW, small: fit.small };
   };
