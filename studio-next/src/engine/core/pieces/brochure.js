@@ -105,7 +105,7 @@ export default function brochure(env) {
     const quote = [
       { t: "text", text: R.rel("core.quote"), style: "body", size: 3.6, maxLines: 5, w: 70 },
       { t: "space", h: 1.8 },
-      { t: "text", text: R.rel("core.quoteBy"), style: "label", size: 2.6, over: { color: "accent" }, w: 70 },
+      { t: "text", text: R.rel("core.quoteBy"), style: "label", size: 2.6, over: { color: "label" }, w: 70 },
     ];
     if (ctx.options.photo === "none") {
       const face = faceOf(ctx, FLAP, { tl: 30, br: 30 });
@@ -184,7 +184,7 @@ export default function brochure(env) {
     ];
     ev.rows.forEach((e, i) => {
       if (i) rows.push({ t: "space", h: 3.5 }, { t: "draw", h: 5, draw: (cx, top) => art.motif(cx, top + 2.5, 5, face.paint) }, { t: "space", h: 3.5 });
-      rows.push({ t: "text", text: e.label, style: "label", size: 3, over: { color: "accent" } });
+      rows.push({ t: "text", text: e.label, style: "label", size: 3, over: { color: "label" } });
       rows.push({ t: "space", h: 1.2 });
       rows.push({ t: "text", text: e.time, style: "bigdate", size: 5.2, maxLines: 2, w: 76, over: { track: 0.02 } });
       if (!ev.sameDate) rows.push({ t: "text", text: e.date, style: "small", size: 3.3, maxLines: 2, w: 74 });
@@ -194,7 +194,7 @@ export default function brochure(env) {
       rows.push({ t: "space", h: 7 }, { t: "draw", h: 5, draw: (cx, top) => art.divider(cx, top + 2.5, 12, face.paint) }, { t: "space", h: 4 });
       prog.forEach(([time, title], i) => {
         if (i) rows.push({ t: "space", h: 2.6 });
-        if (time) rows.push({ t: "text", text: time, style: "label", size: 2.7, over: { color: "accent" } });
+        if (time) rows.push({ t: "text", text: time, style: "label", size: 2.7, over: { color: "label" } });
         rows.push({ t: "text", text: title, style: "detail", size: 3.8, maxLines: 2, w: 74, over: { weight: 600 } });
       });
     }
@@ -223,7 +223,7 @@ export default function brochure(env) {
       ? [{ t: "text", text: ev.venue, style: "detail", size: 4.3, maxLines: 2, w: 74 }, { t: "space", h: 0.6 }, { t: "text", text: ev.address, style: "small", size: 3.3, maxLines: 3, w: 72 }]
       : ev.rows.filter((e) => e.venue).flatMap((e, i) => [
         ...(i ? [{ t: "space", h: 3.5 }] : []),
-        { t: "text", text: e.label, style: "label", size: 2.8, over: { color: "accent" } },
+        { t: "text", text: e.label, style: "label", size: 2.8, over: { color: "label" } },
         { t: "space", h: 0.8 },
         { t: "text", text: e.venue, style: "detail", size: 4, maxLines: 2, w: 74 },
         { t: "text", text: e.address, style: "small", size: 3.2, maxLines: 3, w: 72 },

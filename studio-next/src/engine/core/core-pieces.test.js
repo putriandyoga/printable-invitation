@@ -494,6 +494,49 @@ describe("texture and emblem (optional tokens)", () => {
   });
 });
 
+describe("label colour (optional token)", () => {
+  // the fills of every <text> whose content contains `word` (a sheet holds several cards)
+  const fills = (svg, word) => [...svg.matchAll(/<text [^>]*fill="(#[0-9A-Fa-f]+)"[^>]*>([^<]*)</g)].filter((m) => m[2].includes(word)).map((m) => m[1]);
+  const LABEL = "#123456";
+  const withLabel = { ...sunflowerTokens, palette: { ...sunflowerTokens.palette, label: LABEL } };
+  const draw = (tk, kind, opts = {}) => render(makeCorePieces("lb", tk, sunflowerArt).find((p) => p.kind === kind), sampleProject({ lang: "id" }), opts);
+
+  it("colours the small accent labels with palette.label when it is set", () => {
+    const inv = draw(withLabel, "invitation", { photo: "none" });
+    expect(new Set(fills(inv.pages[1].svg, "AKAD NIKAH"))).toEqual(new Set([LABEL]));
+    expect(new Set(fills(inv.pages[1].svg, "RESEPSI"))).toEqual(new Set([LABEL]));
+    const menu = allSvg(draw(withLabel, "menu"));
+    expect(fills(menu, "PEMBUKA").length).toBeGreaterThan(0);
+    expect(new Set(fills(menu, "PEMBUKA"))).toEqual(new Set([LABEL]));
+    const bro = allSvg(draw(withLabel, "brochure"));
+    expect(new Set(fills(bro, "AKAD NIKAH"))).toEqual(new Set([LABEL]));
+    expect(new Set(fills(bro, "SAINT-EXUP"))).toEqual(new Set([LABEL]));
+    // the script lines and the ampersand stay on accent
+    expect(new Set(fills(inv.pages[1].svg, "dengan"))).toEqual(new Set([sunflowerTokens.palette.accent]));
+  });
+
+  it("takes a stock's own labelColor first", () => {
+    const tk = { ...withLabel, stocks: withLabel.stocks.map((st, i) => (i === 0 ? { ...st, labelColor: "#654321" } : st)) };
+    expect(toneFor(tk, tk.stocks[0].id).label).toBe("#654321");
+    expect(new Set(fills(draw(tk, "invitation", { photo: "none" }).pages[1].svg, "AKAD NIKAH"))).toEqual(new Set(["#654321"]));
+  });
+
+  it("falls back to the stock's accent when no label is set", () => {
+    for (const st of sunflowerTokens.stocks) expect(toneFor(sunflowerTokens, st.id).label).toBe(toneFor(sunflowerTokens, st.id).accent);
+    const svg = draw(sunflowerTokens, "invitation", { photo: "none" }).pages[1].svg;
+    expect(new Set(fills(svg, "AKAD NIKAH"))).toEqual(new Set([sunflowerTokens.palette.accent]));
+    // a stock dark where the palette is light ignores the palette's (light-paper) label
+    const dark = withLabel.stocks.find((st) => toneFor(withLabel, st.id).dark);
+    if (dark) expect(toneFor(withLabel, dark.id).label).toBe(toneFor(withLabel, dark.id).accent);
+  });
+
+  it("refuses a label that isn't a hex colour", () => {
+    expect(checkTokens({ ...sunflowerTokens, palette: { ...sunflowerTokens.palette, label: "sage" } })).toContain("palette.label must be a hex colour");
+    const bad = { ...sunflowerTokens, stocks: [{ ...sunflowerTokens.stocks[0], labelColor: "sage" }] };
+    expect(checkTokens(bad)).toContain(`stock ${sunflowerTokens.stocks[0].id} labelColor must be a hex colour`);
+  });
+});
+
 describe("Sunflower core art", () => {
   it("draws its liner pattern smaller on small cards", () => {
     expect(sunflowerArt.pattern(0, 0, 50, 80, 1)).toMatch(/scale\(0\.42\)/);

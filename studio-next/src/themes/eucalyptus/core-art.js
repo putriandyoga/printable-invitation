@@ -22,6 +22,9 @@ export const tokens = {
     accent2: "#C8D3C0",
     muted: "#5E7262",
     line: "#8FA58C",
+    // the small capital labels (event labels, menu courses, the quote's author): the sage accent is
+    // too pale for 3 mm capitals, so they take a deeper sage (5.6:1 on ivory; each stock sets its own)
+    label: "#56695A",
   },
   fonts: {
     display: "Cormorant, Georgia, serif",
@@ -31,10 +34,10 @@ export const tokens = {
   },
   card: "arch",
   stocks: [
-    { id: "ivory", label: "Ivory card", color: "#FAF8F2" },
-    { id: "white", label: "White card", color: "#FFFFFF" },
-    { id: "sage", label: "Sage mist card", color: "#E3E8DD", accent2: "#F4F6F0", muted: "#4F6354", line: "#7E957B" },
-    { id: "forest", label: "Forest green card", color: "#2F3A32", ink: "#F1EFE6", names: "#F6F4EC", accent: "#B7C8B2", accent2: "#5F7563", muted: "#C6D1C1", line: "#8FA58C" },
+    { id: "ivory", label: "Ivory card", color: "#FAF8F2", labelColor: "#56695A" },
+    { id: "white", label: "White card", color: "#FFFFFF", labelColor: "#56695A" },
+    { id: "sage", label: "Sage mist card", color: "#E3E8DD", labelColor: "#4E6152", accent2: "#F4F6F0", muted: "#4F6354", line: "#7E957B" },
+    { id: "forest", label: "Forest green card", color: "#2F3A32", labelColor: "#C6D1C1", ink: "#F1EFE6", names: "#F6F4EC", accent: "#B7C8B2", accent2: "#5F7563", muted: "#C6D1C1", line: "#8FA58C" },
   ],
   // Light, airy type: Cormorant capitals for the names, EB Garamond for the text, Montserrat kickers
   // widely tracked. Allura has one weight, so it is never set bold.
@@ -130,9 +133,10 @@ function arcStem(cx, cy, rad, a0, a1) {
 /**
  * A sprig along a stem, from its base (t = 0) to its tip (t = 1).
  * kind: "euc" | "olive"; n: leaves along the stem; L: the largest leaf; ang: the leaves' angle off
- * the stem; side: 1 alternates from the left, -1 from the right; olives: small fruits on olive sprigs.
+ * the stem; side: 1 alternates from the left, -1 from the right; olives: small fruits on olive sprigs,
+ * by turns on either side, or all on fruitSide (1 or -1).
  */
-function sprig(kind, stem, n, L, o, { ang = 50, start = 0.14, side = 1, olives = 0, sw } = {}) {
+function sprig(kind, stem, n, L, o, { ang = 50, start = 0.14, side = 1, olives = 0, fruitSide = 0, sw } = {}) {
   const c = inks(o);
   const lw = sw || r(clamp(L * 0.05, 0.14, 0.28));
   let leaves = "";
@@ -153,7 +157,7 @@ function sprig(kind, stem, n, L, o, { ang = 50, start = 0.14, side = 1, olives =
     for (let k = 0; k < olives; k++) {
       const t = 0.3 + (0.45 * k) / Math.max(1, olives - 1);
       const [x, y] = stem.at(t);
-      const dd = (stem.dir(t) + (k % 2 ? 1 : -1) * side * 70) * DEG;
+      const dd = (stem.dir(t) + (fruitSide || (k % 2 ? 1 : -1) * side) * 70) * DEG;
       const rr = L * 0.42;
       const fx = x + Math.cos(dd) * rr;
       const fy = y + Math.sin(dd) * rr;
@@ -254,7 +258,8 @@ const art = {
     const p2 = [X(b + (top - b) * reach * 0.5), Y(b + (top - b) * 0.8 * rise)];
     const p3 = [X(b + (top - b) * reach), Y(b + (top - b) * rise)];
     const n = clamp(Math.round((top - b) / (L * 0.85)), 3, 8);
-    let out = sprig(kind, cubic(p0, p1, p2, p3), n, L, o, { side: right ? -1 : 1, ang: kind === "olive" ? 36 : 50, olives: kind === "olive" && s >= 24 ? 2 : 0 });
+    // olives hang on the inner side, so none crosses the frame
+    let out = sprig(kind, cubic(p0, p1, p2, p3), n, L, o, { side: right ? -1 : 1, ang: kind === "olive" ? 36 : 50, olives: kind === "olive" && s >= 24 ? 2 : 0, fruitSide: -1 });
     if (s >= 36) {
       // a large corner gets a second, shorter stem of the other plant from the same base, leaning
       // further in along the bottom

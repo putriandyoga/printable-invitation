@@ -39,7 +39,7 @@ export default function menu(env) {
     ];
     courses.forEach(([course, dishes], i) => {
       if (i) rows.push({ t: "space", h: 3.5 * step }, { t: "draw", h: 5, draw: (cx, top) => art.divider(cx, top + 2.5, 9, face.paint) }, { t: "space", h: 3.5 * step });
-      rows.push({ t: "text", text: course, style: "label", size: 2.9, over: { color: "accent" }, w: 70 });
+      rows.push({ t: "text", text: course, style: "label", size: 2.9, over: { color: "label" }, w: 70 });
       rows.push({ t: "space", h: 1.6 });
       String(dishes || "").split(", ").map((d) => d.trim()).filter(Boolean).forEach((d) => {
         // one dish a line, each starting with a capital ("Nasi kuning, ayam bakar" -> two lines)

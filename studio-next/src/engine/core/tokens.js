@@ -3,10 +3,13 @@
 // a card stock (a "tone"), font families, and the outline of the theme's card shape.
 //
 // ThemeTokens = {
-//   palette: { paper, ink, accent, accent2, muted, line, names? },   // hex colours
+//   palette: { paper, ink, accent, accent2, muted, line, names?, label? },   // hex colours; label:
+//            // the small capital labels (event labels, menu courses, the quote's author); defaults to
+//            // the accent. Set it when the accent is too pale for small text. A stock sets its own as
+//            // labelColor (a stock's `label` is its name)
 //   fonts:   { display, serif, sans, script },                       // CSS font-family values
 //   card:    "rect" | "arch" | "scallop" | "ticket" | "deco",
-//   stocks:  [{ id, label, color, ink?, names?, accent?, accent2?, muted?, line? }],
+//   stocks:  [{ id, label, color, ink?, names?, accent?, accent2?, muted?, line?, labelColor? }],
 //   type?:   { [role]: { font?, size?, weight?, italic?, caps?, track?, color?, lh? } },  // see layout.js TYPE
 //   metrics?: { [fontRole]: { em?, caps? } },                        // see fitText.js EM
 //   texture?: { backs?, banner? },  // opacity (0-1) of art.pattern inside the frame on the backs of
@@ -29,6 +32,7 @@ export function checkTokens(tokens) {
   const p = tokens.palette || {};
   for (const k of PALETTE_KEYS) if (!HEX.test(String(p[k] || ""))) out.push(`palette.${k} must be a hex colour like #1E1E1E`);
   if (p.names != null && !HEX.test(String(p.names))) out.push("palette.names must be a hex colour");
+  if (p.label != null && !HEX.test(String(p.label))) out.push("palette.label must be a hex colour");
   const f = tokens.fonts || {};
   for (const k of FONT_ROLES) if (typeof f[k] !== "string" || !f[k].trim()) out.push(`fonts.${k} must be a CSS font-family`);
   if (!CARD_SHAPES.includes(tokens.card)) out.push(`card must be one of ${CARD_SHAPES.join(", ")}`);
@@ -42,6 +46,7 @@ export function checkTokens(tokens) {
       else seen.add(s.id);
       if (!s || !s.label) out.push(`stock ${s && s.id} needs a label`);
       if (!s || !HEX.test(String(s.color || ""))) out.push(`stock ${s && s.id} needs a hex color`);
+      if (s && s.labelColor != null && !HEX.test(String(s.labelColor))) out.push(`stock ${s.id} labelColor must be a hex colour`);
     }
   }
   const tex = tokens.texture;
@@ -95,7 +100,7 @@ export function mix(a, b, t) {
  * The colours a card prints in on one stock: the theme palette with the stock as paper. A stock
  * may set its own ink, names, accent, accent2, muted and line; a stock that is dark where the
  * palette's paper is light (or the other way round) without its own ink swaps ink and paper.
- * @returns {{ paper: string, ink: string, names: string, accent: string, accent2: string, muted: string, line: string, dark: boolean, stock: string }}
+ * @returns {{ paper: string, ink: string, names: string, accent: string, label: string, accent2: string, muted: string, line: string, dark: boolean, stock: string }}
  */
 export function toneFor(tokens, stockId) {
   const p = tokens.palette;
@@ -105,11 +110,15 @@ export function toneFor(tokens, stockId) {
   const dark = isDark(paper);
   const flipped = dark !== isDark(p.paper);
   const ink = s.ink || (flipped ? p.paper : p.ink);
+  const accent = s.accent || p.accent;
   return {
     paper,
     ink,
     names: s.names || s.ink || (flipped ? p.paper : p.names || p.ink),
-    accent: s.accent || p.accent,
+    accent,
+    // small capital labels: the stock's own, else the palette's (not on a stock that flips the
+    // paper's tone, where it would vanish), else the accent
+    label: s.labelColor || (!flipped && p.label) || accent,
     accent2: s.accent2 || p.accent2,
     muted: s.muted || (flipped ? mix(ink, paper, 0.25) : p.muted),
     line: s.line || (flipped ? p.accent : p.line),

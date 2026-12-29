@@ -32,9 +32,10 @@ export const tokens = {
     paper: "#F4EBDD",   // card colour on the default stock
     ink: "#3B2416",     // body text
     names: "#3B2416",   // optional: names, dates, big numbers (defaults to ink)
-    accent: "#8A5A2B",  // script titles, "&", event labels, dividers
+    accent: "#8A5A2B",  // script titles, "&", dividers; small labels too, unless label is set
+    // label: "#6E5138", // optional: small capital labels (defaults to accent; see below)
     accent2: "#C9A25E", // secondary: calendar day disc, photo placeholder tint
-    muted: "#6E5138",   // kickers and small labels
+    muted: "#6E5138",   // kickers
     line: "#C9A25E",    // frame and rule lines
   },
   fonts: {              // CSS font-family values; the first name must be declared in fonts.css
@@ -63,14 +64,21 @@ Two optional tokens give a theme more presence without layout code:
 - `emblem: 30`: draws `art.motif` this many mm tall above the first line of the classic invitation
   front, and at 0.8 of that above the banner's welcome when it has no photo.
 
-A dark stock needs its own `ink` (and usually `accent`, `muted`, `line`). Set `metrics` when a font
+`label` colours the small capital labels the pieces print in the accent: the event labels (AKAD
+NIKAH, RESEPSI), the brochure's programme times, the menu's course headings and the quote's author.
+Leave it out and they take `accent`. Set it when the accent is too pale for 3 mm capitals (aim for at
+least 4.5:1 against the paper); script titles, "&" and ornaments stay on `accent`. A stock sets its
+own as `labelColor` (its `label` is its name in the studio). On a stock that flips the paper's tone
+without a `labelColor`, the palette's `label` is ignored and the stock's accent is used.
+
+A dark stock needs its own `ink` (and usually `accent`, `muted`, `line`, `labelColor`). Set `metrics` when a font
 is clearly wider than Playfair, Cormorant, DM Sans or Dancing Script, or long names will overflow
 (the checks tell you).
 
 ## 3. Art
 
 Each method returns an SVG fragment as a string, in millimetres. The last argument is the paint `o`:
-`{ paper, ink, names, accent, accent2, muted, line, dark, stock, card, themeId, shape(x, y, w, h) }`.
+`{ paper, ink, names, accent, label, accent2, muted, line, dark, stock, card, themeId, shape(x, y, w, h) }`.
 Always colour from `o`, so dark stocks work.
 
 | Method | Draws |

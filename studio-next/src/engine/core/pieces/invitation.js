@@ -129,7 +129,7 @@ export default function invitation(env) {
     const ev = eventRows(project, R);
     const fams = families(project.families);
     const col = (e) => [
-      { t: "text", text: e.label, style: "label", size: 2.9, over: { color: "accent" } },
+      { t: "text", text: e.label, style: "label", size: 2.9, over: { color: "label" } },
       { t: "space", h: 1 },
       ...(ev.sameDate ? [] : [{ t: "text", text: e.date, style: "small", size: 3.3, maxLines: 2 }]),
       { t: "text", text: e.time, style: "detail", size: 3.9 },

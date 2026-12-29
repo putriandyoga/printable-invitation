@@ -18,7 +18,7 @@ const r2 = (n) => Math.round(n * 100) / 100;
 const attr = (s) => escHtml(String(s));
 
 // The type hierarchy. font: a tokens.fonts role; size and lh in mm; track: letter spacing in em;
-// color: a tone key (ink, names, accent, accent2, muted). A theme can change any role in tokens.type.
+// color: a tone key (ink, names, accent, label, accent2, muted). A theme can change any role in tokens.type.
 export const TYPE = {
   kicker: { font: "sans", size: 3, weight: 700, caps: true, track: 0.2, color: "muted", lh: 1.3 },
   label: { font: "sans", size: 2.7, weight: 700, caps: true, track: 0.16, color: "muted", lh: 1.3 },
