@@ -298,6 +298,13 @@ dialog .row{margin-top:18px}
 .tall .foot ul{columns:2}
 .tall.pic .flow{left:9mm;right:9mm;top:94mm;bottom:7mm}
 .tall.pic .foot ul{columns:3}.tall.pic .foot li{font-size:6.7pt;padding:.4mm 0}
+/* postcard, two months: one airmail border around the page */
+.onecard .half{height:93mm}.onecard .half.one{top:13mm}.onecard .half.two{top:107.5mm}
+.onecard .fold{left:15mm;right:15mm;top:106.6mm}
+.onecard .half .ttl,.onecard .half .grid,.onecard .half .flow{left:9mm}
+.onecard .half .grid{top:19.5mm}
+.onecard .half .flow{right:9mm}.onecard .half .lst{right:9mm}
+.onecard .half .stampbox,.onecard .half .pcmark{margin-left:-3mm}
 .stampbox.tiny .photo{left:1.5mm;right:1.5mm;top:1.5mm;bottom:1.5mm}
 [data-design=postcard] .tiny .blank svg{width:var(--s);height:var(--s)}
 
@@ -353,7 +360,7 @@ dialog .row{margin-top:18px}
 
   <aside class="side">
     <h1>Our calendar</h1>
-    <p class="ver">Version 3, 29 December 2026</p>
+    <p class="ver">Version 4, 29 December 2026</p>
     <div class="row">
       <button class="btn main" id="printBtn">Print or save PDF</button>
       <button class="btn" id="bulkBtn" data-for="photos postcard">Add photos</button>
@@ -467,7 +474,7 @@ dialog .row{margin-top:18px}
 const DEFAULTS = {
   name1:"Putri", name2:"Yoga", line:"Married 17 January 2027",
   year:2027, start:0, lang:"en", colour:"sunflower", tone:"none",
-  v:3, design:"postcard", layout:"duo", stamps:true, postline:"Twelve postcards from our first year", tint:3, notes:false, backs:false, holidays:true, national:true, hijri:"off", paper:"a5",
+  v:4, design:"postcard", layout:"duo", stamps:true, postline:"Twelve postcards from our first year", tint:3, notes:false, backs:false, holidays:true, national:true, hijri:"off", paper:"a5",
   events:[{id:"wedding", title:"Our wedding day", date:"2027-01-17", yearly:true, mark:"fill", icon:"diamond"}],
   hidden:[], photos:{}   // photos: slot -> {x,y,z}; image files live in the browser database
 };
@@ -676,10 +683,10 @@ const flow = (m,grid) => `<div class="flow"><div class="grid">${grid}</div><div 
 
 function halfPage(m,screen,pos){
   if(!S.notes){
-    const top = isPost() ? airmail(uid("air"+m,screen),0,0,136,94.5,2.1)+stampBox("m"+m,screen,false,"left:117mm;top:3.8mm",[13,16])+postmark(110,11.2,[pad(m+1),S.year],uid("mk"+m,screen),.55) : isInv() ? bloom() : photo("m"+m,screen);
+    const top = isPost() ? stampBox("m"+m,screen,false,"left:117mm;top:3.8mm",[13,16])+postmark(110,11.2,[pad(m+1),S.year],uid("mk"+m,screen),.55) : isInv() ? bloom() : photo("m"+m,screen);
     return `<div class="half listed dates ${pos}" data-m="${m}">${top}${title(m)}${flow(m,monthGrid(m,screen))}</div>`;
   }
-  const pic = isPost() ? airmail(uid("air"+m,screen),0,0,136,94.5,2.1)+stampBox("m"+m,screen,false,"left:107.500mm;top:5.5mm")+postmark(100,12.8,[pad(m+1),S.year],uid("mk"+m,screen),.6)+'<div class="pcrule"></div>'
+  const pic = isPost() ? stampBox("m"+m,screen,false,"left:107.500mm;top:5.5mm")+postmark(100,12.8,[pad(m+1),S.year],uid("mk"+m,screen),.6)+'<div class="pcrule"></div>'
     : isInv() ? bloom() : photo("m"+m,screen);
   return `<div class="half listed ${pos}" data-m="${m}">${pic}${title(m)}<div class="grid">${monthGrid(m,screen,true)}</div><div class="lst"><ul>${monthList(m,lastDay(m))}</ul>${lines(7)}</div></div>`;
 }
@@ -717,7 +724,7 @@ function monthPage(m,screen){
 }
 function pageHTML(id,screen){
   if(id==="year") return yearPage(screen);
-  if(id[0]==="d"){ const m=id.slice(1)*2; return `<div class="page">${halfPage(m,screen,"one")}${isPost()?"":'<div class="fold"></div>'}${halfPage(m+1,screen,"two")}</div>`; }
+  if(id[0]==="d"){ const m=id.slice(1)*2; return `<div class="page ${isPost()?"onecard":""}">${isPost()?airmail(uid("air"+id,screen)):""}${halfPage(m,screen,"one")}<div class="fold"></div>${halfPage(m+1,screen,"two")}</div>`; }
   if(isPost() && id[0]!=="m") return id==="cover" ? postCover(screen) : postBack(id,screen);
   if(isInv() && id[0]!=="m") return id==="cover" ? invCover() : invBack();
   if(id==="cover"){ const y=String(S.year);
@@ -821,7 +828,7 @@ document.querySelectorAll("[data-set]").forEach(el => el.addEventListener("input
 
 document.querySelectorAll("[name=design]").forEach(el => el.addEventListener("change",() => { S.design=el.value; save(); render(); }));
 // Calendars saved by an older version switch to the new look once. Dates, photos and other choices are kept.
-const adopt = o => ({...structuredClone(DEFAULTS),...o,...(o.v?{}:{design:"postcard"}),...(o.v>=3?{}:{v:3,layout:"duo",notes:false,hijri:"off"})});
+const adopt = o => ({...structuredClone(DEFAULTS),...o,...(o.v?{}:{design:"postcard"}),...(o.v>=3?{}:{layout:"duo",notes:false,hijri:"off"}),v:4});
 
 /* ---------- Clicks ---------- */
 document.addEventListener("click",e => {
@@ -924,7 +931,7 @@ $("pickBackup").onchange = async e => {
   try{
     db = await openDB();
     const s = await tx("readonly",o => o.get("state")), old = s && JSON.parse(s); if(old) S=adopt(old);
-    if(!old || !(old.v>=3)) current = pageOf(0);
+    if(!old || !(old.v>=4)) current = pageOf(0);
     for(const k of Object.keys(S.photos)){ const b=await tx("readonly",o => o.get("photo:"+k)); b ? setBlob(k,b) : delete S.photos[k]; }
   }catch{ saveFailed(); }
   render(); document.fonts.ready.then(render);
