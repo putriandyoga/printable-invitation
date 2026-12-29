@@ -151,7 +151,8 @@ dialog .row{margin-top:18px}
 .ico{margin-left:auto;display:flex;gap:.4mm;padding-right:.4mm}
 .ico svg{width:4.3mm;height:4.3mm;fill:currentColor;display:block}
 .red{color:var(--red)}
-.fill .num{background:var(--mark)}
+.day.fill{background:color-mix(in srgb,var(--mark) 55%,#fff)}.fill .num{font-weight:600}
+.stage .day.fill[data-d]:hover{background:color-mix(in srgb,var(--mark) 70%,#fff)}
 .ring .num{border-color:var(--ink)}
 .day p{margin:.6mm 0 0 1.2mm;font-size:6.3pt;line-height:1.12;overflow-wrap:break-word}
 .day p.nat{opacity:.8}
@@ -205,7 +206,7 @@ dialog .row{margin-top:18px}
 .post .day{padding:1.3mm 0 0 1mm}
 .post .top{gap:2mm}
 .post .ico{margin:0;padding:0}
-.post .fill .num,.post .ring .num{border:0;outline:.3mm solid #c98a1f;outline-offset:.35mm}
+.post .ring .num{border:0;outline:.3mm solid #c98a1f;outline-offset:.35mm}
 .pcside{position:absolute;left:137mm;right:14mm;top:67mm;bottom:15mm;display:flex;flex-direction:column}
 .pcside ul{list-style:none;margin:0;padding:0;flex:none}
 .pcside li{display:grid;grid-template-columns:13mm 1fr;font-size:8pt;line-height:1.2;padding:.95mm 0}
@@ -241,7 +242,7 @@ dialog .row{margin-top:18px}
 .lst li svg{width:4.2mm;height:4.2mm;fill:currentColor;vertical-align:-1mm;margin-right:1mm}
 .listed .day{padding:1.2mm 0 0 .8mm}
 .listed .top{gap:1mm}.listed .ico{margin:0;padding:0}
-[data-design=postcard] .listed .fill .num,[data-design=postcard] .listed .ring .num{border:0;outline:.3mm solid #c98a1f;outline-offset:.3mm}
+[data-design=postcard] .listed .ring .num{border:0;outline:.3mm solid #c98a1f;outline-offset:.3mm}
 /* two months on a page */
 .half{position:absolute;left:6mm;width:136mm;height:94.5mm}
 .half.one{top:11mm}.half.two{top:109.500mm}
@@ -274,6 +275,25 @@ dialog .row{margin-top:18px}
 .tall.pic .ttl{left:9mm;top:80mm;font-size:28pt}
 .tall.pic .ttl small{display:inline;margin-left:4mm}
 .tall.pic .grid{left:9mm;right:9mm;top:94mm;bottom:7mm}
+/* notes off: dates use the full width, their names go underneath */
+.flow{position:absolute;display:flex;flex-direction:column}
+.flow .grid{position:static;flex:1;min-height:0}
+.foot{flex:none;border-top:.2mm solid var(--rule);padding-top:1.6mm;min-height:9mm}
+.foot ul{list-style:none;margin:0;padding:0;columns:3;column-gap:4mm}
+.foot li{display:grid;grid-template-columns:minmax(4.5mm,max-content) 1fr;column-gap:1.5mm;font-size:6.7pt;line-height:1.2;padding:.4mm 0;break-inside:avoid}
+.foot li b{font-weight:500}.foot li span{overflow-wrap:anywhere}
+.foot svg{width:3.4mm;height:3.4mm;fill:currentColor;vertical-align:-.8mm;margin-right:.8mm}
+.half .flow{left:6mm;right:6mm;top:19.5mm;bottom:4mm}
+.half.dates .ttl{top:6.5mm}
+.half.dates .bloom{left:112mm;top:2mm;width:17mm;height:17mm}
+.half.dates>.photo{left:104mm;top:2.5mm;width:26mm;height:16mm}
+.post .flow{left:15mm;right:15mm;top:39mm;bottom:11mm}
+.post .foot li,.tall .foot li{font-size:8pt;padding:.6mm 0}
+.tall .flow{left:14mm;right:14mm;top:61mm;bottom:11mm}
+.tall .foot ul{columns:2}
+.stampbox.tiny .photo{left:1.5mm;right:1.5mm;top:1.5mm;bottom:1.5mm}
+[data-design=postcard] .tiny .blank svg{width:var(--s);height:var(--s)}
+
 /* whole year */
 .yr12 .ttl{left:14mm;top:17mm;font-size:46pt;line-height:1;font-variant-numeric:lining-nums}
 .yr12 .nm{position:absolute;left:14mm;top:37mm;margin:0;font:500 14pt/1.2 var(--display);color:var(--on-field)}
@@ -287,7 +307,7 @@ dialog .row{margin-top:18px}
 .minis div div{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:3.75mm;text-align:center;font-size:6.3pt;line-height:3.75mm}
 .minis b{font-weight:500;opacity:.75}
 .minis i{font-style:normal;border-radius:50%;width:3.75mm;margin:0 auto}
-.minis i.fill{background:var(--mark)}.minis i.ring{box-shadow:none;outline:.2mm solid #c98a1f;outline-offset:-.1mm}
+.minis i.fill{background:var(--mark);border-radius:.6mm;font-weight:600}.minis i.ring{box-shadow:none;outline:.2mm solid #c98a1f;outline-offset:-.1mm}
 .stage .minis i{cursor:pointer}
 .yfoot{position:absolute;left:14mm;right:14mm;top:185mm;bottom:10mm;columns:2;column-gap:6mm;font-size:7pt;line-height:1.25;overflow:hidden;margin:0;padding:0;list-style:none}
 .yfoot li{display:grid;grid-template-columns:12mm 1fr;break-inside:avoid;padding:.35mm 0}
@@ -340,6 +360,7 @@ dialog .row{margin-top:18px}
       <option value="duo">Portrait, 2 months per page</option>
       <option value="port">Portrait, 1 month per page</option>
       <option value="year">Portrait, whole year on 1 page</option></select></label>
+    <label class="check" id="notesRow"><input type="checkbox" data-set="notes"><span>Space for notes</span></label>
     <p data-for="postcard">Twelve postcards, with the airmail edge from your wedding invitation. Tap a stamp to put your photo on it.</p>
     <p data-for="invitation">The sunflowers from your wedding invitation, on white paper to save ink.</p>
 
@@ -372,7 +393,6 @@ dialog .row{margin-top:18px}
         <p>Printers make colours darker. Print the test page, hold it next to your invitation, and choose the number that matches.</p>
         <button class="btn" id="testBtn" style="margin-bottom:16px">Print colour test</button>
       </div>
-      <label class="check"><input type="checkbox" data-set="notes"><span>Space for notes</span></label>
       <label class="check"><input type="checkbox" data-set="backs"><span data-for="postcard">The picture side of the postcard on the back of each sheet</span><span data-for="photos">Full-page photos on the back of each sheet</span><span data-for="invitation">Your initials and sunflowers on the back of each sheet</span></label>
     </section>
 
@@ -415,7 +435,7 @@ dialog .row{margin-top:18px}
     <label class="field">What is it?<input type="text" id="fTitle" maxlength="60" required placeholder="First date"></label>
     <label class="field">Date<input type="date" id="fDate" required></label>
     <fieldset class="icons"><legend>Icon</legend><div id="fIcons"></div></fieldset>
-    <label class="field">Mark<select id="fMark"><option value="fill">Filled circle</option><option value="ring">Outlined circle</option><option value="none">Text only</option></select></label>
+    <label class="field">Mark<select id="fMark"><option value="fill">Coloured box</option><option value="ring">Outlined circle</option><option value="none">Text only</option></select></label>
     <label class="check"><input type="checkbox" id="fYearly"><span>Repeat every year, and count the years from this date</span></label>
     <div id="holBox"></div>
     <div class="row">
@@ -580,12 +600,12 @@ function airmail(id,x=6,y=11,w=W()-12,h=Hh()-17,t=2.6){
   for(let a=-h,i=0;a<w+8;a+=8,i++) d[i%2] += `M${a} ${h}L${a+h} 0h5L${a+5} ${h}z`;
   return `<svg class="air" viewBox="0 0 ${w} ${h}" style="left:${x}mm;top:${y}mm;width:${w}mm;height:${h}mm" aria-hidden="true"><clipPath id="${id}"><path clip-rule="evenodd" d="M0 0H${w}V${h}H0zM${t} ${t}V${h-t}H${w-t}V${t}z"/></clipPath><g clip-path="url(#${id})"><path d="${d[0]}" fill="#b9c4a1"/><path d="${d[1]}" fill="#f3c3ad"/></g></svg>`;
 }
-function stampBox(slot,screen,big,mini){
-  const w=big?41:mini?23:31, h=big?51:mini?29:39, in_=mini?2.2:3, nx=Math.round(w/2.6), ny=Math.round(h/2.6); let holes="";
+function stampBox(slot,screen,big,mini,tiny){
+  const w=tiny?tiny[0]:big?41:mini?23:31, h=tiny?tiny[1]:big?51:mini?29:39, in_=tiny?1.5:mini?2.2:3, nx=Math.round(w/2.6), ny=Math.round(h/2.6); let holes="";
   for(let i=0;i<=nx;i++) for(const y of [0,h]) holes += `<circle cx="${i*w/nx}" cy="${y}" r="${mini?.7:.85}"/>`;
   for(let i=1;i<ny;i++) for(const x of [0,w]) holes += `<circle cx="${x}" cy="${i*h/ny}" r="${mini?.7:.85}"/>`;
   const label = (slot==="cover"?"":WORDS[S.lang].m[+slot.slice(1)].slice(0,3)+" ")+S.year;
-  return `<div class="stampbox ${big?"big":mini?"mini":""}" ${mini?`style="width:23mm;height:29mm;${mini}"`:""}><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="#f4ecd8"/><g fill="#fff">${holes}<rect x="${in_}" y="${in_}" width="${w-2*in_}" height="${h-2*in_}"/></g></svg>${photo(slot,screen)}<p>${label}</p></div>`;
+  return `<div class="stampbox ${big?"big":tiny?"tiny":mini?"mini":""}" ${mini?`style="width:${w}mm;height:${h}mm;--s:${w-3}mm;${mini}"`:""}><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="#f4ecd8"/><g fill="#fff">${holes}<rect x="${in_}" y="${in_}" width="${w-2*in_}" height="${h-2*in_}"/></g></svg>${photo(slot,screen)}${tiny?"":`<p>${label}</p>`}</div>`;
 }
 function postmark(x,y,mid,id,k=1){
   const ring = [[S.name1,S.name2].filter(n=>n.trim()).join(" & "),S.line].filter(Boolean).join(", ").toUpperCase()+" ", size = Math.min(2.35,87/ring.length);
@@ -613,9 +633,11 @@ function monthList(m,n){
   return [...rows.values()].map(x => `<li class="${x.cls}"><b>${x.d.join(", ")}</b><span>${x.ic}${esc(x.title)}</span></li>`).join("");
 }
 function postMonth(m,n,grid,screen){
+  if(!S.notes) return `<div class="page month post">${airmail(uid("air"+m,screen))}${stampBox("m"+m,screen,false,"left:177mm;top:16mm",[18,22])}${postmark(168,26,[pad(m+1),S.year],uid("mk"+m,screen),.75)}
+    <h3 class="pctitle">${WORDS[S.lang].m[m]}</h3>${flow(m,grid)}</div>`;
   return `<div class="page month post">${airmail(uid("air"+m,screen))}${stampBox("m"+m,screen)}${postmark(152,31,[pad(m+1),S.year],uid("mk"+m,screen))}
     <h3 class="pctitle">${WORDS[S.lang].m[m]}</h3><div class="pcrule"></div><div class="grid">${grid}</div>
-    <div class="pcside"><ul>${monthList(m,n)}</ul><div class="pclines">${S.notes?"<i></i>".repeat(5):""}</div></div></div>`;
+    <div class="pcside"><ul>${monthList(m,n)}</ul><div class="pclines">${"<i></i>".repeat(5)}</div></div></div>`;
 }
 
 // The dates of one month. listed: names go in a list beside the grid instead of inside the boxes.
@@ -643,7 +665,13 @@ const title = m => `<h3 class="ttl">${WORDS[S.lang].m[m]}${hijriOf(m)}</h3>`;
 const lines = (n,c="") => `<div class="pclines ${c}">${S.notes?"<i></i>".repeat(n):""}</div>`;
 const lastDay = m => new Date(S.year,m+1,0).getDate();
 
+const flow = (m,grid) => `<div class="flow"><div class="grid">${grid}</div><div class="foot"><ul>${monthList(m,lastDay(m))}</ul></div></div>`;
+
 function halfPage(m,screen,pos){
+  if(!S.notes){
+    const top = isPost() ? airmail(uid("air"+m,screen),0,0,136,94.5,2.1)+stampBox("m"+m,screen,false,"left:117mm;top:3.8mm",[13,16])+postmark(110,11.2,[pad(m+1),S.year],uid("mk"+m,screen),.55) : isInv() ? bloom() : photo("m"+m,screen);
+    return `<div class="half listed dates ${pos}" data-m="${m}">${top}${title(m)}${flow(m,monthGrid(m,screen,true))}</div>`;
+  }
   const pic = isPost() ? airmail(uid("air"+m,screen),0,0,136,94.5,2.1)+stampBox("m"+m,screen,false,"left:107.500mm;top:5.5mm")+postmark(100,12.8,[pad(m+1),S.year],uid("mk"+m,screen),.6)+'<div class="pcrule"></div>'
     : isInv() ? bloom() : photo("m"+m,screen);
   return `<div class="half listed ${pos}" data-m="${m}">${pic}${title(m)}<div class="grid">${monthGrid(m,screen,true,true)}</div><div class="lst"><ul>${monthList(m,lastDay(m))}</ul>${lines(7)}</div></div>`;
@@ -651,6 +679,7 @@ function halfPage(m,screen,pos){
 function tallPage(m,screen){
   if(S.design==="photos") return `<div class="page tall pic">${photo("m"+m,screen)}${title(m)}<div class="grid">${monthGrid(m,screen)}</div></div>`;
   const pic = isPost() ? airmail(uid("air"+m,screen))+stampBox("m"+m,screen)+postmark(93,30,[pad(m+1),S.year],uid("mk"+m,screen)) : bloom();
+  if(!S.notes) return `<div class="page tall listed" data-m="${m}">${pic}${title(m)}${flow(m,monthGrid(m,screen,true))}</div>`;
   return `<div class="page tall listed" data-m="${m}">${pic}${title(m)}<div class="lst"><ul>${monthList(m,lastDay(m))}</ul></div>${lines(4,"apart")}<div class="grid">${monthGrid(m,screen,true)}</div></div>`;
 }
 function yearPage(screen){
@@ -708,7 +737,7 @@ function render(){
   $("stage").innerHTML = `<div class="wire">${"<i></i>".repeat(isTall()?24:34)}</div><div class="sheet">${pageHTML(current,true)}</div>`;
   fit(); controls(); lists();
   const cut = [...document.querySelectorAll("#stage .day[data-d]")].filter(c => c.scrollHeight>c.clientHeight+2).map(c => +c.dataset.d.slice(8));
-  const full = [...document.querySelectorAll("#stage .pcside,#stage .lst")].some(x => x.querySelector("ul").offsetHeight>x.clientHeight) || [...document.querySelectorAll("#stage .yfoot")].some(x => x.scrollWidth>x.clientWidth+2||x.scrollHeight>x.clientHeight+2);
+  const full = [...document.querySelectorAll("#stage .foot")].some(x => x.offsetHeight>x.parentNode.offsetHeight*.3) || [...document.querySelectorAll("#stage .pcside,#stage .lst")].some(x => x.querySelector("ul").offsetHeight>x.clientHeight) || [...document.querySelectorAll("#stage .yfoot")].some(x => x.scrollWidth>x.clientWidth+2||x.scrollHeight>x.clientHeight+2);
   $("hint").className = cut.length||full ? "hint warn" : "hint";
   $("hint").textContent = full ? `There are too many dates in ${nameOf(current)} to list them all. Hide or shorten a few so they print in full.` : cut.length ? `The text on ${cut.join(", ")} ${nameOf(current)} is too long for its box. Shorten it so it prints in full.`
     : /^[mdy]/.test(current) ? "Tap a date to mark it." : "";
@@ -740,6 +769,7 @@ function lists(){
     bleed:`Save as PDF and send it to the print shop. Pages are ${W()+6} × ${Hh()+6} mm and trim down to A5.`}[S.paper];
   const longEdge = S.paper==="a4" ? !isTall() : isTall();
   $("printNote").textContent = p + (S.backs ? ` Print double-sided, flipping on the ${longEdge?"long":"short"} edge.` : "") + (S.layout==="year" ? "" : " Bind along the top edge.");
+  $("notesRow").hidden = S.layout==="year" || (S.layout==="port" && S.design==="photos");
   document.querySelector(`[name=design][value=${S.design}]`).checked = true;
   document.querySelectorAll("[data-set]").forEach(el => { if(el===document.activeElement) return; el.type==="checkbox" ? el.checked=!!S[el.dataset.set] : el.value=S[el.dataset.set]; });
 }
