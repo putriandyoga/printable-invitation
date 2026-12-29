@@ -19,6 +19,7 @@ import peonyTheme from "./peony/theme";
 import decoTheme from "./deco/theme";
 import bohoTheme from "./boho/theme";
 import ivoryTheme from "./ivory/theme";
+import hydrangeaTheme from "./hydrangea/theme";
 // new-theme:imports (scripts/new-theme.mjs adds a line above this one)
 
 const sunflowerBespoke = [
@@ -53,6 +54,7 @@ const THEMES: ThemeEntry[] = [
   decoTheme,
   bohoTheme,
   ivoryTheme,
+  hydrangeaTheme,
   // new-theme:themes
 ];
 
