@@ -70,7 +70,8 @@ Two optional tokens give a theme more presence without layout code:
 without a photo, in units of the banner's 150-unit-wide canvas (scaled up to the banner's real size;
 defaults `tl` 52, `tr` 34, `bl` 34, `br` 52; each 0 to 75). The text keeps out of the corners, so
 large ones narrow the welcome: Peony's peony clusters squeezed "Selamat Datang" to half its size at
-52. Give only the corners you change.
+52. Give only the corners you change. Ivory uses `{ tl: 34, br: 34 }`: its corners are small marks,
+and the default 52 held its title and parents lines out of room they could use.
 
 A stock's `dayColor` fills the disc behind the wedding day on the save the date's calendar. Leave it
 out and the disc is `accent2` mixed into the paper (35 % on a dark stock, 42 % on a light one). Set it
@@ -111,6 +112,13 @@ it is laid over `calDay`). Turn `italic` off on `calMonth` when your display fon
 face, or the browser slants it falsely (Deco, Arabesque, Kawung, Tropical and Boho do). A light
 serif reads better at 400 for the dates with the wedding day at 600 (Ivory, Hydrangea, Eucalyptus).
 
+### The greeting
+
+The Islamic opening and the closing wassalam use the `greeting` role. It takes everything from
+`body` (`base: "body"`) but sets the line upright at weight 700. Override it like any other role:
+Ivory sets `greeting: { weight: 600 }`, firm but no heavier than its light type. A role in `type`
+may itself name a `base` role to start from.
+
 ### Room below a title
 
 Any role can set `tail`: extra room below its last line, in em of its size (0 by default). Use it
@@ -140,6 +148,15 @@ estimated glyph by glyph (characters not listed take `em`); capitals text keeps 
 role inherits the script's glyphs, as it inherits its `em`, even when `fonts.title` names another
 face: set `metrics.title.glyphs` (or `{}`) when `fonts.title` is a different face. Emerald Arabesque lists every letter,
 so "Menu" fits its narrow band and "Selamat Datang" still fits the banner on one line.
+
+A role can give its italic and its bold (weight 600 and up) their own `{ em, caps, glyphs }` as
+`italic` and `bold`, when they run clearly narrower or wider than the roman: a line is then
+estimated by its own style (the bold's for a bold italic). Without them one estimate has to cover
+the widest style, and the narrow italic lines shrink for nothing. Ivory fits all three of its
+Libre Caslon styles this way: the em covers the narrow letters, and every capital and the few
+wide lower-case letters are listed at their real advance. Measure in a browser with the font
+loaded under its exact family name (`getComputedTextLength` of an SVG `<text>`): a name that does
+not match measures the fallback font.
 
 ### How titles fit
 
@@ -178,7 +195,7 @@ the piece asks for.
 | `cornerSize(w, h, size, which)` | optional: the square the corner ornament really takes, when it is not `size` |
 | `frame(w, h, margin, o)` | the card frame, `margin` mm inside the trim. Use `o.shape` to follow the card shape. |
 | `divider(cx, cy, half, o)` | a rule about `half` mm each side of the centre, at most 3 mm tall |
-| `motif(cx, cy, size, o)` | a small emblem in a `size` square box |
+| `motif(cx, cy, size, o)` | a small emblem in a `size` square box (it may reach wider when it is only drawn large in a wide space: Arabesque's rosette spreads its vines to about twice its size from 14 mm) |
 | `monogram(cx, cy, size, initials, o)` | the two initials (already escaped) in a badge `size` wide |
 | `pattern(x, y, w, h, opacity, o)` | the texture filling a rectangle; scale it down on small areas |
 | `photoFrame(x, y, w, h, o)` | decoration around a photo window (`o.shape` is the window's outline) |

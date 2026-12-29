@@ -90,6 +90,17 @@ describe("Emerald Arabesque", () => {
     }
   });
 
+  it("keeps the rosette's scrolls to about twice its box, as the places that draw it large allow", () => {
+    const o = paintOf("parchment");
+    const xs = (s: string) => [...s.matchAll(/[ML]?(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
+    for (const size of [8, 12, 14, 18, 22.4, 28]) {
+      const x = xs(art.motif(74, 40, size, o)).filter((v) => Math.abs(v - 74) < size * 3);
+      const span = Math.max(...x) - Math.min(...x);
+      expect(span, `${size}`).toBeLessThanOrEqual(size * 2.2);
+      if (size >= 14) expect(span, `${size}`).toBeGreaterThan(size * 1.8);
+    }
+  });
+
   it("draws no bottom corner too small for a scroll, and leaves the top corners to the frame", () => {
     const o = paintOf("parchment");
     expect(art.corner(50, 80, 5, "bl", o)).toBe("");

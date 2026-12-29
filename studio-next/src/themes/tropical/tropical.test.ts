@@ -84,4 +84,13 @@ describe("Tropical Bali", () => {
     expect(frame).toContain(o.shape(8, 8, 132, 194));
     expect((frame.match(/<use href="#tropical-fr-cream/g) || []).length).toBe(4);
   });
+
+  it("draws the favor-tag backs' print stronger on the jungle stock, and keeps text textures faint", () => {
+    const jungle = paintOf("jungle");
+    const cream = paintOf("cream");
+    // at half strength the cream flowers and the leaves mixed into the dark green read grey
+    expect(art.pattern(0, 0, 50, 80, 1, jungle)).toMatch(/^<g opacity="0.78"/);
+    expect(art.pattern(0, 0, 50, 80, 1, cream)).toMatch(/^<g opacity="0.5"/);
+    expect(art.pattern(8, 8, 132, 194, 0.16, jungle)).toMatch(/^<g opacity="0.08"/);
+  });
 });

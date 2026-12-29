@@ -46,7 +46,7 @@ describe("Ivory Script", () => {
       const parts = [
         art.defs(o),
         art.frame(148, 210, 8, o),
-        ...(["tl", "tr", "bl", "br"] as const).map((c) => art.corner(148, 210, 30, c, o)),
+        ...(["tl", "tr", "bl", "br"] as const).map((c) => art.corner(148, 210, 30, c, { ...o, framed: false })),
         art.divider(74, 100, 24, o),
         art.motif(74, 40, 24, o), art.motif(74, 40, 6, o), art.motif(74, 40, 2.4, o),
         art.monogram(74, 40, 30, ["P", "Y"], o),
@@ -67,8 +67,21 @@ describe("Ivory Script", () => {
     }
   });
 
-  it("keeps the corner ornament inside its square and draws none in a square too small for it", () => {
+  it("draws the corner ornament in the frame, the same in all four corners", () => {
     const o = paintOf("ivory");
+    const frame = art.frame(148, 210, 8, o);
+    // four diamonds (the scoop ornament) and four second scoops, besides the two rules
+    expect(frame.match(/<path d="M[\d.]+ [\d.]+L[^"]*Z" fill=/g)).toHaveLength(4);
+    expect(frame.match(/<path d="M[\d.]+ [\d.]+A[^"]*" fill="none"/g)).toHaveLength(4);
+    // over the frame the corner adds nothing: its rule ends would print darker on the frame's lines
+    for (const c of ["tl", "tr", "bl", "br"]) expect(art.corner(148, 210, 30, c, o)).toBe("");
+    // a face without its frame still gets the whole corner: the rules' ends, the scoop and the diamond
+    const alone = art.corner(148, 210, 30, "tl", { ...o, framed: false });
+    expect(alone.match(/<path /g)!.length).toBe(4);
+  });
+
+  it("keeps the corner ornament inside its square and draws none in a square too small for it", () => {
+    const o = { ...paintOf("ivory"), framed: false };
     const nums = (s: string) => (s.match(/-?\d+(\.\d+)?/g) || []).map(Number);
     for (const size of [14, 18, 22, 30, 46]) {
       const s = art.corner(148, 210, size, "tl", o);

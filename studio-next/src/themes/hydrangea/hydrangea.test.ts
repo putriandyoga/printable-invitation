@@ -79,4 +79,15 @@ describe("Hydrangea Blue", () => {
     // one pearl per cusp between two scallops: four fewer than the scallops
     expect((frame.match(/<circle/g) || []).length).toBe(scallops - 4);
   });
+
+  it("scatters small hydrangea heads over leaves on the favor-tag backs, not bare clusters", () => {
+    const o = paintOf("mist");
+    const defs = art.defs(o);
+    const tile = /<pattern id="hydrangea-scatter-mist"[^>]*>([\s\S]*)<\/pattern>/.exec(defs)![1];
+    // two domed heads, each a soft body under a dozen florets (a bare cluster of three or four read
+    // as grapes), on two leaves each
+    expect((tile.match(/<use href="#hydrangea-fl/g) || []).length).toBeGreaterThanOrEqual(24);
+    expect((tile.match(/fill-opacity="0.6"/g) || []).length).toBeGreaterThanOrEqual(2);
+    expect((tile.match(/<g transform="translate\([^)]*\) rotate/g) || []).length).toBeGreaterThanOrEqual(4);
+  });
 });

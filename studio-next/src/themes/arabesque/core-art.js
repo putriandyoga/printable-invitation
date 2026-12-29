@@ -637,6 +637,11 @@ const art = {
   // The khatam rosette: a gold eight-point star over a second one turned half a point (a
   // sixteen-point silhouette), an emerald star and a gold heart inside; from 14 mm, a short vine
   // scroll reaches out on each side. A plain star when small (the calendar's day mark).
+  // Wider than its box on purpose: from 14 mm the scrolls reach 1.05 x size each side of the centre
+  // (about 2.1 x size across, 59 mm for the invitation's 28 mm emblem). The motif is only drawn
+  // that large centred in a wide space (the invitation's emblem, the banner, the brochure cover, a
+  // photo placeholder), where 2.2 x size still clears the frame and the corners; the art test holds
+  // it to that width.
   motif(cx, cy, size, o) {
     const c = inks(o);
     if (size < 5) return `<path d="${star(cx, cy, size * 0.42)}" fill="${c.gold}"/>`;

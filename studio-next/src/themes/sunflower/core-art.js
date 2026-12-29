@@ -24,7 +24,9 @@ export const tokens = {
   },
   card: "rect",
   stocks: [
-    { id: "ivory", label: "White card", color: "#FFFFFF" },
+    // honey is 2.25:1 on white: labels, small script lines and (by the 3:1 rule) the large titles
+    // take a deeper honey of the same hue (4.84:1)
+    { id: "ivory", label: "White card", color: "#FFFFFF", labelColor: "#946A1C", scriptColor: "#946A1C" },
     { id: "mahogany", label: "Mahogany card", color: K.mah, ink: K.cream, names: K.cream, accent: K.honey, accent2: K.sage, muted: "#E8CF95", line: K.honey },
   ],
   // the invitation's type: Playfair names, DM Sans tracked labels, Cormorant italic text, Dancing Script words

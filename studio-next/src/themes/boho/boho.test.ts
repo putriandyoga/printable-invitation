@@ -1,7 +1,8 @@
 // Terracotta Boho: its accent is too pale for small capitals, and Sacramento's titles take their
 // own width estimate. The checks those two choices need.
 import { describe, expect, it } from "vitest";
-import { fontOf, luminance, toneFor } from "@/engine/core/tokens.js";
+import { fontOf, luminance, shapePath, toneFor } from "@/engine/core/tokens.js";
+import artModule from "./core-art.js";
 import { styleOf } from "@/engine/core/layout.js";
 import { textWidth } from "@/engine/core/fitText.js";
 import { getTheme } from "../registry";
@@ -40,5 +41,24 @@ describe("Terracotta Boho", () => {
     // "Menu" prints about 0.65 em wide (the swash of the M); the title estimate must cover it
     expect(at(title.font)).toBeGreaterThanOrEqual(4 * 10 * 0.65);
     expect(at(script.font)).toBeLessThan(at(title.font));
+  });
+
+  it("draws every ornament as well-formed SVG, everything it points at defined", () => {
+    const art = artModule as unknown as Record<string, (...args: unknown[]) => string>;
+    for (const s of theme.tokens!.stocks) {
+      const o = { ...toneFor(theme.tokens, s.id), card: "arch", themeId: "boho", shape: (x: number, y: number, w: number, h: number) => shapePath("arch", x, y, w, h) };
+      const parts = [
+        art.defs(o), art.frame(148, 210, 8, o), art.frame(297, 210, 8, o),
+        ...["tl", "tr", "bl", "br"].flatMap((c) => [art.corner(148, 210, 40, c, o), art.corner(105, 148, 18, c, o)]),
+        art.divider(74, 100, 24, o), art.motif(74, 40, 24, o), art.monogram(74, 40, 30, ["P", "Y"], o),
+        art.pattern(0, 0, 50, 80, 1, o), art.photoFrame(20, 20, 100, 110, o),
+      ];
+      const all = parts.join("");
+      const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${all}</svg>`, "image/svg+xml");
+      expect(doc.getElementsByTagName("parsererror").length, s.id).toBe(0);
+      expect(all).not.toMatch(/undefined|NaN/);
+      const ids = new Set([...all.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+      for (const m of all.matchAll(/(?:href="#|url\(#)([^")]+)/g)) expect(ids.has(m[1]), m[1]).toBe(true);
+    }
   });
 });

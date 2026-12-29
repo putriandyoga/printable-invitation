@@ -51,6 +51,8 @@ export const tokens = {
     title: { weight: 400, lh: 1.3 },
     script: { weight: 400 },
     body: { weight: 400 },
+    // the Islamic greeting a step under bold: firm, but no heavier than the card's light type
+    greeting: { weight: 600 },
     detail: { weight: 500 },
     small: { weight: 400 },
     date: { weight: 500, track: 0.03 },
@@ -61,14 +63,34 @@ export const tokens = {
     calMark: { weight: 600 },
   },
   // Measured from the font files on the long-name fixture and real labels, plus a margin.
+  // Libre Caslon Text's italic runs narrower and its bold wider than its roman: one estimate for
+  // all three had to be the bold's, which shrank the long italic lines (the banner's parents lines
+  // printed at 3.1 mm instead of 3.6). Each style now has its own, fitted in Chromium so no line the
+  // pieces print is underestimated: the em covers the narrow letters, and every capital, m, w, &
+  // and the wide a, n and d are listed at their own advance (rounded up). Long lines then come out
+  // 3 to 30 percent over their real width, short words never under it.
   metrics: {
     display: { em: 0.56, caps: 0.79 },
-    serif: { em: 0.59, caps: 0.78 },
+    serif: {
+      em: 0.515, caps: 0.78,
+      glyphs: { A: 0.76, B: 0.72, C: 0.79, D: 0.83, E: 0.71, F: 0.66, G: 0.82, H: 0.88, K: 0.79, L: 0.67, M: 1.03, N: 0.84, O: 0.85, P: 0.67, Q: 0.85, R: 0.75, S: 0.62, T: 0.76, U: 0.79, V: 0.74, W: 1.13, X: 0.81, Y: 0.72, Z: 0.7, m: 0.96, w: 0.87, "&": 0.81, a: 0.55, n: 0.65, d: 0.63 },
+      italic: {
+        em: 0.525,
+        glyphs: { A: 0.75, B: 0.69, C: 0.74, D: 0.78, E: 0.7, F: 0.62, G: 0.79, H: 0.84, K: 0.74, L: 0.66, M: 0.97, N: 0.8, O: 0.79, P: 0.65, Q: 0.79, R: 0.71, S: 0.56, T: 0.7, U: 0.77, V: 0.75, W: 1.03, X: 0.73, Y: 0.69, Z: 0.72, m: 0.87, w: 0.89, "&": 0.94, a: 0.6, n: 0.61, d: 0.6 },
+      },
+      bold: {
+        em: 0.545,
+        glyphs: { A: 0.78, B: 0.75, C: 0.81, D: 0.87, E: 0.73, F: 0.68, G: 0.85, H: 0.92, K: 0.8, L: 0.7, M: 1.07, N: 0.87, O: 0.86, P: 0.69, Q: 0.86, R: 0.77, S: 0.64, T: 0.77, U: 0.82, V: 0.78, W: 1.2, X: 0.84, Y: 0.74, Z: 0.73, m: 1, w: 0.95, "&": 0.82, a: 0.58, n: 0.69, d: 0.67 },
+      },
+    },
     sans: { em: 0.57, caps: 0.72 },
     script: { em: 0.46, caps: 0.74 },
     title: { em: 0.57 },
   },
   emblem: 24,
+  // the banner's corners are only the frame's hairline marks: the default 52 at the top left and
+  // bottom right kept the title and the parents lines out of room they could use
+  bannerCorners: { tl: 34, br: 34 },
 };
 
 const DISPLAY = tokens.fonts.display;
@@ -150,6 +172,22 @@ function laurel(cx, cy, R, o, { n = 9, gap = 70, len = 0.2, sw = 0.16 } = {}) {
   return s + diamond(bx, by, clamp(R * 0.12, 0.7, 1.8), o.accent);
 }
 
+// A frame corner's ornament: the second scoop, concentric with the inner rule's, and the small
+// diamond in the scoop. margin: where the frame's outer rule sits.
+function cornerMark(w, h, margin, which, o) {
+  const { g, scoop: k, inner } = rulesOf(w, h, margin);
+  const p = margin + g;
+  const R2 = k + clamp(k * 0.45, 0.9, 1.6);
+  const right = which === "tr" || which === "br";
+  const bottom = which === "bl" || which === "br";
+  const X = (u) => r(right ? w - u : u);
+  const Y = (v) => r(bottom ? h - v : v);
+  const sweep = right !== bottom ? 1 : 0;
+  const d = (k * 0.5) / Math.SQRT2;
+  return stroke(`M${X(p)} ${Y(p + R2)}A${r(R2)} ${r(R2)} 0 0 ${sweep} ${X(p + R2)} ${Y(p)}`, o.line, inner) +
+    diamond(Number(X(p + d)), Number(Y(p + d)), clamp(k * 0.36, 0.8, 1.4), o.accent);
+}
+
 /* ---------- the art ---------- */
 
 const art = {
@@ -160,10 +198,13 @@ const art = {
     return `<pattern id="ivory-lattice-${o.stock || "x"}" width="${T}" height="${T}" patternUnits="userSpaceOnUse">${s}</pattern>`;
   },
 
-  // The frame's corner, drawn whole so it also stands alone where a piece has no frame (the photo
-  // invitation's paper band): the two rules' ends, the inner rule's scoop, a second concentric scoop
-  // and a small diamond in the scoop. Over the frame the rules fall exactly on its own lines.
+  // The ornament in the frame's corner: a second scoop concentric with the inner rule's and a small
+  // diamond in the scoop. The frame draws it in all four corners (cornerMark).
+  // corner() draws the rules' ends too, but only on a face without its frame (the photo
+  // invitation's paper band), where it has to stand alone; over the frame it adds nothing, since
+  // rule ends laid over the frame's own lines print darker there.
   corner(w, h, size, which, o) {
+    if (o.framed !== false) return "";
     const { m } = marginsFor(w, h);
     const { g, scoop: k, outer, inner } = rulesOf(w, h, m);
     const p = m + g;
@@ -178,16 +219,16 @@ const art = {
     const sweep = right !== bottom ? 1 : 0;
     let s = stroke(`M${X(m)} ${Y(p + arm)}V${Y(m)}H${X(p + arm)}`, o.line, outer);
     s += stroke(`M${X(p)} ${Y(p + arm)}V${Y(p + k)}A${k} ${k} 0 0 ${sweep} ${X(p + k)} ${Y(p)}H${X(p + arm)}`, o.line, inner);
-    s += stroke(`M${X(p)} ${Y(p + R2)}A${r(R2)} ${r(R2)} 0 0 ${sweep} ${X(p + R2)} ${Y(p)}`, o.line, inner);
-    const d = (k * 0.5) / Math.SQRT2;
-    return s + diamond(Number(X(p + d)), Number(Y(p + d)), clamp(k * 0.36, 0.8, 1.4), o.accent);
+    return s + cornerMark(w, h, m, which, o);
   },
 
-  // A firmer outer rule, square as the trim, and a fine inner rule with scooped corners.
+  // A firmer outer rule, square as the trim, and a fine inner rule with scooped corners, each
+  // corner holding its second scoop and diamond.
   frame(w, h, margin, o) {
     const { g, scoop, outer, inner } = rulesOf(w, h, margin);
     let s = stroke(`M${r(margin)} ${r(margin)}H${r(w - margin)}V${r(h - margin)}H${r(margin)}Z`, o.line, outer);
     s += stroke(scooped(margin + g, margin + g, w - 2 * (margin + g), h - 2 * (margin + g), scoop), o.line, inner);
+    for (const which of ["tl", "tr", "bl", "br"]) s += cornerMark(w, h, margin, which, o);
     return s;
   },
 

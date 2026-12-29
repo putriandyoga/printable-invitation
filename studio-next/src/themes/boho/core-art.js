@@ -26,6 +26,9 @@ export const tokens = {
     line: "#C46A43",
     // small capital labels (event labels, menu courses, the quote's author)
     label: "#934628",
+    // small script lines ("dengan", "With love,"): a terracotta between the accent and the label
+    // (4.78:1 on sand, 5.86:1 on white); the accent was 3.1:1
+    script: "#9E4E2D",
   },
   fonts: {
     display: "Cormorant Upright, Georgia, serif",
@@ -39,7 +42,8 @@ export const tokens = {
     { id: "sand", label: "Sand card", color: "#F3E6D8", labelColor: "#934628" },
     { id: "white", label: "White card", color: "#FFFFFF", labelColor: "#934628", accent2: "#E2C4A4" },
     {
-      id: "terracotta", label: "Terracotta card", color: "#8A4128", labelColor: "#F3DCC2",
+      // script lines in a pale peach near the accent (4.82:1; the accent is 4.23:1)
+      id: "terracotta", label: "Terracotta card", color: "#8A4128", labelColor: "#F3DCC2", scriptColor: "#F0CBA8",
       ink: "#F8EEE2", names: "#FBF4EB", accent: "#EDBB94", accent2: "#A65434", muted: "#F3DCC2", line: "#E3A57C",
     },
   ],
@@ -298,7 +302,7 @@ function fanPalm(x, y, deg, stalk, R, spread, o, { n = 11 } = {}) {
     s += `<path d="M${r(hx)} ${r(hy)}L${r(ax)} ${r(ay)}L${r(tx)} ${r(ty)}L${r(bx)} ${r(by)}Z" fill="${i % 2 ? c.palmDeep : c.palm}"/>`;
     s += `<path d="M${r(hx)} ${r(hy)}L${r(ax)} ${r(ay)}" stroke="${c.fold}" stroke-width="${fw}" opacity=".8"/>`;
   }
-  s += `<circle cx="${r(hx)}" cy="${r(hy)}" r="${r(R * 0.09)}" fill="${c.palmDeep}"/>`;
+  s += `<circle cx="${r(hx)}" cy="${r(hy)}" r="${r(R * 0.07)}" fill="${c.palmDeep}"/>`;
   return s;
 }
 
@@ -405,7 +409,9 @@ function spray(x, y, H, sx, sy, o, seed) {
     return cubic([x, y], [x + Math.cos(b) * len * 0.4, y + Math.sin(b) * len * 0.4], [ex - Math.cos(t) * len * 0.3, ey - Math.sin(t) * len * 0.3], [ex, ey]);
   };
   const W = clamp(H * 0.17, 0.9, 5.2);
-  if (H >= 16) s += fanPalm(x, y, ang(45), H * 0.4, H * 0.34, 108, o, { n: 11 });
+  // the fan sits low and wide, its outer pleats tucked behind the spear and the plumes, so it reads
+  // as part of the bundle rather than a separate flower on a stick
+  if (H >= 16) s += fanPalm(x, y, ang(45), H * 0.31, H * 0.36, 150, o, { n: 13 });
   if (H >= 11) s += spear(x, y, ang(64), H * 0.16, H * 0.7, H * 0.17, o, { seed });
   s += pampas(stem(80, H, -10), W, o, { seed, bare: 0.28 });
   s += pampas(stem(H >= 16 ? 18 : 28, H * 0.86, 12), W * 0.9, o, { seed: seed + 3, bare: 0.3 });

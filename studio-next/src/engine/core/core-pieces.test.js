@@ -499,7 +499,17 @@ describe("label colour (optional token)", () => {
   // the fills of every <text> whose content contains `word` (a sheet holds several cards)
   const fills = (svg, word) => [...svg.matchAll(/<text [^>]*fill="(#[0-9A-Fa-f]+)"[^>]*>([^<]*)</g)].filter((m) => m[2].includes(word)).map((m) => m[1]);
   const LABEL = "#123456";
-  const withLabel = { ...sunflowerTokens, palette: { ...sunflowerTokens.palette, label: LABEL } };
+  // Sunflower without its ivory stock's own deeper honey: a theme with no label colour at all
+  const bare = {
+    ...sunflowerTokens,
+    stocks: sunflowerTokens.stocks.map((st) => {
+      const rest = { ...st };
+      delete rest.labelColor;
+      delete rest.scriptColor;
+      return rest;
+    }),
+  };
+  const withLabel = { ...bare, palette: { ...bare.palette, label: LABEL } };
   const draw = (tk, kind, opts = {}) => render(makeCorePieces("lb", tk, sunflowerArt).find((p) => p.kind === kind), sampleProject({ lang: "id" }), opts);
 
   it("colours the small accent labels with palette.label when it is set", () => {
@@ -524,9 +534,9 @@ describe("label colour (optional token)", () => {
   });
 
   it("falls back to the stock's accent when no label is set", () => {
-    for (const st of sunflowerTokens.stocks) expect(toneFor(sunflowerTokens, st.id).label).toBe(toneFor(sunflowerTokens, st.id).accent);
-    const svg = draw(sunflowerTokens, "invitation", { photo: "none" }).pages[1].svg;
-    expect(new Set(fills(svg, "AKAD NIKAH"))).toEqual(new Set([sunflowerTokens.palette.accent]));
+    for (const st of bare.stocks) expect(toneFor(bare, st.id).label).toBe(toneFor(bare, st.id).accent);
+    const svg = draw(bare, "invitation", { photo: "none" }).pages[1].svg;
+    expect(new Set(fills(svg, "AKAD NIKAH"))).toEqual(new Set([bare.palette.accent]));
     // a stock dark where the palette is light ignores the palette's (light-paper) label
     const dark = withLabel.stocks.find((st) => toneFor(withLabel, st.id).dark);
     if (dark) expect(toneFor(withLabel, dark.id).label).toBe(toneFor(withLabel, dark.id).accent);
@@ -607,15 +617,19 @@ describe("script colour (contrast-safe)", () => {
     // the navy stock's gold accent is well over 3:1
     expect(toneFor(pale({ label: "#333333" }), "navy").script).toBe("#C9A54C");
   });
-  it("leaves every Sunflower and Kawung stock on its accent, script lines and titles alike", async () => {
+  it("leaves Kawung and Sunflower's darker stocks on their accent, script lines and titles alike", async () => {
     const kawung = (await import("@/themes/kawung/core-art.js")).tokens;
     for (const tk of [sunflowerTokens, kawung]) {
       for (const st of tk.stocks) {
         const t = toneFor(tk, st.id);
-        expect(t.script).toBe(t.accent);
-        expect(t.heading).toBe(t.accent);
+        // Sunflower's honey is 2.25:1 on its ivory stock: that stock prints its labels, script
+        // lines and titles in its own deeper honey instead
+        const own = st.scriptColor || t.accent;
+        expect(t.script, st.id).toBe(own);
+        expect(t.heading, st.id).toBe(st.labelColor || t.accent);
       }
     }
+    expect(sunflowerTokens.stocks.filter((st) => st.scriptColor).map((st) => st.id)).toEqual(["ivory"]);
   });
   it("prints the small script lines in it; large titles only switch under 3:1", () => {
     const fills = (svg, word) => [...svg.matchAll(/<text [^>]*fill="(#[0-9A-Fa-f]+)"[^>]*>([^<]*)</g)].filter((m) => m[2].includes(word)).map((m) => m[1]);

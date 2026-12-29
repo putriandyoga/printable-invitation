@@ -392,16 +392,18 @@ const art = {
   defs(o) {
     const c = inks(o);
     const shapes = FLORETS.map((d, i) => `<path id="hydrangea-fl${i}" d="${d}"/>`).join("");
-    // a 20 mm tile of tiny hydrangea heads (three or four florets) and a few loose florets
+    // a 20 mm tile of two small hydrangea heads, each a dome of eyed florets over a pair of leaves
+    // (bare clusters of three or four florets read as grapes), and a few loose florets
     const T = 20;
     const rand = rng(41);
     const cols = [c.mid, c.pale, c.deep, c.lilac];
     let tile = "";
     const fl = (x, y, rad) => floret(x, y, rad, rand() * 90, o, { fill: cols[Math.floor(rand() * 4)], op: 0.55, shape: Math.floor(rand() * 3), eye: false });
-    for (const [x, y, k] of [[5, 5, 1.2], [15, 13.5, 1], [5.5, 16, 0.85]]) {
-      for (const [dx, dy] of [[-0.9, -0.4], [0.9, -0.5], [0, 0.6], [0.2, -1.3]].slice(0, k > 0.9 ? 4 : 3)) tile += fl(x + dx * k * 1.4, y + dy * k * 1.4, k * 1.15);
+    for (const [x, y, R, seed] of [[5.5, 5.8, 3.3, 3], [14.8, 15, 2.7, 7]]) {
+      tile += leaf(x - R * 0.2, y + R * 0.45, R * 1.25, 150, o, { op: 0.5, under: false }) + leaf(x + R * 0.2, y + R * 0.45, R * 1.15, 35, o, { op: 0.5, under: false });
+      tile += head(x, y, R, o, { seed, under: false, density: 0.8 });
     }
-    tile += fl(13.5, 4, 0.8) + fl(10, 9.5, 0.7) + fl(1, 11, 0.65) + fl(18.6, 19, 0.7);
+    tile += fl(14.5, 4.5, 0.8) + fl(5, 15.5, 0.75) + fl(10.2, 10.6, 0.6) + fl(19.5, 8.5, 0.6);
     return `${shapes}<pattern id="hydrangea-scatter-${o.stock || "x"}" width="${T}" height="${T}" patternUnits="userSpaceOnUse">${tile}</pattern>`;
   },
 

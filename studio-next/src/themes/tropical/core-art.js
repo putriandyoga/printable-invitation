@@ -619,10 +619,14 @@ const art = {
   },
 
   // The tossed tropical print, drawn smaller on small areas.
+  // A full-strength fill (the favor-tag backs) on the jungle stock draws stronger: at half strength
+  // the cream flowers and green leaves mixed into the dark green read grey. The faint textures
+  // behind text keep half strength.
   pattern(x, y, w, h, opacity, o) {
     const k = clamp(Math.min(w, h) / 80, 0.5, 1.3);
     const fill = `url(#tropical-print-${o.stock || "x"})`;
-    return `<g opacity="${r(Math.min(1, opacity) * 0.5)}" transform="translate(${r(x)} ${r(y)}) scale(${r(k)})"><rect width="${r(w / k)}" height="${r(h / k)}" fill="${fill}"/></g>`;
+    const strength = o.dark && opacity >= 1 ? 0.78 : 0.5;
+    return `<g opacity="${r(Math.min(1, opacity) * strength)}" transform="translate(${r(x)} ${r(y)}) scale(${r(k)})"><rect width="${r(w / k)}" height="${r(h / k)}" fill="${fill}"/></g>`;
   },
 
   // A green hairline around the photo in its own (notched) shape; larger windows get a beaded
