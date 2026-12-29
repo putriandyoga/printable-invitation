@@ -17,6 +17,7 @@ import kawungTheme from "./kawung/theme";
 import eucalyptusTheme from "./eucalyptus/theme";
 import peonyTheme from "./peony/theme";
 import decoTheme from "./deco/theme";
+import bohoTheme from "./boho/theme";
 // new-theme:imports (scripts/new-theme.mjs adds a line above this one)
 
 const sunflowerBespoke = [
@@ -49,6 +50,7 @@ const THEMES: ThemeEntry[] = [
   eucalyptusTheme,
   peonyTheme,
   decoTheme,
+  bohoTheme,
   // new-theme:themes
 ];
 
