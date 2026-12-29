@@ -106,6 +106,13 @@ swashed script is often widest on a short word with a capital ("Menu"): if the e
 needs would shrink the short script lines too much, set it as `metrics.title` and keep `script`
 for the lines, as Boho does.
 
+When a few glyphs are far wider or narrower than the rest (Aref Ruqaa's Latin has an M and a W
+twice its average letter), list them as `glyphs`, widths in em of single characters:
+`metrics: { script: { em: 0.56, glyphs: { M: 1.01, W: 1.1, m: 0.91 } } }`. Mixed-case text is then
+estimated glyph by glyph (characters not listed take `em`); capitals text keeps `caps`. A title
+role inherits the script's glyphs, as it inherits its `em`. Emerald Arabesque lists every letter,
+so "Menu" fits its narrow band and "Selamat Datang" still fits the banner on one line.
+
 ### How titles fit
 
 A title (the `title` role, or any role whose `type` sets `heading: true`) first shrinks to keep on

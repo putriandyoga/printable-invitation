@@ -664,6 +664,33 @@ describe("fonts.title and per-role metrics", () => {
   });
 });
 
+describe("per-glyph widths (optional metrics.<role>.glyphs)", () => {
+  const metrics = { script: { em: 0.5, glyphs: { M: 0.96, m: 0.87 } } };
+  it("estimates mixed-case text from the glyph widths it lists, the role's em for the rest", () => {
+    expect(textWidth("Menu", { size: 10, font: "script", metrics })).toBeCloseTo((0.96 + 3 * 0.5) * 10, 6);
+    // the title role inherits the script's glyphs, as it inherits its em
+    expect(textWidth("Menu", { size: 10, font: "title", metrics })).toBeCloseTo(24.6, 6);
+    expect(textWidth("Menu", { size: 10, font: "title", metrics: { ...metrics, title: { em: 0.6 } } })).toBeCloseTo((0.96 + 3 * 0.6) * 10, 6);
+  });
+  it("leaves capitals text and roles without glyphs to the plain estimate", () => {
+    expect(textWidth("MENU", { size: 10, font: "script", caps: true, metrics })).toBeCloseTo(4 * EM.script.caps * 10, 6);
+    expect(textWidth("Menu", { size: 10, font: "serif", metrics })).toBeCloseTo(4 * EM.serif.em * 10, 6);
+    expect(textWidth("Menu", { size: 10, font: "script" })).toBeCloseTo(4 * EM.script.em * 10, 6);
+  });
+  it("shrinks a line to fit by the same estimate", () => {
+    // 4 x 0.5 em would fit 22 mm at 10 mm; the wide M makes it 24.6 mm, so it shrinks
+    const size = fitText("Menu", 22, { size: 10, font: "script", metrics });
+    expect(size).toBeLessThan(10);
+    expect(size).toBeGreaterThan(8.5);
+    expect(textWidth("Menu", { size, font: "script", metrics })).toBeLessThanOrEqual(22);
+  });
+  it("is checked by checkTokens", () => {
+    expect(checkTokens({ ...sunflowerTokens, metrics: { script: { glyphs: { M: 0.96 } } } })).toEqual([]);
+    expect(checkTokens({ ...sunflowerTokens, metrics: { script: { glyphs: { M: "wide" } } } })).toContain("metrics.script.glyphs.M must be a width in em");
+    expect(checkTokens({ ...sunflowerTokens, metrics: { script: { glyphs: { MM: 0.9 } } } })).toContain("metrics.script.glyphs keys must be single characters");
+  });
+});
+
 describe("Sunflower core art", () => {
   it("draws its liner pattern smaller on small cards", () => {
     expect(sunflowerArt.pattern(0, 0, 50, 80, 1)).toMatch(/scale\(0\.42\)/);

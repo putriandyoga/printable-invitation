@@ -15,7 +15,8 @@
 //   card:    "rect" | "arch" | "scallop" | "ticket" | "deco",
 //   stocks:  [{ id, label, color, ink?, names?, accent?, accent2?, muted?, line?, labelColor?, scriptColor? }],
 //   type?:   { [role]: { font?, size?, weight?, italic?, caps?, track?, color?, lh?, heading? } },  // see layout.js TYPE
-//   metrics?: { [fontRole]: { em?, caps? } },  // per font role (title included), see fitText.js EM
+//   metrics?: { [fontRole]: { em?, caps?, glyphs? } },  // per font role (title included), see fitText.js
+//            // EM; glyphs: { [char]: em }, single glyphs far from the average (mixed case, emFor)
 //   texture?: { backs?, banner? },  // opacity (0-1) of art.pattern inside the frame on the backs of
 //                                   // the invitation, save the date and thank-you, and on the banner
 //   emblem?: number,                // mm: art.motif drawn above the classic invitation front's first
@@ -64,6 +65,21 @@ export function checkTokens(tokens) {
     else for (const k of Object.keys(tex)) {
       const v = tex[k];
       if (typeof v !== "number" || !(v >= 0 && v <= 1)) out.push(`texture.${k} must be an opacity from 0 to 1`);
+    }
+  }
+  const met = tokens.metrics;
+  if (met != null && typeof met === "object") {
+    for (const [role, m] of Object.entries(met)) {
+      const g = m && m.glyphs;
+      if (g == null) continue;
+      if (typeof g !== "object") {
+        out.push(`metrics.${role}.glyphs must map characters to widths`);
+        continue;
+      }
+      for (const [ch, v] of Object.entries(g)) {
+        if (Array.from(ch).length !== 1) out.push(`metrics.${role}.glyphs keys must be single characters`);
+        else if (typeof v !== "number" || !(v > 0 && v < 3)) out.push(`metrics.${role}.glyphs.${ch} must be a width in em`);
+      }
     }
   }
   if (tokens.emblem != null && !(typeof tokens.emblem === "number" && tokens.emblem >= 0 && tokens.emblem <= 60)) {

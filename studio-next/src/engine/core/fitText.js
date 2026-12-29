@@ -34,13 +34,33 @@ export const sz = (text, base, maxW, ls) => ' font-size="' + fitSize(text, base,
 // tokens.metrics.title says otherwise.
 export const FONT_PARENT = { title: "script" };
 
-// The em of a font role (display | serif | sans | script | title), for mixed case or capitals.
-export function emOf(font = "serif", caps = false, metrics) {
+// The metrics of a font role: the defaults, then its parent's theme metrics, then its own.
+function metricOf(font = "serif", metrics) {
   const own = (metrics && metrics[font]) || {};
   const parent = FONT_PARENT[font];
   const base = parent ? { ...EM[parent], ...((metrics && metrics[parent]) || {}) } : EM[font] || EM.serif;
-  const m = { ...base, ...own };
+  return { ...base, ...own };
+}
+
+// The em of a font role (display | serif | sans | script | title), for mixed case or capitals.
+export function emOf(font = "serif", caps = false, metrics) {
+  const m = metricOf(font, metrics);
   return caps ? m.caps : m.em;
+}
+
+// The average em of a given text in a font role. A role may list the widths of single glyphs that
+// are far from its average (metrics.<role>.glyphs, e.g. { M: 0.96 } for a wide capital), so a short
+// word like "Menu" is not underestimated while long lines keep the average. Mixed case only:
+// capitals text keeps the role's caps em. A role without glyphs gives emOf exactly.
+export function emFor(text, font = "serif", caps = false, metrics) {
+  const m = metricOf(font, metrics);
+  const em = caps ? m.caps : m.em;
+  if (caps || !m.glyphs) return em;
+  const chars = Array.from(String(text == null ? "" : text));
+  if (!chars.length) return em;
+  let sum = 0;
+  for (const ch of chars) sum += typeof m.glyphs[ch] === "number" ? m.glyphs[ch] : em;
+  return sum / chars.length;
 }
 
 const len = (s) => Array.from(String(s == null ? "" : s)).length;
@@ -50,7 +70,7 @@ export function textWidth(text, o = {}) {
   const n = len(text);
   if (!n) return 0;
   const size = o.size || 3.5;
-  const em = o.em || emOf(o.font, o.caps, o.metrics);
+  const em = o.em || emFor(text, o.font, o.caps, o.metrics);
   const ls = (o.ls || 0) + (o.track || 0) * size;
   return n * size * em + Math.max(0, n - 1) * ls;
 }
@@ -67,7 +87,7 @@ export function fitText(text, maxW, o) {
   const w = textWidth(text, { ...o, size });
   if (w <= maxW) return size;
   const n = len(text);
-  const em = o.em || emOf(o.font, o.caps, o.metrics);
+  const em = o.em || emFor(text, o.font, o.caps, o.metrics);
   // n*s*em + (n-1)*(s*track + ls) <= maxW
   const s = (maxW - Math.max(0, n - 1) * (o.ls || 0)) / (n * em + Math.max(0, n - 1) * (o.track || 0));
   const fit = Math.floor(Math.max(0.5, s) * 100) / 100;
