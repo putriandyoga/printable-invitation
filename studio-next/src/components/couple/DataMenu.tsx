@@ -33,7 +33,12 @@ export default function DataMenu() {
     setBusy(withPhotos ? "Preparing data and photos" : "Preparing data");
     setProgress(null);
     try {
-      await flush(); // the file holds what is on screen
+      // The file holds the saved couple. If the latest edits can't be saved, it would hold an
+      // older copy than the screen: stop, as the export does.
+      if (!(await flush())) {
+        setError("Not downloaded: the latest changes aren't saved. See the message at the top of the page, then download again.");
+        return;
+      }
       const blob = await projectsService.downloadData(id, withPhotos, setProgress);
       saveBlob(blob, `${id}.${withPhotos ? "zip" : "json"}`);
     } catch (e) {

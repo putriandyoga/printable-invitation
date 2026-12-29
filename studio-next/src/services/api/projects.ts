@@ -9,8 +9,8 @@ export const projectsService = {
   get: (id: string) => crud.getDetail(id),
   create: (input: NewProjectInput) => crud.create(input),
   // The body is the whole project (with the updatedAt the editor loaded) plus the photos it deleted.
-  update: (project: Project, { removedPhotos = [] }: { removedPhotos?: string[] } = {}) =>
-    crud.update(project.id, { ...project, removedPhotos }),
+  update: (project: Project, { removedPhotos = [], signal }: { removedPhotos?: string[]; signal?: AbortSignal } = {}) =>
+    crud.update(project.id, { ...project, removedPhotos }, signal ? { signal } : undefined),
   duplicate: (id: string, input: DuplicateInput = {}) => api.apiRequest<Project>("POST", `/projects/${encodeURIComponent(id)}/duplicate`, input),
   archive: (id: string) => crud.delete(id) as Promise<Project>,
   restore: (id: string) => api.apiRequest<Project>("POST", `/projects/${encodeURIComponent(id)}/restore`),

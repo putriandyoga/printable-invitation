@@ -14,13 +14,23 @@ You can also meet this after using the old studio on the same couple.
 
 The top of the page shows why. Click **Try again**. Check that the black window is still open and that your disk is not full. If the black window was closed, double-click `start.bat` first, then click **Try again**. Don't close or reload the tab until it says **Saved**: the edits are only in the browser until then.
 
+"The studio did not answer in time" means a save had no answer after 20 seconds, so the studio stopped waiting. Check the black window, then click **Try again**. If the slow save did arrive after all, you may then see "This couple was changed in another tab"; see above.
+
 ## "Not exported: the latest changes aren't saved"
 
 The Export tab saves your changes before it makes a PDF. That save failed, so nothing was exported: the PDF would not have matched the screen. Fix it as for **Not saved** above, then export again.
 
+## "Not downloaded: the latest changes aren't saved"
+
+**Download data** and **Download data and photos** save your changes first, so the file matches the screen. That save failed, so nothing was downloaded. Fix it as for **Not saved** or the "changed in another tab" message above, then download again.
+
 ## The browser asks "Leave site?" or "Reload site?"
 
 The studio asks this when you close or reload the tab while a change isn't saved yet: it is still waiting to be saved, it is being saved, or its save failed. Choose **Cancel** and wait until the top of the page says **Saved**. If it says **Not saved**, see above. Leaving anyway loses those changes.
+
+## "Your latest edits are not saved. Leave this couple anyway?"
+
+You clicked a link to another page of the studio, such as **Couples** in the menu, while a change on the couple's page could not be saved. The studio always tries to save first and only asks when that fails. Choose **Cancel** to stay, then fix it as for **Not saved** above. Choosing **OK** leaves and loses those changes. The browser's own back button does not ask, so wait for **Saved** before using it.
 
 ## The port is already in use
 

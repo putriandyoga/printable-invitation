@@ -9,7 +9,7 @@ const get = vi.fn();
 vi.mock("@/services/api/projects", () => ({ projectsService: { update: (...a: unknown[]) => update(...a), get: (...a: unknown[]) => get(...a) } }));
 
 import { queryKeys } from "./queryKeys";
-import { useSaveProject } from "./useSaveProject";
+import { SAVE_TIMEOUT_MS, useSaveProject } from "./useSaveProject";
 
 let qc: QueryClient;
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
@@ -62,10 +62,10 @@ describe("useSaveProject", () => {
     act(() => { result.current.removePhoto("b.jpg"); });
     await act(async () => { await vi.advanceTimersByTimeAsync(800); });
     expect(update.mock.calls[0][0].photos).toEqual(["a.jpg"]);
-    expect(update.mock.calls[0][1]).toEqual({ removedPhotos: ["b.jpg"] });
+    expect(update.mock.calls[0][1]).toMatchObject({ removedPhotos: ["b.jpg"] });
     act(() => { result.current.save({ lang: "id" }); });
     await act(async () => { await vi.advanceTimersByTimeAsync(800); });
-    expect(update.mock.calls[1][1]).toEqual({ removedPhotos: [] });
+    expect(update.mock.calls[1][1]).toMatchObject({ removedPhotos: [] });
   });
 
   it("keeps removed photos pending when the save fails", async () => {
@@ -76,7 +76,7 @@ describe("useSaveProject", () => {
     expect(result.current.status).toBe("error");
     expect(result.current.error).toBe("down");
     await act(async () => { result.current.retry(); await vi.advanceTimersByTimeAsync(0); });
-    expect(update.mock.calls[1][1]).toEqual({ removedPhotos: ["b.jpg"] });
+    expect(update.mock.calls[1][1]).toMatchObject({ removedPhotos: ["b.jpg"] });
     expect(result.current.status).toBe("saved");
   });
 
@@ -136,6 +136,140 @@ describe("useSaveProject", () => {
     expect(ok).toBe(true);
     expect(update).toHaveBeenCalledTimes(2);
     expect(update.mock.calls[1][0]).toMatchObject({ lang: "en", updatedAt: "t2" });
+  });
+
+  it("a save that never answers ends as Not saved after the time limit, and later saves still go", async () => {
+    update.mockImplementationOnce(() => new Promise(() => {}));
+    const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+    act(() => { result.current.save({ lang: "id" }); });
+    let ok: boolean | undefined;
+    let done!: Promise<void>;
+    act(() => { done = result.current.flush().then((v) => { ok = v; }); });
+    expect(result.current.sending).toBe(true);
+    await act(async () => { await vi.advanceTimersByTimeAsync(SAVE_TIMEOUT_MS); await done; });
+    expect(ok).toBe(false);
+    expect(result.current.status).toBe("error");
+    expect(result.current.error).toMatch(/did not answer/);
+    expect(result.current.sending).toBe(false);
+    // the request was told to stop
+    expect((update.mock.calls[0][1] as { signal: AbortSignal }).signal.aborted).toBe(true);
+    await act(async () => { result.current.retry(); await vi.advanceTimersByTimeAsync(0); });
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(result.current.status).toBe("saved");
+  });
+
+  it("flush resolves only once an edit made while its save was on the way is saved too", async () => {
+    let finish!: () => void;
+    update.mockImplementationOnce((p) => new Promise((res) => { finish = () => res({ ...p, updatedAt: "t2" }); }));
+    const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+    act(() => { result.current.save({ lang: "id" }); });
+    let ok: boolean | undefined;
+    let done!: Promise<void>;
+    act(() => { done = result.current.flush().then((v) => { ok = v; }); });
+    act(() => { result.current.save({ lang: "en" }); });
+    await act(async () => { finish(); await done; });
+    expect(ok).toBe(true);
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(update.mock.calls[1][0]).toMatchObject({ lang: "en" });
+  });
+
+  it("is not stuck after a save finds no project to send", async () => {
+    const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+    act(() => { result.current.save({ lang: "id" }); });
+    qc.removeQueries({ queryKey: queryKeys.project("x") });
+    let ok: boolean | undefined;
+    await act(async () => { ok = await result.current.flush(); });
+    expect(ok).toBe(false);
+    qc.setQueryData(queryKeys.project("x"), base);
+    act(() => { result.current.save({ lang: "en" }); });
+    await act(async () => { ok = await result.current.flush(); });
+    expect(ok).toBe(true);
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  describe("coming back to a couple", () => {
+    it("refreshes a cached copy from the server", async () => {
+      get.mockResolvedValue({ ...base, updatedAt: "t5", lang: "id" });
+      renderHook(() => useSaveProject("x"), { wrapper });
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      expect(get).toHaveBeenCalledWith("x");
+      expect(qc.getQueryData(queryKeys.project("x"))).toMatchObject({ updatedAt: "t5", lang: "id" });
+    });
+
+    it("keeps an edit made before the fresh copy arrives", async () => {
+      let answer!: (p: unknown) => void;
+      get.mockImplementationOnce(() => new Promise((res) => { answer = res; }));
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      expect(get).toHaveBeenCalledTimes(1);
+      act(() => { result.current.save({ lang: "en" }); });
+      await act(async () => { answer({ ...base, updatedAt: "t5" }); await vi.advanceTimersByTimeAsync(0); });
+      expect(qc.getQueryData(queryKeys.project("x"))).toMatchObject({ updatedAt: "t1", lang: "en" });
+    });
+  });
+
+  describe("asks before leaving the couple inside the studio", () => {
+    let link: HTMLAnchorElement;
+    let followed: ReturnType<typeof vi.fn>;
+    beforeEach(() => {
+      link = document.createElement("a");
+      link.href = "/couples";
+      link.textContent = "Couples";
+      document.body.appendChild(link);
+      // stands in for the app's own link handling (next/link)
+      followed = vi.fn((e: Event) => e.preventDefault());
+      document.body.addEventListener("click", followed);
+    });
+    afterEach(() => {
+      document.body.removeEventListener("click", followed);
+      link.remove();
+      vi.restoreAllMocks();
+    });
+
+    it("lets a link through when nothing is unsaved", () => {
+      const confirm = vi.spyOn(window, "confirm");
+      renderHook(() => useSaveProject("x"), { wrapper });
+      link.click();
+      expect(followed).toHaveBeenCalledTimes(1);
+      expect(confirm).not.toHaveBeenCalled();
+    });
+
+    it("saves a waiting edit first, then follows the link", async () => {
+      const confirm = vi.spyOn(window, "confirm");
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.save({ lang: "id" }); });
+      await act(async () => { link.click(); await vi.advanceTimersByTimeAsync(0); });
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(followed).toHaveBeenCalledTimes(1);
+      expect(confirm).not.toHaveBeenCalled();
+    });
+
+    it("after a failed save, asks before leaving and stays when told to", async () => {
+      update.mockRejectedValue(new ApiError("down", { status: 500 }));
+      const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.save({ lang: "id" }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      expect(result.current.status).toBe("error");
+      await act(async () => { link.click(); await vi.advanceTimersByTimeAsync(0); });
+      expect(confirm).toHaveBeenCalledTimes(1);
+      expect(followed).not.toHaveBeenCalled();
+      confirm.mockReturnValue(true);
+      await act(async () => { link.click(); await vi.advanceTimersByTimeAsync(0); });
+      expect(followed).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not ask for a link that stays on this page", async () => {
+      update.mockRejectedValue(new ApiError("down", { status: 500 }));
+      const confirm = vi.spyOn(window, "confirm");
+      link.href = `${window.location.pathname}?tab=photos`;
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.save({ lang: "id" }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      link.click();
+      expect(followed).toHaveBeenCalledTimes(1);
+      expect(confirm).not.toHaveBeenCalled();
+    });
   });
 
   describe("asks before the tab closes", () => {

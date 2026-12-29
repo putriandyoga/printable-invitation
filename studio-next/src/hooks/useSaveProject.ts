@@ -9,6 +9,10 @@ import { queryKeys } from "./queryKeys";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "conflict" | "error";
 export const AUTOSAVE_MS = 800;
+/** A save that has not answered after this long is stopped and shown as "Not saved". */
+export const SAVE_TIMEOUT_MS = 20_000;
+const TIMEOUT_MESSAGE = "The studio did not answer in time.";
+const LEAVE_QUESTION = "Your latest edits are not saved. Leave this couple anyway? They will be lost.";
 
 // Debounced autosave. `save(patch)` merges the patch into the cached project at once (the UI
 // stays live) and sends the whole project, with the updatedAt it last loaded, after 800 ms of
@@ -17,8 +21,11 @@ export const AUTOSAVE_MS = 800;
 // sets status "conflict" until `reload()` adopts it. Status "saving" means an edit is waiting or
 // being sent; `sending` is true only while the request is in flight. `flush()` resolves true when
 // nothing is left unsaved (nothing waited, or the save landed) and false on a conflict or error,
-// so a caller that needs the saved copy (the export) can stop. While an edit waits, a save is on
-// its way or the last save failed, closing or reloading the tab asks first.
+// so a caller that needs the saved copy (the export) can stop. A save with no answer after
+// SAVE_TIMEOUT_MS is stopped and ends as an error. While an edit waits, a save is on its way or
+// the last save failed, closing or reloading the tab asks first, and a link to another page of
+// the studio saves first and asks only if that save fails. Opening the couple again refreshes
+// the cached copy from the server, unless an edit has started meanwhile.
 export function useSaveProject(id: string) {
   const qc = useQueryClient();
   const key = useMemo(() => queryKeys.project(id), [id]);
@@ -38,6 +45,7 @@ export function useSaveProject(id: string) {
 
   const flushRef = useRef<() => Promise<boolean>>(async () => true);
   const current = useRef<Promise<boolean> | null>(null); // the save on its way, if any
+  const following = useRef(false); // a link click we let through ourselves
   const schedule = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => void flushRef.current(), AUTOSAVE_MS);
@@ -53,15 +61,23 @@ export function useSaveProject(id: string) {
     failed.current = false;
     setStatus("saving");
     setError(null);
+    const stop = new AbortController();
+    let limit: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, reject) => {
+      limit = setTimeout(() => {
+        stop.abort();
+        reject(new ApiError(TIMEOUT_MESSAGE, { code: "timeout" }));
+      }, SAVE_TIMEOUT_MS);
+    });
     try {
-      const saved = await projectsService.update(snapshot, { removedPhotos: sentRemoved });
+      const saved = await Promise.race([projectsService.update(snapshot, { removedPhotos: sentRemoved, signal: stop.signal }), late]);
       removed.current = removed.current.filter((f) => !sentRemoved.includes(f));
       // Edits made while saving stay: adopt only the new updatedAt, send them next.
       qc.setQueryData<Project>(key, (cur) => (dirty.current && cur ? { ...cur, updatedAt: saved.updatedAt } : saved));
       setStatus(dirty.current ? "saving" : "saved");
       return true;
     } catch (e) {
-      const err = normalizeApiError(e);
+      const err = stop.signal.aborted ? new ApiError(TIMEOUT_MESSAGE, { code: "timeout" }) : normalizeApiError(e);
       dirty.current = true; // keep the edits so a retry sends them
       if (err instanceof ApiError && err.isConflict) {
         blocked.current = true;
@@ -76,9 +92,9 @@ export function useSaveProject(id: string) {
       }
       return false;
     } finally {
+      clearTimeout(limit);
       inFlight.current = false;
       setSending(false);
-      current.current = null;
       if (dirty.current && !blocked.current && !failed.current) schedule();
     }
   }, [id, key, qc, schedule]);
@@ -94,8 +110,17 @@ export function useSaveProject(id: string) {
     }
     if (blocked.current) return false;
     if (!dirty.current) return true;
-    current.current = send();
-    return current.current;
+    const sending = send();
+    current.current = sending;
+    let ok = false;
+    try {
+      ok = await sending;
+    } finally {
+      // cleared here, not in send(): send() can return before this promise is stored
+      if (current.current === sending) current.current = null;
+    }
+    // an edit made while this save was on its way is not saved yet
+    return ok && dirty.current ? flushRef.current() : ok;
   }, [send]);
   useEffect(() => { flushRef.current = flush; }, [flush]);
 
@@ -145,6 +170,21 @@ export function useSaveProject(id: string) {
     if (failed.current) void flush();
   }, [flush]);
 
+  // Opening the couple again shows the cached copy at once; fetch the server's copy too, since
+  // it may have changed meanwhile (another tab, archive or restore), and adopt it only if no
+  // edit has started. Without this the next edit could meet a needless conflict.
+  useEffect(() => {
+    if (!qc.getQueryData<Project>(key)) return; // first visit: useProject loads it
+    let live = true;
+    Promise.resolve().then(() => projectsService.get(id)).then(
+      (fresh) => {
+        if (live && fresh && !dirty.current && !inFlight.current && !blocked.current && !current.current) qc.setQueryData(key, fresh);
+      },
+      () => { /* keep the cached copy; a save still checks updatedAt */ },
+    );
+    return () => { live = false; };
+  }, [id, key, qc]);
+
   // Leaving the page sends what is still waiting.
   useEffect(() => () => { void flushRef.current(); }, []);
 
@@ -159,7 +199,29 @@ export function useSaveProject(id: string) {
       e.returnValue = ""; // older browsers need this to show the prompt
     };
     window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
+    // A link to another page of the studio would unmount this couple, and with it the "Not
+    // saved" notice and the tab-close question. Stop the click, save, then follow the link; if
+    // the save fails, ask first. Links within this page (the tabs) and new-tab clicks pass.
+    const leave = (e: MouseEvent) => {
+      if (following.current || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+      const to = new URL(link.href, window.location.href);
+      if (to.origin !== window.location.origin || to.pathname === window.location.pathname) return;
+      if (!dirty.current && !inFlight.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      void flushRef.current().then((ok) => {
+        if (!ok && !window.confirm(LEAVE_QUESTION)) return;
+        following.current = true;
+        try { link.click(); } finally { following.current = false; }
+      });
+    };
+    window.addEventListener("click", leave, true);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      window.removeEventListener("click", leave, true);
+    };
   }, [unsaved]);
 
   return { status, sending, error, save, flush, removePhoto, reload, retry, serverProject, pendingRemovedPhotos: removed };

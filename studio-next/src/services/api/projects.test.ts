@@ -14,12 +14,18 @@ describe("projectsService", () => {
   it("update PUTs the project with removedPhotos", async () => {
     const project = { id: "x", updatedAt: "t1" };
     await projectsService.update(project, { removedPhotos: ["a.jpg"] });
-    expect(apiRequest).toHaveBeenCalledWith("PUT", "/projects/x", { id: "x", updatedAt: "t1", removedPhotos: ["a.jpg"] });
+    expect(apiRequest).toHaveBeenCalledWith("PUT", "/projects/x", { id: "x", updatedAt: "t1", removedPhotos: ["a.jpg"] }, undefined);
+  });
+
+  it("update passes a signal on so a save can be stopped", async () => {
+    const signal = new AbortController().signal;
+    await projectsService.update({ id: "x" }, { signal });
+    expect(apiRequest).toHaveBeenCalledWith("PUT", "/projects/x", { id: "x", removedPhotos: [] }, { signal });
   });
 
   it("update defaults removedPhotos to an empty list", async () => {
     await projectsService.update({ id: "x" });
-    expect(apiRequest).toHaveBeenCalledWith("PUT", "/projects/x", { id: "x", removedPhotos: [] });
+    expect(apiRequest).toHaveBeenCalledWith("PUT", "/projects/x", { id: "x", removedPhotos: [] }, undefined);
   });
 
   it("list, get, create, archive, duplicate use the routes", async () => {

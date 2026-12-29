@@ -23,6 +23,8 @@ Inside it, each couple has a folder in `projects` with:
    - **Download data**: one small `.json` file with details, texts and options, but no pictures;
    - **Download data and photos**: a `.zip` with the same and every file in the couple's photos folder, including QR and map images.
 
+The download saves your latest changes first. If they cannot be saved, nothing is downloaded; see [Troubleshooting](10-troubleshooting.md).
+
 PDFs are not included. Export them again, or copy the `exports` folder.
 
 ## Import
