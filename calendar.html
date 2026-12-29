@@ -180,7 +180,16 @@ dialog .row{margin-top:18px}
 .framed::after{inset:calc(13.5mm + var(--b)) calc(8.5mm + var(--b)) calc(8.5mm + var(--b));border:.3mm dotted #d9a441;border-radius:2mm}
 .bq{position:absolute;z-index:1;overflow:visible}
 .bq.tl{left:4mm;top:9mm;width:50mm}
-.bq.br{right:4mm;bottom:4mm;width:58mm;transform:scale(-1,-1)}
+.bq.tr{right:4mm;top:9mm;width:38mm;transform:scale(-1,1)}
+.bq.bl{left:4mm;bottom:4mm;width:38mm;transform:scale(1,-1)}
+.bq.br{right:4mm;bottom:4mm;width:50mm;transform:scale(-1,-1)}
+/* calendar pages: smaller corners, centred capitals like the names on the invitation */
+.wreath .bq{z-index:auto;width:27mm}.wreath .bq.tl,.wreath .bq.br{width:30mm}
+.wreath .ttl{left:36mm;right:36mm;text-align:center;text-transform:uppercase;letter-spacing:.03em}
+.wreath .ttl small{display:block;margin:1.2mm 0 0;font:500 7.5pt/1 var(--text);letter-spacing:.06em;text-transform:none;color:#68794d}
+.wreath .foot ul{margin:0 23mm;columns:2}
+.wreath>.flow{left:14mm;right:14mm;bottom:10mm}
+.wreath>.flow .foot,.wreath .two .foot{min-height:20mm}
 .mid{position:absolute;inset:14mm 9mm 9mm;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--on-field)}
 .mid .yr{font:500 92pt/1 var(--display);font-variant-numeric:lining-nums;letter-spacing:-.01em;margin:0 0 4mm}
 .mid .nm{font:500 25pt/1.15 var(--display);margin:0;max-width:150mm;overflow-wrap:anywhere}
@@ -294,13 +303,9 @@ dialog .row{margin-top:18px}
 .month .flow{left:70mm;right:9mm;top:30mm;bottom:8mm}
 .month .foot ul{columns:2}
 .month .foot li{font-size:7.2pt}
-.wide .bloom{left:173mm;top:10mm;width:24mm;height:24mm}
-.wide .head{left:14mm;right:42mm}
-.wide .flow{left:14mm;right:14mm;top:36mm;bottom:9mm}
-.wide .foot ul,.post .foot ul{columns:3}
+.post .foot ul{columns:3}
 .half .flow{left:6mm;right:6mm;top:19.5mm;bottom:4mm}
 .half.dates .ttl{top:6.5mm}
-.half.dates .bloom{left:112mm;top:2mm;width:17mm;height:17mm}
 .half.dates>.photo{left:104mm;top:2.5mm;width:26mm;height:16mm}
 .post .flow{left:15mm;right:15mm;top:39mm;bottom:11mm}
 .post .foot li,.tall .foot li{font-size:8pt;padding:.6mm 0}
@@ -317,6 +322,23 @@ dialog .row{margin-top:18px}
 .onecard .half .stampbox,.onecard .half .pcmark{margin-left:-3mm}
 .stampbox.tiny .photo{left:1.5mm;right:1.5mm;top:1.5mm;bottom:1.5mm}
 [data-design=postcard] .tiny .blank svg{width:var(--s);height:var(--s)}
+
+/* sunflower pages, after the general sizes they change */
+.wreath .half.one{top:12mm;height:95mm}.wreath .half.two{top:109mm;height:92mm}
+.wreath .half .flow{left:8mm;right:8mm}
+.wreath .half .ttl{left:30mm;right:30mm;font-size:19pt}
+.wreath .one .ttl{top:7mm}.wreath .one .flow{top:23.5mm;bottom:3mm}
+.wreath .two .ttl{top:2mm}.wreath .two .flow{top:15.5mm;bottom:1.5mm}
+.wreath .one .foot ul{margin:0;columns:3}
+.wreath .fold{left:14mm;right:14mm;top:107.3mm;border-top:.3mm dotted #d9a441}
+.wreath.tall .ttl,.wreath.yr12 .ttl{left:36mm;right:36mm}
+.wreath.tall .ttl{top:18mm;font-size:27pt}.wreath.tall .flow{top:40mm}
+.wreath.across .ttl{top:16mm;font-size:27pt}.wreath.across .flow{top:36.5mm;bottom:9.5mm}
+.wreath.across .foot ul{columns:3;margin:0 25mm}
+.wreath.yr12 .ttl{top:15mm;font-size:40pt;letter-spacing:0}
+.wreath.yr12 .nm{left:36mm;right:36mm;top:31mm;text-align:center}
+.wreath.yr12 .minis{top:43mm;height:133mm}
+.wreath.yr12 .yfoot{left:36mm;right:36mm;top:181mm}
 
 /* holidays: a red circle around the number */
 .page .day.hol .num{border:.35mm solid var(--red)}
@@ -377,7 +399,7 @@ dialog .row{margin-top:18px}
 
   <aside class="side">
     <h1>Our calendar</h1>
-    <p class="ver">Version 5, 29 December 2026</p>
+    <p class="ver">Version 6, 29 December 2026</p>
     <div class="row">
       <button class="btn main" id="printBtn">Print or save PDF</button>
       <button class="btn" id="bulkBtn" data-for="photos postcard">Add photos</button>
@@ -393,8 +415,8 @@ dialog .row{margin-top:18px}
       <option value="port">Portrait, 1 month per page</option>
       <option value="year">Portrait, whole year on 1 page</option></select></label>
     <label class="check" id="notesRow"><input type="checkbox" data-set="notes"><span>Space for notes</span></label>
-    <p data-for="postcard">Twelve postcards, with the airmail edge from your wedding invitation. Tap a stamp to put your photo on it.</p>
-    <p data-for="invitation">The sunflowers from your wedding invitation, on white paper to save ink.</p>
+    <p data-for="postcard">With the airmail edge from your wedding invitation. Tap a stamp to put your photo on it.</p>
+    <p data-for="invitation">The corner sunflowers and border from your wedding invitation, on white paper to save ink.</p>
 
     <section style="margin-top:20px">
       <h2>Special dates</h2>
@@ -410,7 +432,7 @@ dialog .row{margin-top:18px}
         <label class="field">Second name<input type="text" data-set="name2" maxlength="24"></label>
       </div>
       <label class="field"><span data-for="invitation photos">Line under the names</span><span data-for="postcard">Words around the postmark</span><input type="text" data-set="line" maxlength="60"></label>
-      <label class="field" data-for="postcard">Line under the names<input type="text" data-set="postline" maxlength="60"></label>
+      <label class="field" data-for="postcard">Line under the names, if you want one<input type="text" data-set="postline" maxlength="60"></label>
     </section>
 
     <section>
@@ -425,7 +447,7 @@ dialog .row{margin-top:18px}
         <p>Printers make colours darker. Print the test page, hold it next to your invitation, and choose the number that matches.</p>
         <button class="btn" id="testBtn" style="margin-bottom:16px">Print colour test</button>
       </div>
-      <label class="check"><input type="checkbox" data-set="backs"><span data-for="postcard">The picture side of the postcard on the back of each sheet</span><span data-for="photos">Full-page photos on the back of each sheet</span><span data-for="invitation">Your initials and sunflowers on the back of each sheet</span></label>
+      <label class="check"><input type="checkbox" data-set="backs"><span data-for="photos postcard">Full-page photos on the back of each sheet</span><span data-for="invitation">Your initials and sunflowers on the back of each sheet</span></label>
     </section>
 
     <section>
@@ -492,7 +514,7 @@ dialog .row{margin-top:18px}
 const DEFAULTS = {
   name1:"Putri", name2:"Yoga", line:"Married 17 January 2027",
   year:2027, start:0, lang:"en", colour:"sunflower", tone:"none",
-  v:5, design:"postcard", layout:"duo", stamps:true, postline:"Twelve postcards from our first year", tint:3, notes:false, backs:false, holidays:true, national:true, hijri:"off", paper:"a5",
+  v:6, design:"postcard", layout:"duo", stamps:true, postline:"", tint:3, notes:false, backs:false, holidays:true, national:true, hijri:"off", paper:"a5",
   events:[{id:"wedding", title:"Our wedding day", date:"2027-01-17", yearly:true, mark:"fill", icon:"diamond"}],
   hidden:[], photos:{}   // photos: slot -> {x,y,z}; image files live in the browser database
 };
@@ -620,7 +642,8 @@ const flower = (id,x,y,w,h=w,rot=0) => `<use href="#${id}" x="${x}" y="${y}" wid
 // The corner bouquet, with the same proportions as on the invitation
 const bouquet = c => `<svg class="bq ${c}" viewBox="0 0 100 100" aria-hidden="true">${flower("leaf",46,2,34,23.8,25)}${flower("leaf",2,50,34,23.8,75)}${flower("leaf",42,52,34,23.8,-20)}${flower("sf",0,0,62)}${flower("sf",48,30,38)}${flower("sf",12,58,26)}${flower("dz",62,6,15)}${flower("dz",36,70,15)}</svg>`;
 const joined = a => a.filter(Boolean).map(esc).join("<i>&amp;</i>");
-const framed = mid => `<div class="page"><div class="framed"></div>${bouquet("tl")}${bouquet("br")}<div class="mid">${mid}</div></div>`;
+const corners = () => ["tl","tr","bl","br"].map(bouquet).join("");
+const framed = mid => `<div class="page"><div class="framed"></div>${corners()}<div class="mid">${mid}</div></div>`;
 const invCover = () => framed(`<p class="yr">${S.year}</p><p class="nm">${joined([S.name1.trim(),S.name2.trim()])}</p><p class="ln">${esc(S.line)}</p>`);
 const invBack = () => framed(`<p class="ini">${joined([S.name1.trim()[0],S.name2.trim()[0]])}</p>`);
 const isInv = () => S.design==="invitation";
@@ -652,7 +675,7 @@ function postCover(screen){
   const wed = S.events.find(e=>e.id==="wedding");
   return `<div class="page">${airmail(uid("aircover",screen))}${stampBox("cover",screen,true)}${postmark(isTall()?76:140,38,wed?[dateLabel(wed),wed.date.slice(0,4)]:["01 Jan",S.year],uid("mkcover",screen))}
     <svg class="pcmark" viewBox="0 0 16 27" aria-hidden="true" style="color:#b9c4a1;width:16mm;height:27mm;${isTall()?"left:112mm;top:166mm":"left:20mm;top:100mm"}"><use href="#sprig" width="16" height="27"/></svg>
-    <div class="pcaddr"><p>${esc([S.name1,S.name2].filter(n=>n.trim()).join(" & "))}</p><p>${esc(S.postline)}</p><p>${S.year}</p></div></div>`;
+    <div class="pcaddr"><p>${esc([S.name1,S.name2].filter(n=>n.trim()).join(" & "))}</p>${S.postline.trim()?`<p>${esc(S.postline)}</p>`:""}<p>${S.year}</p></div></div>`;
 }
 const postBack = (id,screen) => `<div class="page pcback">${airmail(uid("air"+id,screen))}${id==="back"?`<div class="photo"><div class="blank"><svg viewBox="0 0 100 100">${flower("sf",0,0,100)}</svg></div></div>`:photo(id,screen)}</div>`;
 // Everything marked in a month, with repeated names joined: "9, 12, 15  Cuti bersama Idulfitri"
@@ -703,14 +726,16 @@ const bloom = () => `<svg class="bloom" viewBox="0 0 100 100" aria-hidden="true"
 const hijriOf = m => !isPost() && S.hijri!=="off" ? `<small>${hijriSpan(`${S.year}-${pad(m+1)}-01`,`${S.year}-${pad(m+1)}-${new Date(S.year,m+1,0).getDate()}`)}</small>` : "";
 const title = m => `<h3 class="ttl">${WORDS[S.lang].m[m]}${hijriOf(m)}</h3>`;
 const lines = (n,c="") => `<div class="pclines ${c}">${S.notes?"<i></i>".repeat(n):""}</div>`;
+const invTitle = m => `<h3 class="ttl">${WORDS[S.lang].m[m]}<small>${S.year}${S.hijri!=="off"?`, ${hijriSpan(`${S.year}-${pad(m+1)}-01`,`${S.year}-${pad(m+1)}-${lastDay(m)}`)}`:""}</small></h3>`;
+const wreath = (kind,body) => `<div class="page wreath listed ${kind}"><div class="framed"></div>${corners()}${body}</div>`;
 const lastDay = m => new Date(S.year,m+1,0).getDate();
 
 const flow = (m,grid) => `<div class="flow"><div class="grid">${grid}</div><div class="foot"><ul>${monthList(m,lastDay(m))}</ul></div></div>`;
 
 function halfPage(m,screen,pos){
   if(!S.notes){
-    const top = isPost() ? stampBox("m"+m,screen,false,"left:117mm;top:3.8mm",[13,16])+postmark(110,11.2,[pad(m+1),S.year],uid("mk"+m,screen),.55) : isInv() ? bloom() : photo("m"+m,screen);
-    return `<div class="half listed dates ${pos}" data-m="${m}">${top}${title(m)}${flow(m,monthGrid(m,screen))}</div>`;
+    const top = isPost() ? stampBox("m"+m,screen,false,"left:117mm;top:3.8mm",[13,16])+postmark(110,11.2,[pad(m+1),S.year],uid("mk"+m,screen),.55) : isInv() ? "" : photo("m"+m,screen);
+    return `<div class="half listed dates ${pos}" data-m="${m}">${top}${isInv()?invTitle(m):title(m)}${flow(m,monthGrid(m,screen))}</div>`;
   }
   const pic = isPost() ? stampBox("m"+m,screen,false,"left:107.500mm;top:5.5mm")+postmark(100,12.8,[pad(m+1),S.year],uid("mk"+m,screen),.6)+'<div class="pcrule"></div>'
     : isInv() ? bloom() : photo("m"+m,screen);
@@ -718,6 +743,7 @@ function halfPage(m,screen,pos){
 }
 function tallPage(m,screen){
   if(S.design==="photos") return `<div class="page tall pic listed">${photo("m"+m,screen)}${title(m)}${flow(m,monthGrid(m,screen))}</div>`;
+  if(isInv() && !S.notes) return wreath("tall",invTitle(m)+flow(m,monthGrid(m,screen)));
   const pic = isPost() ? airmail(uid("air"+m,screen))+stampBox("m"+m,screen)+postmark(93,30,[pad(m+1),S.year],uid("mk"+m,screen)) : bloom();
   if(!S.notes) return `<div class="page tall listed" data-m="${m}">${pic}${title(m)}${flow(m,monthGrid(m,screen))}</div>`;
   return `<div class="page tall listed" data-m="${m}">${pic}${title(m)}<div class="lst"><ul>${monthList(m,lastDay(m))}</ul></div>${lines(4,"apart")}<div class="grid">${monthGrid(m,screen)}</div></div>`;
@@ -736,9 +762,9 @@ function yearPage(screen){
     g += `<div><h4>${w.m[m]}</h4><div>${c}</div></div>`;
   }
   const evs = S.events.filter(e => +e.date.slice(0,4)===y || (e.yearly && e.date.slice(0,4)<y)).sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5)));
-  const pic = isPost() ? airmail(uid("airyear",screen))+stampBox("cover",screen,false,"left:111mm;top:16mm")+postmark(103,24,[initials()||"01",y],uid("mkyear",screen),.62) : isInv() ? bloom() : photo("cover",screen);
-  return `<div class="page yr12">${pic}<h3 class="ttl">${y}</h3><p class="nm">${esc([S.name1,S.name2].filter(n=>n.trim()).join(" & "))}</p><div class="minis">${g}</div>
-    <ul class="yfoot" ${evs.length>6?'style="columns:3;column-gap:4mm"':""}>${evs.map(e => `<li><span>${dateLabel(e)}</span><span>${icon(e.icon)}${esc(e.title)}</span></li>`).join("")}</ul></div>`;
+  const pic = isPost() ? airmail(uid("airyear",screen))+stampBox("cover",screen,false,"left:111mm;top:16mm")+postmark(103,24,[initials()||"01",y],uid("mkyear",screen),.62) : isInv() ? `<div class="framed"></div>${corners()}` : photo("cover",screen);
+  return `<div class="page yr12 ${isInv()?"wreath":""}">${pic}<h3 class="ttl">${y}</h3><p class="nm">${esc([S.name1,S.name2].filter(n=>n.trim()).join(" & "))}</p><div class="minis">${g}</div>
+    <ul class="yfoot" ${evs.length>6&&!isInv()?'style="columns:3;column-gap:4mm"':""}>${evs.map(e => `<li><span>${dateLabel(e)}</span><span>${icon(e.icon)}${esc(e.title)}</span></li>`).join("")}</ul></div>`;
 }
 
 function monthPage(m,screen){
@@ -746,12 +772,14 @@ function monthPage(m,screen){
   if(isTall()) return tallPage(m,screen);
   if(isPost()) return postMonth(m,n,g,screen);
   const head = `<div class="head"><h3>${w.m[m]}</h3><span>${y}${hijriOf(m)}</span></div>`;
-  if(isInv() && !S.notes) return `<div class="page month wide listed">${bloom()}${head}${flow(m,g)}</div>`;
+  if(isInv() && !S.notes) return wreath("across",invTitle(m)+flow(m,g));
   return `<div class="page month listed ${S.notes?"notes":""}">${isInv()?garden():photo("m"+m,screen)}${S.notes?`<div class="notesbox"><b>${w.notes}</b>${"<i></i>".repeat(5)}</div>`:""}${head}${flow(m,g)}</div>`;
 }
 function pageHTML(id,screen){
   if(id==="year") return yearPage(screen);
-  if(id[0]==="d"){ const m=id.slice(1)*2; return `<div class="page ${isPost()?"onecard":""}">${isPost()?airmail(uid("air"+id,screen)):""}${halfPage(m,screen,"one")}<div class="fold"></div>${halfPage(m+1,screen,"two")}</div>`; }
+  if(id[0]==="d"){ const m=id.slice(1)*2;
+    if(isInv() && !S.notes) return wreath("",halfPage(m,screen,"one")+'<div class="fold"></div>'+halfPage(m+1,screen,"two"));
+    return `<div class="page ${isPost()?"onecard":""}">${isPost()?airmail(uid("air"+id,screen)):""}${halfPage(m,screen,"one")}<div class="fold"></div>${halfPage(m+1,screen,"two")}</div>`; }
   if(isPost() && id[0]!=="m") return id==="cover" ? postCover(screen) : postBack(id,screen);
   if(isInv() && id[0]!=="m") return id==="cover" ? invCover() : invBack();
   if(id==="cover"){ const y=String(S.year);
@@ -855,7 +883,7 @@ document.querySelectorAll("[data-set]").forEach(el => el.addEventListener("input
 
 document.querySelectorAll("[name=design]").forEach(el => el.addEventListener("change",() => { S.design=el.value; save(); render(); }));
 // Calendars saved by an older version switch to the new look once. Dates, photos and other choices are kept.
-const adopt = o => ({...structuredClone(DEFAULTS),...o,...(o.v?{}:{design:"postcard"}),...(o.v>=3?{}:{layout:"duo",notes:false,hijri:"off"}),v:5});
+const adopt = o => ({...structuredClone(DEFAULTS),...o,...(o.v?{}:{design:"postcard"}),...(o.v>=3?{}:{layout:"duo",notes:false,hijri:"off"}),...(o.postline==="Twelve postcards from our first year"?{postline:""}:{}),v:6});
 
 /* ---------- Clicks ---------- */
 document.addEventListener("click",e => {
@@ -971,7 +999,7 @@ $("pickBackup").onchange = async e => {
   try{
     db = await openDB();
     const s = await tx("readonly",o => o.get("state")), old = s && JSON.parse(s); if(old) S=adopt(old);
-    if(!old || !(old.v>=5)) current = pageOf(0);
+    if(!old || !(old.v>=6)) current = pageOf(0);
     for(const k of Object.keys(S.photos)){ const b=await tx("readonly",o => o.get("photo:"+k)); b ? setBlob(k,b) : delete S.photos[k]; }
   }catch{ saveFailed(); }
   render(); document.fonts.ready.then(render);
