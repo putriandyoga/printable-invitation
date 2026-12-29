@@ -64,6 +64,7 @@ button,input,select{font:inherit;color:inherit}
 .field{display:grid;gap:4px;margin-bottom:12px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 input[type=text],input[type=date],input[type=number],select{width:100%;padding:8px 10px;border:1px solid #9da897;border-radius:6px;background:#fff;min-height:42px}
+.ver{margin:-4px 0 14px;font-size:14px;opacity:.75}
 .check{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;cursor:pointer}
 .check input,.under input[type=range]{accent-color:var(--action)}
 .check input{width:18px;height:18px;margin:3px 0 0;flex:none}
@@ -154,9 +155,6 @@ dialog .row{margin-top:18px}
 .day.fill{background:color-mix(in srgb,var(--mark) 55%,#fff)}.fill .num{font-weight:600}
 .stage .day.fill[data-d]:hover{background:color-mix(in srgb,var(--mark) 70%,#fff)}
 .ring .num{border-color:var(--ink)}
-.day p{margin:.6mm 0 0 1.2mm;font-size:6.3pt;line-height:1.12;overflow-wrap:break-word}
-.day p.nat{opacity:.8}
-.day p.ev{font-weight:500;font-size:6.8pt}
 
 /* sunflower invitation design */
 [data-design=invitation] .head h3{font-weight:500;font-size:31pt;letter-spacing:-.01em;color:#76543a}
@@ -283,6 +281,13 @@ dialog .row{margin-top:18px}
 .foot li{display:grid;grid-template-columns:minmax(4.5mm,max-content) 1fr;column-gap:1.5mm;font-size:6.7pt;line-height:1.2;padding:.4mm 0;break-inside:avoid}
 .foot li b{font-weight:500}.foot li span{overflow-wrap:anywhere}
 .foot svg{width:3.4mm;height:3.4mm;fill:currentColor;vertical-align:-.8mm;margin-right:.8mm}
+.month .flow{left:70mm;right:9mm;top:30mm;bottom:8mm}
+.month .foot ul{columns:2}
+.month .foot li{font-size:7.2pt}
+.wide .bloom{left:173mm;top:10mm;width:24mm;height:24mm}
+.wide .head{left:14mm;right:42mm}
+.wide .flow{left:14mm;right:14mm;top:36mm;bottom:9mm}
+.wide .foot ul,.post .foot ul{columns:3}
 .half .flow{left:6mm;right:6mm;top:19.5mm;bottom:4mm}
 .half.dates .ttl{top:6.5mm}
 .half.dates .bloom{left:112mm;top:2mm;width:17mm;height:17mm}
@@ -291,6 +296,8 @@ dialog .row{margin-top:18px}
 .post .foot li,.tall .foot li{font-size:8pt;padding:.6mm 0}
 .tall .flow{left:14mm;right:14mm;top:61mm;bottom:11mm}
 .tall .foot ul{columns:2}
+.tall.pic .flow{left:9mm;right:9mm;top:94mm;bottom:7mm}
+.tall.pic .foot ul{columns:3}.tall.pic .foot li{font-size:6.7pt;padding:.4mm 0}
 .stampbox.tiny .photo{left:1.5mm;right:1.5mm;top:1.5mm;bottom:1.5mm}
 [data-design=postcard] .tiny .blank svg{width:var(--s);height:var(--s)}
 
@@ -346,6 +353,7 @@ dialog .row{margin-top:18px}
 
   <aside class="side">
     <h1>Our calendar</h1>
+    <p class="ver">Version 3, 29 December 2026</p>
     <div class="row">
       <button class="btn main" id="printBtn">Print or save PDF</button>
       <button class="btn" id="bulkBtn" data-for="photos postcard">Add photos</button>
@@ -459,7 +467,7 @@ dialog .row{margin-top:18px}
 const DEFAULTS = {
   name1:"Putri", name2:"Yoga", line:"Married 17 January 2027",
   year:2027, start:0, lang:"en", colour:"sunflower", tone:"none",
-  v:2, design:"postcard", layout:"land", stamps:true, postline:"Twelve postcards from our first year", tint:3, notes:true, backs:false, holidays:true, national:true, hijri:"ar", paper:"a5",
+  v:3, design:"postcard", layout:"duo", stamps:true, postline:"Twelve postcards from our first year", tint:3, notes:false, backs:false, holidays:true, national:true, hijri:"off", paper:"a5",
   events:[{id:"wedding", title:"Our wedding day", date:"2027-01-17", yearly:true, mark:"fill", icon:"diamond"}],
   hidden:[], photos:{}   // photos: slot -> {x,y,z}; image files live in the browser database
 };
@@ -640,8 +648,8 @@ function postMonth(m,n,grid,screen){
     <div class="pcside"><ul>${monthList(m,n)}</ul><div class="pclines">${"<i></i>".repeat(5)}</div></div></div>`;
 }
 
-// The dates of one month. listed: names go in a list beside the grid instead of inside the boxes.
-function monthGrid(m,screen,listed,tight){
+// The dates of one month. Names go in a list, never inside the boxes.
+function monthGrid(m,screen,tight){
   const w = WORDS[S.lang], y = S.year, first = new Date(y,m,1), lead = (first.getDay()-S.start+7)%7, n = new Date(y,m+1,0).getDate();
   let g = "";
   for(let i=0;i<7;i++){ const d=(i+ +S.start)%7; g += `<div class="dow ${d===0?"red":""}">${w.d[d]}</div>`; }
@@ -653,9 +661,8 @@ function monthGrid(m,screen,listed,tight){
     const hol = S.holidays && !S.hidden.includes(key) ? holidayOn(key) : "";
     const nat = S.national && !S.hidden.includes("n"+key) ? NATIONAL[key.slice(5)] : "", hj = !isPost() && S.hijri!=="off" && hijri(key);
     const red = hol || (i+ +S.start)%7===0, mark = evs.some(e=>e.mark==="fill")?"fill":evs.some(e=>e.mark==="ring")?"ring":"";
-    const text = evs.map(e => { const a = y-e.date.slice(0,4); return `<p class="ev">${esc(e.title)}${e.yearly&&a>0?", "+w.yr(a):""}</p>`; }).join("") + (hol?`<p class="red">${esc(hol)}</p>`:"")+(nat?`<p class="nat">${esc(nat)}</p>`:"");
     const icons = evs.map(e=>icon(e.icon)).filter(Boolean).slice(0,tight?(hj?0:1):2).join("");
-    g += `<div class="day ${mark}" data-d="${key}" ${screen?`tabindex="0" role="button" aria-label="${d} ${w.m[m]}"`:""}><div class="top"><span class="num ${red?"red":""}">${d}</span>${hj?`<span class="hij ${S.hijri}">${digits(hj.d)}</span>`:""}${icons?`<span class="ico">${icons}</span>`:""}</div>${listed?"":text}</div>`;
+    g += `<div class="day ${mark}" data-d="${key}" ${screen?`tabindex="0" role="button" aria-label="${d} ${w.m[m]}"`:""}><div class="top"><span class="num ${red?"red":""}">${d}</span>${hj?`<span class="hij ${S.hijri}">${digits(hj.d)}</span>`:""}${icons?`<span class="ico">${icons}</span>`:""}</div></div>`;
   }
   return g;
 }
@@ -670,17 +677,17 @@ const flow = (m,grid) => `<div class="flow"><div class="grid">${grid}</div><div 
 function halfPage(m,screen,pos){
   if(!S.notes){
     const top = isPost() ? airmail(uid("air"+m,screen),0,0,136,94.5,2.1)+stampBox("m"+m,screen,false,"left:117mm;top:3.8mm",[13,16])+postmark(110,11.2,[pad(m+1),S.year],uid("mk"+m,screen),.55) : isInv() ? bloom() : photo("m"+m,screen);
-    return `<div class="half listed dates ${pos}" data-m="${m}">${top}${title(m)}${flow(m,monthGrid(m,screen,true))}</div>`;
+    return `<div class="half listed dates ${pos}" data-m="${m}">${top}${title(m)}${flow(m,monthGrid(m,screen))}</div>`;
   }
   const pic = isPost() ? airmail(uid("air"+m,screen),0,0,136,94.5,2.1)+stampBox("m"+m,screen,false,"left:107.500mm;top:5.5mm")+postmark(100,12.8,[pad(m+1),S.year],uid("mk"+m,screen),.6)+'<div class="pcrule"></div>'
     : isInv() ? bloom() : photo("m"+m,screen);
-  return `<div class="half listed ${pos}" data-m="${m}">${pic}${title(m)}<div class="grid">${monthGrid(m,screen,true,true)}</div><div class="lst"><ul>${monthList(m,lastDay(m))}</ul>${lines(7)}</div></div>`;
+  return `<div class="half listed ${pos}" data-m="${m}">${pic}${title(m)}<div class="grid">${monthGrid(m,screen,true)}</div><div class="lst"><ul>${monthList(m,lastDay(m))}</ul>${lines(7)}</div></div>`;
 }
 function tallPage(m,screen){
-  if(S.design==="photos") return `<div class="page tall pic">${photo("m"+m,screen)}${title(m)}<div class="grid">${monthGrid(m,screen)}</div></div>`;
+  if(S.design==="photos") return `<div class="page tall pic listed">${photo("m"+m,screen)}${title(m)}${flow(m,monthGrid(m,screen))}</div>`;
   const pic = isPost() ? airmail(uid("air"+m,screen))+stampBox("m"+m,screen)+postmark(93,30,[pad(m+1),S.year],uid("mk"+m,screen)) : bloom();
-  if(!S.notes) return `<div class="page tall listed" data-m="${m}">${pic}${title(m)}${flow(m,monthGrid(m,screen,true))}</div>`;
-  return `<div class="page tall listed" data-m="${m}">${pic}${title(m)}<div class="lst"><ul>${monthList(m,lastDay(m))}</ul></div>${lines(4,"apart")}<div class="grid">${monthGrid(m,screen,true)}</div></div>`;
+  if(!S.notes) return `<div class="page tall listed" data-m="${m}">${pic}${title(m)}${flow(m,monthGrid(m,screen))}</div>`;
+  return `<div class="page tall listed" data-m="${m}">${pic}${title(m)}<div class="lst"><ul>${monthList(m,lastDay(m))}</ul></div>${lines(4,"apart")}<div class="grid">${monthGrid(m,screen)}</div></div>`;
 }
 function yearPage(screen){
   const w = WORDS[S.lang], y = S.year; let g = "";
@@ -701,11 +708,12 @@ function yearPage(screen){
 }
 
 function monthPage(m,screen){
-  const w = WORDS[S.lang], y = S.year, n = lastDay(m), g = monthGrid(m,screen,isPost());
+  const w = WORDS[S.lang], y = S.year, n = lastDay(m), g = monthGrid(m,screen);
   if(isTall()) return tallPage(m,screen);
   if(isPost()) return postMonth(m,n,g,screen);
-  return `<div class="page month ${S.notes?"notes":""}">${isInv()?garden():photo("m"+m,screen)}${S.notes?`<div class="notesbox"><b>${w.notes}</b>${"<i></i>".repeat(5)}</div>`:""}
-    <div class="head"><h3>${w.m[m]}</h3><span>${y}${S.hijri!=="off"?`<small>${hijriSpan(`${y}-${pad(m+1)}-01`,`${y}-${pad(m+1)}-${n}`)}</small>`:""}</span></div><div class="grid">${g}</div></div>`;
+  const head = `<div class="head"><h3>${w.m[m]}</h3><span>${y}${hijriOf(m)}</span></div>`;
+  if(isInv() && !S.notes) return `<div class="page month wide listed">${bloom()}${head}${flow(m,g)}</div>`;
+  return `<div class="page month listed ${S.notes?"notes":""}">${isInv()?garden():photo("m"+m,screen)}${S.notes?`<div class="notesbox"><b>${w.notes}</b>${"<i></i>".repeat(5)}</div>`:""}${head}${flow(m,g)}</div>`;
 }
 function pageHTML(id,screen){
   if(id==="year") return yearPage(screen);
@@ -812,8 +820,8 @@ document.querySelectorAll("[data-set]").forEach(el => el.addEventListener("input
 }));
 
 document.querySelectorAll("[name=design]").forEach(el => el.addEventListener("change",() => { S.design=el.value; save(); render(); }));
-// Calendars saved before postcards existed open on them once. Dates, photos and other choices are kept.
-const adopt = o => ({...structuredClone(DEFAULTS),...o,...(o.v?{}:{v:2,design:"postcard"})});
+// Calendars saved by an older version switch to the new look once. Dates, photos and other choices are kept.
+const adopt = o => ({...structuredClone(DEFAULTS),...o,...(o.v?{}:{design:"postcard"}),...(o.v>=3?{}:{v:3,layout:"duo",notes:false,hijri:"off"})});
 
 /* ---------- Clicks ---------- */
 document.addEventListener("click",e => {
@@ -915,7 +923,8 @@ $("pickBackup").onchange = async e => {
 (async () => {
   try{
     db = await openDB();
-    const s = await tx("readonly",o => o.get("state")); if(s) S=adopt(JSON.parse(s));
+    const s = await tx("readonly",o => o.get("state")), old = s && JSON.parse(s); if(old) S=adopt(old);
+    if(!old || !(old.v>=3)) current = pageOf(0);
     for(const k of Object.keys(S.photos)){ const b=await tx("readonly",o => o.get("photo:"+k)); b ? setBlob(k,b) : delete S.photos[k]; }
   }catch{ saveFailed(); }
   render(); document.fonts.ready.then(render);
