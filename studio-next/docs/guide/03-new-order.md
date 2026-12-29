@@ -33,7 +33,7 @@ The couple opens on the **Details** tab. The row of buttons at its top (Couple, 
 5. **Families**: one family per line.
 6. **Religious and language**: "Bismillah" and "Islamic greetings and verse" are off until you switch them on. With them off, every piece prints neutral wording.
 
-Dates are typed day, month, then year. A date is saved once it is complete: while you retype one, the old date stays until the new one is whole. To remove a date, clear the box.
+Dates are typed day, month, then year. A date is saved once it is complete: while you retype one, the old date stays until the new one is whole, and the box says which date is kept. To remove a date, clear the box.
 
 ![The Details tab](img/details.png)
 

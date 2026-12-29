@@ -32,7 +32,7 @@ The studio asks this when you close or reload the tab while a change isn't saved
 
 ## "Your latest edits are not saved. Leave this couple anyway?"
 
-You clicked a link to another page of the studio, such as **Couples** in the menu, while a change on the couple's page could not be saved. The studio always tries to save first and only asks when that fails. Choose **Cancel** to stay, then fix it as for **Not saved** above. Choosing **OK** leaves and loses those changes. The browser's own back button does not ask, so wait for **Saved** before using it.
+You clicked a link to another page of the studio, such as **Couples** in the menu, while a change on the couple's page could not be saved. The studio always tries to save first and only asks when that fails. Choose **Cancel** to stay, then fix it as for **Not saved** above. Choosing **OK** leaves. The changes stay in this browser tab for a few minutes: open the couple again and the studio tries to save them, or shows "This couple was changed in another tab" if the couple was saved elsewhere meanwhile. Closing or reloading the tab loses them. The browser's own back button does not ask, so wait for **Saved** before using it.
 
 ## The port is already in use
 

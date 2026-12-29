@@ -196,6 +196,64 @@ describe("useSaveProject", () => {
       expect(qc.getQueryData(queryKeys.project("x"))).toMatchObject({ updatedAt: "t5", lang: "id" });
     });
 
+    it("keeps edits whose save failed when you leave and come back, and saves them", async () => {
+      update.mockRejectedValue(new ApiError("down", { status: 500 }));
+      const first = renderHook(() => useSaveProject("x"), { wrapper });
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      act(() => { first.result.current.removePhoto("b.jpg"); });
+      act(() => { first.result.current.save({ lang: "en" }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      expect(first.result.current.status).toBe("error");
+      first.unmount();
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      // the server is back, and still has the copy the edits were made on
+      update.mockReset().mockImplementation(async (p) => ({ ...p, updatedAt: "t2" }));
+      get.mockResolvedValue({ ...base });
+      const again = renderHook(() => useSaveProject("x"), { wrapper });
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      expect(qc.getQueryData(queryKeys.project("x"))).toMatchObject({ lang: "en", photos: ["a.jpg"], updatedAt: "t2" });
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(update.mock.calls[0][0]).toMatchObject({ lang: "en", updatedAt: "t1" });
+      expect(update.mock.calls[0][1]).toMatchObject({ removedPhotos: ["b.jpg"] });
+      expect(again.result.current.status).toBe("saved");
+      // saved now: a later visit adopts the server's copy again
+      again.unmount();
+      get.mockResolvedValue({ ...base, updatedAt: "t3", lang: "id" });
+      renderHook(() => useSaveProject("x"), { wrapper });
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      expect(qc.getQueryData(queryKeys.project("x"))).toMatchObject({ updatedAt: "t3", lang: "id" });
+    });
+
+    it("shows a conflict, keeping the edits, when the server's copy moved on meanwhile", async () => {
+      update.mockRejectedValue(new ApiError("down", { status: 500 }));
+      const first = renderHook(() => useSaveProject("x"), { wrapper });
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      act(() => { first.result.current.save({ lang: "en" }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      first.unmount();
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      update.mockClear();
+      const server = { ...base, updatedAt: "t9", lang: "id" };
+      get.mockResolvedValue(server);
+      const again = renderHook(() => useSaveProject("x"), { wrapper });
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      expect(again.result.current.status).toBe("conflict");
+      expect(again.result.current.serverProject).toEqual(server);
+      expect(qc.getQueryData(queryKeys.project("x"))).toMatchObject({ lang: "en", updatedAt: "t1" });
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it("does not replace a copy that changed while the fresh one was on its way", async () => {
+      let answer!: (p: unknown) => void;
+      get.mockImplementationOnce(() => new Promise((res) => { answer = res; }));
+      renderHook(() => useSaveProject("x"), { wrapper });
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      // for example a save from the previous visit landing now
+      qc.setQueryData(queryKeys.project("x"), { ...base, updatedAt: "t2", lang: "en" });
+      await act(async () => { answer({ ...base, updatedAt: "t1" }); await vi.advanceTimersByTimeAsync(0); });
+      expect(qc.getQueryData(queryKeys.project("x"))).toMatchObject({ updatedAt: "t2", lang: "en" });
+    });
+
     it("keeps an edit made before the fresh copy arrives", async () => {
       let answer!: (p: unknown) => void;
       get.mockImplementationOnce(() => new Promise((res) => { answer = res; }));
@@ -257,6 +315,21 @@ describe("useSaveProject", () => {
       confirm.mockReturnValue(true);
       await act(async () => { link.click(); await vi.advanceTimersByTimeAsync(0); });
       expect(followed).toHaveBeenCalledTimes(1);
+    });
+
+    it("asks once when the link is clicked twice during a failing save", async () => {
+      let fail!: () => void;
+      update.mockRejectedValueOnce(new ApiError("down", { status: 500 }));
+      const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.save({ lang: "id" }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      update.mockImplementationOnce(() => new Promise((_, rej) => { fail = () => rej(new ApiError("down", { status: 500 })); }));
+      act(() => { link.click(); });
+      act(() => { link.click(); });
+      await act(async () => { fail(); await vi.advanceTimersByTimeAsync(0); });
+      expect(confirm).toHaveBeenCalledTimes(1);
+      expect(followed).not.toHaveBeenCalled();
     });
 
     it("does not ask for a link that stays on this page", async () => {

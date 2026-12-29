@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { projectsService } from "@/services/api/projects";
 import { ApiError, normalizeApiError } from "@/services/api/apiError";
 import type { Project } from "@/services/types/project";
@@ -12,7 +12,18 @@ export const AUTOSAVE_MS = 800;
 /** A save that has not answered after this long is stopped and shown as "Not saved". */
 export const SAVE_TIMEOUT_MS = 20_000;
 const TIMEOUT_MESSAGE = "The studio did not answer in time.";
-const LEAVE_QUESTION = "Your latest edits are not saved. Leave this couple anyway? They will be lost.";
+const LEAVE_QUESTION = "Your latest edits are not saved. Leave this couple anyway? They may be lost.";
+
+// Couples whose cached copy holds edits the server has not confirmed (waiting, failed or in
+// conflict), with the photos removed since. Kept outside the hook so that leaving the couple
+// page (for example with the browser's Back button) and coming back still knows the cache is
+// not the server's copy: it is then saved, or shown as a conflict, but never replaced.
+const unsavedCopies = new WeakMap<QueryClient, Map<string, string[]>>();
+const unsavedOf = (qc: QueryClient) => {
+  let map = unsavedCopies.get(qc);
+  if (!map) unsavedCopies.set(qc, (map = new Map()));
+  return map;
+};
 
 // Debounced autosave. `save(patch)` merges the patch into the cached project at once (the UI
 // stays live) and sends the whole project, with the updatedAt it last loaded, after 800 ms of
@@ -25,11 +36,14 @@ const LEAVE_QUESTION = "Your latest edits are not saved. Leave this couple anywa
 // SAVE_TIMEOUT_MS is stopped and ends as an error. While an edit waits, a save is on its way or
 // the last save failed, closing or reloading the tab asks first, and a link to another page of
 // the studio saves first and asks only if that save fails. Opening the couple again refreshes
-// the cached copy from the server, unless an edit has started meanwhile.
+// a cached copy from the server if it holds nothing unsaved and has not changed meanwhile; a
+// cached copy with unsaved edits is saved again instead, or shown as a conflict if the server's
+// copy moved on.
 export function useSaveProject(id: string) {
   const qc = useQueryClient();
   const key = useMemo(() => queryKeys.project(id), [id]);
-  const [status, setStatus] = useState<SaveStatus>("idle");
+  // edits left unsaved by an earlier visit are about to be saved again (see the effect below)
+  const [status, setStatus] = useState<SaveStatus>(() => (unsavedOf(qc).has(id) && qc.getQueryData(queryKeys.project(id)) ? "saving" : "idle"));
   const [error, setError] = useState<string | null>(null);
   const [serverProject, setServerProject] = useState<Project | null>(null);
   // A request is on its way. Status "saving" also covers an edit still waiting for the autosave;
@@ -46,6 +60,7 @@ export function useSaveProject(id: string) {
   const flushRef = useRef<() => Promise<boolean>>(async () => true);
   const current = useRef<Promise<boolean> | null>(null); // the save on its way, if any
   const following = useRef(false); // a link click we let through ourselves
+  const leaving = useRef(false); // a link click is waiting for its save
   const schedule = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => void flushRef.current(), AUTOSAVE_MS);
@@ -74,6 +89,7 @@ export function useSaveProject(id: string) {
       removed.current = removed.current.filter((f) => !sentRemoved.includes(f));
       // Edits made while saving stay: adopt only the new updatedAt, send them next.
       qc.setQueryData<Project>(key, (cur) => (dirty.current && cur ? { ...cur, updatedAt: saved.updatedAt } : saved));
+      if (!dirty.current && !removed.current.length) unsavedOf(qc).delete(id);
       setStatus(dirty.current ? "saving" : "saved");
       return true;
     } catch (e) {
@@ -130,6 +146,7 @@ export function useSaveProject(id: string) {
       if (!cur || blocked.current) return;
       const next = typeof patch === "function" ? patch(cur) : patch;
       qc.setQueryData<Project>(key, { ...cur, ...next });
+      unsavedOf(qc).set(id, removed.current);
       dirty.current = true;
       failed.current = false;
       // an edit waiting for the autosave is not "Saved" yet
@@ -157,6 +174,7 @@ export function useSaveProject(id: string) {
   const reload = useCallback(async () => {
     const latest = serverProject ?? (await projectsService.get(id));
     qc.setQueryData(key, latest);
+    unsavedOf(qc).delete(id);
     removed.current = [];
     dirty.current = false;
     blocked.current = false;
@@ -170,20 +188,58 @@ export function useSaveProject(id: string) {
     if (failed.current) void flush();
   }, [flush]);
 
-  // Opening the couple again shows the cached copy at once; fetch the server's copy too, since
-  // it may have changed meanwhile (another tab, archive or restore), and adopt it only if no
-  // edit has started. Without this the next edit could meet a needless conflict.
+  // Opening the couple again shows the cached copy at once, and the server's copy is fetched
+  // too, since it may have changed meanwhile (another tab, archive or restore).
+  // - The cache holds unsaved edits (a save failed before you left): keep them. If the server's
+  //   copy has not moved on, save them now; if it has, show the conflict. Never replace them.
+  // - Otherwise adopt the server's copy, but only if the cache is still the very object it was
+  //   when the request went out, so an edit or a save landing meanwhile is not overwritten.
+  // Without this the next edit could meet a needless conflict.
   useEffect(() => {
-    if (!qc.getQueryData<Project>(key)) return; // first visit: useProject loads it
+    const before = qc.getQueryData<Project>(key);
+    const pending = unsavedOf(qc).get(id);
+    if (!before) {
+      unsavedOf(qc).delete(id); // nothing cached any more, so nothing to keep
+      return; // first visit: useProject loads it
+    }
+    if (pending) {
+      removed.current = [...pending];
+      dirty.current = true;
+    }
     let live = true;
     Promise.resolve().then(() => projectsService.get(id)).then(
       (fresh) => {
-        if (live && fresh && !dirty.current && !inFlight.current && !blocked.current && !current.current) qc.setQueryData(key, fresh);
+        if (!live || !fresh) return;
+        const cached = qc.getQueryData<Project>(key);
+        if (pending) {
+          if (inFlight.current || current.current || blocked.current) return;
+          if (cached && fresh.updatedAt !== cached.updatedAt) {
+            blocked.current = true;
+            setServerProject(fresh);
+            setStatus("conflict");
+          } else {
+            void flushRef.current();
+          }
+          return;
+        }
+        if (cached === before && !dirty.current && !inFlight.current && !blocked.current && !current.current) qc.setQueryData(key, fresh);
       },
-      () => { /* keep the cached copy; a save still checks updatedAt */ },
+      (e) => {
+        // keep the cached copy; a save still checks updatedAt
+        if (!live || !pending || inFlight.current || current.current) return;
+        failed.current = true;
+        setStatus("error");
+        setError(normalizeApiError(e).message);
+      },
     );
     return () => { live = false; };
   }, [id, key, qc]);
+
+  // Remember the photos removed but not yet saved, for when the couple is opened again.
+  useEffect(() => () => {
+    const map = unsavedOf(qc);
+    if (map.has(id)) map.set(id, removed.current);
+  }, [id, qc]);
 
   // Leaving the page sends what is still waiting.
   useEffect(() => () => { void flushRef.current(); }, []);
@@ -208,10 +264,13 @@ export function useSaveProject(id: string) {
       if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
       const to = new URL(link.href, window.location.href);
       if (to.origin !== window.location.origin || to.pathname === window.location.pathname) return;
-      if (!dirty.current && !inFlight.current) return;
+      if (!dirty.current && !inFlight.current && !leaving.current) return;
       e.preventDefault();
       e.stopPropagation();
+      if (leaving.current) return; // already saving for an earlier click
+      leaving.current = true;
       void flushRef.current().then((ok) => {
+        leaving.current = false;
         if (!ok && !window.confirm(LEAVE_QUESTION)) return;
         following.current = true;
         try { link.click(); } finally { following.current = false; }

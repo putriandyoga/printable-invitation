@@ -22,6 +22,14 @@ describe("DateField", () => {
     expect(onChange).toHaveBeenLastCalledWith("2028-04-21");
   });
 
+  it("says the earlier date is still used while the new one is incomplete", async () => {
+    render(<Field start="2027-03-14" onChange={() => {}} />);
+    const box = screen.getByRole("textbox");
+    await userEvent.type(box, "2104", { initialSelectionStart: 0, initialSelectionEnd: 10 });
+    await userEvent.tab();
+    expect(screen.getByRole("alert")).toHaveTextContent("Write the day, month, then year. Example: 24/12/2026. Until then 14 Mar 2027 is kept.");
+  });
+
   it("saves an empty date only when the box is cleared", async () => {
     const onChange = vi.fn();
     render(<Field start="2027-03-14" onChange={onChange} />);

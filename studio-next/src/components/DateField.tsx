@@ -45,7 +45,7 @@ export function DateField({ id, label, value, onChange, min, max, required, disa
   const getProblem = () => {
     if (!isTyped || !text) return;
     const date = parseDateText(text);
-    if (!date) return "Write the day, month, then year. Example: 24/12/2026.";
+    if (!date) return `Write the day, month, then year. Example: 24/12/2026.${value ? ` Until then ${formatDate(value)} is kept.` : ""}`;
     if (min && date < min) return `Earliest is ${formatDate(min)}.`;
     if (max && date > max) return `Latest is ${formatDate(max)}.`;
   };
