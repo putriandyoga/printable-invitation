@@ -48,10 +48,10 @@ Home printers cannot print right to the edge of the paper. On a dark card stock,
 The invitation, save the date, thank-you cards, table numbers, menu and wish cards have this option, in every theme. It is off by default. Tick it and every card stays at least 5 mm inside the paper's edge, where any home printer can reach, so a dark card prints with its colour right to its trim marks.
 
 - **Fewer cards on each sheet.** The cards keep their size, so a sheet holds fewer: for example one invitation on A4 instead of two, or two wish cards instead of four. Print more sheets to make up the number.
-- **The sheet may turn.** When cards fit better on the paper turned sideways, the studio turns it. The paper still shows its usual name (for example "A4 landscape"), so each page's label says when it is turned, for example "sheet turned to 210 × 297 mm". Print what it shows; the printer follows the file.
+- **The sheet may turn.** When cards fit better on the paper turned sideways, the studio turns it. The paper chips on the Pieces tab, the Export tab and the file name then say so, for example "A4 portrait" for an invitation sheet that is usually A4 landscape, and each page's label says "sheet turned to 210 × 297 mm". Print what it shows; the printer follows the file.
 - **The flip edge can change.** When the sheet turns, the backs go on the other edge too. Read the label on the backs page (for example "flipping on the long edge") and choose that edge in the print dialog.
 - **The wish sign** is scaled down a little to keep inside the margin as well.
-- **Crop marks** stay inside the margin too. Where the cards come within a few millimetres of it there is no room for them, and the dark card's own edge shows where to cut.
+- **Crop marks** stay inside the margin too. Where the cards come within a few millimetres of it, a shorter mark is drawn closer to the card (the menu's top and bottom edges), so every cut still has a mark.
 - **Sunflower's flat invitation** on an A5 page has no room for a margin: choose A4 or F4 to get one.
 
 Favor tags already leave this margin.

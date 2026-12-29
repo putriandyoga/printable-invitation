@@ -9,48 +9,21 @@ This is the list of review findings that are still open in `studio-next/`. It ca
 
 ## Print and engine quality
 
-### 1. Ivory's text widths only just fit
-`src/themes/ivory/core-art.js:62` (S, Med)
-The serif width estimate has almost no room: a little higher shrinks the banner's parents line, a little lower can overflow the bold greeting. Make the greeting's weight a type role and re-measure.
-
-
-### 2. Kawung strip and gunungan read poorly in print
-`src/themes/kawung/core-art.js:116` (M, Med)
-The parang strip looks like rope hatching and the gunungan (line 183) looks like a leaf. Use fewer, broader blades, a wider base and stepped shoulders.
-
-
-### 3. Print a proof of the finest lines and Hydrangea's small script
+### 1. Print a proof of the finest lines and Hydrangea's small script
 `src/themes/hydrangea/core-art.js:40` (S, Med)
 Structural lines in Ivory, Deco and Hydrangea now print at least 0.12 mm, but nobody has printed them yet. Print one proof of each on a home inkjet and at a shop. Check Hydrangea's 3.3 mm Alex Brush line ("Dengan penuh cinta," on the favor tags) and the thin petal and leaf strokes other themes use for shading, which were left as drawn.
 
-### 4. Eucalyptus olive crosses the frame line
-`src/themes/eucalyptus/core-art.js:222` (S, Low)
-One fruit on large bottom-right corners overlaps the hairline. Lean the stem in or inset it on that side.
+### 2. Other themes' width estimates were never fitted to the real fonts
+`src/engine/core/fitText.js:13` (M, Med)
+Ivory's serif estimates are now fitted in Chromium per style (`src/themes/ivory/core-art.js:66`), each capital and wide letter listed. The other themes still use one em per font, made for their widest style, so their italic lines print a little smaller than they could. Fit them the same way, a theme at a time, checking the snapshots for overflow.
 
+### 3. Short lines shrink to stay on one line instead of wrapping
+`src/engine/core/fitText.js:204` (S, Low)
+A wrapping line stays on one line down to 86% of its size. With Ivory's truer estimates, the English favor tag's "for celebrating with us" now prints on one line at 2.69 mm (it was two at 3 mm), and the save-the-date address at 2.75 mm (two at 3.1). Consider a higher floor for short body lines after a proof print.
 
-### 5. Theme art polish: Peony, Boho, Hydrangea, Tropical
-`src/themes/peony/core-art.js:141` (M, Low)
-Peony blooms read like camellias; a Boho fan palm (`src/themes/boho/core-art.js:282`) looks detached; Hydrangea tag backs (`src/themes/hydrangea/core-art.js:389`) look a bit like grapes; the Tropical jungle tag back (`src/themes/tropical/core-art.js:620`) looks greyish.
-
-
-### 6. Ivory frame corners look uneven
-`src/themes/ivory/core-art.js:163` (S, Low)
-The diamond shows on only two of four corners, and overlapped rule ends look slightly darker in low-zoom previews. Draw the diamond in the frame and keep rule ends for frameless pieces.
-
-
-### 7. Ivory names could use Bodoni's display shapes
+### 4. Ivory names could use Bodoni's display shapes
 `src/themes/ivory/core-art.js:31` (M, Low)
-The optical size follows millimetres, so large names get less contrast than the font can give. Allow a per-role `font-variation-settings`.
-
-
-### 8. Two neutral sentences read as repetitive
-`src/engine/core/texts.js:16` (S, Low)
-With Islamic wording off, "Dengan penuh sukacita" followed by "Tanpa mengurangi rasa hormat ..." is a bit much. Shorten one.
-
-
-### 9. Arabesque motif is wider than the space asked for
-`src/themes/arabesque/core-art.js:635` (S, Low)
-From 14 mm the vines make it about twice the requested width. Nothing collides today; note it in a comment or scale it.
+The optical size follows millimetres, so large names get less contrast than the font can give. A per-role `font-variation-settings` would need adding to every text writer and its own width estimates, so it was left.
 
 ## App and UX
 
@@ -98,19 +71,15 @@ The comparison prints the original HTML pages from the repository. Copy them int
 `src/hooks/useSaveProject.test.tsx:28` (S, Med)
 No test covers the page unmounting with an edit waiting, an upload followed by a save (in the hook or the store), or `apiClient`.
 
-### 4. Three themes have no tests of their own
-`src/themes/kawung/core-art.js:1` (M, Low)
-Kawung, Eucalyptus and Peony rely on the shared suite. Add art tests when you next change them.
-
-### 5. Theme art checks are thin in places
+### 4. Hydrangea's clusters are not checked against their corner
 `src/themes/hydrangea/hydrangea.test.ts:71` (S, Low)
-Nothing checks that Hydrangea clusters stay inside their corner, and Boho's art is not covered at all.
+Nothing checks that Hydrangea clusters stay inside their corner, as Eucalyptus's olives now are (`src/themes/eucalyptus/eucalyptus.test.ts`).
 
-### 6. Some engine script colours and texture cases are not asserted
+### 5. Some engine script colours and texture cases are not asserted
 `src/engine/core/core-pieces.test.js:515` (S, Low)
 Brochure, favor tag and guest book script lines, the landscape photo banner texture and an HTML-escaping case for the table label are missing.
 
-### 7. A few screens have untested states
+### 6. A few screens have untested states
 `src/components/themes/ThemeDetail.tsx:37` (M, Low)
 No tests for the Download menu, photo drag-reorder, the gallery loading skeleton or the "keeps its own card colours" note.
 
