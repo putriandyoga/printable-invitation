@@ -36,7 +36,7 @@ test("the wish cards piece loads", () => {
   assert.ok(piece, "wish-cards piece loaded");
   assert.deepEqual(piece.papers, [A4L]);
   assert.deepEqual(piece.supports.langs, ["id", "en"]);
-  assert.deepEqual(piece.options.map((o) => [o.key, o.type, o.default]), [["sheets", "number", 45], ["sign", "bool", true]]);
+  assert.deepEqual(piece.options.map((o) => [o.key, o.type, o.default]), [["sheets", "number", 45], ["sign", "bool", true], ["homeMargin", "bool", false]]);
   assert.deepEqual(piece.textKeys, ["wishCards.signTitle", "wishCards.signText", "wishCards.signText2", "wishCards.questions", "wishCards.rows", "wishCards.who"]);
   assert.equal(theme.texts.id["wishCards.questions"].length, 18);
   assert.equal(theme.texts.en["wishCards.questions"].length, 18);
@@ -122,4 +122,17 @@ test("no date: no date text and a warning", () => {
   const out = render(p, { sheets: 1 });
   assert.ok(out.warnings.some((w) => /date/i.test(w)));
   assert.ok(!out.pages[1].html.includes("17 JAN"));
+});
+
+test("with the white margin for home printers: two cards on the sheet turned upright, inside the margin", () => {
+  assert.equal(piece.options.find((o) => o.key === "sheets").label, "Sheets of cards (4 cards each, 2 with the white margin for home printers)");
+  const out = render(putriYoga(), { homeMargin: true, sheets: 2 });
+  assert.deepEqual(out.pages.map((p) => [p.w, p.h]), [[210, 297], [210, 297], [210, 297]]);
+  assert.equal(out.pages[1].label, "Cards, sheet 1 of 2 (2 cards), sheet turned to 210 × 297 mm");
+  const cards = [...out.pages[1].html.matchAll(/<div class="wc" style="left:([\d.]+)mm;top:([\d.]+)mm">/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  assert.deepEqual(cards, [[30.75, 43.5], [30.75, 148.5]]);
+  // the table sign: a quarter turn, scaled inside the margin
+  assert.match(out.pages[0].html, /data-sign="1"[^>]*transform:translate\([\d.]+mm, [\d.]+mm\) rotate\(90deg\) scale\(0\.95\)/);
+  // without it, the source's four cards on A4 landscape
+  assert.equal(render(putriYoga(), { sheets: 1 }).pages[1].label, "Cards, sheet 1 of 1 (4 cards)");
 });

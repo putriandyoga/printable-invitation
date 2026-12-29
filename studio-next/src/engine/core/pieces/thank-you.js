@@ -5,7 +5,7 @@
 // couple's names.
 import { makeFace } from "../layout.js";
 import { photoOption, photoSlot, choosePhoto } from "../photoSlot.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, flipOf, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, flipOf, turnedNote, ALL_EVENTS, LANGS } from "../common.js";
 import { textureOf } from "../tokens.js";
 
 const CW = 105;
@@ -81,13 +81,13 @@ export default function thankYou(env) {
     const bk = back({ ...ctx, options: opts }, c);
     const defs = art.defs(fr.paint);
     const lay = layoutFor(opts, { PW: 210, PH: 297, cw: CW, ch: CH, cols: 2, rows: 2 });
-    const common = { PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, defs };
+    const common = { PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, edge: lay.edge, defs };
     const flip = flipOf(lay, "long");
     const f = fr.svg();
     const b = bk.svg();
     const pages = [
-      sheet({ ...common, faces: Array(lay.per).fill(f), label: "Fronts" }),
-      sheet({ ...common, faces: Array(lay.per).fill(b), back: true, label: `Backs (print both sides, flipping on the ${flip} edge)`, duplex: flip }),
+      sheet({ ...common, faces: Array(lay.per).fill(f), label: `Fronts${turnedNote(lay)}` }),
+      sheet({ ...common, faces: Array(lay.per).fill(b), back: true, label: `Backs (print both sides, flipping on the ${flip} edge)${turnedNote(lay)}`, duplex: flip }),
     ];
     return { pages, warnings: warningsOf(warnings, fr, bk), layout: report({ w: CW, h: CH }, lay.per, { front: fr, back: bk }) };
   }

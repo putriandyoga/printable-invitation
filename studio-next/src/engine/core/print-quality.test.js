@@ -81,6 +81,22 @@ describe("names on the tick rows", () => {
       expect(b.size, b.text).toBeGreaterThanOrEqual(MIN_SIZE);
     }
   });
+  it("sets the tick box level with the middle of a name on two lines", () => {
+    const out = render(byKind(sunflower, "guest-book"), longShort(), { style: "prompts", pages: 1 });
+    const svg = out.pages[1].svg;
+    const rects = [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="[\d.]+" rx="\.6"/g)].map((m) => ({ x: Number(m[1]), mid: Number(m[2]) + Number(m[3]) / 2 }));
+    const who = out.layout.boxes.filter((b) => b.id.startsWith("card0.who."));
+    // a name's lines, by its index; each name's box is the nearest one to the left of its text
+    const groups = Object.values(Object.groupBy(who, (b) => b.id.split(".")[2]));
+    const offset = (lines) => {
+      const box = rects.filter((r) => r.x < lines[0].x).sort((p, q) => q.x - p.x)[0];
+      return box.mid - lines.reduce((a, l) => a + l.y, 0) / lines.length;
+    };
+    const one = groups.find((g) => g.length === 1);
+    const two = groups.find((g) => g.length > 1);
+    expect(two, "a wrapped name").toBeTruthy();
+    expect(offset(two)).toBeCloseTo(offset(one), 1);
+  });
   it("keeps short names on one line", () => {
     const out = render(byKind(sunflower, "wish-cards"), sampleProject({ lang: "en" }), { sheets: 1, sign: false });
     expect(out.layout.boxes.filter((b) => b.id.startsWith("who.")).map((b) => b.text)).toEqual(["Putri", "Yoga", "Both"]);
@@ -154,6 +170,14 @@ describe("brochure venue panel", () => {
       expect(mapH(out)).toBeLessThan(46);
     }
   });
+  it("keeps the map at its size when a smaller one would not help", () => {
+    // an address far too long for the panel at any map size: the note stays, the map does not shrink
+    const p = project();
+    p.events = p.events.map((e) => ({ ...e, address: Array(12).fill(A).join(" ") }));
+    const out = render(byKind(sunflower, "brochure"), p);
+    expect(out.warnings.length).toBeGreaterThan(0);
+    expect(mapH(out)).toBe(46);
+  });
   it("keeps the map at its size when everything fits", () => {
     const out = render(byKind(sunflower, "brochure"), sampleProject({ lang: "id", map: "map.png", qr: "qr.png" }));
     expect(mapH(out)).toBe(46);
@@ -193,11 +217,11 @@ describe("white margin for home printers", () => {
     }
   });
   it("fits as many cards as stay inside the margin, turning the sheet when that fits more", () => {
-    expect(sheetLayout({ PW: 297, PH: 210, cw: 148, ch: 210, cols: 2, rows: 1 })).toEqual({ PW: 297, PH: 210, cols: 2, rows: 1, per: 2, turned: false });
-    expect(sheetLayout({ PW: 297, PH: 210, cw: 148, ch: 210, cols: 2, rows: 1, margin: HOME_MARGIN })).toEqual({ PW: 210, PH: 297, cols: 1, rows: 1, per: 1, turned: true });
-    expect(sheetLayout({ PW: 210, PH: 297, cw: 105, ch: 148, cols: 2, rows: 2, margin: HOME_MARGIN })).toEqual({ PW: 297, PH: 210, cols: 2, rows: 1, per: 2, turned: true });
-    expect(sheetLayout({ PW: 297, PH: 210, cw: 99, ch: 210, cols: 3, rows: 1, margin: HOME_MARGIN })).toEqual({ PW: 210, PH: 297, cols: 2, rows: 1, per: 2, turned: true });
-    expect(sheetLayout({ PW: 297, PH: 210, cw: 148, ch: 105, cols: 2, rows: 2, margin: HOME_MARGIN })).toEqual({ PW: 210, PH: 297, cols: 1, rows: 2, per: 2, turned: true });
+    expect(sheetLayout({ PW: 297, PH: 210, cw: 148, ch: 210, cols: 2, rows: 1 })).toEqual({ PW: 297, PH: 210, cols: 2, rows: 1, per: 2, turned: false, edge: 0 });
+    expect(sheetLayout({ PW: 297, PH: 210, cw: 148, ch: 210, cols: 2, rows: 1, margin: HOME_MARGIN })).toEqual({ PW: 210, PH: 297, cols: 1, rows: 1, per: 1, turned: true, edge: 5 });
+    expect(sheetLayout({ PW: 210, PH: 297, cw: 105, ch: 148, cols: 2, rows: 2, margin: HOME_MARGIN })).toEqual({ PW: 297, PH: 210, cols: 2, rows: 1, per: 2, turned: true, edge: 5 });
+    expect(sheetLayout({ PW: 297, PH: 210, cw: 99, ch: 210, cols: 3, rows: 1, margin: HOME_MARGIN })).toEqual({ PW: 210, PH: 297, cols: 2, rows: 1, per: 2, turned: true, edge: 5 });
+    expect(sheetLayout({ PW: 297, PH: 210, cw: 148, ch: 105, cols: 2, rows: 2, margin: HOME_MARGIN })).toEqual({ PW: 210, PH: 297, cols: 1, rows: 2, per: 2, turned: true, edge: 5 });
   });
   it("keeps every card at least the margin away from the paper's edge", () => {
     for (const kind of KINDS) {
@@ -212,7 +236,15 @@ describe("white margin for home printers", () => {
           expect(page.w - x - w, kind).toBeGreaterThanOrEqual(HOME_MARGIN - 0.01);
           expect(page.h - y - h, kind).toBeGreaterThanOrEqual(HOME_MARGIN - 0.01);
         }
-        expect(page.svg, kind).toMatch(/<g class="cut-marks"><path d="M/);
+        // crop marks only inside the margin, where a home printer reaches
+        for (const m of page.svg.matchAll(/<g class="cut-marks">(?:<path d="([^"]*)")?/g)) {
+          for (const n of (m[1] || "").matchAll(/[MVH]([\d.]+)(?: ([\d.]+))?/g)) {
+            for (const v of [n[1], n[2]].filter(Boolean).map(Number)) {
+              expect(v, kind).toBeGreaterThanOrEqual(HOME_MARGIN - 0.01);
+              expect(v, kind).toBeLessThanOrEqual(Math.max(page.w, page.h) - HOME_MARGIN + 0.01);
+            }
+          }
+        }
       }
     }
   });
@@ -231,10 +263,17 @@ describe("white margin for home printers", () => {
     const xs = (svg) => [...svg.matchAll(/data-card="(\d)"[^>]*translate\(([\d.]+) /g)].map((m) => [m[1], Number(m[2])]);
     expect(xs(std.pages[1].svg)).toEqual(xs(std.pages[0].svg).map(([i], k, all) => [i, all[all.length - 1 - k][1]]));
     const tables = render(byKind(sunflower, "table-numbers"), sampleProject({ lang: "id" }), { homeMargin: true, count: 5 });
-    expect(tables.pages.map((p) => p.label)).toEqual(["Tables 1 to 2", "Tables 3 to 4", "Table 5"]);
+    const turned = ", sheet turned to 297 × 210 mm";
+    expect(tables.pages.map((p) => p.label)).toEqual([`Tables 1 to 2${turned}`, `Tables 3 to 4${turned}`, `Table 5${turned}`]);
+    // the print dialog names the piece's paper: every page of a turned sheet says which way it lies
+    expect(inv.pages.map((p) => p.label)).toEqual(["Fronts, sheet turned to 210 × 297 mm", "Backs (print both sides, flipping on the long edge), sheet turned to 210 × 297 mm"]);
     const wish = render(byKind(sunflower, "wish-cards"), sampleProject({ lang: "id" }), { homeMargin: true, sheets: 2 });
     expect(wish.pages).toHaveLength(3);
     expect(wish.layout.cards).toBe(4);
+    // the count on the option and on each page is the layout's, not a fixed 4
+    expect(byKind(sunflower, "wish-cards").options.find((o) => o.key === "sheets").label).toBe("Sheets of cards (4 cards each, 2 with the white margin for home printers)");
+    expect(wish.pages[1].label).toBe("Cards, sheet 1 of 2 (2 cards), sheet turned to 210 × 297 mm");
+    expect(render(byKind(sunflower, "wish-cards"), sampleProject({ lang: "id" }), { sheets: 2 }).pages[1].label).toBe("Cards, sheet 1 of 2 (4 cards)");
     // the table sign goes on the same turned sheet, a quarter turn, inside the margin
     expect(wish.pages.map((p) => [p.w, p.h])).toEqual([[210, 297], [210, 297], [210, 297]]);
     expect(wish.pages[0].svg).toMatch(/<g data-sign="1" transform="translate\(205 [\d.]+\) rotate\(90\) scale\(0\.9[\d]*\)">/);

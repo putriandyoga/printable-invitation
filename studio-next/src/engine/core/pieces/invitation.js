@@ -7,7 +7,7 @@
 // lines and the families.
 import { makeFace } from "../layout.js";
 import { photoOption, photoSlot } from "../photoSlot.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, flipOf, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, flipOf, turnedNote, ALL_EVENTS, LANGS } from "../common.js";
 import { fullName, parentsLine, eventRows, families } from "../texts.js";
 import { textureOf } from "../tokens.js";
 
@@ -196,11 +196,11 @@ export default function invitation(env) {
     const bk = back({ ...ctx, options: opts }, c);
     const defs = art.defs(fr.paint);
     const lay = layoutFor(ctx.options, { PW: paper.w, PH: paper.h, cw: CW, ch: CH, cols: 2, rows: 1 });
-    const common = { PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, defs };
+    const common = { PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, edge: lay.edge, defs };
     const flip = flipOf(lay, "short");
     const pages = [
-      sheet({ ...common, faces: Array(lay.per).fill(fr.svg()), label: "Fronts" }),
-      sheet({ ...common, faces: Array(lay.per).fill(bk.svg()), back: true, label: `Backs (print both sides, flipping on the ${flip} edge)`, duplex: flip }),
+      sheet({ ...common, faces: Array(lay.per).fill(fr.svg()), label: `Fronts${turnedNote(lay)}` }),
+      sheet({ ...common, faces: Array(lay.per).fill(bk.svg()), back: true, label: `Backs (print both sides, flipping on the ${flip} edge)${turnedNote(lay)}`, duplex: flip }),
     ];
     return { pages, warnings: warningsOf(warnings, fr, bk), layout: report({ w: CW, h: CH }, lay.per, { front: fr, back: bk }) };
   }

@@ -2,7 +2,7 @@
 // Core menu cards: 99 x 210 mm, three to an A4 landscape sheet. The courses come from the text
 // core.menu ([course, dishes separated by ", "]); the theme's sample menu prints with a warning.
 import { makeFace } from "../layout.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, turnedNote, ALL_EVENTS, LANGS } from "../common.js";
 
 const CW = 99;
 const CH = 210;
@@ -52,7 +52,7 @@ export default function menu(env) {
     face.accents([{ x: 16, y: 176, size: 5.4 }, { x: 84, y: 172, size: 3.6 }, { x: 82, y: 58, size: 4 }]);
     const s = face.svg();
     const lay = layoutFor(ctx.options, { PW: 297, PH: 210, cw: CW, ch: CH, cols: 3, rows: 1 });
-    const pages = [sheet({ PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, defs: art.defs(face.paint), faces: Array(lay.per).fill(s), label: "Menu cards" })];
+    const pages = [sheet({ PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, edge: lay.edge, defs: art.defs(face.paint), faces: Array(lay.per).fill(s), label: `Menu cards${turnedNote(lay)}` })];
     return { pages, warnings: warningsOf(warnings, face), layout: report({ w: CW, h: CH }, lay.per, { front: face }) };
   }
 

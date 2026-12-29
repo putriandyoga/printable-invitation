@@ -205,13 +205,19 @@ export default function brochure(env) {
 
   // The venue panel. With a map, a long venue or address (two venues, each with its own) can
   // crowd the panel: the map then gets smaller, step by step, before any line goes under 7 pt.
+  // The venue panel, its map made smaller in steps until the text fits without a note. When no
+  // step clears every note, the step with the fewest wins, and only if it has fewer than the
+  // full-size map (notes the map's size cannot help keep the map at its size).
   function venue(ctx, c) {
-    let v = null;
-    for (const k of [1, 0.85, 0.7, 0.55]) {
-      v = venueAt(ctx, c, k);
-      if (!v.map || (v.fits && !v.face.notes.length)) break;
+    const base = venueAt(ctx, c, 1);
+    if (!base.map || (base.fits && !base.face.notes.length)) return base;
+    let best = base;
+    for (const k of [0.85, 0.7, 0.55]) {
+      const v = venueAt(ctx, c, k);
+      if (v.fits && !v.face.notes.length) return v;
+      if (v.face.notes.length < best.face.notes.length) best = v;
     }
-    return v;
+    return best;
   }
 
   function venueAt(ctx, c, mapK) {

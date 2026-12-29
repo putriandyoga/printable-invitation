@@ -172,3 +172,25 @@ test("framing with bleed keeps an HTML page", () => {
   assert.equal(fr.w, 313);
   assert.ok(fr.html.includes("inv ivf"));
 });
+
+test("with the white margin for home printers: one card centred on the sheet turned upright, with crop marks", () => {
+  const opt = piece.options.find((o) => o.key === "homeMargin");
+  assert.deepEqual([opt.type, opt.default, opt.label], ["bool", false, "Leave a white margin for home printers"]);
+  const out = render(putriYoga(), { homeMargin: true });
+  assert.deepEqual(out.pages.map((p) => [p.w, p.h, p.duplex]), [[210, 297, undefined], [210, 297, "long"]]);
+  assert.match(out.pages[1].label, /long edge\), sheet turned to 210 × 297 mm$/);
+  for (const p of out.pages) {
+    assert.equal((p.html.match(/<div class="panel/g) || []).length, 1);
+    assert.match(p.html, /--sw:210mm; --sh:297mm/);
+    assert.match(p.html, /<g class="cut-marks"><path d="M/);
+    assert.doesNotMatch(p.html, /<i class="cut">/);
+  }
+  const f4 = render(putriYoga(), { homeMargin: true }, "f4");
+  assert.deepEqual(f4.pages.map((p) => [p.w, p.h]), [[215, 330], [215, 330]]);
+  // an A5 page has no room: it prints as before and says so
+  const a5 = render(putriYoga(), { homeMargin: true }, "a5");
+  assert.deepEqual(a5.pages.map((p) => [p.w, p.h]), [[148, 210], [148, 210]]);
+  assert.ok(a5.warnings.some((w) => /A5 page has no room/.test(w)));
+  // off: two cards side by side on A4 landscape, as before
+  assert.deepEqual(render(putriYoga()).pages.map((p) => [p.w, p.h, p.duplex]), [[297, 210, undefined], [297, 210, "short"]]);
+});

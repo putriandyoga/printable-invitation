@@ -8,7 +8,11 @@ import { fill, textVars, escHtml } from "../../../engine/text.js";
 import { SYMBOLS, bouquetHtml } from "../flora.js";
 import { css as partsCss, PIN_SYMBOL, NICKNAME_STYLES, NICKNAME_OPTION, frontCover, people, families, times, location, greeting } from "./invitation/parts.js";
 import { fitText, placeNotes, fitFamilies, fitBack } from "./invitation/fit.js";
+import { HOME_MARGIN, homeMarginOption, sheetLayout, turnedNote } from "../../../engine/core/common.js";
+import { cutMarks } from "../../../engine/core/layout.js";
 
+const CARD_W = 148.5;
+const CARD_H = 210;
 const PAPERS = [
   { id: "a4", w: 297, h: 210 },
   { id: "f4", w: 330, h: 215 },
@@ -18,6 +22,7 @@ const PAPERS = [
 const OPTIONS = [
   NICKNAME_OPTION,
   { key: "guestLabelNumber", label: "Number on the guest label (optional)", type: "text", default: "" },
+  homeMarginOption(),
 ];
 
 const TEXT_KEYS = [
@@ -33,6 +38,7 @@ function optionsWithDefaults(given) {
   return {
     nicknameStyle: NICKNAME_STYLES.includes(o.nicknameStyle) ? o.nicknameStyle : "sticky",
     guestLabelNumber: o.guestLabelNumber == null ? "" : String(o.guestLabelNumber).trim(),
+    homeMargin: o.homeMargin === true,
   };
 }
 
@@ -146,15 +152,30 @@ function render(ctx) {
   const t = {};
   for (const k of ["weddingOf", "amp", "kepada", "addressee", "apology", "closing"]) t[k] = fill(texts["invitation." + k], v);
 
-  const cards = paper.id === "a5" ? 1 : 2;
-  const cut = cards === 2 ? '<i class="cut"></i>' : "";
+  // With the home-printer margin: the card centred on the paper turned upright, inside the margin,
+  // with crop marks (two cards no longer fit side by side). The A5 page has no room for one.
+  const margin = opt.homeMargin && paper.id !== "a5";
+  if (opt.homeMargin && !margin) warnings.push("An A5 page has no room for a white margin: choose A4 or F4 to leave one");
+  const lay = margin
+    ? sheetLayout({ PW: paper.w, PH: paper.h, cw: CARD_W, ch: CARD_H, cols: 2, rows: 1, margin: HOME_MARGIN })
+    : { PW: paper.w, PH: paper.h, per: paper.id === "a5" ? 1 : 2, turned: false };
+  const cards = lay.per;
+  const cut = cards === 2 && !margin ? '<i class="cut"></i>' : "";
+  const marks = margin
+    ? `<svg class="marks" viewBox="0 0 ${lay.PW} ${lay.PH}" style="position:absolute; left:0; top:0; width:${lay.PW}mm; height:${lay.PH}mm; z-index:6" aria-hidden="true">` +
+      cutMarks(lay.PW, lay.PH, CARD_W, CARD_H, lay.cols, lay.rows, HOME_MARGIN) + "</svg>"
+    : "";
+  const size = margin ? `; --sw:${lay.PW}mm; --sh:${lay.PH}mm` : "";
   const sheet = (card) =>
-    `<div class="inv ivf paper-${paper.id}" style="width:${paper.w}mm; height:${paper.h}mm">` +
+    `<div class="inv ivf paper-${paper.id}" style="width:${lay.PW}mm; height:${lay.PH}mm${size}">` +
     `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${SYMBOLS}${PIN_SYMBOL}</svg>` +
-    `<div class="sheet">${card.repeat(cards)}${cut}</div></div>`;
+    `<div class="sheet">${card.repeat(cards)}${cut}</div>${marks}</div>`;
+  // one card centred on an upright sheet turns over on its long edge, as a book does
+  const flip = lay.turned ? "long" : "short";
+  const note = margin ? turnedNote(lay) : "";
   const pages = [
-    { w: paper.w, h: paper.h, html: sheet(frontCover(t, v, opt.guestLabelNumber)), label: "Front (guest label)" },
-    { w: paper.w, h: paper.h, html: sheet(backCard({ ...ctx, texts }, t, v, opt)), label: "Back (print flipping on the short edge)", duplex: "short" },
+    { w: lay.PW, h: lay.PH, html: sheet(frontCover(t, v, opt.guestLabelNumber)), label: `Front (guest label)${note}` },
+    { w: lay.PW, h: lay.PH, html: sheet(backCard({ ...ctx, texts }, t, v, opt)), label: `Back (print flipping on the ${flip} edge)${note}`, duplex: flip },
   ];
   return { pages, warnings };
 }

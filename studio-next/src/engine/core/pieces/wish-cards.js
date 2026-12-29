@@ -4,7 +4,7 @@
 // address, wishes and blessings, marriage tips, and (option) a "who is more ...?" question with
 // tick boxes, the questions in a per-couple order. An optional table sign comes first.
 import { makeFace } from "../layout.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, intOption, shuffle, seedOf, homeMarginOption, layoutFor, HOME_MARGIN, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, intOption, shuffle, seedOf, homeMarginOption, layoutFor, sheetLayout, turnedNote, HOME_MARGIN, ALL_EVENTS, LANGS } from "../common.js";
 import { sheetSvg } from "../layout.js";
 import { labelRow, tickRow, planTicks } from "./writing.js";
 import { inFrame } from "./guest-book.js";
@@ -14,6 +14,9 @@ const CH = 105;
 const PW = 297;
 const PH = 210;
 const PAPERS = [{ id: "a4-landscape", w: PW, h: PH }];
+// cards on a sheet, without and with the home-printer margin (the option's label says both)
+const PER = sheetLayout({ PW, PH, cw: CW, ch: CH, cols: 2, rows: 2 }).per;
+const PER_MARGIN = sheetLayout({ PW, PH, cw: CW, ch: CH, cols: 2, rows: 2, margin: HOME_MARGIN }).per;
 const TEXT_KEYS = ["core.wishSign", "core.wishSignText", "core.wishRows", "core.questions", "core.who", "core.amp"];
 const r2 = (n) => Math.round(n * 100) / 100;
 const r4 = (n) => Math.round(n * 10000) / 10000;
@@ -36,7 +39,7 @@ export default function wishCards(env) {
   const { tokens, art } = env;
   const options = [
     stockOption(tokens),
-    { key: "sheets", label: "Sheets of cards (4 cards each)", type: "number", default: 10, min: 1, max: 120 },
+    { key: "sheets", label: `Sheets of cards (${PER} cards each, ${PER_MARGIN} with the white margin for home printers)`, type: "number", default: 10, min: 1, max: 120 },
     { key: "question", label: "A \"who is more ...?\" question on each card", type: "bool", default: true },
     { key: "sign", label: "Table sign as the first page", type: "bool", default: true },
     homeMarginOption(),
@@ -119,14 +122,14 @@ export default function wishCards(env) {
     let signFace = null;
     if (opts.sign !== false) {
       signFace = sign(cx, c);
-      pages.push({ w: lay.PW, h: lay.PH, svg: signSheet(signFace.svg(), defs, lay, opts.homeMargin === true), label: "Table sign" });
+      pages.push({ w: lay.PW, h: lay.PH, svg: signSheet(signFace.svg(), defs, lay, opts.homeMargin === true), label: `Table sign${turnedNote(lay)}` });
     }
     const svgs = faces.map((f) => f.svg());
     for (let p = 0; p < sheets; p++) {
       pages.push(sheet({
-        PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, defs,
+        PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, edge: lay.edge, defs,
         faces: Array.from({ length: per }, (_, i) => svgs[(p * per + i) % svgs.length]),
-        label: `Cards, sheet ${p + 1} of ${sheets}`,
+        label: `Cards, sheet ${p + 1} of ${sheets} (${per} cards)${turnedNote(lay)}`,
       }));
     }
     const named = { card: faces[0] };

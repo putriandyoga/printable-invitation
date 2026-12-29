@@ -79,7 +79,10 @@ export function makeFace(env, o) {
   const corners = o.corners || {};
   const GAP = 1.5;
   const keepOut = [];
-  for (const [c, size] of Object.entries(corners)) {
+  for (const [c, asked] of Object.entries(corners)) {
+    if (!asked) continue;
+    // a theme whose ornament has a size of its own says how much of the corner it really takes
+    const size = art.cornerSize ? r2(art.cornerSize(w, h, asked, c)) : asked;
     if (!size) continue;
     const x = c === "tr" || c === "br" ? w - size : 0;
     const y = c === "bl" || c === "br" ? h - size : 0;
@@ -197,7 +200,8 @@ export function makeFace(env, o) {
     const text = show(row.text, st);
     const fit = fitLines(text, maxW, { ...metricsOf(st, size), min: row.min || st.min || MIN_SIZE, maxLines: row.maxLines || 1, shrink: row.shrink, title: !!st.heading });
     const lh = fit.size * (st.lh || 1.25);
-    return { st, lines: fit.lines, size: fit.size, lh, h: fit.lines.length * lh, maxW, small: fit.small };
+    // tail: room below the last line, in em (a script whose descenders run deep); 0 by default
+    return { st, lines: fit.lines, size: fit.size, lh, h: fit.lines.length * lh + (st.tail || 0) * fit.size, maxW, small: fit.small };
   };
   const measureCouple = (row, availW, k) => {
     const st = styleOf(tokens, row.style || "names", row.over);
@@ -400,8 +404,10 @@ export function grid(PW, PH, cw, ch, cols, rows, { back = false } = {}) {
 }
 
 // Crop marks for a grid of cards: in the sheet margin where there is room, else short ticks on the
-// inner cut lines at the sheet edge (they fall on the cut).
-export function cutMarks(PW, PH, cw, ch, cols, rows) {
+// inner cut lines at the sheet edge (they fall on the cut). edge: how far in from the paper's edge
+// the marks may start (the home-printer margin: a printer cannot reach the strip outside it). A mark
+// that leaves less than 1 mm inside it is left out; there the dark card's own edge shows the cut.
+export function cutMarks(PW, PH, cw, ch, cols, rows, edge = 0) {
   const x0 = (PW - cols * cw) / 2;
   const y0 = (PH - rows * ch) / 2;
   const xs = [];
@@ -414,15 +420,15 @@ export function cutMarks(PW, PH, cw, ch, cols, rows) {
   xs.forEach((x, i) => {
     const inner = i > 0 && i < cols;
     if (y0 >= GAP + 2) {
-      const a = Math.max(0, y0 - GAP - LEN);
-      d += `M${x} ${r2(a)}V${r2(y0 - GAP)}M${x} ${r2(PH - y0 + GAP)}V${r2(Math.min(PH, PH - y0 + GAP + LEN))}`;
+      const a = Math.max(edge, y0 - GAP - LEN);
+      if (y0 - GAP - a >= 1) d += `M${x} ${r2(a)}V${r2(y0 - GAP)}M${x} ${r2(PH - y0 + GAP)}V${r2(Math.min(PH - edge, PH - y0 + GAP + LEN))}`;
     } else if (inner) d += `M${x} 0V${LEN}M${x} ${PH - LEN}V${PH}`;
   });
   ys.forEach((y, j) => {
     const inner = j > 0 && j < rows;
     if (x0 >= GAP + 2) {
-      const a = Math.max(0, x0 - GAP - LEN);
-      d += `M${r2(a)} ${y}H${r2(x0 - GAP)}M${r2(PW - x0 + GAP)} ${y}H${r2(Math.min(PW, PW - x0 + GAP + LEN))}`;
+      const a = Math.max(edge, x0 - GAP - LEN);
+      if (x0 - GAP - a >= 1) d += `M${r2(a)} ${y}H${r2(x0 - GAP)}M${r2(PW - x0 + GAP)} ${y}H${r2(Math.min(PW - edge, PW - x0 + GAP + LEN))}`;
     } else if (inner) d += `M0 ${y}H${LEN}M${PW - LEN} ${y}H${PW}`;
   });
   return d ? `<g class="cut-marks"><path d="${d}" stroke="#9A8F84" stroke-width=".2" fill="none"/></g>` : `<g class="cut-marks"></g>`;

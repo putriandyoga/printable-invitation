@@ -2,7 +2,7 @@
 // Core table numbers: A6 standing cards (105 x 148 mm), one number each, four to an A4 sheet;
 // `count` cards from table 1.
 import { makeFace } from "../layout.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, turnedNote, ALL_EVENTS, LANGS } from "../common.js";
 
 const CW = 105;
 const CH = 148;
@@ -56,9 +56,9 @@ export default function tableNumbers(env) {
       const from = p * per + 1;
       const to = p * per + group.length;
       pages.push(sheet({
-        PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, defs,
+        PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, edge: lay.edge, defs,
         faces: Array.from({ length: per }, (_, i) => (group[i] ? group[i].svg() : null)),
-        label: from === to ? `Table ${from}` : `Tables ${from} to ${to}`,
+        label: (from === to ? `Table ${from}` : `Tables ${from} to ${to}`) + turnedNote(lay),
       }));
     }
     const named = Object.fromEntries(faces.map((f, i) => [`table${i + 1}`, f]));

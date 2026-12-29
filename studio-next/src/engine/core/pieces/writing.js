@@ -96,7 +96,9 @@ export function tickRow(face, id, list, x, w, y, h, { size = 3.5 } = {}) {
   plan.names.forEach((lines, i) => {
     const room = even ? w / n : widths[i] + (i < n - 1 ? spare / (n - 1) : 0);
     const maxW = Math.max(1, Math.min(room, x + w - bx) - BOX - GAP);
-    s += `<rect x="${r2(bx)}" y="${r2(y + h - BOX - 1)}" width="${BOX}" height="${BOX}" rx=".6" fill="none" stroke="${face.tone.line}" stroke-width=".3"/>`;
+    // a name on two or three lines: the box sits level with the middle of the name
+    const lift = ((lines.length - 1) * plan.lh) / 2;
+    s += `<rect x="${r2(bx)}" y="${r2(y + h - BOX - 1 - lift)}" width="${BOX}" height="${BOX}" rx=".6" fill="none" stroke="${face.tone.line}" stroke-width=".3"/>`;
     lines.forEach((l, j) => {
       const lid = lines.length === 1 ? `${id}.${i}` : `${id}.${i}.${j}`;
       s += face.fitLine(lid, l, bx + BOX + GAP, y + h - 5.4 - (lines.length - 1 - j) * plan.lh, maxW, "small", { size: sz, anchor: "start", lh: 5, ...fit }).svg;
