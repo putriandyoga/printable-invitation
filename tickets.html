@@ -44,18 +44,18 @@ fieldset{border:0;padding:0;margin:14px 0 0;min-width:0}legend{padding:0;margin-
 .pick label:has(:focus-visible){outline:3px solid #1f6fb2;outline-offset:1px}
 .pick svg{width:100%;height:100%;display:block}
 #print{display:none}
-@page{size:210mm 297mm;margin:0}
+@page{size:215mm 330mm;margin:0}
 @media print{
   body{background:#fff}header,#list,dialog{display:none!important}#print{display:block}
-  .sheet{width:210mm;height:296.8mm;padding:15.4mm 12mm 0;display:flex;flex-direction:column;gap:6mm;break-after:page;overflow:hidden}
+  .sheet{width:215mm;height:329.8mm;padding:9.9mm 8mm 0;display:grid;grid-template-columns:98mm 98mm;align-content:start;gap:2mm 3mm;break-after:page;overflow:hidden}
   .sheet:last-child{break-after:auto}
-  .sheet svg{width:186mm;height:62mm;display:block;flex:none}
+  .sheet>svg{width:98mm;height:32.667mm;display:block}
   *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
 </style></head><body>
 <header>
   <h1>Our tickets</h1>
-  <p>Tap a ticket to change its words, colour or picture. Four fit on one A4 sheet. Every ticket is a rectangle, so you only cut straight lines.</p>
+  <p>Tap a ticket to change its words, colour or picture. They print two side by side, 18 on one F4 sheet (21.5 × 33 cm). Every ticket is a rectangle, so you only cut straight lines.</p>
   <div class="bar">
     <label>For<input type="text" id="to" maxlength="16" placeholder="Write by hand"></label>
     <label>From<input type="text" id="from" maxlength="16" placeholder="Write by hand"></label>
@@ -127,10 +127,20 @@ record:["Slow music",`<rect x="6" y="42" width="88" height="50" rx="8" fill="#a9
 letter:["Love letter",`${heart(18,14,.7,"#f7a8b8")}${heart(83,12,.9,"#f7a8b8")}${heart(51,9,.5,"#ee6079")}<rect x="6" y="27" width="88" height="62" rx="8" fill="#fbc5cd"/><path d="M9 86l33-29h16l33 29q-2 3-6 3H15q-4 0-6-3z" fill="#f9b1bd"/><path d="M7 32q2-5 7-5h72q5 0 7 5L56 61q-6 5-12 0z" fill="#fde1e4"/>${heart(50,56,1.150,"#d43f5b")}${face(50,76,1.100)}`],
 door:["Door sign",`<path d="M50 3a21 21 0 0 1 21 21v8q8 1 8 9v47q0 8-8 8H29q-8 0-8-8V41q0-8 8-9v-8A21 21 0 0 1 50 3z" fill="#8c3a55"/><circle cx="50" cy="25" r="12.500" fill="#fff"/><rect x="27" y="43" width="46" height="47" rx="6" fill="#fff1e0"/>${face(50,58,1.250,1)}<g fill="#8c3a55" font-family="Titan One" text-anchor="middle"><text x="50" y="82" font-size="13">shhh</text></g>${heart(11,58,.6,"#f7a8b8")}${heart(90,66,.75,"#f7a8b8")}${star(88,18,4.500,"#f9cf5e")}${star(13,24,3.500,"#f9cf5e")}`],
 pillow:["Pillows",`${star(16,17,4.500,"#f9cf5e")}${star(86,21,5.500,"#f9cf5e")}${heart(52,11,.7,"#f7a8b8")}<path d="M22 31q28-7 60 0 9-4 9 4-5 17 0 34 0 8-9 5-30 6-60 0-9 3-8-5 5-17 0-34 0-7 8-4z" fill="#b9a4ec" transform="rotate(-6 50 50)"/><path d="M15 48q35-7 70 0 10-4 10 5-5 17 0 36 0 9-10 5-35 6-70 0-10 4-10-5 5-18 0-36 0-9 10-5z" fill="#fff6e8" stroke="#ead3b8" stroke-width="1.800"/>${face(50,71,1.500)}`],
-rose:["Rose",`<path d="M50 48q4 26-4 49" stroke="#5c9a5f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M51 74q17-19 31-10-9 17-31 10zM48 84q-17-15-29-5 9 15 29 5z" fill="#7dbb6d"/><path d="M22 27q2-13 14-14 7-11 19-7 12-3 17 8 11 6 7 19-2 26-29 27-27-3-28-33z" fill="#d43f5b"/><path d="M34 21q8-12 22-7 10 4 9 12-9-9-17-3-10-6-14-2z" fill="#ee7a8c"/><path d="M23 30q12 12 27 3 14 9 28-1" stroke="#b02f49" stroke-width="2.500" fill="none" stroke-linecap="round"/>${face(50,44,1.100)}${heart(13,54,.6,"#f7a8b8")}${heart(89,46,.7,"#f7a8b8")}`]};
+rose:["Rose",`<path d="M50 48q4 26-4 49" stroke="#5c9a5f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M51 74q17-19 31-10-9 17-31 10zM48 84q-17-15-29-5 9 15 29 5z" fill="#7dbb6d"/><path d="M22 27q2-13 14-14 7-11 19-7 12-3 17 8 11 6 7 19-2 26-29 27-27-3-28-33z" fill="#d43f5b"/><path d="M34 21q8-12 22-7 10 4 9 12-9-9-17-3-10-6-14-2z" fill="#ee7a8c"/><path d="M23 30q12 12 27 3 14 9 28-1" stroke="#b02f49" stroke-width="2.500" fill="none" stroke-linecap="round"/>${face(50,44,1.100)}${heart(13,54,.6,"#f7a8b8")}${heart(89,46,.7,"#f7a8b8")}`],
+dress:["Dress",`${star(14,30,4.500,"#f9cf5e")}${star(87,26,5,"#f9cf5e")}${heart(12,68,.6,"#f7a8b8")}${heart(89,62,.7,"#f7a8b8")}<path d="M50 18v-5q7-2 6-7-2-5-8-3-3 1-3 5" fill="none" stroke="#b98a55" stroke-width="3" stroke-linecap="round"/><path d="M22 31l28-13 28 13" fill="none" stroke="#b98a55" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 25v11M63 25v11" stroke="#c23a56" stroke-width="4" stroke-linecap="round"/><path d="M32 35q9 5 18 0 9 5 18 0l-4 21 21 33q-6 6-12 1-6 6-12 0-5 6-11 0-6 6-11 0-6 6-12 0-6 5-12-1l21-33z" fill="#e5566c"/><path d="M35 53h30l1 7H34z" fill="#fbdca4"/>${heart(50,56,.4,"#c23a56")}${face(50,74,1.250)}`],
+gift:["Gift box",`${star(12,28,5,"#f9cf5e")}${star(89,22,4.500,"#f9cf5e")}${heart(13,8,.55,"#f7a8b8")}${heart(83,6,.6,"#f7a8b8")}<path d="M50 30Q22 28 25 13q6-12 25 17zM50 30q28-2 25-17-6-12-25 17z" fill="#f9cf5e" stroke="#e5ae2a" stroke-width="2"/><rect x="13" y="47" width="74" height="48" rx="6" fill="#b9a4ec"/><rect x="43" y="47" width="14" height="48" fill="#f9cf5e"/><rect x="7" y="30" width="86" height="19" rx="6" fill="#cdbaf0"/><rect x="43" y="30" width="14" height="19" fill="#fbdc7e"/><ellipse cx="50" cy="72" rx="24" ry="14" fill="#fff6e8"/>${face(50,70,1.200)}`],
+dice:["Dice",`${heart(14,20,.6,"#f7a8b8")}${heart(52,9,.5,"#ee6079")}<g transform="rotate(16 73 38)"><rect x="54" y="19" width="38" height="38" rx="9" fill="#ee6079"/><g fill="#fff"><circle cx="64" cy="29" r="3.500"/><circle cx="82" cy="29" r="3.500"/><circle cx="73" cy="38" r="3.500"/><circle cx="64" cy="47" r="3.500"/><circle cx="82" cy="47" r="3.500"/></g></g><g transform="rotate(-8 38 66)"><rect x="9" y="38" width="57" height="56" rx="13" fill="#fff6e8" stroke="#ead3b8" stroke-width="2"/>${heart(20,49,.4,"#ee6079")}${heart(55,49,.4,"#ee6079")}${heart(20,83,.4,"#ee6079")}${heart(55,83,.4,"#ee6079")}${face(38,65,1.300)}</g>${star(88,82,5,"#f9cf5e")}`],
+key:["Hotel key",`${star(14,16,4.500,"#f9cf5e")}${star(88,84,5,"#f9cf5e")}<g transform="rotate(35 50 50)"><circle cx="50" cy="27" r="24" fill="#f7c04a"/><circle cx="50" cy="27" r="18.500" fill="#ffe09a"/><rect x="45" y="49" width="10" height="45" rx="4" fill="#f7c04a"/><rect x="53" y="74" width="14" height="7" rx="2.500" fill="#f7c04a"/><rect x="53" y="85" width="10" height="7" rx="2.500" fill="#f7c04a"/></g>${face(63,31,1.150)}<path d="M80 45q9 9 5 17" stroke="#a63a58" stroke-width="2.500" fill="none"/><g transform="rotate(8 82 70)"><rect x="70" y="60" width="24" height="20" rx="5" fill="#a63a58"/>${heart(82,70,.65,"#fff1e0")}</g>${heart(20,48,.7,"#f7a8b8")}`],
+shower:["Shower",`${heart(14,40,.6,"#f7a8b8")}${heart(88,52,.7,"#f7a8b8")}<path d="M50 24V13q0-9 10-9h32" fill="none" stroke="#a9b8c6" stroke-width="6" stroke-linecap="round"/><path d="M19 55q0-33 31-33t31 33z" fill="#c9d6e2"/><rect x="14" y="53" width="72" height="9" rx="4.500" fill="#a9b8c6"/>${face(50,43,1.250)}<g stroke="#7fc4e8" stroke-width="4" stroke-linecap="round"><path d="M24 69v7M37 69v12M50 69v7M63 69v12M76 69v7M30 85v8M44 87v8M57 87v8M70 85v8"/></g><g fill="#fff" stroke="#a9d4ea" stroke-width="1.600"><circle cx="13" cy="84" r="6"/><circle cx="88" cy="82" r="7"/><circle cx="82" cy="93" r="4"/></g>`],
+strawberry:["Strawberry",`${star(14,18,4.500,"#f9cf5e")}${star(88,24,5,"#f9cf5e")}${heart(13,74,.6,"#f7a8b8")}${heart(88,76,.7,"#f7a8b8")}<path d="M50 24q38-9 34 21-4 34-34 51-30-17-34-51-4-30 34-21z" fill="#ea4f64"/><path d="M19 57q8-8 15 0t16 0 16 0 15 0Q72 83 50 96 28 83 19 57z" fill="#7d4a35"/><path d="M33 80q7 7 14 10" stroke="#a87053" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M50 27q-20 9-26-5 15-3 20-3-2-9 4-15 7 6 6 15 8-1 21 3-7 14-25 5z" fill="#6bbf6b"/><g fill="#ffd98a"><ellipse cx="26" cy="37" rx="1.500" ry="2.300"/><ellipse cx="74" cy="37" rx="1.500" ry="2.300"/><ellipse cx="50" cy="34" rx="1.500" ry="2.300"/><ellipse cx="24" cy="50" rx="1.500" ry="2.300"/><ellipse cx="76" cy="50" rx="1.500" ry="2.300"/></g>${face(50,46,1.200)}`],
+mask:["Sleep mask",`${star(18,16,5,"#f9cf5e")}${star(82,14,4,"#f9cf5e")}${heart(50,17,.8,"#f7a8b8")}${heart(20,88,.6,"#f7a8b8")}${star(82,87,5,"#f9cf5e")}<path d="M12 45Q2 48 2 58M88 45q10 3 10 13" fill="none" stroke="#6d5bb0" stroke-width="5" stroke-linecap="round"/><path d="M10 46q0-15 17-15h46q17 0 17 15 0 30-23 30-11 0-17-11-6 11-17 11-23 0-23-30z" fill="#8b77cf"/><path d="M16 47q0-10 12-10h44q12 0 12 10 0 23-17 23-10 0-17-13-7 13-17 13-17 0-17-23z" fill="none" stroke="#cdbaf0" stroke-width="2" stroke-dasharray="3 3"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M24 50q7 7 14 0M62 50q7 7 14 0"/></g><g fill="#f7a8b8"><ellipse cx="26" cy="61" rx="4.500" ry="2.700"/><ellipse cx="74" cy="61" rx="4.500" ry="2.700"/></g>`],
+perfume:["Perfume",`${heart(14,30,.55,"#f7a8b8")}${heart(17,12,.7,"#ee6079")}${heart(30,22,.45,"#f7a8b8")}${star(88,42,4.500,"#f9cf5e")}<rect x="41" y="11" width="18" height="15" rx="4" fill="#eab65c"/><path d="M59 17h8" stroke="#c78b3c" stroke-width="4"/><circle cx="76" cy="17" r="10" fill="#ee7a8c"/><path d="M70 22q6 4 12 0" stroke="#d43f5b" stroke-width="2" fill="none"/><rect x="39" y="25" width="22" height="9" rx="3" fill="#c78b3c"/><path d="M34 33h32q18 9 18 32T67 95H33Q16 88 16 65t18-32z" fill="#fde1e4" stroke="#f5b9c4" stroke-width="2"/><path d="M19 58q8-5 16 0t15 0 15 0 16 0q3 30-15 34H34Q16 88 19 58z" fill="#f79bac"/>${face(50,72,1.350)}`],
+fort:["Blanket fort",`${star(13,20,4.500,"#f9cf5e")}${star(88,17,5,"#f9cf5e")}<path d="M50 7L5 92h90z" fill="#b9a4ec"/><path d="M50 7L31 92H18zM50 7l19 85h13z" fill="#d4c6f6"/><path d="M50 28L29 92h42z" fill="#5a4a86"/><circle cx="50" cy="74" r="15" fill="#ffd98a" opacity=".45"/><rect x="33" y="78" width="34" height="14" rx="7" fill="#fff6e8"/>${face(50,85,.8)}${heart(50,60,.7,"#f7a8b8")}<path d="M17 71q33 17 66 0" fill="none" stroke="#fff" stroke-width="0"/><g fill="#f9cf5e"><circle cx="40" cy="37" r="2.500"/><circle cx="36" cy="49" r="2.500"/><circle cx="60" cy="37" r="2.500"/><circle cx="64" cy="49" r="2.500"/></g><path d="M50 8V1l11 4z" fill="#ee6079" stroke="#ee6079" stroke-linejoin="round"/>`],
+clock:["Alarm clock",`${heart(10,56,.55,"#f7a8b8")}${heart(91,58,.6,"#f7a8b8")}<path d="M28 86l-8 9M72 86l8 9" stroke="#8c3a55" stroke-width="6" stroke-linecap="round"/><path d="M11 31q1-19 20-20zM89 31q-1-19-20-20z" fill="#f9cf5e" stroke="#f9cf5e" stroke-width="5" stroke-linejoin="round"/><path d="M50 18V9M43 8h14" stroke="#8c3a55" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="55" r="38" fill="#ee6079"/><circle cx="50" cy="55" r="30" fill="#fff6e8"/><path d="M50 47V33M50 47l9-7" stroke="#8c3a55" stroke-width="3.500" stroke-linecap="round"/>${face(50,64,1.250)}`]};
 
 /* ---------- Ticket ---------- */
-const DEF = () => ({v:3,style:"white",to:"",from:"",tickets:[
+const DEF = () => ({v:2,style:"white",to:"",from:"",tickets:[
   ["Voucher for a","Home-made dinner","cooked by me","so tasty!","berry","noodles"],["Voucher for an","Ice cream date","with me","yum!","mint","icecream"],
   ["Redeem for a","Movie night","you pick the film","pop pop!","sky","popcorn"],["Good for one","Breakfast in bed","coffee included","morning!","butter","toast"],
   ["Good for one","Weekend drive","snacks and playlist by me","beep beep","peach","car"],["Good for one","Lazy sleep-in","no alarm, I promise","shhh...","lilac","moon"],
@@ -142,14 +152,11 @@ const DEF = () => ({v:3,style:"white",to:"",from:"",tickets:[
   ["Good for one","Grocery run","I go, you rest","got it!","mint","basket"],["Good for one","Laundry day off","washed and folded by me","so fresh!","sky","laundry"],
   ["Good for one","Shopping day","I carry all the bags","ooh!","berry","shopping"],["Good for one","No phone evening","just you and me","shhh...","lilac","phone"],
   ["Good for one","Me time day","I take care of the house","relax!","mint","bath"],["Good for one","Fancy dinner date","dress up, my treat","ooh la la","butter","dinner"],
-  ["Good for one","Midnight noodles","with an egg, of course","slurp!","peach","noodles"],["Good for one","Karaoke night","I clap for every song","la la la!","lilac","mic"],
-  ["Good for one","Candlelight evening","lights low, phones away","mmm...","wine","candle"],["Good for one","Slow dance","in our room, no shoes","la la...","berry","record"],
-  ["Good for","A hundred kisses","you choose where","mwah!","berry","letter"],["For one night","Do not disturb","door locked, only us","shhh...","wine","door"],
-  ["Good for one","Early to bed","but not to sleep","wink wink","lilac","pillow"],["Good for one","Shower for two","to save water, of course","splash!","berry","bath"],
-  ["Good for one","Your wish tonight","whisper it in my ear","tell me!","wine","rose"],["Good for one","Head to toe massage","take all the time you want","ooh...","lilac","lotion"]
- ].map(([top,title,bottom,note,color,art],i)=>({id:"t"+i,top,title,bottom,note,color,art,stars:1,copies:i<24?1:0,set:setOf("t"+i)}))});
-const setOf = id => id[0]!=="t" ? "own" : +id.slice(1)<12 ? "fun" : +id.slice(1)<24 ? "home" : "two";
-const SETS = [["own","Your own tickets"],["fun","Dates and treats"],["home","Married life"],["two","Just for the two of you"]];
+  ["Good for one","Midnight noodles","with an egg, of course","slurp!","peach","noodles"],["Good for one","Karaoke night","I clap for every song","la la la!","lilac","mic"]
+ ].map(([top,title,bottom,note,color,art],i)=>({id:"t"+i,top,title,bottom,note,color,art,stars:1,copies:1,set:setOf("t"+i)}))});
+const setOf = id => id[0]!=="t" ? "own" : +id.slice(1)<12 ? "fun" : +id.slice(1)<24 ? "home" : "other";
+const SETS = [["own","Your own tickets"],["fun","Dates and treats"],["home","Married life"]];
+const here = () => S.tickets.filter(t=>SETS.some(([k])=>k===t.set));
 const ctx = document.createElement("canvas").getContext("2d");
 const wide = (t,f) => { ctx.font = `100px "${f}"`; return ctx.measureText(t).width/100; };
 // Big words go on one or two lines, whichever lets them be larger.
@@ -166,9 +173,9 @@ const small = (t,max,w) => Math.min(max,w/Math.max(.1,wide(t,"Jost")*1.12));
 const shape = full => full ? "M0 0H135L140 5L145 0H186V62H145L140 57L135 62H0z" : "M0 0H135.500a4.500 4.500 0 0 0 9 0H186V62H144.500a4.500 4.500 0 0 0 -9 0H0z";
 function bars(x,y,w,h,seed){ let n=0,o="",s=7; for(const c of seed) s=(s*31+c.charCodeAt(0))%99991; while(n<h-1.200){ s=(s*137+71)%99991; const b=.35+(s%4)*.28, g=.4+(s%3)*.25; o+=`<rect x="${x}" y="${(y+n).toFixed(2)}" width="${w}" height="${Math.min(b,h-n).toFixed(2)}"/>`; n+=b+g; } return o; }
 function ticket(t){
-  const full = S.style==="full", [,bg,on,deep] = COL[t.color]||COL.berry, art = (ART[t.art]||ART.flower)[1], ink = full?on:deep, sub = full?on:"#5b4336", big = bigWords(t.title,70,30);
+  const full = S.style==="full", [,bg,on,deep] = COL[t.color]||COL.berry, art = (ART[t.art]||ART.flower)[1], ink = full?on:deep, sub = full?on:"#5b4336", big = bigWords(t.title,70,29);
   const cx = 91.5, lh = big.size*.92, block = lh*big.lines.length, y0 = 32-block/2, top = t.top.toUpperCase(), bot = t.bottom.toUpperCase();
-  const name = (label,v,x) => `<g transform="translate(${x} 53) rotate(-90)"><text font-size="2.900" fill="${sub}">${label}</text>${v?`<text x="11" font-size="${small(v,4.200,30)}" fill="${sub}">${esc(v)}</text>`:""}<path d="M10.500 1.200H44" stroke="${sub}" stroke-width=".35"/></g>`;
+  const name = (label,v,x) => `<g transform="translate(${x} 53) rotate(-90)"><text font-size="3.500" fill="${sub}">${label}</text>${v?`<text x="12" font-size="${small(v,5,30)}" fill="${sub}">${esc(v)}</text>`:""}<path d="M11.500 1.200H44" stroke="${sub}" stroke-width=".35"/></g>`;
   const n = +t.stars||1;
   return `<svg viewBox="0 0 186 62" role="img" aria-label="${esc([t.top,t.title,t.bottom].join(" "))}" font-family="Jost" font-weight="500"><path d="${shape(full)}" fill="${bg}"/>
   ${full?`<path d="M10 4.500H128L132.500 9V53L128 57.500H10L5.500 53V9z" fill="none" stroke="${on}" stroke-width=".9"/><path d="M140 8V56" stroke="#fff" stroke-width="1.200" stroke-linecap="round" stroke-dasharray="0 2.400"/>`
@@ -176,21 +183,21 @@ function ticket(t){
   ${full?`<circle cx="30" cy="35" r="21" fill="#fff" opacity=".3"/>`:`<circle cx="31" cy="34" r="20" fill="${bg}" opacity=".35"/>`}
   <svg x="9" y="13.500" width="43" height="43" viewBox="0 0 100 100" overflow="visible">${art}</svg>
   <text transform="translate(${full?10:11} 13.500) rotate(-6)" font-family="Titan One" font-weight="400" font-size="${Math.min(5,28/Math.max(1,wide(t.note,"Titan One")))}" fill="${ink}">${esc(t.note)}</text>
-  <g text-anchor="middle"><text x="${cx}" y="${(y0-2.400).toFixed(2)}" font-size="${small(top,4.700,66)}" letter-spacing=".5" fill="${sub}">${esc(top)}</text>
+  <g text-anchor="middle"><text x="${cx}" y="${(y0-2.400).toFixed(2)}" font-size="${small(top,5.300,68)}" letter-spacing=".5" fill="${sub}">${esc(top)}</text>
   ${big.lines.map((l,i)=>`<text x="${cx}" y="${(y0+lh*i+big.size*.8).toFixed(2)}" font-family="Titan One" font-weight="400" font-size="${big.size.toFixed(2)}" fill="${ink}">${esc(l)}</text>`).join("")}
-  <text x="${cx}" y="${(y0+block+4.700).toFixed(2)}" font-size="${small(bot,4.300,68)}" letter-spacing=".4" fill="${sub}">${esc(bot)}</text></g>
-  <text transform="translate(154.500 31) rotate(-90)" text-anchor="middle" font-family="Titan One" font-weight="400" font-size="6.300" fill="${ink}">ADMIT ONE</text>
-  ${name("FOR",S.to,159.500)}${name("FROM",S.from,164.300)}
-  ${full?`<rect x="167" y="9" width="7" height="44" fill="#fff"/>`:""}<g fill="#3a2c25">${bars(full?168:167,10,full?5:5.500,42,t.id+t.title)}</g>
-  ${Array.from({length:n},(_,i)=>star(full?179:176,31+(i-(n-1)/2)*8,2,ink).replace(/fill="[^"]+"/,`fill="${full?bg:"#fff"}"`).replace(/stroke-width="[^"]+"/,'stroke-width=".6"')).join("")}</svg>`;
+  <text x="${cx}" y="${(y0+block+5.200).toFixed(2)}" font-size="${small(bot,5,69)}" letter-spacing=".4" fill="${sub}">${esc(bot)}</text></g>
+  <text transform="translate(${full?153.500:153.200} 31) rotate(-90)" text-anchor="middle" font-family="Titan One" font-weight="400" font-size="5.600" fill="${ink}">ADMIT ONE</text>
+  ${name("FOR",S.to,160.500)}${name("FROM",S.from,167.500)}
+  ${full?`<rect x="170.500" y="9" width="5.500" height="44" fill="#fff"/>`:""}<g fill="#3a2c25">${bars(full?171.500:169.900,10,3.500,42,t.id+t.title)}</g>
+  ${Array.from({length:n},(_,i)=>star(full?180.300:176.200,31+(i-(n-1)/2)*8,2,ink).replace(/fill="[^"]+"/,`fill="${full?bg:"#fff"}"`).replace(/stroke-width="[^"]+"/,'stroke-width=".6"')).join("")}</svg>`;
 }
 
 /* ---------- Page ---------- */
 let S = DEF(), editing = null;
 try{ const o = JSON.parse(localStorage.getItem("our-tickets")); if(o&&Array.isArray(o.tickets)) {
-  S = {...DEF(),...o,v:3};
+  S = {...DEF(),...o,v:Math.max(2,o.v||0)};
   // Newer tickets are added once to a list saved earlier, and changes are kept.
-  const from = o.v>=3 ? 99 : o.v>=2 ? 24 : 12;
+  const from = o.v>=2 ? 99 : 12;
   S.tickets = [...o.tickets,...DEF().tickets.slice(from).filter(t=>!o.tickets.some(x=>x.id===t.id))].map(t=>({...t,set:t.set||setOf(t.id)}));
 } }catch{}
 const save = () => { try{ localStorage.setItem("our-tickets",JSON.stringify(S)); }catch{} };
@@ -200,12 +207,12 @@ function render(){
   draw();
 }
 function draw(){
-  const card = t=>`<div class="item ${t.copies?"":"off"}"><button class="open" data-open="${esc(t.id)}" aria-label="Edit ${esc(t.title)}">${ticket(t)}</button><div class="row"><button class="link" data-open="${esc(t.id)}">Edit</button><span class="qty"><button data-less="${esc(t.id)}" aria-label="Print fewer">−</button><b>${t.copies}</b><button data-more="${esc(t.id)}" aria-label="Print more">+</button></span></div></div>`, shown = $("list").querySelector("details")?.open;
+  const card = t=>`<div class="item ${t.copies?"":"off"}"><button class="open" data-open="${esc(t.id)}" aria-label="Edit ${esc(t.title)}">${ticket(t)}</button><div class="row"><button class="link" data-open="${esc(t.id)}">Edit</button><span class="qty"><button data-less="${esc(t.id)}" aria-label="Print fewer">−</button><b>${t.copies}</b><button data-more="${esc(t.id)}" aria-label="Print more">+</button></span></div></div>`;
   $("list").innerHTML = SETS.map(([k,name]) => { const a = S.tickets.filter(t=>t.set===k); if(!a.length) return "";
     const grid = `<div class="grid">${a.map(card).join("")}</div>`, n = a.reduce((x,t)=>x+t.copies,0);
-    return k==="two" ? `<details ${shown?"open":""}><summary>${name}<small>${n?n+" to print":"Private. Nothing here prints until you tap +."}</small></summary><button class="link" id="allTwo">Print one of each here</button>${grid}</details>` : `<section><h2>${name}</h2>${grid}</section>`; }).join("");
-  const n = S.tickets.reduce((a,t)=>a+t.copies,0), p = pages().length;
-  $("sum").textContent = n ? `${n} ticket${n>1?"s":""} on ${p} A4 sheet${p>1?"s":""}. Print at 100% with no margins, and turn on background graphics.` : "Choose at least one ticket to print.";
+    return `<section><h2>${name}</h2>${grid}</section>`; }).join("");
+  const n = here().reduce((a,t)=>a+t.copies,0), p = pages().length;
+  $("sum").textContent = n ? `${n} ticket${n>1?"s":""} on ${p} F4 sheet${p>1?"s":""}. Choose F4 or Folio paper, 100%, no margins, and turn on background graphics.` : "Choose at least one ticket to print.";
   $("printBtn").disabled = !n; save();
 }
 function open(id){
@@ -220,14 +227,12 @@ $("dlg").addEventListener("input",e=>{ const t=find(editing), k=e.target.dataset
 $("dlg").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.type==="text"){ e.preventDefault(); $("dlg").close(); } });
 $("del").onclick = () => { S.tickets=S.tickets.filter(t=>t.id!==editing); $("dlg").close(); draw(); };
 $("list").onclick = e => { const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
-  if(b.id==="allTwo"){ S.tickets.forEach(t=>{ if(t.set==="two") t.copies=1; }); return draw(); }
   if(d.open) return open(d.open); const id=d.more||d.less, t=find(id); t.copies=Math.max(0,Math.min(20,t.copies+(d.more?1:-1))); draw(); document.querySelector(`[data-${d.more?"more":"less"}="${id}"]`).focus(); };
 $("add").onclick = () => { const id="n"+Date.now().toString(36); S.tickets.push({id,set:"own",top:"Good for one",title:"Your idea",bottom:"with me",note:"yay!",color:"butter",art:"flower",stars:1,copies:1}); draw(); open(id); };
 $("to").oninput = e => { S.to=e.target.value; draw(); }; $("from").oninput = e => { S.from=e.target.value; draw(); }; $("style").onchange = e => { S.style=e.target.value; draw(); };
-// Private tickets always get their own sheets.
-function pages(){ const out=[]; for(const two of [false,true]){ const a=S.tickets.filter(t=>(t.set==="two")===two).flatMap(t=>Array(t.copies).fill(t)); for(let i=0;i<a.length;i+=4) out.push(a.slice(i,i+4)); } return out; }
+function pages(){ const out=[], a=here().flatMap(t=>Array(t.copies).fill(t)); for(let i=0;i<a.length;i+=18) out.push(a.slice(i,i+18)); return out; }
 function build(){ $("print").innerHTML = pages().map(a=>`<div class="sheet">${a.map(ticket).join("")}</div>`).join(""); }
-$("all").onclick = () => { S.tickets.forEach(t=>t.copies=t.set==="two"?t.copies:1); draw(); }; $("none").onclick = () => { S.tickets.forEach(t=>t.copies=0); draw(); };
+$("all").onclick = () => { here().forEach(t=>t.copies=1); draw(); }; $("none").onclick = () => { here().forEach(t=>t.copies=0); draw(); };
 addEventListener("beforeprint",build); $("printBtn").onclick = () => { build(); print(); };
 Promise.all([document.fonts.load('100px "Titan One"'),document.fonts.load('500 100px Jost')]).then(render,render);
 </script></body></html>
