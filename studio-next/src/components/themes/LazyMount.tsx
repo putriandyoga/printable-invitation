@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /** Mounts its children once it is scrolled near, and keeps them from then on. */
-export default function LazyMount({ children }: { children: ReactNode }) {
+export default function LazyMount({ children, fallback }: { children: ReactNode; fallback?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(() => typeof window !== "undefined" && typeof IntersectionObserver === "undefined");
 
@@ -19,5 +19,5 @@ export default function LazyMount({ children }: { children: ReactNode }) {
     return () => observer.disconnect();
   }, [near]);
 
-  return <div ref={ref}>{near ? children : <div className="skeleton h-72 rounded-lg" />}</div>;
+  return <div ref={ref}>{near ? children : fallback ?? <div className="skeleton h-72 rounded-lg" />}</div>;
 }

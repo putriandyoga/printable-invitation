@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Copy, Archive, ArchiveRestore, MoreVertical, FolderOpen, CalendarDays } from "lucide-react";
+import { useEscape } from "@/hooks/useEscape";
 import { fontStack } from "@/hooks/useThemeFonts";
 import { projectsService } from "@/services/api/projects";
 import type { ProjectSummary } from "@/services/types/project";
@@ -21,7 +22,9 @@ type Props = {
 export default function CoupleCard({ couple, theme, onDuplicate, onArchive, onRestore, busy }: Props) {
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const names = `${couple.bride} & ${couple.groom}`;
+  // Escape closes the menu or the archive question
+  useEscape(useCallback(() => { setMenu(false); setConfirm(false); }, []), menu || confirm);
+  const names = `${couple.bride} & ${couple.groom}${couple.copy ? " (copy)" : ""}`;
   const thumb = couple.cover ? projectsService.photoUrl(couple.id, couple.cover, "preview") : theme?.preview;
   const date = formatDate(couple.date);
 
@@ -37,23 +40,23 @@ export default function CoupleCard({ couple, theme, onDuplicate, onArchive, onRe
             className="truncate text-2xl leading-tight text-base-content"
             style={{ fontFamily: fontStack(theme?.displayFont) }}
           >
-            {names}
+            {`${couple.bride} & ${couple.groom}`}
+            {couple.copy && <span className="ml-2 align-middle font-sans text-sm text-base-content/70">(copy)</span>}
           </h2>
           <p className="flex items-center gap-1.5 text-sm text-base-content/70">
             <CalendarDays className="size-3.5 shrink-0" />
             <span className="truncate">{date || "No date yet"}</span>
             {couple.archived && <span className="badge badge-sm badge-neutral ml-1 shrink-0">Archived</span>}
           </p>
-          <p className="line-clamp-2 break-words text-xs text-base-content/70">
-            {theme?.name ?? couple.themeId} · Updated {timeAgo(couple.updatedAt)}
-          </p>
+          <p className="truncate text-xs text-base-content/70">{theme?.name ?? couple.themeId}</p>
+          <p className="truncate text-xs text-base-content/70">Updated {timeAgo(couple.updatedAt)}</p>
         </div>
       </Link>
 
       <div className="absolute bottom-3 right-2">
         <button
           type="button"
-          aria-label={`Actions for ${names}`}
+          aria-label={`Actions for ${names}`} title={`Actions for ${names}`}
           aria-haspopup="menu"
           aria-expanded={menu}
           className="btn btn-ghost btn-sm btn-circle pointer-coarse:size-11"
@@ -105,7 +108,7 @@ export default function CoupleCard({ couple, theme, onDuplicate, onArchive, onRe
             </p>
             <div className="modal-action">
               <button type="button" className="btn btn-ghost" onClick={() => setConfirm(false)}>Cancel</button>
-              <button type="button" className="btn btn-error" onClick={() => { setConfirm(false); onArchive(couple.id); }}>Archive</button>
+              <button type="button" className="btn btn-error" autoFocus onClick={() => { setConfirm(false); onArchive(couple.id); }}>Archive</button>
             </div>
           </div>
           <div className="modal-backdrop" onClick={() => setConfirm(false)} />

@@ -7,7 +7,7 @@
 3. Choose:
    - **Add 3 mm bleed and crop marks**, for print shops.
    - **Also make a CMYK copy**, if your print shop asks for it.
-4. Click **Export all ticked**, or **Export** beside one piece. Big pieces can take a minute.
+4. Click **Export all ticked**, or **Export** beside one piece. Big pieces can take a minute. When a piece is done its button says **Exported**, with the file name under the piece; click it again to make a fresh copy.
 
 ![The Export tab](img/export.png)
 
@@ -28,7 +28,7 @@ Bleed is colour or art that runs past the cut line, so a slightly wrong cut leav
   - the **Guest book** of every theme except Sunflower Romance;
   - Sunflower Romance's **Voting poster**.
 - **The welcome banner has its own bleed**, 5 mm on each side, which you can change in its options. The 3 mm box does not affect it.
-- **Everything else** has no bleed option. That includes the cards printed several to a sheet (invitations, save the date, thank you, table numbers, menu, favor tags and so on), which have cut marks or thin cut lines, and Sunflower Romance's guest book.
+- **Everything else** has no bleed option. That includes the cards printed several to a sheet (invitations, save the date, thank you, table numbers, menu, favor tags and so on), which have cut marks or thin cut lines, and two Sunflower Romance pieces that are never cut: the guest book (bound from whole pages) and the folded invitation (folded from one sheet). With the bleed box ticked, the Export tab says beside each piece why it has none.
 
 A page with bleed is bigger than its paper size, because it includes the bleed and the marks. A brochure with bleed does not fit on an A4 printer at "Actual size". Give it to the print shop, or print on a larger sheet and trim.
 

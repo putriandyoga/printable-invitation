@@ -82,7 +82,8 @@ export function useSaveProject(id: string) {
       qc.setQueryData<Project>(key, { ...cur, ...next });
       dirty.current = true;
       failed.current = false;
-      setStatus((s) => (s === "error" ? "idle" : s));
+      // an edit waiting for the autosave is not "Saved" yet
+      setStatus("saving");
       schedule();
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

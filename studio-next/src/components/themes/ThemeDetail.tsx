@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Palette } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import { IndicatorEmpty } from "@/components/IndicatorEmptyData";
-import PiecePreview from "@/components/preview/PiecePreview";
+import PiecePreview, { PreviewSkeleton } from "@/components/preview/PiecePreview";
 import { useThemeFonts } from "@/components/preview/useThemeFonts";
 import { kindLabel } from "@/constants/pieceKinds";
 import { sampleProject } from "@/engine/fixtures.js";
@@ -30,7 +30,7 @@ function PieceCard({ theme, piece, sample, stock }: { theme: ThemeEntry; piece: 
         <h2 className="heading-h4">{piece.name}</h2>
         <span className="text-xs text-base-content/70">{kindLabel(piece.kind)}</span>
       </div>
-      <LazyMount>
+      <LazyMount fallback={<PreviewSkeleton piece={piece} project={project} />}>
         <PiecePreview project={project} theme={theme} piece={piece} fonts={fonts} bare />
       </LazyMount>
       {!chooses && stock !== theme.stocks[0]?.id && (

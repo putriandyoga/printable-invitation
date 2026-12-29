@@ -22,10 +22,16 @@ const importFile = async (name: string, result: unknown) => {
 };
 
 describe("ImportButton", () => {
+  it("names the QR codes and maps a .zip did not carry", async () => {
+    const dialog = await importFile("putri-yoga.zip", { project: project(["a.jpg"], [{ qr: "qr.png", map: "map.png" }]), missingPhotos: [], missingImages: ["qr.png", "map.png"] });
+    expect(dialog).toHaveTextContent("2 QR code and map images are missing: not in the file. Upload them again in the Details tab, under Events.");
+    expect(within(dialog).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["qr.png", "map.png"]);
+  });
+
   beforeEach(() => push.mockClear());
 
   it("shows what arrived and opens the couple only when asked", async () => {
-    const dialog = await importFile("putri-yoga.zip", { project: project(["a.jpg", "b.jpg"]), missingPhotos: [] });
+    const dialog = await importFile("putri-yoga.zip", { project: project(["a.jpg", "b.jpg"]), missingPhotos: [], missingImages: [] });
     expect(dialog).toHaveTextContent("2 photos imported.");
     expect(dialog).not.toHaveTextContent("missing");
     expect(push).not.toHaveBeenCalled();
@@ -37,12 +43,14 @@ describe("ImportButton", () => {
     const dialog = await importFile("putri-yoga.json", {
       project: project([], [{ qr: "qr.png", map: "" }]),
       missingPhotos: ["a.jpg", "b.jpg"],
+      missingImages: ["qr.png"],
     });
     expect(dialog).toHaveTextContent("0 photos imported.");
     expect(dialog).toHaveTextContent("2 photos are missing: they were not in the file.");
     expect(dialog).toHaveTextContent("a.jpg");
     expect(dialog).toHaveTextContent("b.jpg");
-    expect(dialog).toHaveTextContent("QR codes and venue maps");
+    expect(dialog).toHaveTextContent("1 QR code or map image is missing: a .json file carries no pictures.");
+    expect(dialog).toHaveTextContent("qr.png");
     await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();

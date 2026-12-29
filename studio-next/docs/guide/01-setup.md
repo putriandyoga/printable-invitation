@@ -19,7 +19,7 @@ You do this chapter once on each computer.
 3. Open the `studio-next` folder and double-click `setup.bat`.
 4. Wait until you see "Setup finished". It downloads the studio's parts and the hidden browser that makes the PDFs, so it can take a few minutes.
 
-To start the studio afterwards, double-click `start.bat`. A black window opens and your browser shows the studio at `http://localhost:3000`. Keep the black window open while you work. The first start takes longer because the studio is built. If the browser shows an error at first, wait a few seconds and refresh.
+To start the studio afterwards, double-click `start.bat`. A black window opens, and your browser opens the studio at `http://localhost:3000` as soon as it is ready. Keep the black window open while you work. The first start takes a minute or two longer because the studio is built first. If the studio is already running, `start.bat` just opens it in the browser.
 
 ## By hand (any computer)
 
@@ -52,7 +52,7 @@ To keep the couples somewhere else, set `DATA_DIR` before you start the studio. 
 
 ## After the studio is updated
 
-When you receive a new version of the studio, run `setup.bat` again, delete the `.next` folder inside `studio-next`, then double-click `start.bat`. This makes sure you are not running the old build. Your couples are not affected.
+When you receive a new version of the studio, run `setup.bat` again, then double-click `start.bat`. It notices the new version and builds it before it opens, which takes a minute or two that one time. Your couples are not affected.
 
 ## Later: putting the studio online
 

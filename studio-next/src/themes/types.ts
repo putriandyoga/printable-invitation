@@ -37,6 +37,8 @@ export type PieceModule = {
   paperFor?: (options: Record<string, any>) => Paper;
   defaultPaper?: string;
   bleed: boolean | "own" | string;
+  /** Why a piece without bleed has none, to finish "<name> is …"; default "printed several to a sheet". */
+  noBleed?: string;
   stocks: string[];
   options: any[];
   textKeys: string[];

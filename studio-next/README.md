@@ -14,7 +14,7 @@ bunx playwright install chromium   # once, for PDF export
 bun run dev                        # http://localhost:3000
 ```
 
-On Windows: `setup.bat` once, then `start.bat`.
+On Windows: `setup.bat` once, then `start.bat`, which runs `node scripts/start.mjs`: it builds when there is no build or the sources changed since the last one (a fingerprint in `.next/studio-sources.sha1`), starts `next start`, and opens the browser once the studio answers (`--no-open` or `STUDIO_NO_OPEN=1` to skip that).
 
 ## Environment
 

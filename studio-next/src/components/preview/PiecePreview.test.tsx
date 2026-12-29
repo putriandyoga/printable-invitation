@@ -11,6 +11,16 @@ const project: Project = { id: "x", themeId: "sunflower", lang: "en", events: []
 const base = { id: "p", name: "Test piece", kind: "extra", supports: {}, papers: [{ id: "a4", w: 210, h: 297 }], bleed: false, stocks: [], options: [], textKeys: [] } as const;
 
 describe("PiecePreview", () => {
+  it("keeps the page's own size while it is drawn, so nothing moves when it arrives", async () => {
+    const page = { w: 210, h: 297, svg: "<text>A</text>" };
+    const piece = { ...base, render: () => ({ pages: [page] }) } as unknown as PieceModule;
+    const { container } = render(<PiecePreview project={project} theme={theme} piece={piece} />);
+    const box = [...container.querySelectorAll<HTMLElement>("div")].find((d) => d.style.aspectRatio === "210 / 297");
+    expect(box).toBeTruthy();
+    expect(box!.style.maxWidth).toBe("210mm");
+    await screen.findByRole("img", { name: "Test piece, page 1 of 1" });
+  });
+
   it("shows a render error inline, with Try again", async () => {
     const piece = { ...base, render: () => { throw new Error("The menu needs at least one course"); } } as unknown as PieceModule;
     render(<PiecePreview project={project} theme={theme} piece={piece} />);

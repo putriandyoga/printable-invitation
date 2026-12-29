@@ -202,7 +202,7 @@ function Stepper({ label, note, value, onChange }: { label: string; note?: strin
         {note && <span className="text-xs text-base-content/60"> {note}</span>}
       </label>
       <div className="join shrink-0">
-        <button type="button" className="btn btn-xs btn-square join-item" aria-label={`Fewer: ${label}`} disabled={value <= 0} onClick={() => onChange(value - 1)}>
+        <button type="button" className="btn btn-xs btn-square join-item" aria-label={`Fewer: ${label}`} title={`Fewer: ${label}`} disabled={value <= 0} onClick={() => onChange(value - 1)}>
           <Minus className="size-3" />
         </button>
         <input
@@ -219,7 +219,7 @@ function Stepper({ label, note, value, onChange }: { label: string; note?: strin
             setDraft(null);
           }}
         />
-        <button type="button" className="btn btn-xs btn-square join-item" aria-label={`More: ${label}`} disabled={value >= 200} onClick={() => onChange(value + 1)}>
+        <button type="button" className="btn btn-xs btn-square join-item" aria-label={`More: ${label}`} title={`More: ${label}`} disabled={value >= 200} onClick={() => onChange(value + 1)}>
           <Plus className="size-3" />
         </button>
       </div>

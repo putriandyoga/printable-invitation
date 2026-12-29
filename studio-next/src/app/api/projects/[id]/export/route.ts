@@ -1,5 +1,5 @@
 import { ProjectError } from "@/engine/project.js";
-import { pieceEntry } from "@/engine/options.js";
+import { noBleedReason, pieceEntry } from "@/engine/options.js";
 import { exportPiece, planExport } from "@/server/export";
 import { getTheme } from "@/themes/registry";
 import { getStore } from "@/server/projects";
@@ -10,15 +10,15 @@ export const dynamic = "force-dynamic";
 
 const yes = (v: unknown) => v === true || v === 1 || v === "1";
 
-type PieceResult = { pieceId: string; name: string; files: string[]; warnings: string[]; error?: string };
+type PieceResult = { pieceId: string; name: string; files: string[]; warnings: string[]; error?: string; code?: string };
 
 // POST {pieces?: string[], cmyk: boolean, bleed: boolean, paper?: string}
 // - pieces: the pieces to export, in order; left out, every piece ticked "in this order", in the
 //   theme's order.
 // - paper: only with a single piece; otherwise each piece prints on its saved (or default) paper.
-// - bleed: the studio's 3 mm bleed, for the pieces that take it. A piece printed several to a
-//   sheet is exported without it (and says so); the banner keeps its own.
-// Answers {files, warnings, results: [{pieceId, name, files, warnings, error?}]}: files and
+// - bleed: the studio's 3 mm bleed, for the pieces that take it. A piece without bleed (most are
+//   printed several to a sheet) is exported without it and says why; the banner keeps its own.
+// Answers {files, warnings, results: [{pieceId, name, files, warnings, error?, code?}]}: files and
 // warnings of every piece together, and per piece. 400 when a piece or paper is wrong (nothing
 // is exported); 500 when no piece could be exported.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -50,18 +50,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     const results: PieceResult[] = [];
     for (const { pieceId, piece, bleed: withBleed } of plans) {
-      const note = bleed && !piece.bleed ? [`${piece.name} is printed several to a sheet, so it was exported without bleed.`] : [];
+      const note = bleed && !piece.bleed ? [`${piece.name} is ${noBleedReason(piece)}, so it was exported without bleed.`] : [];
       try {
         const out = await exportPiece({ projectId: id, pieceId, paperId: body.paper, bleed: withBleed, cmyk });
         results.push({ pieceId, name: piece.name, files: out.files, warnings: [...note, ...out.warnings] });
       } catch (e) {
-        results.push({ pieceId, name: piece.name, files: [], warnings: note, error: e instanceof Error ? e.message : String(e) });
+        const code = (e as { code?: unknown } | null)?.code === "browser_missing" ? { code: "browser_missing" } : {};
+        results.push({ pieceId, name: piece.name, files: [], warnings: note, error: e instanceof Error ? e.message : String(e), ...code });
       }
     }
     const files = results.flatMap((r) => r.files);
     const warnings = results.flatMap((r) => r.warnings);
     const failed = results.filter((r) => r.error);
     if (failed.length === results.length) {
+      // the PDF maker missing is said once, as it is, not per piece
+      if (failed[0].code === "browser_missing") return json({ error: failed[0].error, code: "browser_missing", files, warnings, results }, 500);
       return json({ error: `${failed[0].name}: ${failed[0].error}`, code: "export_failed", files, warnings, results }, 500);
     }
     return json({ files, warnings, results });

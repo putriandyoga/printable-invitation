@@ -56,3 +56,8 @@ export function paperOf(piece, project) {
   if (papers.some((p) => p.id === "f4")) return "f4";
   return papers.length ? papers[0].id : "";
 }
+
+// Why a piece prints without the studio's bleed, to finish "<name> is …" (pieces with bleed: false).
+export function noBleedReason(piece) {
+  return (piece && typeof piece.noBleed === "string" && piece.noBleed) || "printed several to a sheet";
+}

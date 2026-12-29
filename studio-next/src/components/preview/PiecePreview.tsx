@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AlertCircle, ChevronLeft, ChevronRight, RefreshCw, TriangleAlert } from "lucide-react";
 import { assetUrl, renderPages } from "@/engine/renderPages.js";
+import { optionsWithDefaults, paperOf, pieceEntry } from "@/engine/options.js";
 import { pieceWarnings } from "@/engine/warnings.js";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
 import PageView, { type DrawnPage, type Zoom } from "./PageView";
@@ -26,11 +27,40 @@ type Props = {
 const BARE_MAX_PX = 440;
 const MM_PX = 96 / 25.4;
 
-// SVG ids (clip paths, gradients, symbols) are document wide: with many pieces on one page each
-// drawing gets its own shadow root, or one piece would paint with another's.
-function isolate(node: HTMLElement) {
-  if (node.shadowRoot || !node.querySelector(":scope > svg")) return;
-  node.attachShadow({ mode: "open" }).append(...node.childNodes);
+/** The size the piece's first page will have, known before it is drawn (null if unknown). */
+export function expectedPage(piece: PieceModule, project: Project): { w: number; h: number } | null {
+  try {
+    const options = optionsWithDefaults(piece, pieceEntry(project, piece.id).options);
+    const paper = typeof piece.paperFor === "function" ? piece.paperFor(options) : piece.papers.find((p) => p.id === paperOf(piece, project));
+    const w = Number(paper?.w);
+    const h = Number(paper?.h);
+    return w > 0 && h > 0 ? { w, h } : null;
+  } catch {
+    return null;
+  }
+}
+
+// The page's box while it is drawn, at the size the drawing will take, so nothing moves when it
+// arrives. maxPx caps its height (the gallery's bare previews).
+function Reserve({ size, maxPx, children }: { size: { w: number; h: number } | null; maxPx?: number; children?: ReactNode }) {
+  if (!size) return <div className="flex min-h-64 flex-col items-center justify-center">{children}</div>;
+  const maxWidth = maxPx ? Math.min(size.w * MM_PX, (maxPx * size.w) / size.h) : `${size.w}mm`;
+  return (
+    <div className="mx-auto flex w-full flex-col items-center justify-center rounded-sm bg-base-100/60" style={{ maxWidth, aspectRatio: `${size.w} / ${size.h}` }}>
+      {children}
+    </div>
+  );
+}
+
+/** What a bare (gallery) preview shows before it is mounted: its box at the page's size. */
+export function PreviewSkeleton({ piece, project }: { piece: PieceModule; project: Project }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-h-64 flex-col justify-center overflow-hidden rounded-lg bg-base-200 p-4">
+        <Reserve size={expectedPage(piece, project)} maxPx={BARE_MAX_PX} />
+      </div>
+    </div>
+  );
 }
 
 type Drawn = { pages: DrawnPage[]; warnings: string[]; total: number };
@@ -75,7 +105,6 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
         });
         if (my !== token.current) return;
         const nodes = [...stage.children] as HTMLElement[];
-        if (bare) nodes.forEach(isolate);
         setDrawn({
           pages: nodes.map((node, i) => ({ node, w: out.pages[i].w, h: out.pages[i].h, label: out.pages[i].label })),
           warnings: out.warnings,
@@ -108,11 +137,14 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
       </button>
     </div>
   );
+  const size = expectedPage(piece, project);
   const loading = (
-    <div className="flex flex-col items-center justify-center gap-2 py-16 text-sm text-base-content/70">
-      <span className="loading loading-dots loading-md" aria-hidden />
-      {status}
-    </div>
+    <Reserve size={size} maxPx={bare ? BARE_MAX_PX : undefined}>
+      <span className="flex flex-col items-center gap-2 p-4 text-center text-sm text-base-content/70">
+        <span className="loading loading-dots loading-md" aria-hidden />
+        {status}
+      </span>
+    </Reserve>
   );
   const empty = <p className="py-10 text-center text-sm text-base-content/70">This piece has no pages to show with these options.</p>;
 
@@ -173,7 +205,7 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
 
       {pages.length > 1 && (
         <nav aria-label="Pages" className="flex min-w-0 items-center gap-2">
-          <button type="button" className="btn btn-xs btn-square btn-ghost" aria-label="Previous page" disabled={current === 0} onClick={() => setIndex(current - 1)}>
+          <button type="button" className="btn btn-xs btn-square btn-ghost" aria-label="Previous page" title="Previous page" disabled={current === 0} onClick={() => setIndex(current - 1)}>
             <ChevronLeft className="size-4" />
           </button>
           <div className="flex min-w-0 gap-1 overflow-x-auto py-0.5">
@@ -191,7 +223,7 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
               </button>
             ))}
           </div>
-          <button type="button" className="btn btn-xs btn-square btn-ghost" aria-label="Next page" disabled={current === pages.length - 1} onClick={() => setIndex(current + 1)}>
+          <button type="button" className="btn btn-xs btn-square btn-ghost" aria-label="Next page" title="Next page" disabled={current === pages.length - 1} onClick={() => setIndex(current + 1)}>
             <ChevronRight className="size-4" />
           </button>
           {page?.label && <span className="hidden shrink-0 truncate text-xs text-base-content/70 sm:inline">{page.label}</span>}

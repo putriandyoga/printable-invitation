@@ -257,6 +257,7 @@ export default {
   supports: { events: ["akad+resepsi", "resepsi"], langs: ["id", "en"] },
   papers: PAPERS,
   bleed: false,
+  noBleed: "folded from one sheet, not cut",
   stocks: ["ivory"],
   options: OPTIONS,
   textKeys: TEXT_KEYS,

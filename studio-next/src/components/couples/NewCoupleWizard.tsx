@@ -163,7 +163,7 @@ export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: 
                   {p.url && <img src={p.url} alt={p.file.name} className="size-full object-cover" />}
                   <button
                     type="button"
-                    aria-label={`Remove ${p.file.name}`}
+                    aria-label={`Remove ${p.file.name}`} title={`Remove ${p.file.name}`}
                     disabled={busy}
                     onClick={() => setPhotos((all) => all.filter((x) => x.key !== p.key))}
                     className="btn btn-circle btn-xs absolute right-1 top-1"

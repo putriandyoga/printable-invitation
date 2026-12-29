@@ -6,14 +6,12 @@ if not exist node_modules (
   pause
   exit /b 1
 )
-if not exist .next (
-  echo Building the studio for the first time...
-  call bun run build
-  if errorlevel 1 (
-    pause
-    exit /b 1
-  )
+where node >nul 2>nul
+if errorlevel 1 (
+  echo Node.js is needed, and it was not found. Install Node.js LTS from https://nodejs.org, then double-click start.bat again.
+  pause
+  exit /b 1
 )
-start "" http://localhost:3000
-call bun run start
+rem Builds the studio when it is new or was updated, starts it, and opens the browser once it answers.
+node scripts\start.mjs
 if errorlevel 1 pause

@@ -24,7 +24,7 @@
 The three-dot button on a card offers:
 
 - **Open**.
-- **Duplicate**: a new couple with the same theme, language, event names and times, religious switches, piece options and your changed wording (but not personal texts such as the love story or quote). Photos, dates, venues, families, parents and full names start empty, and no piece is ticked. Check the short names and the **Texts** tab before you go on.
+- **Duplicate**: a new couple with the same theme, language, event names and times, religious switches, piece options and your changed wording (but not personal texts such as the love story or quote). Photos, dates, venues, families, parents and full names start empty, and no piece is ticked. The copy opens at once and shows **(copy)** after its names, on its card and its page, until you change the short names in **Details**. Check the **Texts** tab too before you go on.
 - **Archive**: takes the couple off your list. Nothing is deleted. Tick **Show archived** to see it, and use **Restore** to bring it back.
 
 ## Saving
@@ -32,7 +32,7 @@ The three-dot button on a card offers:
 There is no Save button to remember. The studio saves as you type, and the top of the couple's page tells you:
 
 - **Saves as you type**: nothing changed yet.
-- **Saving...**: wait a moment.
+- **Saving...**: a change is on its way to your disk. Wait a moment.
 - **Saved**: it is on your disk.
 - **Not saved**: see [Troubleshooting](10-troubleshooting.md).
 

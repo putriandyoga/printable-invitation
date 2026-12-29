@@ -211,6 +211,17 @@ describe("duplicate", () => {
     await expect(fs.access(store.photoPath(d.id, "a.jpg"))).rejects.toThrow();
     expect(await store.get(d.id)).toEqual(d);
   });
+
+  test("the copy is marked as one in the list until its short names change", async () => {
+    const p = await mk();
+    const d = await store.duplicate(p.id);
+    expect(d.copyOf).toEqual({ id: p.id, bride: p.couple.bride.short, groom: p.couple.groom.short });
+    const row = async (id: string) => (await store.list()).find((r) => r.id === id) as { copy?: boolean };
+    expect((await row(d.id)).copy).toBe(true);
+    expect((await row(p.id)).copy).toBeUndefined();
+    await store.save({ ...d, couple: { ...d.couple, bride: { ...d.couple.bride, short: "Ayu" } } });
+    expect((await row(d.id)).copy).toBeUndefined();
+  });
 });
 
 describe("keepOnDuplicate", () => {

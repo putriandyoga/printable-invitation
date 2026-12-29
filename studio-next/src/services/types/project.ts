@@ -8,4 +8,10 @@ export type NewProjectInput = { themeId: string; bride?: string; groom?: string;
 export type DuplicateInput = { bride?: string; groom?: string };
 export type PhotoPurpose = "qr" | "map";
 export type PhotoMeta = Record<string, { role: "prewedding" | "other" }>;
-export type ImportResult = { project: Project; missingPhotos: string[] };
+export type ImportResult = {
+  project: Project;
+  /** Couple photos the file listed but did not carry. */
+  missingPhotos: string[];
+  /** QR codes and venue maps the events name but the file did not carry. */
+  missingImages: string[];
+};

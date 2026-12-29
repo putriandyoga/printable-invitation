@@ -25,10 +25,10 @@ export default function ImportButton() {
     setBusy(true);
     setProgress(0);
     try {
-      const { project, missingPhotos } = await projectsService.importFile(file, setProgress);
+      const { project, missingPhotos, missingImages = [] } = await projectsService.importFile(file, setProgress);
       await qc.invalidateQueries({ queryKey: ["projects"] });
       // stay here until the summary is read: leaving the page would take it with us
-      setResult({ project, missingPhotos, fromJson: /\.json$/i.test(file.name) });
+      setResult({ project, missingPhotos, missingImages, fromJson: /\.json$/i.test(file.name) });
     } catch (e) {
       setError((e as Error).message || "The import did not work.");
     } finally {
@@ -61,11 +61,10 @@ type SummaryProps = ImportResult & { fromJson: boolean; onOpen: () => void; onCl
 const count = (n: number) => `${n} photo${n === 1 ? "" : "s"}`;
 
 /** What an import brought in, and what it could not. */
-function ImportSummary({ project, missingPhotos, fromJson, onOpen, onClose }: SummaryProps) {
+function ImportSummary({ project, missingPhotos, missingImages, fromJson, onOpen, onClose }: SummaryProps) {
   const names = [project.couple?.bride?.short, project.couple?.groom?.short].filter(Boolean).join(" & ") || "a couple";
   const missing = missingPhotos.length;
-  // a .json has no images at all, so an event's QR code or map is gone too
-  const lostImages = fromJson && (project.events ?? []).some((e: { qr?: string; map?: string }) => e.qr || e.map);
+  const lost = missingImages.length;
   return (
     <div className="modal modal-open text-left" role="dialog" aria-modal="true" aria-labelledby="import-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <div className="modal-box">
@@ -80,7 +79,16 @@ function ImportSummary({ project, missingPhotos, fromJson, onOpen, onClose }: Su
               </ul>
             </>
           )}
-          {lostImages && <p>A .json file carries no pictures, so upload the QR codes and venue maps again in the Details tab.</p>}
+          {lost > 0 && (
+            <>
+              <p>
+                {`${lost === 1 ? "1 QR code or map image is" : `${lost} QR code and map images are`} missing${fromJson ? ": a .json file carries no pictures" : ": not in the file"}. Upload ${lost === 1 ? "it" : "them"} again in the Details tab, under Events.`}
+              </p>
+              <ul className="max-h-32 overflow-y-auto break-all pl-5 text-sm text-base-content/70 [list-style:disc]">
+                {missingImages.map((f) => <li key={f}>{f}</li>)}
+              </ul>
+            </>
+          )}
         </div>
         <div className="modal-action">
           <button type="button" className="btn btn-ghost" onClick={onClose}>Close</button>

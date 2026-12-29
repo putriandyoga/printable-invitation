@@ -73,8 +73,54 @@ describe("ExportPanel", () => {
     await userEvent.click(screen.getByRole("button", { name: "Export all ticked (2)" }));
     await waitFor(() => expect(run).toHaveBeenCalledWith("x", { pieces: ["wish-cards", "voting-poster"], cmyk: true, bleed: true }));
     expect(await screen.findByText("2 PDFs saved. They are listed below.")).toBeInTheDocument();
-    expect(within(screen.getByRole("listitem", { name: "Voting poster" })).getByText(/Exported: voting-poster-a2-20270117-0800-bleed\.pdf/)).toBeInTheDocument();
+    const poster = screen.getByRole("listitem", { name: "Voting poster" });
+    expect(within(poster).getByText(/Saved as voting-poster-a2-20270117-0800-bleed\.pdf/)).toBeInTheDocument();
+    // "Export", then "Exported"
+    expect(within(poster).getByRole("button", { name: "Export Voting poster" })).toHaveTextContent("Exported");
     await waitFor(() => expect(files.mock.calls.length).toBeGreaterThan(filesBefore));
+  });
+
+  it("says why a piece has no bleed: several to a sheet, folded or bound", async () => {
+    seed({ ...TICKED, "guest-book": { inOrder: true, options: {} }, "invitation-folded": { inOrder: true, options: {} } });
+    view();
+    await userEvent.click(screen.getByRole("checkbox", { name: /Add 3 mm bleed/ }));
+    expect(within(screen.getByRole("listitem", { name: "Wish cards" })).getByText(/No bleed: printed several to a sheet/)).toBeInTheDocument();
+    expect(within(screen.getByRole("listitem", { name: "Guest book" })).getByText(/No bleed: bound from whole pages, not cut/)).toBeInTheDocument();
+    expect(within(screen.getByRole("listitem", { name: "Invitation, folded" })).getByText(/No bleed: folded from one sheet, not cut/)).toBeInTheDocument();
+  });
+
+  it("CMYK stays off while the studio checks for Ghostscript, and if that check fails", async () => {
+    let answer: (v: unknown) => void = () => {};
+    settings.mockReturnValueOnce(new Promise((r) => { answer = r; }));
+    seed(TICKED);
+    view();
+    const box = screen.getByRole("checkbox", { name: /CMYK copy/ });
+    expect(box).toBeDisabled();
+    expect(box).toHaveAccessibleDescription(/Checking for Ghostscript/);
+    answer(gs(true));
+    await waitFor(() => expect(box).toBeEnabled());
+  });
+
+  it("CMYK is off with a way to check again when the settings can't be read", async () => {
+    settings.mockRejectedValue(new Error("down"));
+    seed(TICKED);
+    view();
+    expect(await screen.findByText(/couldn't check for Ghostscript/)).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /CMYK copy/ })).toBeDisabled();
+    settings.mockResolvedValue(gs(true));
+    await userEvent.click(screen.getByRole("button", { name: "Check again" }));
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: /CMYK copy/ })).toBeEnabled());
+  });
+
+  it("a missing PDF maker is said plainly, with the guide's fix", async () => {
+    const { ApiError } = await import("@/services/api/apiError");
+    seed(TICKED);
+    run.mockRejectedValue(new ApiError("The PDF maker isn't installed yet. Run setup.bat again.", { status: 500, code: "browser_missing" }));
+    view();
+    await userEvent.click(screen.getByRole("button", { name: "Export all ticked (2)" }));
+    expect(await screen.findByText("The PDF maker isn't installed")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "How to fix this" })).toHaveAttribute("href", "/guide/10-troubleshooting#the-pdf-maker-isnt-installed");
+    expect(screen.queryByText(/Executable doesn't exist/)).not.toBeInTheDocument();
   });
 
   it("one piece's Export button posts only that piece", async () => {

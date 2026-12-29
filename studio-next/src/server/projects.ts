@@ -6,6 +6,7 @@ import type { Project } from "../themes/types";
 import { config } from "./config";
 import { isSafeId, safeFileName, projectsDir, projectDir } from "./paths";
 import { EXT_KIND, MAX_PHOTO, assertDecodable, makePreview, sniffImage } from "./photos";
+import { isUnrenamedCopy } from "../utils/copy";
 
 // The JS engine's inferred parameter type leaves out themeId; spell the real one.
 const defaultProject = defaultProjectJs as (o?: { themeId?: string; lang?: string; bride?: string; groom?: string }) => Project;
@@ -15,6 +16,8 @@ export const LEGACY_THEME_ID = "sunflower";
 
 export type ProjectSummary = {
   id: string; themeId: string; bride: string; groom: string; date: string; updatedAt: string; archived: boolean; cover?: string;
+  /** A Duplicate whose short names are still the ones it was made with. */
+  copy?: boolean;
 };
 export type BrokenProject = { id: string; error: string };
 
@@ -235,6 +238,7 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
         out.push({
           id, themeId: p.themeId, bride: p.couple.bride.short, groom: p.couple.groom.short,
           date: firstDate(p.events), updatedAt: p.updatedAt, archived: !!p.archived, ...(cover ? { cover } : {}),
+          ...(isUnrenamedCopy(p) ? { copy: true } : {}),
         });
       } catch (e) {
         const err = e as ProjectError & { reason?: string };
@@ -259,6 +263,8 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
     p.pieces = structuredClone(src.pieces);
     for (const piece of Object.values(p.pieces) as Project[]) piece.inOrder = false;
     p.photoMeta = {};
+    // marks the copy "(copy)" in the list and its page until the names are changed
+    p.copyOf = { id: src.id, bride: p.couple.bride.short, groom: p.couple.groom.short };
     p.id = await claimId(p.couple.bride.short, p.couple.groom.short);
     return writeClaimed(p);
   }
@@ -352,6 +358,14 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
     const here = new Set(checked.map((f) => f.name));
     const photos = [...new Set(given)].filter((f) => here.has(f));
     const missing = given.filter((f) => !here.has(f));
+    // an event's QR code or venue map is a file in photos/ too, kept out of the photo list
+    const images: string[] = [];
+    for (const e of Array.isArray(src.events) ? src.events : []) {
+      for (const k of ["qr", "map"] as const) {
+        const f = (e as Record<string, unknown> | null)?.[k];
+        if (typeof f === "string" && f && !here.has(f) && !images.includes(f)) images.push(f);
+      }
+    }
 
     const p = normalizeProject({ ...src, themeId: typeof src.themeId === "string" && src.themeId ? src.themeId : LEGACY_THEME_ID }) as Project;
     p.photos = photos;
@@ -370,7 +384,7 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
       await fs.rm(projectDir(dataDir, p.id), { recursive: true, force: true }).catch(() => {});
       throw e;
     }
-    return { project: await writeClaimed(p), missingPhotos: missing };
+    return { project: await writeClaimed(p), missingPhotos: missing, missingImages: images };
   }
 
   function photoPath(id: string, name: string, { preview = false }: { preview?: boolean } = {}) {

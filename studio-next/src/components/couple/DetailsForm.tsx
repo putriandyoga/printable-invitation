@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { CalendarHeart, HeartHandshake, Home, Languages, Users } from "lucide-react";
 import FormActions from "@/components/FormActions";
 import FormInput from "@/components/FormInput";
@@ -13,7 +14,61 @@ import FamiliesField from "./FamiliesField";
 import PersonFields, { COUPLE_FIELDS, PARENT_FIELDS, type PersonKey } from "./PersonFields";
 import ReligiousFields from "./ReligiousFields";
 
-const card = "rounded-xl border border-base-300 bg-base-100 p-5 sm:p-6";
+const card = "scroll-mt-16 rounded-xl border border-base-300 bg-base-100 p-5 sm:p-6";
+
+const SECTIONS = [
+  { id: "details-couple", label: "Couple" },
+  { id: "details-parents", label: "Parents" },
+  { id: "details-events", label: "Events" },
+  { id: "details-families", label: "Families" },
+  { id: "details-religious", label: "Religious and language" },
+] as const;
+
+/** Jump links to the Details cards; it stays at the top while the long form scrolls. */
+function SectionNav() {
+  const [current, setCurrent] = useState<string>(SECTIONS[0].id);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const seen = new Map<string, boolean>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) seen.set(e.target.id, e.isIntersecting);
+        const first = SECTIONS.find((s) => seen.get(s.id));
+        if (first) setCurrent(first.id);
+      },
+      // a card counts as current while its top part is in the upper half of the screen
+      { rootMargin: "-64px 0px -55% 0px" },
+    );
+    for (const s of SECTIONS) {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <nav aria-label="Details sections" className="sticky top-0 z-30 -mx-2 overflow-x-auto bg-base-200/95 px-2 py-2 backdrop-blur-sm">
+      <ul className="flex gap-1">
+        {SECTIONS.map((s) => (
+          <li key={s.id} className="shrink-0">
+            <a
+              href={`#${s.id}`}
+              aria-current={current === s.id ? "location" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                setCurrent(s.id);
+                document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className={`btn btn-sm ${current === s.id ? "btn-neutral" : "btn-ghost font-normal"}`}
+            >
+              {s.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 /** Every couple field, in cards. Each edit goes straight to the autosave. */
 export default function DetailsForm() {
@@ -36,17 +91,18 @@ export default function DetailsForm() {
 
   return (
     <form className="flex flex-col gap-6" onSubmit={(e) => e.preventDefault()} aria-label="Couple details">
-      <div className={card}>
+      <SectionNav />
+      <div id="details-couple" className={card}>
         <FormSection title="Couple" icon={HeartHandshake} description="Names as they appear on the cards.">
           {two(COUPLE_FIELDS, (w) => (w === "bride" ? "Bride" : "Groom"))}
         </FormSection>
       </div>
-      <div className={card}>
+      <div id="details-parents" className={card}>
         <FormSection title="Parents" icon={Home} description="Leave blank what you do not want printed; empty lines are left out.">
           {two(PARENT_FIELDS, (w) => (w === "bride" ? "Bride's parents" : "Groom's parents"))}
         </FormSection>
       </div>
-      <div className={card}>
+      <div id="details-events" className={card}>
         <FormSection title="Events" icon={CalendarHeart} description="Dates, times and places. Pieces pick up the events they need.">
           <EventFields projectId={id} lang={project.lang} events={project.events ?? []} hiddenEvents={project.hiddenEvents ?? []} onChange={(patch) => save(patch)} />
           <FormInput
@@ -59,12 +115,12 @@ export default function DetailsForm() {
           />
         </FormSection>
       </div>
-      <div className={card}>
+      <div id="details-families" className={card}>
         <FormSection title="Families" icon={Users} description="Families who invite along with the couple.">
           <FamiliesField families={project.families ?? []} onChange={(families) => save({ families })} />
         </FormSection>
       </div>
-      <div className={card}>
+      <div id="details-religious" className={card}>
         <FormSection title="Religious and language" icon={Languages}>
           <ReligiousFields
             lang={project.lang}

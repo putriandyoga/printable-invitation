@@ -33,6 +33,8 @@ describe("useSaveProject", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(300); });
     act(() => { result.current.save({ texts: { a: "b" } }); });
     expect(update).not.toHaveBeenCalled();
+    // waiting for the autosave is not "Saved"
+    expect(result.current.status).toBe("saving");
     await act(async () => { await vi.advanceTimersByTimeAsync(800); });
     expect(update).toHaveBeenCalledTimes(1);
     expect(update.mock.calls[0][0]).toMatchObject({ id: "x", updatedAt: "t1", lang: "id", rsvpBy: "2027-01-01", texts: { a: "b" } });

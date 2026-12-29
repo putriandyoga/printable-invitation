@@ -33,7 +33,7 @@ export default function TextsTab() {
   const piece = theme.pieces.find((p) => p.id === pieceId) ?? theme.pieces[0];
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <section className={`${card} flex min-w-0 flex-col gap-4`}>
         <div className="flex flex-wrap items-center gap-3 border-b border-base-300 pb-3">
           <label htmlFor={selectId} className="text-base font-medium">Wording of</label>
@@ -45,7 +45,7 @@ export default function TextsTab() {
         </div>
         <TextsEditor key={`${piece.id}:${project.lang}`} piece={piece} project={project} theme={theme} />
       </section>
-      <section className={`${card} min-w-0 xl:sticky xl:top-4 xl:self-start`}>
+      <section className={`${card} min-w-0 lg:sticky lg:top-4 lg:self-start`}>
         <PiecePreview key={piece.id} piece={piece} project={project} theme={theme} fonts={fonts} compact />
       </section>
     </div>

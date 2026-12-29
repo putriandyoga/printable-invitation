@@ -18,7 +18,7 @@ Inside it, each couple has a folder in `projects` with:
 
 ## Download one couple
 
-1. Open the couple and click **Data**.
+1. Open the couple and click **Download** at the top.
 2. Choose:
    - **Download data**: one small `.json` file with details, texts and options, but no pictures;
    - **Download data and photos**: a `.zip` with the same and every file in the couple's photos folder, including QR and map images.
@@ -30,11 +30,11 @@ PDFs are not included. Export them again, or copy the `exports` folder.
 1. On **Couples**, click **Import**.
 2. Choose a `.json` or `.zip` file made by the studio.
 
-Import always makes a new couple and never replaces one you have. A window then says how many photos came in, and names any that were missing from the file. Click **Open couple** to go to it, or **Close** to stay on the list.
+Import always makes a new couple and never replaces one you have. A window then says how many photos came in, and names any photos, location QR codes or venue maps that were missing from the file. Click **Open couple** to go to it, or **Close** to stay on the list.
 
 ![The window after an import](img/import-result.png)
 
-A `.json` file carries no pictures. After importing one, upload the photos again, and any location QR and venue map images in **Details**. A file may hold up to about 200 MB of photos. For bigger ones, copy the couple's folder instead.
+A `.json` file carries no pictures. After importing one, upload the photos again in **Photos**, and the location QR and venue map images the window names in **Details**, under Events. A file may hold up to about 200 MB of photos. For bigger ones, copy the couple's folder instead.
 
 ## If a couple cannot be read
 

@@ -5,7 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { sampleProject } from "@/engine/fixtures.js";
-import { exportName, internalBaseUrl, planExport, printUrl, stampOf } from "./export";
+import { BROWSER_MISSING, BrowserMissingError, exportName, internalBaseUrl, launchError, planExport, printUrl, stampOf } from "./export";
 import { rmDir, tempDir } from "./testing";
 
 const project = (over: Record<string, unknown> = {}) => ({ ...sampleProject(), id: "putri-yoga", ...over });
@@ -13,7 +13,14 @@ const project = (over: Record<string, unknown> = {}) => ({ ...sampleProject(), i
 describe("planExport", () => {
   it("bleed on a piece without bleed is refused", () => {
     expect(() => planExport(project(), { pieceId: "keepsake-set", paperId: "f4", bleed: true }))
-      .toThrow("Keepsake set is printed several to a sheet and has no bleed option");
+      .toThrow("Keepsake set is printed several to a sheet, so it has no bleed option");
+  });
+
+  it("says the real reason for the pieces that are not printed several to a sheet", () => {
+    expect(() => planExport(project(), { pieceId: "guest-book", bleed: true }))
+      .toThrow("Guest book is bound from whole pages, not cut, so it has no bleed option");
+    expect(() => planExport(project(), { pieceId: "invitation-folded", bleed: true }))
+      .toThrow("Invitation, folded is folded from one sheet, not cut, so it has no bleed option");
   });
 
   it("unknown piece and wrong paper are refused", () => {
@@ -62,5 +69,20 @@ describe("export names", () => {
     expect(internalBaseUrl({ PORT: "4123" })).toBe("http://127.0.0.1:4123");
     expect(internalBaseUrl({})).toBe("http://127.0.0.1:3000");
     expect(internalBaseUrl({ STUDIO_INTERNAL_URL: "http://studio.local:80/" })).toBe("http://studio.local:80");
+  });
+});
+
+describe("launchError", () => {
+  it("turns Playwright's missing-browser error into a plain message", () => {
+    const raw = new Error("browserType.launch: Executable doesn't exist at /home/x/.cache/ms-playwright/chromium-1200/chrome-linux/chrome\n Looks like Playwright was just installed or updated. Please run the following command to download new browsers: npx playwright install");
+    const out = launchError(raw);
+    expect(out).toBeInstanceOf(BrowserMissingError);
+    expect((out as BrowserMissingError).message).toBe(BROWSER_MISSING);
+    expect((out as BrowserMissingError).code).toBe("browser_missing");
+  });
+
+  it("leaves other launch errors alone", () => {
+    const raw = new Error("spawn EACCES");
+    expect(launchError(raw)).toBe(raw);
   });
 });

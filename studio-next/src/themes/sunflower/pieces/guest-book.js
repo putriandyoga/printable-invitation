@@ -140,6 +140,7 @@ export default {
   supports: { events: ["akad+resepsi", "resepsi"], langs: ["id", "en"] },
   papers: [{ id: "a4-landscape", w: W, h: H }],
   bleed: false,
+  noBleed: "bound from whole pages, not cut",
   stocks: ["ivory"],
   options: OPTIONS,
   textKeys: [

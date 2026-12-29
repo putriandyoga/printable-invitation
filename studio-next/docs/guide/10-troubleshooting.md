@@ -18,7 +18,7 @@ The top of the page shows why. Click **Try again**. Check that the black window 
 
 The window says "address already in use" (EADDRINUSE).
 
-- Most likely the studio is already running in another window. Use that one, or close it and start again.
+- Most likely the studio is already running in another window. `start.bat` notices this and just opens it, so this message comes from a studio started another way. Use that one, or close it and start again.
 - With `bun run dev` you may not see that message: it picks another port, such as 3001. If so, check for another studio window first.
 - If another program needs port 3000, start the studio on another port. On Windows, run `set PORT=3001` in Command Prompt in the `studio-next` folder, then `bun run start` (or `bun run dev`), and open `http://localhost:3001`.
 
@@ -28,15 +28,17 @@ Open the studio at `http://localhost:3000` on the computer that runs it. It deli
 
 ## Ghostscript is not found, or CMYK is greyed out
 
+The CMYK box stays grey for a moment while the studio checks for Ghostscript. If it stays grey, the line under it says why: Ghostscript is not installed, or the check failed (click **Check again**).
+
 1. Install Ghostscript (see [Setting up](01-setup.md)).
 2. Close the studio completely and start it again.
 3. Look at **Settings**. It should say **Installed**.
 
 You can still export the RGB files meanwhile.
 
-## An export fails and mentions a browser or an "executable"
+## "The PDF maker isn't installed"
 
-The hidden browser that makes PDFs is missing. In the `studio-next` folder run `bunx playwright install chromium`, or run `setup.bat` again, then export once more.
+The hidden browser that makes the PDFs is missing; the Export tab says so and links here. Run `setup.bat` again, or in the `studio-next` folder run `bunx playwright install chromium`, then export once more. You do not need to restart the studio.
 
 ## A warning about photos
 

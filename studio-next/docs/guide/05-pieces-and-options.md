@@ -62,7 +62,7 @@ The preview redraws after each change. Use **Fit to width** or **100%**, and the
 
 ## Changing the theme
 
-1. On the couple's page, click **Data**, then **Change theme...**.
+1. On the couple's page, click **Change theme** at the top.
 2. Pick the new theme and read **What will change**: which ticked pieces are kept, which are dropped because the new theme has nothing like them, and which options go back to the default.
 3. Click **Change theme**, or **Cancel** to leave things as they are.
 

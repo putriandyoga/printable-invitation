@@ -24,7 +24,7 @@ You can show couples the **Themes** page first. It draws every piece of a theme 
 
 ## 4. Fill in the details
 
-The couple opens on the **Details** tab.
+The couple opens on the **Details** tab. The row of buttons at its top (Couple, Parents, Events, Families, Religious and language) stays in view while you scroll and jumps to each part.
 
 1. **Couple**: short and full names, titles, nicknames, Instagram.
 2. **Parents**: father, mother and relation for each. Leave blank what you do not want printed. Empty lines are left out.

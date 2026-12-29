@@ -28,6 +28,8 @@ export default function PieceOptions({ piece, project, theme }: Props) {
   const paper = paperOf(piece, project);
   const stocks = (piece.stocks ?? []).map((s) => theme.stocks.find((t) => t.id === s)).filter((s) => !!s);
   const options = piece.options ?? [];
+  // a piece with a card stock option shows the stocks there; the others list the stocks they suit
+  const stockList = stocks.length > 0 && !options.some((o) => o.key === "stock");
   const photos = options.some((o) => o.choicesFrom === "photos") ? photoChoices(project, (f) => url(f, "preview")) : [];
 
   return (
@@ -42,12 +44,12 @@ export default function PieceOptions({ piece, project, theme }: Props) {
           />
           In this order
         </label>
-        {stocks.length > 0 && (
+        {stockList && (
           <p className="flex flex-wrap items-center gap-2 text-sm text-base-content/70">
             Print on:
             {stocks.map((s) => (
               <span key={s.id} className="inline-flex items-center gap-1.5">
-                <span aria-hidden className="size-3.5 rounded-full border border-base-300" style={{ background: swatch(s.color) }} />
+                <span aria-hidden className="size-3.5 rounded-sm border border-base-300" style={{ background: swatch(s.color) }} />
                 {s.label}
               </span>
             ))}

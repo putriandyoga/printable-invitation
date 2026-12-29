@@ -12,6 +12,7 @@ vi.mock("@/components/preview/PiecePreview", () => ({
     drawn.set(piece.id, project);
     return <div data-testid="preview" data-bare={String(!!bare)}>{piece.id}</div>;
   },
+  PreviewSkeleton: () => <div data-testid="skeleton" />,
 }));
 
 import ThemeDetail from "./ThemeDetail";

@@ -36,7 +36,7 @@ export default function ThemeSwitchDialog({ project, current, themes, onApply, o
             <h2 id="switch-title" className="text-lg font-semibold">Change theme</h2>
             <p className="text-sm text-base-content/70">Currently {current.name}. Your details and photos stay as they are.</p>
           </div>
-          <button type="button" className="btn btn-ghost btn-sm btn-circle" aria-label="Close" onClick={onClose}><X className="size-4" /></button>
+          <button type="button" className="btn btn-ghost btn-sm btn-circle" aria-label="Close" title="Close" onClick={onClose}><X className="size-4" /></button>
         </div>
 
         {others.length === 0 ? (
@@ -46,10 +46,11 @@ export default function ThemeSwitchDialog({ project, current, themes, onApply, o
             <fieldset>
               <legend className="mb-2 text-sm font-medium">New theme</legend>
               <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(9rem,1fr))]">
-                {others.map((t) => (
+                {others.map((t, i) => (
                   <button
                     key={t.id}
                     type="button"
+                    autoFocus={i === 0}
                     aria-pressed={t.id === targetId}
                     onClick={() => setTargetId(t.id)}
                     className={`flex flex-col overflow-hidden rounded-lg border-2 text-left ${t.id === targetId ? "border-neutral" : "border-base-300 hover:border-base-content/40"}`}

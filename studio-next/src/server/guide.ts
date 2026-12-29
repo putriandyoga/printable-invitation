@@ -16,9 +16,12 @@ export function chapters(): Chapter[] {
       const source = readFileSync(path.join(guideDir(), file), "utf8").replace(/\r\n/g, "\n");
       const title = /^# (.+)$/m.exec(source)?.[1].trim() ?? file;
       const body = source.replace(/^# .+\n+/, "");
-      // The first plain paragraph, without Markdown marks, as the index's one-line description.
+      // The index's description: what the chapter covers, its "## " sections in order; a chapter
+      // without sections gives its first plain sentence. Markdown marks are left out.
+      const plain = (t: string) => t.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*`]/g, "").trim();
+      const sections = [...body.matchAll(/^## (.+)$/gm)].map((m) => plain(m[1]));
       const first = body.split("\n\n").find((block) => /^[A-Za-z]/.test(block)) ?? "";
-      const summary = first.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*`]/g, "").split(/(?<=\.)\s/)[0];
+      const summary = sections.length ? sections.join(" · ") : plain(first).split(/(?<=\.)\s/)[0];
       return { slug: file.slice(0, -3), title, summary, body };
     });
 }

@@ -7,8 +7,20 @@ export type DrawnPage = { node: HTMLElement; w: number; h: number; label?: strin
 
 const MM_PX = 96 / 25.4;
 
+/**
+ * SVG ids (patterns, clip paths, gradients, symbols) are document wide, and a screen can show many
+ * drawings at once (the Pieces tab's thumbnails beside its preview, the theme gallery). An SVG
+ * page's drawing moves into its own shadow root, so each url(#id) finds its own drawing's id.
+ * HTML pages already have one (renderPages). The print route shows one piece and is left as is.
+ */
+export function isolate(node: HTMLElement) {
+  if (node.shadowRoot || ![...node.children].some((c) => c.localName === "svg")) return;
+  node.attachShadow({ mode: "open" }).append(...node.childNodes);
+}
+
 // Puts the drawn page into el, sized for the zoom; returns the clean-up.
 function mountPage(el: HTMLElement, { node, w, h }: DrawnPage, zoom: Zoom) {
+  isolate(node);
   // an SVG page is the node's own child, or its shadow root's (where ":scope >" matches nothing)
   const svg = [...(node.shadowRoot ?? node).children].find((c) => c.localName === "svg");
   const box = node.shadowRoot?.querySelector<HTMLElement>(".page-box") ?? null;
