@@ -11,7 +11,7 @@ This is the list of review findings that are still open in `studio-next/`. It ca
 
 ### 1. Print a proof of the finest lines and Hydrangea's small script
 `src/themes/hydrangea/core-art.js:40` (S, Med)
-Structural lines in Ivory, Deco and Hydrangea now print at least 0.12 mm, but nobody has printed them yet. Print one proof of each on a home inkjet and at a shop. Check Hydrangea's 3.3 mm Alex Brush line ("Dengan penuh cinta," on the favor tags) and the thin petal and leaf strokes other themes use for shading, which were left as drawn.
+Structural lines in Ivory, Deco and Hydrangea now print at least 0.12 mm, but nobody has printed them yet. Print one proof of each on a home inkjet and at a shop. Check Hydrangea's 3.3 mm Alex Brush line ("Dengan penuh cinta," on the favor tags), Kawung's 0.12 mm paper slits and small diamonds in the parang strip on the favor tags (they may fill in on an inkjet), and the thin petal and leaf strokes other themes use for shading, which were left as drawn.
 
 ### 2. Other themes' width estimates were never fitted to the real fonts
 `src/engine/core/fitText.js:13` (M, Med)
@@ -19,7 +19,7 @@ Ivory's serif estimates are now fitted in Chromium per style (`src/themes/ivory/
 
 ### 3. Short lines shrink to stay on one line instead of wrapping
 `src/engine/core/fitText.js:204` (S, Low)
-A wrapping line stays on one line down to 86% of its size. With Ivory's truer estimates, the English favor tag's "for celebrating with us" now prints on one line at 2.69 mm (it was two at 3 mm), and the save-the-date address at 2.75 mm (two at 3.1). Consider a higher floor for short body lines after a proof print.
+A wrapping line stays on one line down to 86% of its size. The favor tag's thank-you line now wraps below 95% (`src/engine/core/pieces/favor-tags.js:36`), but others still shrink. For example, on Ivory's long-name fixture the save-the-date address prints on one line at 2.17 mm (the usual address wraps to two lines at 3.1). Consider a higher floor for short body lines after a proof print.
 
 ### 4. Ivory names could use Bodoni's display shapes
 `src/themes/ivory/core-art.js:31` (M, Low)
