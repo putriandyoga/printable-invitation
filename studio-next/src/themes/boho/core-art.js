@@ -555,7 +555,7 @@ const art = {
     const shape = (g) => o.shape(x + g, y + g, aw - 2 * g, ah - 2 * g);
     let s = "";
     const by = y + ah * 0.92;
-    s += fanPalm(x + aw * 0.78, y + ah * 0.7, -24, H * 0.16, H * 0.19, 112, o, { n: 9 });
+    s += fanPalm(x + aw * 0.62, y + ah * 0.84, -28, H * 0.3, H * 0.19, 112, o, { n: 9 });
     s += pampas(cubic([x + aw * 0.3, by], [x + aw * 0.05, by - ah * 0.2], [x - H * 0.14, y + ah * 0.5], [x - H * 0.15, y + ah * 0.1]), H * 0.065, o, { seed: 9, bare: 0.3 });
     s += `<path d="${shape(0)}" fill="${o.paper}" stroke="${o.line}" stroke-width="${sw}"/>`;
     s += `<path d="${shape(H * 0.03)}" fill="none" stroke="${c.band}" stroke-width="${r(H * 0.018)}"/>`;
@@ -575,14 +575,20 @@ const art = {
     return `<g opacity="${r(Math.min(1, opacity) * 0.5)}" transform="translate(${r(x)} ${r(y)}) scale(${r(k)})"><rect width="${r(w / k)}" height="${r(h / k)}" fill="${fill}"/></g>`;
   },
 
-  // A terracotta hairline around the photo in its own shape, with a sand band just outside it.
+  // A sand band around the photo in its own shape; larger windows also get a terracotta hairline
+  // outside it, on a paper mat that runs from the band out past the hairline, so nothing behind
+  // (the favor-tag back's pattern) shows between the two lines.
   photoFrame(x, y, w, h, o) {
     const c = inks(o);
     const g = 1.2;
     const bw = r(clamp(Math.min(w, h) * 0.011, 0.35, 0.7));
-    let s = `<path d="${o.shape(x - g, y - g, w + 2 * g, h + 2 * g)}" fill="none" stroke="${c.band}" stroke-width="${bw}"/>`;
-    if (Math.min(w, h) >= 30) s += `<path d="${o.shape(x - g * 2.1, y - g * 2.1, w + 4.2 * g, h + 4.2 * g)}" fill="none" stroke="${o.line}" stroke-width=".2"/>`;
-    return s;
+    const at = (k) => o.shape(x - g * k, y - g * k, w + 2 * g * k, h + 2 * g * k);
+    let s = "";
+    if (Math.min(w, h) >= 30) {
+      s += `<path d="${at(1.6)}" fill="none" stroke="${o.paper}" stroke-width="${r(g * 1.3)}"/>`;
+      s += `<path d="${at(2.1)}" fill="none" stroke="${o.line}" stroke-width=".2"/>`;
+    }
+    return s + `<path d="${at(1)}" fill="none" stroke="${c.band}" stroke-width="${bw}"/>`;
   },
 };
 
