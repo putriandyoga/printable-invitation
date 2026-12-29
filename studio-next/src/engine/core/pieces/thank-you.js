@@ -5,7 +5,7 @@
 // couple's names.
 import { makeFace } from "../layout.js";
 import { photoOption, photoSlot, choosePhoto } from "../photoSlot.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, flipOf, ALL_EVENTS, LANGS } from "../common.js";
 import { textureOf } from "../tokens.js";
 
 const CW = 105;
@@ -15,7 +15,7 @@ const TEXT_KEYS = ["core.thanks", "core.thanksMessage", "core.blessing", "core.b
 
 export default function thankYou(env) {
   const { tokens, art } = env;
-  const options = [stockOption(tokens), photoOption()];
+  const options = [stockOption(tokens), photoOption(), homeMarginOption()];
 
   function front(ctx, c, warnings) {
     const R = c.R;
@@ -40,7 +40,8 @@ export default function thankYou(env) {
     face.add(face.background());
     const box = { x: 14, y: 14, w: CW - 28, h: 80 };
     face.add(photoSlot({ ...ctx, art, paint: face.paint, card: tokens.card, warnings }, box).svg);
-    face.add(art.corner(CW, CH, 22, "tl", face.paint));
+    // a corner laid over the photo's corner (art may leave it out: o.overPhoto)
+    face.add(art.corner(CW, CH, 22, "tl", { ...face.paint, overPhoto: true }));
     face.stack([
       { t: "text", text: R.t("core.thanks"), style: "title", size: 11 },
       { t: "space", h: 1.6 },
@@ -79,14 +80,16 @@ export default function thankYou(env) {
     const fr = front({ ...ctx, options: opts }, c, warnings);
     const bk = back({ ...ctx, options: opts }, c);
     const defs = art.defs(fr.paint);
-    const common = { PW: 210, PH: 297, cw: CW, ch: CH, cols: 2, rows: 2, defs };
+    const lay = layoutFor(opts, { PW: 210, PH: 297, cw: CW, ch: CH, cols: 2, rows: 2 });
+    const common = { PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, defs };
+    const flip = flipOf(lay, "long");
     const f = fr.svg();
     const b = bk.svg();
     const pages = [
-      sheet({ ...common, faces: [f, f, f, f], label: "Fronts" }),
-      sheet({ ...common, faces: [b, b, b, b], back: true, label: "Backs (print both sides, flipping on the long edge)", duplex: "long" }),
+      sheet({ ...common, faces: Array(lay.per).fill(f), label: "Fronts" }),
+      sheet({ ...common, faces: Array(lay.per).fill(b), back: true, label: `Backs (print both sides, flipping on the ${flip} edge)`, duplex: flip }),
     ];
-    return { pages, warnings: warningsOf(warnings, fr, bk), layout: report({ w: CW, h: CH }, 4, { front: fr, back: bk }) };
+    return { pages, warnings: warningsOf(warnings, fr, bk), layout: report({ w: CW, h: CH }, lay.per, { front: fr, back: bk }) };
   }
 
   return {

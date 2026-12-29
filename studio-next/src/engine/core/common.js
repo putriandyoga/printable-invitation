@@ -51,6 +51,36 @@ export function readCouple(ctx) {
   };
 }
 
+/* ---------- the white margin for home printers ---------- */
+// Home printers leave about 3 to 5 mm of every sheet unprinted, so cards that fill the sheet get
+// white edges on a dark stock. With the option on, a piece keeps every card this far inside the
+// paper: fewer cards a sheet, on the sheet turned when that fits more.
+export const HOME_MARGIN = 5;
+export const homeMarginOption = () => ({ key: "homeMargin", label: "Leave a white margin for home printers", type: "bool", default: false });
+
+/**
+ * Where a piece's cards go on its sheets: its own grid (cols x rows on PW x PH), or with a margin,
+ * as many cards as fit inside it, the sheet turned (PW and PH swapped) when that fits more.
+ * @returns {{ PW: number, PH: number, cols: number, rows: number, per: number, turned: boolean }}
+ */
+export function sheetLayout({ PW, PH, cw, ch, cols, rows, margin = 0 }) {
+  const own = { PW, PH, cols, rows, per: cols * rows, turned: false };
+  if (!margin) return own;
+  const fit = (W, H) => {
+    const c = Math.floor((W - 2 * margin + 1e-9) / cw);
+    const r = Math.floor((H - 2 * margin + 1e-9) / ch);
+    return { c, r, n: Math.max(0, c) * Math.max(0, r) };
+  };
+  const a = fit(PW, PH);
+  const b = fit(PH, PW);
+  if (b.n > a.n) return { PW: PH, PH: PW, cols: b.c, rows: b.r, per: b.n, turned: true };
+  return a.n ? { PW, PH, cols: a.c, rows: a.r, per: a.n, turned: false } : own;
+}
+// The sheet layout a piece's options ask for (homeMargin).
+export const layoutFor = (options, grid) => sheetLayout({ ...grid, margin: options && options.homeMargin === true ? HOME_MARGIN : 0 });
+// How the backs flip on a turned sheet: the columns still mirror, so the other edge.
+export const flipOf = (lay, duplex) => (lay.turned ? (duplex === "long" ? "short" : "long") : duplex);
+
 /**
  * One sheet of cards. faces: an svg per card slot (null leaves the slot empty).
  * Returns the page { w, h, svg, label, duplex? }.

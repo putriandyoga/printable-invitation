@@ -4,9 +4,10 @@
 // address, wishes and blessings, marriage tips, and (option) a "who is more ...?" question with
 // tick boxes, the questions in a per-couple order. An optional table sign comes first.
 import { makeFace } from "../layout.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, intOption, shuffle, seedOf, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, intOption, shuffle, seedOf, homeMarginOption, layoutFor, HOME_MARGIN, ALL_EVENTS, LANGS } from "../common.js";
 import { sheetSvg } from "../layout.js";
-import { labelRow, tickRow } from "./writing.js";
+import { labelRow, tickRow, planTicks } from "./writing.js";
+import { inFrame } from "./guest-book.js";
 
 const CW = 148;
 const CH = 105;
@@ -15,6 +16,21 @@ const PH = 210;
 const PAPERS = [{ id: "a4-landscape", w: PW, h: PH }];
 const TEXT_KEYS = ["core.wishSign", "core.wishSignText", "core.wishRows", "core.questions", "core.who", "core.amp"];
 const r2 = (n) => Math.round(n * 100) / 100;
+const r4 = (n) => Math.round(n * 10000) / 10000;
+
+// The table sign's page. With the white margin on, the sign is drawn a little smaller inside the
+// margin, on the cards' sheet (turned a quarter when that sheet is turned): one PDF, one paper size.
+function signSheet(svg, defs, lay, margin) {
+  if (!margin) return sheetSvg(PW, PH, defs, [{ i: 0, x: 0, y: 0, w: PW, h: PH, svg }], "");
+  const [sw, sh] = lay.turned ? [PH, PW] : [PW, PH];
+  const k = Math.min((lay.PW - 2 * HOME_MARGIN) / sw, (lay.PH - 2 * HOME_MARGIN) / sh);
+  const x = (lay.PW - sw * k) / 2;
+  const y = (lay.PH - sh * k) / 2;
+  const at = lay.turned ? `translate(${r2(x + sw * k)} ${r2(y)}) rotate(90) scale(${r4(k)})` : `translate(${r2(x)} ${r2(y)}) scale(${r4(k)})`;
+  const d = String(defs || "");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lay.PW} ${lay.PH}" width="${lay.PW}mm" height="${lay.PH}mm">` +
+    (/^\s*<defs\b/.test(d) ? d : d ? `<defs>${d}</defs>` : "") + `<g data-sign="1" transform="${at}">${svg}</g></svg>`;
+}
 
 export default function wishCards(env) {
   const { tokens, art } = env;
@@ -23,6 +39,7 @@ export default function wishCards(env) {
     { key: "sheets", label: "Sheets of cards (4 cards each)", type: "number", default: 10, min: 1, max: 120 },
     { key: "question", label: "A \"who is more ...?\" question on each card", type: "bool", default: true },
     { key: "sign", label: "Table sign as the first page", type: "bool", default: true },
+    homeMarginOption(),
   ];
 
   // The card without its question: frame, corners, header and the writing rows.
@@ -42,7 +59,9 @@ export default function wishCards(env) {
     const w = CW - 38;
     const [from, address, wishes, tips] = R.list("core.wishRows");
     const lines = [[from], [address], [wishes, true], [""], [""], [tips, true], [""]];
-    const bottom = s.y + s.h + 0.5 - (q ? 11.6 : 0);
+    // long names on the tick row take more lines: their room comes off the writing rows
+    const ticks = planTicks(face, whoList, w - 0.6, { size: 3.4 });
+    const bottom = s.y + s.h + 0.5 - (q ? 11.6 + ticks.extra : 0);
     const top = ry + 1.5;
     const rh = Math.min(8.2, (bottom - top) / lines.length);
     let y = top;
@@ -53,7 +72,7 @@ export default function wishCards(env) {
     });
     if (q) {
       out += face.fitLine("q", q, x, y + 0.6, w, "small", { size: 3.5, anchor: "start", lh: 4.8 }).svg;
-      out += tickRow(face, "who", whoList, x + 0.6, w - 0.6, y + 5, 6.2, { size: 3.4 });
+      out += tickRow(face, "who", whoList, x + 0.6, w - 0.6, y + 5 + ticks.extra, 6.2, { size: 3.4 });
     }
     face.add(out);
     return face;
@@ -73,7 +92,7 @@ export default function wishCards(env) {
       { t: "couple", bride: c.bride, groom: c.groom, size: 12, ampSize: 12, w: 180 },
       { t: "space", h: 2 },
       { t: "text", text: c.date, style: "kicker", size: 3.6 },
-    ], {});
+    ], inFrame(face));
     face.accents([{ x: 240, y: 96, size: 6.4 }, { x: 56, y: 128, size: 5 }]);
     return face;
   }
@@ -90,7 +109,9 @@ export default function wishCards(env) {
     const questions = ask ? shuffle(R.list("core.questions").filter(Boolean), seedOf(c.iso)) : [];
     const whoList = R.list("core.who").filter(Boolean).slice(0, 3);
     // one face per question (the order repeats after the last one); no question: one face for all
-    const distinct = questions.length ? Math.min(questions.length, sheets * 4) : 1;
+    const lay = layoutFor(opts, { PW, PH, cw: CW, ch: CH, cols: 2, rows: 2 });
+    const per = lay.per;
+    const distinct = questions.length ? Math.min(questions.length, sheets * per) : 1;
     const faces = [];
     for (let i = 0; i < distinct; i++) faces.push(card(cx, c, questions[i] || "", whoList));
     const defs = art.defs(faces[0].paint);
@@ -98,21 +119,21 @@ export default function wishCards(env) {
     let signFace = null;
     if (opts.sign !== false) {
       signFace = sign(cx, c);
-      pages.push({ w: PW, h: PH, svg: sheetSvg(PW, PH, defs, [{ i: 0, x: 0, y: 0, w: PW, h: PH, svg: signFace.svg() }], ""), label: "Table sign" });
+      pages.push({ w: lay.PW, h: lay.PH, svg: signSheet(signFace.svg(), defs, lay, opts.homeMargin === true), label: "Table sign" });
     }
     const svgs = faces.map((f) => f.svg());
     for (let p = 0; p < sheets; p++) {
       pages.push(sheet({
-        PW, PH, cw: CW, ch: CH, cols: 2, rows: 2, defs,
-        faces: [0, 1, 2, 3].map((i) => svgs[(p * 4 + i) % svgs.length]),
+        PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, defs,
+        faces: Array.from({ length: per }, (_, i) => svgs[(p * per + i) % svgs.length]),
         label: `Cards, sheet ${p + 1} of ${sheets}`,
       }));
     }
     const named = { card: faces[0] };
     if (signFace) named.sign = signFace;
-    const lay = report({ w: CW, h: CH }, 4, named);
-    lay.cards = sheets * 4;
-    return { pages, warnings: warningsOf(warnings, ...faces, signFace), layout: lay };
+    const out = report({ w: CW, h: CH }, per, named);
+    out.cards = sheets * per;
+    return { pages, warnings: warningsOf(warnings, ...faces, signFace), layout: out };
   }
 
   return {

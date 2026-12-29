@@ -7,7 +7,7 @@
 // lines and the families.
 import { makeFace } from "../layout.js";
 import { photoOption, photoSlot } from "../photoSlot.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, flipOf, ALL_EVENTS, LANGS } from "../common.js";
 import { fullName, parentsLine, eventRows, families } from "../texts.js";
 import { textureOf } from "../tokens.js";
 
@@ -32,6 +32,7 @@ export default function invitation(env) {
       choices: [{ value: "classic", label: "Classic" }, { value: "photo-top", label: "Photo on top" }, { value: "photo-full", label: "Full photo" }] },
     photoOption("Photo (photo layouts)"),
     { key: "guestLabel", label: "Space for the guest's name on the front", type: "bool", default: false },
+    homeMarginOption(),
   ];
 
   function guestRows(c) {
@@ -80,7 +81,8 @@ export default function invitation(env) {
       const box = { x: 21, y: 18, w: CW - 42, h: ctx.options.guestLabel ? 90 : 110 };
       const ph = photoSlot({ ...ctx, art, paint: face.paint, card: tokens.card, warnings }, box);
       face.add(ph.svg);
-      face.add(art.corner(CW, CH, 30, "tr", face.paint));
+      // a corner laid over the photo's corner (art may leave it out: o.overPhoto)
+      face.add(art.corner(CW, CH, 30, "tr", { ...face.paint, overPhoto: true }));
       face.stack([
         { t: "text", text: R.t("core.weddingOf"), style: "kicker" },
         { t: "space", h: 3 },
@@ -193,12 +195,14 @@ export default function invitation(env) {
     const fr = front({ ...ctx, options: opts }, c, layout, warnings);
     const bk = back({ ...ctx, options: opts }, c);
     const defs = art.defs(fr.paint);
-    const common = { PW: paper.w, PH: paper.h, cw: CW, ch: CH, cols: 2, rows: 1, defs };
+    const lay = layoutFor(ctx.options, { PW: paper.w, PH: paper.h, cw: CW, ch: CH, cols: 2, rows: 1 });
+    const common = { PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, defs };
+    const flip = flipOf(lay, "short");
     const pages = [
-      sheet({ ...common, faces: [fr.svg(), fr.svg()], label: "Fronts" }),
-      sheet({ ...common, faces: [bk.svg(), bk.svg()], back: true, label: "Backs (print both sides, flipping on the short edge)", duplex: "short" }),
+      sheet({ ...common, faces: Array(lay.per).fill(fr.svg()), label: "Fronts" }),
+      sheet({ ...common, faces: Array(lay.per).fill(bk.svg()), back: true, label: `Backs (print both sides, flipping on the ${flip} edge)`, duplex: flip }),
     ];
-    return { pages, warnings: warningsOf(warnings, fr, bk), layout: report({ w: CW, h: CH }, 2, { front: fr, back: bk }) };
+    return { pages, warnings: warningsOf(warnings, fr, bk), layout: report({ w: CW, h: CH }, lay.per, { front: fr, back: bk }) };
   }
 
   return {

@@ -20,6 +20,8 @@ const attr = (s) => escHtml(String(s));
 // The type hierarchy. font: a tokens.fonts role; size and lh in mm; track: letter spacing in em;
 // color: a tone key (ink, names, accent, label, script, heading, accent2, muted); heading: a title,
 // which shrinks to 75 % of its size to stay on one line before it wraps (fitLines' title option).
+// On a crowded card the stack first shrinks every row, titles included: the 75 % is then of the
+// reduced size (see "How titles fit" in src/themes/README.md).
 // A theme can change any role in tokens.type (a row can mark itself with over: { heading: true }).
 export const TYPE = {
   kicker: { font: "sans", size: 3, weight: 700, caps: true, track: 0.2, color: "muted", lh: 1.3 },
@@ -35,6 +37,12 @@ export const TYPE = {
   date: { font: "display", size: 4.6, weight: 700, color: "names", lh: 1.25 },
   bigdate: { font: "display", size: 8, weight: 500, track: 0.06, color: "names", lh: 1.2, nums: "lining-nums" },
   number: { font: "display", size: 44, weight: 500, color: "names", lh: 1, nums: "lining-nums" },
+  // the save-the-date calendar: the month above it, the weekday letters, the day numbers and the
+  // wedding day's number (calMark is drawn over calDay: a theme's calDay font carries over to it)
+  calMonth: { font: "display", size: 4.6, weight: 500, italic: true, color: "names", lh: 1.3 },
+  calWeekday: { font: "sans", size: 2.6, weight: 700, color: "muted", lh: 1.3 },
+  calDay: { font: "serif", size: 3.4, weight: 600, color: "ink", lh: 1.3, nums: "lining-nums tabular-nums" },
+  calMark: { weight: 700, color: "names" },
 };
 
 export function styleOf(tokens, role, over) {
@@ -114,6 +122,7 @@ export function makeFace(env, o) {
   };
   // The stock colour over the whole card, the frame and the corner ornaments. pattern: the
   // theme's pattern over the whole card at that opacity; texture: the pattern inside the frame only.
+  // Without a frame the corners get the paint with framed: false (art drawn off the frame can drop out).
   face.background = ({ frame = true, pattern = 0, texture = 0 } = {}) => {
     let s = `<rect width="${w}" height="${h}" fill="${tone.paper}"/>`;
     if (pattern && art.pattern) s += art.pattern(0, 0, w, h, pattern, paint);
@@ -124,7 +133,8 @@ export function makeFace(env, o) {
         `<g clip-path="url(#${id})">${art.pattern(m, m, r2(w - 2 * m), r2(h - 2 * m), texture, paint)}</g>`;
     }
     if (frame && art.frame) s += art.frame(w, h, m, paint);
-    for (const k of keepOut) s += art.corner ? art.corner(w, h, k.w, k.corner, paint) : "";
+    const cornerPaint = frame ? paint : { ...paint, framed: false };
+    for (const k of keepOut) s += art.corner ? art.corner(w, h, k.w, k.corner, cornerPaint) : "";
     return s;
   };
 

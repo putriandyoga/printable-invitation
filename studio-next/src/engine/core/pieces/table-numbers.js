@@ -2,7 +2,7 @@
 // Core table numbers: A6 standing cards (105 x 148 mm), one number each, four to an A4 sheet;
 // `count` cards from table 1.
 import { makeFace } from "../layout.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, ALL_EVENTS, LANGS } from "../common.js";
 
 const CW = 105;
 const CH = 148;
@@ -20,6 +20,7 @@ export default function tableNumbers(env) {
   const options = [
     stockOption(tokens),
     { key: "count", label: "How many tables", type: "number", default: 10, min: 1, max: MAX },
+    homeMarginOption(),
   ];
 
   function card(ctx, c, n) {
@@ -47,19 +48,21 @@ export default function tableNumbers(env) {
     const faces = [];
     for (let n = 1; n <= count; n++) faces.push(card(ctx, c, n));
     const defs = art.defs(faces[0].paint);
+    const lay = layoutFor(ctx.options, { PW: 210, PH: 297, cw: CW, ch: CH, cols: 2, rows: 2 });
+    const per = lay.per;
     const pages = [];
-    for (let p = 0; p * 4 < count; p++) {
-      const group = faces.slice(p * 4, p * 4 + 4);
-      const from = p * 4 + 1;
-      const to = p * 4 + group.length;
+    for (let p = 0; p * per < count; p++) {
+      const group = faces.slice(p * per, p * per + per);
+      const from = p * per + 1;
+      const to = p * per + group.length;
       pages.push(sheet({
-        PW: 210, PH: 297, cw: CW, ch: CH, cols: 2, rows: 2, defs,
-        faces: [0, 1, 2, 3].map((i) => (group[i] ? group[i].svg() : null)),
+        PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, defs,
+        faces: Array.from({ length: per }, (_, i) => (group[i] ? group[i].svg() : null)),
         label: from === to ? `Table ${from}` : `Tables ${from} to ${to}`,
       }));
     }
     const named = Object.fromEntries(faces.map((f, i) => [`table${i + 1}`, f]));
-    return { pages, warnings: warningsOf([], ...faces), layout: report({ w: CW, h: CH }, 4, named) };
+    return { pages, warnings: warningsOf([], ...faces), layout: report({ w: CW, h: CH }, per, named) };
   }
 
   return {
