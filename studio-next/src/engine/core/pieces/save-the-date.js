@@ -118,7 +118,8 @@ export default function saveTheDate(env) {
       { t: "space", h: 5 },
       ...(ch ? [{ t: "draw", h: ch, draw: (cx, top, h, aw) => calendar(face, env, c, cx, top, Math.min(66, aw)) }, { t: "space", h: 4 }] : []),
       { t: "text", text: ev.venue, style: "detail", size: 3.8, maxLines: 2, w: 74 },
-      { t: "text", text: ev.address, style: "small", size: 3.1, maxLines: 2, w: 74 },
+      // a full address (kelurahan to postcode) needs a third line to stay above 7 pt, as on the brochure
+      { t: "text", text: ev.address, style: "small", size: 3.1, maxLines: 3, w: 74 },
       { t: "space", h: 4 },
       { t: "draw", h: 5, draw: (cx, top) => art.divider(cx, top + 2.5, 12, face.paint) },
       { t: "space", h: 2.5 },

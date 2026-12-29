@@ -19,7 +19,7 @@ Ivory's serif estimates are now fitted in Chromium per style (`src/themes/ivory/
 
 ### 3. Short lines shrink to stay on one line instead of wrapping
 `src/engine/core/fitText.js:204` (S, Low)
-A wrapping line stays on one line down to 86% of its size. The favor tag's thank-you line now wraps below 95% (`src/engine/core/pieces/favor-tags.js:36`), but others still shrink. For example, on Ivory's long-name fixture the save-the-date address prints on one line at 2.17 mm (the usual address wraps to two lines at 3.1). Consider a higher floor for short body lines after a proof print.
+A wrapping line stays on one line down to 86% of its size. The favor tag's thank-you line now wraps below 95% (`src/engine/core/pieces/favor-tags.js:36`), but others still shrink. For example, Ivory's brochure prints a parents line (long-name fixture) on one line at 3.1 mm where two lines at 3.3 fit. (A full save-the-date address, kelurahan to postcode, now takes up to three lines at 3.1 mm instead of two at about 2.2.) Consider a higher floor for short body lines after a proof print.
 
 ### 4. Ivory names could use Bodoni's display shapes
 `src/themes/ivory/core-art.js:31` (M, Low)

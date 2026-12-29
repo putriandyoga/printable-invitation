@@ -257,3 +257,20 @@ describe("the favor tag's thank-you line", () => {
     }
   });
 });
+
+describe("the save the date's address", () => {
+  it("wraps a long address onto a third line rather than printing it under 7 pt", () => {
+    const project = sampleProject({ lang: "id", longNames: true, islamic: true, bismillah: true });
+    // a full address, kelurahan to postcode, as couples give it
+    project.events = project.events.map((e) => ({ ...e, address: `${e.address}, Kelurahan Sukmajaya, Kecamatan Sukmajaya, Kota Depok, Jawa Barat 16412` }));
+    for (const t of listThemes()) {
+      const std = t.pieces.find((p) => p.kind === "save-the-date");
+      if (!std || std.themeOwned) continue;
+      const out = render(std, project, {}, t);
+      if (!out.layout) continue;
+      const addr = out.layout.boxes.filter((b) => /Jl\./.test(b.text));
+      for (const b of addr) expect(b.size, t.id).toBeGreaterThanOrEqual(2.47);
+      expect(out.warnings.filter((w) => /Jl\./.test(w)), t.id).toEqual([]);
+    }
+  });
+});
