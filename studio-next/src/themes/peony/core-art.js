@@ -49,8 +49,9 @@ export const tokens = {
     names: { weight: 400, track: 0.08 },
     fullname: { weight: 400, track: 0.01 },
     amp: { weight: 400 },
-    // Parisienne's descenders run deep: a two-line title (the banner's "Selamat Datang") needs the room
-    title: { weight: 400, color: "muted", lh: 1.3 },
+    // Parisienne's descenders run deep: the "g" of a two-line "Selamat Datang" needs room below the
+    // title (tail), while its two lines stay close (lh)
+    title: { weight: 400, color: "muted", lh: 1.15, tail: 0.15 },
     script: { weight: 400 },
     body: { weight: 500 },
     detail: { weight: 600 },

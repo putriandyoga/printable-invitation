@@ -93,7 +93,6 @@ describe("the save-the-date's day disc", () => {
 
 describe("Midnight Deco's corner fans", () => {
   const theme = getTheme("deco")!;
-  // the fans' outer arcs: radius and centre
   // the fans' quarter pies on paper (the hubs are filled with the accent): their radii
   const paper = theme.tokens!.palette.paper;
   const fans = (svg: string) => [...svg.matchAll(new RegExp(`<path d="M[\\d.]+ [\\d.]+L[\\d.]+ [\\d.]+A([\\d.]+) [\\d.]+ 0 0 1 [\\d.]+ [\\d.]+Z" fill="${paper}"/>`, "g"))].map((m) => Number(m[1]));
@@ -102,17 +101,24 @@ describe("Midnight Deco's corner fans", () => {
     // the first card of the fronts sheet
     return /<g data-card="0"[^>]*>([\s\S]*?)<\/g><g data-card="1"/.exec(out.pages[0].svg!)![1];
   };
-  it("are all one size on a card, at most 24 mm from the trim", () => {
+  const firstCard = (svg: string) => /<g data-card="0"[^>]*>([\s\S]*?)<\/g><g data-card="1"/.exec(svg)![1];
+  // the rays of each fan: one path per fan, its M commands are the rays
+  const rayCounts = (svg: string) => [...svg.matchAll(/<path d="((?:M[\d.]+ [\d.]+L[\d.]+ [\d.]+)+)" fill="none" stroke="[^"]+" stroke-width="[\d.]+"/g)].map((m) => m[1].split("M").length - 1);
+  it("are all one size on a card, about 14 mm across on an A5 card, with 11 rays", () => {
     for (const layout of ["classic", "photo-top"]) {
       const radii = fans(front({ layout }));
       expect(radii.length, layout).toBeGreaterThanOrEqual(2);
       expect(new Set(radii).size, `${layout}: ${radii}`).toBe(1);
-      // the pivot sits on the inner frame's step, 14.1 mm in on an invitation
-      expect(14.1 + radii[0], layout).toBeLessThanOrEqual(24);
+      expect(radii[0], layout).toBeGreaterThanOrEqual(13);
+      expect(radii[0], layout).toBeLessThanOrEqual(14);
     }
+    expect(rayCounts(front({ layout: "classic" }))).toContain(11);
+    // the back asks for 26 mm corners at the top and 18 at the bottom: all four fans still match
+    const back = fans(firstCard(render(theme, "invitation", {}, withPhoto()).pages[1].svg!));
+    expect(back).toHaveLength(4);
+    expect(new Set(back).size, `${back}`).toBe(1);
     // the save the date's photo front asks for 24 and 18 mm
-    const std = render(theme, "save-the-date", {}, withPhoto());
-    const card = /<g data-card="0"[^>]*>([\s\S]*?)<\/g><g data-card="1"/.exec(std.pages[0].svg!)![1];
+    const card = firstCard(render(theme, "save-the-date", {}, withPhoto()).pages[0].svg!);
     expect(new Set(fans(card)).size).toBe(1);
     expect(fans(card)).toHaveLength(2);
   });
@@ -122,4 +128,16 @@ describe("Midnight Deco's corner fans", () => {
     // full photo: no frame, so no fans floating in the paper band
     expect(fans(front({ layout: "photo-full" }))).toHaveLength(0);
   });
+});
+
+describe("white margin for home printers", () => {
+  // the guide promises it for these pieces in every theme, bespoke pieces included
+  const KINDS = ["invitation", "save-the-date", "thank-you", "table-numbers", "menu", "wish-cards"];
+  for (const t of listThemes()) {
+    it(`${t.id}: every sheet of cards offers it`, () => {
+      const pieces = t.pieces.filter((p) => KINDS.includes(p.kind));
+      expect(pieces.map((p) => p.kind).sort()).toEqual([...KINDS].sort());
+      for (const p of pieces) expect(p.options.some((o) => o.key === "homeMargin"), p.id).toBe(true);
+    });
+  }
 });

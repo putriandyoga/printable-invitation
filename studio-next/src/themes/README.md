@@ -66,10 +66,11 @@ Two optional tokens give a theme more presence without layout code:
 - `emblem: 30`: draws `art.motif` this many mm tall above the first line of the classic invitation
   front, and at 0.8 of that above the banner's welcome when it has no photo.
 
-`bannerCorners: { tl: 36, br: 36 }` sets the size in mm of the corner ornaments on the welcome banner
-without a photo (defaults `tl` 52, `tr` 34, `bl` 34, `br` 52; each 0 to 75). The text keeps out of
-the corners, so large ones narrow the welcome: Peony's peony clusters squeezed "Selamat Datang" to
-half its size at 52 mm. Give only the corners you change.
+`bannerCorners: { tl: 36, br: 36 }` sets the size of the corner ornaments on the welcome banner
+without a photo, in units of the banner's 150-unit-wide canvas (scaled up to the banner's real size;
+defaults `tl` 52, `tr` 34, `bl` 34, `br` 52; each 0 to 75). The text keeps out of the corners, so
+large ones narrow the welcome: Peony's peony clusters squeezed "Selamat Datang" to half its size at
+52. Give only the corners you change.
 
 A stock's `dayColor` fills the disc behind the wedding day on the save the date's calendar. Leave it
 out and the disc is `accent2` mixed into the paper (35 % on a dark stock, 42 % on a light one). Set it
@@ -109,6 +110,13 @@ lining tabular figures) and `calMark` (what changes on the wedding day: weight 7
 it is laid over `calDay`). Turn `italic` off on `calMonth` when your display font has no italic
 face, or the browser slants it falsely (Deco, Arabesque, Kawung, Tropical and Boho do). A light
 serif reads better at 400 for the dates with the wedding day at 600 (Ivory, Hydrangea, Eucalyptus).
+
+### Room below a title
+
+Any role can set `tail`: extra room below its last line, in em of its size (0 by default). Use it
+when a script's descenders run deep and a wrapped title's last line would touch what follows: Peony
+sets `title: { lh: 1.15, tail: 0.15 }`, so the two lines of "Selamat Datang" stay together and the
+"g" clears the line below.
 
 ### Title font and metrics
 
@@ -156,10 +164,18 @@ Always colour from `o`, so dark stocks work. `o.day` is the calendar's day disc 
 corner sits on top of a photo. Most themes ignore them. Leave the corner out (return "") when your
 ornament hangs off the frame and would float, or would cover the photo (Deco's fans do both).
 
+An ornament with a size of its own, whatever size the piece asks for, can say how much of the corner
+it really takes with `cornerSize(w, h, size, which)`: return the side of the square, in mm. The
+layout keeps text out of that square instead. Deco draws every fan on a card at one radius (0.095 of
+the short side, at most 14 mm), so a piece's larger and smaller corner requests still give four
+matching fans, and its `cornerSize` reports the reach of that fan. Leave it out to keep the size
+the piece asks for.
+
 | Method | Draws |
 |---|---|
 | `defs(o)` | `<defs>` content, once per sheet. Prefix ids with the theme id (`kawung-grid`). |
 | `corner(w, h, size, which, o)` | an ornament inside the `size` square at corner `which` (`tl`, `tr`, `bl`, `br`) |
+| `cornerSize(w, h, size, which)` | optional: the square the corner ornament really takes, when it is not `size` |
 | `frame(w, h, margin, o)` | the card frame, `margin` mm inside the trim. Use `o.shape` to follow the card shape. |
 | `divider(cx, cy, half, o)` | a rule about `half` mm each side of the centre, at most 3 mm tall |
 | `motif(cx, cy, size, o)` | a small emblem in a `size` square box |

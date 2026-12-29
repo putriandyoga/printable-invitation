@@ -10,9 +10,11 @@ import { withArtDefaults } from "../../engine/core/makeCorePieces.js";
 import { marginsFor } from "../../engine/core/layout.js";
 
 const r = (n) => Math.round(n * 100) / 100;
-// How far (mm) a corner fan reaches in from the trim, at most: 24 mm, and 0.17 of a smaller card's
-// short side (18 mm on an A6 card), so the corners a piece asks for in different sizes match.
-const FAN_REACH = 24;
+// The radius (mm) of a corner fan: 0.095 of the card's short side, at most 14 mm (an A5 card).
+// Every fan on a card is the same size, whatever corner size the piece asks for (art.cornerSize
+// tells the layout how much room it takes).
+const FAN_MAX = 14;
+const fanRadius = (w, h) => Math.min(FAN_MAX, Math.min(w, h) * 0.095);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DEG = Math.PI / 180;
 
@@ -145,15 +147,23 @@ const art = {
     return `<pattern id="deco-fans-${o.stock || "x"}" width="${T}" height="${R}" patternUnits="userSpaceOnUse">${s}</pattern>`;
   },
 
-  // A quarter fan springing from the inner frame's outer step, opening toward the centre. Every fan
-  // reaches at most FAN_REACH mm from the trim, so the corners of one card match (a piece asks for
-  // larger and smaller corners). A fan belongs to the frame: on a piece
-  // without one (o.framed false) or laid over a photo's corner (o.overPhoto) it is left out.
+  // How far a corner fan reaches in from the trim: its pivot (the inner frame's outer step) plus its
+  // radius. The layout keeps text out of this square instead of the size the piece asked for.
+  cornerSize(w, h) {
+    const { m } = marginsFor(w, h);
+    const g = gapOf(m);
+    const b = notchOf(w - 2 * (m + g), h - 2 * (m + g)) / 2;
+    return m + g + b + fanRadius(w, h) + 0.8;
+  },
+
+  // A quarter fan springing from the inner frame's outer step, opening toward the centre. All fans
+  // on a card are one size (fanRadius), whatever size the piece asks for. A fan belongs to the
+  // frame: on a piece without one (o.framed false) or laid over a photo's corner (o.overPhoto) it
+  // is left out.
   corner(w, h, size, which, o) {
     if (o.framed === false || o.overPhoto) return "";
     const { m } = marginsFor(w, h);
     const g = gapOf(m);
-    const s = Math.min(size, FAN_REACH, clamp(Math.min(w, h) * 0.17, 10, 30));
     const b = notchOf(w - 2 * (m + g), h - 2 * (m + g)) / 2;
     const right = which === "tr" || which === "br";
     const bottom = which === "bl" || which === "br";
@@ -161,12 +171,12 @@ const art = {
     const Y = (v) => (bottom ? h - v : v);
     // the pivot: the inner frame's outermost step
     const p = m + g + b;
-    const R = s - p - 0.8;
+    const R = fanRadius(w, h);
     if (R < 3) return diamond(X(p + 1.2), Y(p + 1.2), 1.2, o.accent);
     const a0 = right ? (bottom ? 180 : 90) : bottom ? 270 : 0;
     const sw = clamp(R * 0.018, 0.16, 0.24);
     const r0 = Math.max(b + 0.9, R * 0.34);
-    const n = R >= 10 ? 11 : R >= 6 ? 7 : 5;
+    const n = R >= 9 ? 11 : R >= 6 ? 7 : 5;
     const cx = X(p);
     const cy = Y(p);
     // a quarter pie on paper, its straight sides running on from the frame's step
