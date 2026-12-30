@@ -64,20 +64,12 @@ function front([r,s]){
   return `${corner}<g transform="rotate(180 ${W/2} ${H/2})">${corner}</g>`;
 }
 function back(){
-  // A fine lattice round a white diamond, with the invitation's corner sunflowers on top.
-  // The lines are cut to the frame by calculation, because a clip path can fail when the cards are printed.
-  const k = 1.42, X0=5, X1=58, Y0=5, Y1=83; let l = "";
-  for(let c=-90;c<150;c+=6.24) for(const d of [1,-1]){   // y = d*k*(x-31.5)+c
-    const at = y => (y-c)/(d*k)+31.5, x0 = Math.max(X0,Math.min(at(Y0),at(Y1))), x1 = Math.min(X1,Math.max(at(Y0),at(Y1)));
-    if(x1>x0) l += `M${x0.toFixed(2)} ${(d*k*(x0-31.5)+c).toFixed(2)}L${x1.toFixed(2)} ${(d*k*(x1-31.5)+c).toFixed(2)}`; }
-  const dia = (x,y) => `M31.500 ${44-y}L${31.5+x} 44 31.500 ${44+y} ${31.5-x} 44z`, pf = '"Playfair Display"';
-  const nm = (s,y) => `<text x="31.500" y="${y}" font-family="Playfair Display" font-weight="500" font-size="${fit(s,pf,8.6,31)}" fill="#6b4a33">${esc(s)}</text>`;
-  const bq = (x,y,k,sx,sy) => `<g transform="translate(${x} ${y}) scale(${sx*k} ${sy*k})">${bouquet}</g>`;
-  return `<path d="${l}" fill="none" stroke="var(--petal)" stroke-width=".2"/>
-  <rect x="3.800" y="3.800" width="55.400" height="80.400" rx="2.400" fill="none" stroke="var(--leaf)" stroke-width=".45"/><rect x="5" y="5" width="53" height="78" rx="1.500" fill="none" stroke="var(--back)" stroke-width=".25"/>
-  <path d="${dia(26.5,39)}" fill="#fff" stroke="var(--leaf)" stroke-width=".45" stroke-linejoin="round"/><path d="${dia(24.9,36.6)}" fill="none" stroke="var(--back)" stroke-width=".25" stroke-dasharray=".9 .6"/>
-  ${bq(2.6,2.6,.24,1,1)}${bq(60.4,85.4,.24,-1,-1)}${bq(60.4,2.6,.19,-1,1)}${bq(2.6,85.4,.19,1,-1)}
-  <g text-anchor="middle">${nm(S.a,38.6)}<text x="31.500" y="46.600" font-family="Dancing Ampersand" font-size="7" fill="#c98f2b">&amp;</text>${nm(S.b,54)}<text x="31.500" y="59.600" font-family="Jost" font-weight="500" font-size="${fit(S.d,"Jost",2.7,20)}" fill="#5c6b43">${esc(S.d)}</text></g>`;
+  // Only the invitation's sunflowers in two corners, the names and the date.
+  const nm = (s,y) => `<text x="31.500" y="${y}" font-family="Playfair Display" font-weight="500" font-size="${fit(s,'"Playfair Display"',9.2,48)}" fill="#6b4a33">${esc(s)}</text>`;
+  const bq = (x,y,k,d) => `<g transform="translate(${x} ${y}) scale(${d*k})">${bouquet}</g>`;
+  return `${bq(3,3,.24,1)}${bq(60,85,.24,-1)}
+  <g text-anchor="middle">${nm(S.a,38.8)}<text x="31.500" y="45.600" font-family="Dancing Ampersand" font-size="5.800" fill="#c98f2b">&amp;</text>${nm(S.b,53)}</g>
+  <text x="31.500" y="58.700" text-anchor="middle" font-family="Jost" font-weight="500" font-size="${fit(S.d,"Jost",2.6,30)}" letter-spacing=".1" fill="#5c6b43">${esc(S.d)}</text>`;
 }
 const cards = () => { const one = [...DECK,...(S.j?[["","sf"],["","sf"]]:[])]; return Array.from({length:count()},()=>one).flat(); };
 const count = () => Math.min(10,Math.max(1,Math.round(+S.n)||1));
