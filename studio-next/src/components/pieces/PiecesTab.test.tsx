@@ -6,7 +6,7 @@ vi.mock("@/services/api/projects", () => ({
   projectsService: { update: vi.fn(), get: vi.fn(), photoUrl: (id: string, f: string) => `/api/projects/${id}/photos/${f}` },
 }));
 vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a> }));
-vi.mock("@/components/preview/PiecePreview", () => ({ default: ({ piece }: { piece: { name: string } }) => <p>{`Preview of ${piece.name}`}</p> }));
+vi.mock("@/components/preview/PiecePreview", () => ({ default: ({ piece, maxVh }: { piece: { name: string }; maxVh?: number }) => <p>{`Preview of ${piece.name}, at most ${maxVh}vh`}</p> }));
 vi.mock("@/components/preview/PieceThumb", () => ({ default: () => null }));
 vi.mock("@/components/preview/useThemeFonts", () => ({ useThemeFonts: () => ({ ready: true }) }));
 
@@ -26,19 +26,10 @@ describe("PiecesTab", () => {
     const title = screen.getByRole("heading", { level: 2, name: "Invitation" });
     const preview = screen.getByTestId("piece-preview");
     const options = screen.getByRole("region", { name: "Options" });
-    expect(preview).toHaveTextContent("Preview of Invitation");
-    // the order on the page: title, preview, options (beside each other on wide screens)
+    // capped in height, so the options start close below it
+    expect(preview).toHaveTextContent("Preview of Invitation, at most 40vh");
+    // the order on the page: title, preview, options, one above the other
     expect(title.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(preview.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(preview).toHaveClass("@min-[49rem]:sticky");
-  });
-
-  it("puts the options beside the preview only where the column leaves the preview 28rem", () => {
-    view();
-    // a container query on the piece's column, not the window: the menu and the list take their share first
-    expect(screen.getByTestId("piece-column")).toHaveClass("@container");
-    const grid = screen.getByTestId("piece-preview").parentElement!;
-    expect(grid).toHaveClass("flex-col", "@min-[49rem]:grid", "@min-[49rem]:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]");
-    expect(grid.className).not.toMatch(/\bxl:/);
   });
 });

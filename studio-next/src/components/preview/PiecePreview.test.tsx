@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { getTheme } from "@/themes/registry";
 import type { PieceModule, Project } from "@/themes/types";
-import PiecePreview from "./PiecePreview";
+import PiecePreview, { vhWidth } from "./PiecePreview";
 
 // jsdom never loads stylesheets: no font link, so nothing waits for one.
 const theme = { ...getTheme("sunflower")!, fontsHref: "" };
@@ -19,6 +19,18 @@ describe("PiecePreview", () => {
     expect(box).toBeTruthy();
     expect(box!.style.maxWidth).toBe("210mm");
     await screen.findByRole("img", { name: "Test piece, page 1 of 1" });
+  });
+
+  it("maxVh: at Fit to width a tall page is narrowed to that share of the window's height, not at 100%", async () => {
+    const page = { w: 210, h: 297, svg: "<text>A</text>" };
+    const piece = { ...base, render: () => ({ pages: [page] }) } as unknown as PieceModule;
+    render(<PiecePreview project={project} theme={theme} piece={piece} maxVh={50} />);
+    await screen.findByRole("img", { name: "Test piece, page 1 of 1" });
+    expect(vhWidth({ w: 210, h: 297 }, 50)).toBe("min(100%, calc(50vh * 210 / 297))");
+    const box = screen.getByTestId("preview-page");
+    expect(box.style.maxWidth).toMatch(/^min\(100%, (calc\(50vh \* 210 \/ 297\)|35\.35\d*vh)\)$/);
+    await userEvent.click(screen.getByRole("button", { name: "100%" }));
+    expect(screen.getByTestId("preview-page").getAttribute("style") ?? "").not.toContain("vh");
   });
 
   it("shows a render error inline, with Try again", async () => {

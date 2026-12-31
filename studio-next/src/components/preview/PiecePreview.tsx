@@ -22,6 +22,8 @@ type Props = {
   compact?: boolean;
   /** Only the first page, with no toolbar or warnings, for the theme gallery. */
   bare?: boolean;
+  /** At "Fit to width", the most of the window's height a page may take (vh): a tall page is narrowed to it. */
+  maxVh?: number;
 };
 
 // Height a bare preview may take: a tall banner is narrowed to fit it.
@@ -43,14 +45,19 @@ export function expectedPage(piece: PieceModule, project: Project): { w: number;
 
 // The page's box while it is drawn, at the size the drawing will take, so nothing moves when it
 // arrives. maxPx caps its height (the gallery's bare previews).
-function Reserve({ size, maxPx, children }: { size: { w: number; h: number } | null; maxPx?: number; children?: ReactNode }) {
+function Reserve({ size, maxPx, maxVh, children }: { size: { w: number; h: number } | null; maxPx?: number; maxVh?: number; children?: ReactNode }) {
   if (!size) return <div className="flex min-h-64 flex-col items-center justify-center">{children}</div>;
-  const maxWidth = maxPx ? Math.min(size.w * MM_PX, (maxPx * size.w) / size.h) : `${size.w}mm`;
+  const maxWidth = maxPx ? Math.min(size.w * MM_PX, (maxPx * size.w) / size.h) : maxVh ? vhWidth(size, maxVh, `${size.w}mm`) : `${size.w}mm`;
   return (
     <div className="mx-auto flex w-full flex-col items-center justify-center rounded-sm bg-base-100/60" style={{ maxWidth, aspectRatio: `${size.w} / ${size.h}` }}>
       {children}
     </div>
   );
+}
+
+/** The width at which a page is maxVh of the window high, and never wider than `limit`. */
+export function vhWidth(size: { w: number; h: number }, maxVh: number, limit = "100%") {
+  return `min(${limit}, calc(${maxVh}vh * ${size.w} / ${size.h}))`;
 }
 
 // The line under a bare preview ("First of 3 pages"). It keeps its room when empty, and the
@@ -80,7 +87,7 @@ const contentKey = (p: Project) => JSON.stringify({ ...p, updatedAt: undefined }
  * list. Edits redraw it 250 ms after the last one. Give it key={piece.id} so a new piece starts
  * fresh.
  */
-export default function PiecePreview({ project, theme, piece, fonts = "ready", compact = false, bare = false }: Props) {
+export default function PiecePreview({ project, theme, piece, fonts = "ready", compact = false, bare = false, maxVh }: Props) {
   const [drawn, setDrawn] = useState<Drawn | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -152,7 +159,7 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
   );
   const size = expectedPage(piece, project);
   const loading = (
-    <Reserve size={size} maxPx={bare ? BARE_MAX_PX : undefined}>
+    <Reserve size={size} maxPx={bare ? BARE_MAX_PX : undefined} maxVh={maxVh}>
       <span className="flex flex-col items-center gap-2 p-4 text-center text-sm text-base-content/70">
         <span className="loading loading-dots loading-md" aria-hidden />
         {status}
@@ -248,7 +255,11 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
         className={`relative min-h-64 rounded-xl border border-base-300 bg-base-200 p-3 sm:p-6 ${zoom === "actual" ? "max-h-[80vh] overflow-auto" : "overflow-hidden"}`}
       >
         {errorBox || (page ? (
-          <div className={`transition-opacity ${busy ? "opacity-60" : ""}`}>
+          <div
+            data-testid="preview-page"
+            className={`transition-opacity ${busy ? "opacity-60" : ""} ${maxVh && zoom === "fit" ? "mx-auto" : ""}`}
+            style={maxVh && zoom === "fit" ? { maxWidth: vhWidth(page, maxVh) } : undefined}
+          >
             <PageView page={page} zoom={zoom} label={`${piece.name}, page ${current + 1} of ${pages.length}${page.label ? `: ${page.label}` : ""}`} />
           </div>
         ) : drawn ? empty : loading)}
