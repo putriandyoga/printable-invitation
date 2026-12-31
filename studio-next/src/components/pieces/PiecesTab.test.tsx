@@ -30,6 +30,15 @@ describe("PiecesTab", () => {
     // the order on the page: title, preview, options (beside each other on wide screens)
     expect(title.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(preview.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(preview).toHaveClass("xl:sticky");
+    expect(preview).toHaveClass("@min-[49rem]:sticky");
+  });
+
+  it("puts the options beside the preview only where the column leaves the preview 28rem", () => {
+    view();
+    // a container query on the piece's column, not the window: the menu and the list take their share first
+    expect(screen.getByTestId("piece-column")).toHaveClass("@container");
+    const grid = screen.getByTestId("piece-preview").parentElement!;
+    expect(grid).toHaveClass("flex-col", "@min-[49rem]:grid", "@min-[49rem]:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]");
+    expect(grid.className).not.toMatch(/\bxl:/);
   });
 });
