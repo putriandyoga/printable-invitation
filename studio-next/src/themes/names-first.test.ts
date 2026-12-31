@@ -3,7 +3,7 @@
 // they did before the measured widths of round 5 (d8466c9), on pages where nothing overflowed then.
 // The minimums are the sizes d8466c9 printed with this fixture.
 import { describe, expect, it } from "vitest";
-import { longProject } from "@/engine/fixtures.js";
+import { longProject, sampleProject } from "@/engine/fixtures.js";
 import { resolveTexts } from "@/engine/project.js";
 import { optionsWithDefaults } from "@/engine/options.js";
 import { listThemes } from "./registry";
@@ -51,4 +51,43 @@ describe("a longer bride's name", () => {
       expect(warnings.filter((w) => /too long|doesn't fit/.test(w)), lang).toEqual([]);
     }
   });
+});
+
+// Ordinary two- and three-word names, set as the couple's names: no piece of any theme, in any of
+// its layouts or styles, prints "doesn't fit" or "too long". (The names' search for the largest
+// share that fits once settled on a taller placement that no longer fitted, and printed smaller.)
+const ORDINARY: [string, string][] = [
+  ["Siti Nur Aisyah Humaira", "Ahmad Fauzan Alfarizi"],
+  ["Anastasia Kirana", "Bartholomeus Aryasatya"],
+];
+type FullPiece = Piece & { options?: { key: string; default?: unknown; choices?: ({ value?: unknown } | string)[] }[] };
+const variantsOf = (piece: FullPiece) => [{}, ...(piece.options || [])
+  .filter((o) => (o.key === "layout" || o.key === "style") && Array.isArray(o.choices))
+  .flatMap((o) => o.choices!.map((c) => (typeof c === "string" ? c : c.value)).filter((v) => v !== o.default).map((v) => ({ [o.key]: v })))];
+
+describe("ordinary names", () => {
+  const runs = listThemes().flatMap((t) => ORDINARY.map(([bride, groom]) => [t.id, bride, groom] as const));
+  it.each(runs)("%s: %s & %s fit every piece, layout and style", (id, bride, groom) => {
+    const problems: string[] = [];
+    for (const theme of listThemes().filter((t) => t.id === id)) {
+      for (const piece of theme.pieces as unknown as FullPiece[]) {
+        for (const options of variantsOf(piece)) {
+          for (const lang of ["id", "en"]) {
+            const base = sampleProject({ lang });
+            const project = {
+              ...base, photos: ["a.jpg", "b.jpg"],
+              couple: { bride: { ...base.couple.bride, short: bride, full: bride }, groom: { ...base.couple.groom, short: groom, full: groom } },
+            };
+            const paper = piece.papers.find((p) => p.id === piece.defaultPaper) || piece.papers[0];
+            const res = piece.render({
+              project, texts: resolveTexts(theme.texts, lang, {}), options: optionsWithDefaults(piece as never, options),
+              paper, lang, theme, assetUrl: (f: string) => `/files/x/${f}`,
+            }) as { warnings: string[] };
+            for (const w of res.warnings.filter((x) => /too long|doesn't fit|smaller than 7 pt/.test(x))) problems.push(`${theme.id} ${piece.id} ${JSON.stringify(options)} ${lang}: ${w}`);
+          }
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  }, 30_000);
 });

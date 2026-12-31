@@ -452,9 +452,11 @@ export function makeFace(env, o) {
     const same = (a, b) => a && b && a.length === b.length && a.every((v, i) => Math.abs(v[0] - b[i][0]) < 0.05 && Math.abs(v[1] - b[i][1]) < 0.05);
     let total = 0;
     let best = null;
-    // the names' shares known to fit (knOk, while it looks for a bigger one) and not to fit (knBad)
-    let knOk = null;
+    // the names' share known not to fit (knBad), while they look for a bigger one than fits
     let knBad = 0;
+    // the last placement that fitted while the names look for a bigger share: kept whole, as the
+    // widths a taller placement gives can make that share no longer fit if measured again
+    let fitAt = null;
     // the placements since k or gk last changed, and, once one comes round again, the band each
     // row has covered in any of them
     let seen = [];
@@ -480,16 +482,28 @@ export function makeFace(env, o) {
       }
       ys = pl.out;
       seen.push(ys);
-      if (total > room + 0.01) {
+      let at = prev;
+      if (total > room + 0.01 && fitAt) {
+        // a share between one that fits and one that did not: too big, so back to the placement
+        // that fitted, as it was (measured again, a taller placement's widths could make it not
+        // fit), and on to the share halfway between, while that gap is worth it
+        knBad = kn;
+        ({ ms, ys, total, at } = fitAt);
+        kn = fitAt.kn;
+        if (knBad - kn > 0.01) {
+          kn = Math.round(((kn + knBad) / 2) * 1000) / 1000;
+          seen = [];
+          cycle = null;
+          continue;
+        }
+        fitAt = null;
+        stable = true;
+      } else if (total > room + 0.01) {
         // short of room: first its lines keep to one line down to TIGHT_LINE_FLOOR, then its spaces
         // shrink, then the names give what the stack is short (down to NAMES_FLOOR), then all of it shrinks
         if (!tight) tight = true;
         else if (gk > 0.46) gk = r2(gk - 0.11);
-        else if (knOk != null) {
-          // a share between one that fits and one that did not: too big, so back to the one that fits
-          knBad = kn;
-          kn = knOk;
-        } else if (kn > namesFloor() + 0.001 && namesH() > 0.01) {
+        else if (kn > namesFloor() + 0.001 && namesH() > 0.01) {
           knBad = kn;
           giveNames(total - room);
         } else if (k > 0.35) {
@@ -506,13 +520,13 @@ export function makeFace(env, o) {
       // the names gave and the stack fits: names that dropped a line can leave room, so they take
       // back what the stack does not need (halving the gap between a share that fits and one that does not)
       if (knBad - kn > 0.01) {
-        knOk = kn;
+        fitAt = { kn, ms, ys: pl.out, total, at };
         kn = Math.round(((kn + knBad) / 2) * 1000) / 1000;
         seen = [];
         cycle = null;
         continue;
       }
-      knOk = null;
+      fitAt = null;
       if (!open) {
         open = widthFor(null);
         const was = kn;
@@ -526,7 +540,7 @@ export function makeFace(env, o) {
       const gain = best ? sh[best.worst] - best.sh[best.worst] : 0;
       const cost = best ? Math.max(best.k - k, ...sh.map((v, i) => (i === best.worst ? 0 : best.sh[i] - v))) : 0;
       if (!best || (gain > PINCH_GAIN && gain > cost && sh[worstOf(sh)] >= best.sh[best.worst])) best = { sh, worst: worstOf(sh), k, ms, ys, total };
-      if (!pinched(prev)) break;
+      if (!pinched(at)) break;
       // pinched: the same order as when short of room (spaces, the names, then every row); the
       // names do not then take back what they gave (that is for a stack short of room)
       knBad = 0;
@@ -535,6 +549,8 @@ export function makeFace(env, o) {
       seen = [];
       cycle = null;
     }
+    // never left short of room while a placement that fitted is known (the pass cap)
+    if (total > room + 0.01 && fitAt) ({ ms, ys, total } = fitAt);
     // a shrink that freed no pinched row: back to the best placement found
     if (best && best.ms !== ms) ({ ms, ys, total } = best);
     const fits = total <= room + 0.01;
