@@ -38,6 +38,13 @@ There is no Save button to remember. The studio saves as you type, and the top o
 
 If you close the tab, or switch to another one, while a change is waiting, the studio sends it at once. While it waits, closing the tab still asks first.
 
+Until a change is saved, this browser also keeps a copy of it. If a tab closed before its change was saved (the black window was closed, or the computer shut down), the next time you open that couple in this browser the page shows **Restore unsaved edits?**:
+
+- **Restore** puts those edits back and saves them.
+- **Discard** keeps the saved copy and forgets them.
+
+If the couple was saved again since (in another tab, for example), the banner says so: restoring then puts the old edits over the newer copy, so check the page afterwards. Photos added since stay. The copy is kept only in the browser where you made the edits.
+
 ## Inside a couple
 
 A couple's page has five tabs:

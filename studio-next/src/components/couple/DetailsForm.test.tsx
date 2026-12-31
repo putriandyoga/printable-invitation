@@ -19,7 +19,9 @@ vi.mock("@/services/api/projects", () => ({
 }));
 
 import { queryKeys } from "@/hooks/queryKeys";
+import { draftKey } from "@/hooks/useSaveProject";
 import ConflictBanner from "./ConflictBanner";
+import RestoreBanner from "./RestoreBanner";
 import { CoupleProvider, useCouple } from "./CoupleProvider";
 import DetailsForm from "./DetailsForm";
 import SaveStatus from "./SaveStatus";
@@ -195,3 +197,48 @@ describe("Details section nav", () => {
     expect(within(nav).getByRole("link", { name: "Events" })).toHaveAttribute("aria-current", "location");
   });
 });
+
+describe("restoring unsaved edits", () => {
+  function Restore() {
+    const { draft, restoreDraft, discardDraft } = useCouple();
+    return draft ? <RestoreBanner draft={draft} onRestore={restoreDraft} onDiscard={discardDraft} /> : null;
+  }
+  const leave = () => {
+    const p = base();
+    localStorage.setItem(draftKey("x"), JSON.stringify({ project: { ...p, couple: { ...p.couple, bride: { ...p.couple.bride, full: "Nadia Putri" } } }, removed: [], at: Date.now() }));
+  };
+  const open = () => render(<QueryClientProvider client={qc}><CoupleProvider id="x"><Restore /><DetailsForm /></CoupleProvider></QueryClientProvider>);
+  const fullName = () => within(screen.getByRole("group", { name: "Bride" })).getByLabelText("Full name");
+
+  beforeEach(() => localStorage.clear());
+
+  it("offers the edits a closed tab left, and Restore puts them in the form and saves them", async () => {
+    leave();
+    open();
+    expect(screen.getByText("Restore unsaved edits?")).toBeInTheDocument();
+    expect(fullName()).toHaveValue("");
+    await userEvent.click(screen.getByRole("button", { name: "Restore" }));
+    expect(screen.queryByText("Restore unsaved edits?")).not.toBeInTheDocument();
+    expect(fullName()).toHaveValue("Nadia Putri");
+    await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
+    expect(lastSaved().couple.bride.full).toBe("Nadia Putri");
+    expect(lastSaved().updatedAt).toBe("t1");
+    await waitFor(() => expect(localStorage.getItem(draftKey("x"))).toBeNull());
+  });
+
+  it("Discard keeps the saved copy", async () => {
+    leave();
+    open();
+    await userEvent.click(screen.getByRole("button", { name: "Discard" }));
+    expect(screen.queryByText("Restore unsaved edits?")).not.toBeInTheDocument();
+    expect(fullName()).toHaveValue("");
+    expect(localStorage.getItem(draftKey("x"))).toBeNull();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("offers nothing when nothing was left", () => {
+    open();
+    expect(screen.queryByText("Restore unsaved edits?")).not.toBeInTheDocument();
+  });
+});
+

@@ -14,7 +14,7 @@ You can also meet this after using the old studio on the same couple.
 
 ## "Not saved"
 
-The top of the page shows why. Click **Try again**. Check that the black window is still open and that your disk is not full. If the black window was closed, double-click `start.bat` first, then click **Try again**. Don't close or reload the tab until it says **Saved**: the edits are only in the browser until then.
+The top of the page shows why. Click **Try again**. Check that the black window is still open and that your disk is not full. If the black window was closed, double-click `start.bat` first, then click **Try again**. Don't close or reload the tab until it says **Saved**. If the tab does close first, this browser keeps the edits: open the couple again once the studio is running, and choose **Restore** on the **Restore unsaved edits?** banner (see [Saving](02-daily.md#saving)).
 
 "The studio did not answer in time" means a save had no answer after 20 seconds, so the studio stopped waiting. Check the black window, then click **Try again**. If the slow save did arrive after all, you may then see "This couple was changed in another tab"; see above.
 
@@ -28,11 +28,11 @@ The Export tab saves your changes before it makes a PDF. That save failed, so no
 
 ## The browser asks "Leave site?" or "Reload site?"
 
-The studio asks this when you close or reload the tab while a change isn't saved yet: it is still waiting to be saved, it is being saved, or its save failed. Choose **Cancel** and wait until the top of the page says **Saved**. If it says **Not saved**, see above. Leaving anyway loses those changes.
+The studio asks this when you close or reload the tab while a change isn't saved yet: it is still waiting to be saved, it is being saved, or its save failed. Choose **Cancel** and wait until the top of the page says **Saved**. If it says **Not saved**, see above. If you leave anyway, the next time you open the couple in this browser it offers those changes back (**Restore unsaved edits?**).
 
 ## "Your latest edits are not saved. Leave this couple anyway?"
 
-You clicked a link to another page of the studio, such as **Couples** in the menu, while a change on the couple's page could not be saved. The studio always tries to save first and only asks when that fails. Choose **Cancel** to stay, then fix it as for **Not saved** above. Choosing **OK** leaves. The changes stay in this browser tab for a few minutes: open the couple again and the studio tries to save them, or shows "This couple was changed in another tab" if the couple was saved elsewhere meanwhile. Closing or reloading the tab loses them. The browser's own back button does not ask, so wait for **Saved** before using it.
+You clicked a link to another page of the studio, such as **Couples** in the menu, while a change on the couple's page could not be saved. The studio always tries to save first and only asks when that fails. Choose **Cancel** to stay, then fix it as for **Not saved** above. Choosing **OK** leaves. The changes stay in this browser tab for a few minutes: open the couple again and the studio tries to save them, or shows "This couple was changed in another tab" if the couple was saved elsewhere meanwhile. If you close or reload the tab instead, the next visit to the couple offers them back with **Restore unsaved edits?**. The browser's own back button does not ask, so wait for **Saved** before using it.
 
 ## The port is already in use
 

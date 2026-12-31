@@ -9,7 +9,7 @@ const get = vi.fn();
 vi.mock("@/services/api/projects", () => ({ projectsService: { update: (...a: unknown[]) => update(...a), get: (...a: unknown[]) => get(...a) } }));
 
 import { queryKeys } from "./queryKeys";
-import { SAVE_TIMEOUT_MS, useSaveProject } from "./useSaveProject";
+import { SAVE_TIMEOUT_MS, draftKey, useSaveProject } from "./useSaveProject";
 
 let qc: QueryClient;
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
@@ -21,6 +21,7 @@ beforeEach(() => {
   get.mockReset();
   qc = new QueryClient();
   qc.setQueryData(queryKeys.project("x"), base);
+  localStorage.clear();
 });
 afterEach(() => vi.useRealTimers());
 
@@ -446,6 +447,125 @@ describe("useSaveProject", () => {
       await act(async () => { unmount(); await vi.advanceTimersByTimeAsync(0); });
       expect(update).toHaveBeenCalledTimes(1);
       expect(update.mock.calls[0][0]).toMatchObject({ lang: "id" });
+    });
+  });
+
+  // Closing the tab can still beat the keepalive save (or the studio may be down), so each edit is
+  // also kept in this browser until a save lands; opening the couple again offers it back.
+  describe("the unsaved draft", () => {
+    const stored = () => JSON.parse(localStorage.getItem(draftKey("x")) ?? "null");
+    const left = (project: object, removed: string[] = []) => localStorage.setItem(draftKey("x"), JSON.stringify({ project, removed, at: 1_700_000_000_000 }));
+
+    it("keeps each edit in the browser until its save lands", async () => {
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.save({ lang: "id" }); });
+      expect(stored()).toMatchObject({ project: { id: "x", updatedAt: "t1", lang: "id" }, removed: [] });
+      act(() => { result.current.removePhoto("b.jpg"); });
+      expect(stored()).toMatchObject({ project: { photos: ["a.jpg"] }, removed: ["b.jpg"] });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      expect(result.current.status).toBe("saved");
+      expect(stored()).toBeNull();
+    });
+
+    it("keeps the draft when the save fails", async () => {
+      update.mockRejectedValueOnce(new ApiError("down", { status: 500 }));
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.save({ lang: "id" }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      expect(result.current.status).toBe("error");
+      expect(stored()).toMatchObject({ project: { lang: "id" } });
+    });
+
+    it("an edit made while a save is on its way stays in the draft, on the new updatedAt", async () => {
+      let finish!: () => void;
+      update.mockImplementationOnce((p) => new Promise((res) => { finish = () => res({ ...p, updatedAt: "t2" }); }))
+        .mockImplementationOnce(() => new Promise(() => {}));
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.save({ lang: "id" }); });
+      act(() => { void result.current.flush(); });
+      act(() => { result.current.save({ rsvpBy: "2027-01-01" }); });
+      await act(async () => { finish(); await vi.advanceTimersByTimeAsync(0); });
+      // the follow-up save is on its way: the draft still holds its edit, on the new updatedAt
+      expect(update).toHaveBeenCalledTimes(2);
+      expect(stored()).toMatchObject({ project: { updatedAt: "t2", rsvpBy: "2027-01-01" } });
+    });
+
+    it("offers a draft left by a closed tab, and restoring it saves it", async () => {
+      left({ ...base, lang: "en", photos: ["a.jpg"] }, ["b.jpg"]);
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      expect(result.current.draft).toEqual({ at: 1_700_000_000_000, moved: false });
+      expect(update).not.toHaveBeenCalled();
+      act(() => { result.current.restoreDraft(); });
+      expect(result.current.draft).toBeNull();
+      expect(qc.getQueryData(queryKeys.project("x"))).toMatchObject({ lang: "en", photos: ["a.jpg"] });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(update.mock.calls[0][0]).toMatchObject({ updatedAt: "t1", lang: "en", photos: ["a.jpg"] });
+      expect(update.mock.calls[0][1]).toMatchObject({ removedPhotos: ["b.jpg"] });
+      expect(stored()).toBeNull();
+    });
+
+    it("offers the draft once the couple has loaded", async () => {
+      qc = new QueryClient();
+      left({ ...base, lang: "en" });
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      expect(result.current.draft).toBeNull();
+      act(() => { qc.setQueryData(queryKeys.project("x"), base); });
+      expect(result.current.draft).toEqual({ at: 1_700_000_000_000, moved: false });
+    });
+
+    it("says when the saved copy changed after the draft, and restoring keeps photos added since", async () => {
+      qc.setQueryData(queryKeys.project("x"), { ...base, updatedAt: "t5", photos: ["a.jpg", "b.jpg", "c.jpg"] });
+      left({ ...base, lang: "en", photos: ["b.jpg"] }, ["a.jpg"]);
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      expect(result.current.draft).toEqual({ at: 1_700_000_000_000, moved: true });
+      act(() => { result.current.restoreDraft(); });
+      // the draft's photos in its order, then the ones uploaded since; its removal still goes
+      expect(qc.getQueryData(queryKeys.project("x"))).toMatchObject({ updatedAt: "t5", lang: "en", photos: ["b.jpg", "c.jpg"] });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      expect(update.mock.calls[0][0]).toMatchObject({ updatedAt: "t5", lang: "en" });
+      expect(update.mock.calls[0][1]).toMatchObject({ removedPhotos: ["a.jpg"] });
+    });
+
+    it("discarding drops the draft and keeps the saved copy", () => {
+      left({ ...base, lang: "en" });
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.discardDraft(); });
+      expect(result.current.draft).toBeNull();
+      expect(stored()).toBeNull();
+      expect(qc.getQueryData(queryKeys.project("x"))).toEqual(base);
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it("drops a draft the saved copy already holds (the keepalive save landed)", () => {
+      left({ ...base, updatedAt: "t0", couple: { bride: { short: "A" } } });
+      qc.setQueryData(queryKeys.project("x"), { couple: { bride: { short: "A" } }, photoMeta: base.photoMeta, photos: base.photos, updatedAt: "t9", id: "x" });
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      expect(result.current.draft).toBeNull();
+      expect(stored()).toBeNull();
+    });
+
+    it("adopting the server's copy after a conflict drops the draft", async () => {
+      update.mockRejectedValueOnce(new ApiError("conflict", { status: 409 }));
+      get.mockResolvedValue({ ...base, updatedAt: "t3" });
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.save({ lang: "id" }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      expect(result.current.status).toBe("conflict");
+      expect(stored()).not.toBeNull();
+      await act(async () => { await result.current.reload(); });
+      expect(stored()).toBeNull();
+    });
+
+    it("is not offered while this tab still holds the edits", async () => {
+      update.mockRejectedValue(new ApiError("down", { status: 500 }));
+      const first = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { first.result.current.save({ lang: "id" }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      first.unmount();
+      expect(stored()).not.toBeNull();
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      expect(result.current.draft).toBeNull();
     });
   });
 });

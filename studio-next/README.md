@@ -43,6 +43,10 @@ There is no login. See "Later: putting the studio online" in the guide before ho
 | `scripts` | `new-theme.mjs`, `theme-sheet.mjs` |
 | `docs/guide` | The guide and its screenshots |
 
+## Saving
+
+The couple's page saves as you type (`src/hooks/useSaveProject.ts`): 800 ms after the last edit, at once (as a keepalive request) when the tab is hidden, and before a link to another page. Until a save lands, the edit is also kept in the browser's `localStorage` under `studio:draft:<id>`. If a tab closes first, opening the couple again in that browser shows "Restore unsaved edits?". A draft the saved copy already holds (the keepalive save landed) is dropped without asking.
+
 ## Checks
 
 ```sh
