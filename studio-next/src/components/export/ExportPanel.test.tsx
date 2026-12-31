@@ -181,10 +181,11 @@ describe("ExportPanel", () => {
 
   it("one piece's Export button posts only that piece", async () => {
     seed(TICKED);
-    run.mockResolvedValue({ files: [], warnings: [], results: [{ pieceId: "voting-poster", name: "Voting poster", files: ["exports/v.pdf"], warnings: [] }] });
+    run.mockResolvedValue({ files: ["exports/v.pdf"], warnings: [], results: [{ pieceId: "voting-poster", name: "Voting poster", files: ["exports/v.pdf"], warnings: [] }] });
     view();
     await userEvent.click(screen.getByRole("button", { name: "Export Voting poster" }));
     await waitFor(() => expect(run).toHaveBeenCalledWith("x", { pieces: ["voting-poster"], cmyk: false, bleed: false }));
+    expect(await screen.findByText("1 PDF saved. It is listed below.")).toBeInTheDocument();
   });
 
   it("the CMYK checkbox is off with \"Install Ghostscript to export CMYK\" when Ghostscript isn't found", async () => {
@@ -228,7 +229,9 @@ describe("ExportPanel", () => {
     });
     view();
     const group = within(screen.getByRole("region", { name: "Check before printing" })).getByRole("listitem", { name: "Wish cards" });
-    expect(within(group).getByText(/date/i)).toBeInTheDocument();
+    expect(within(group).getByText(/No event date yet/)).toBeInTheDocument();
+    // a link to where it is fixed
+    expect(within(group).getByRole("link", { name: "Add it in Details: Wish cards" })).toHaveAttribute("href", "?tab=details");
   });
 
   it("nothing ticked: says what to do and links to the Pieces tab", async () => {

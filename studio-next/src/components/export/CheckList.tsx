@@ -1,6 +1,25 @@
-import { CircleCheck, CircleX, TriangleAlert } from "lucide-react";
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, CircleCheck, CircleX, TriangleAlert } from "lucide-react";
+import { useCoupleTab, type CoupleTab } from "@/stores/coupleTab";
 
 export type CheckGroup = { pieceId: string; name: string; warnings: string[]; error?: string };
+
+const FIX_LABELS: Record<Exclude<CoupleTab, "export">, string> = {
+  details: "Add it in Details",
+  photos: "Go to Photos",
+  texts: "Edit its wording",
+  pieces: "Open in Pieces",
+};
+
+/** The tab where a warning is fixed, read from its wording. */
+export function fixTab(warning: string): Exclude<CoupleTab, "export"> {
+  if (/Texts tab|questions text/i.test(warning)) return "texts";
+  if (/Photos tab/i.test(warning)) return "photos";
+  if (/event date|reply-by date/i.test(warning)) return "details";
+  return "pieces";
+}
 
 /**
  * "Check before printing": what each ticked piece can't do for this couple, its sample texts,
@@ -38,10 +57,34 @@ export default function CheckList({ groups }: { groups: CheckGroup[] }) {
                   </li>
                 ))}
               </ul>
+              <FixLinks group={g} />
             </li>
           ))}
         </ul>
       )}
     </section>
+  );
+}
+
+/** Links to where this piece's warnings are fixed, the piece already open there. */
+function FixLinks({ group }: { group: CheckGroup }) {
+  const setPieceId = useCoupleTab((s) => s.setPieceId);
+  const tabs = [...new Set([...group.warnings.map(fixTab), ...(group.error ? ["pieces" as const] : [])])];
+  if (!tabs.length) return null;
+  return (
+    <div className="mt-2 flex flex-wrap gap-1">
+      {tabs.map((tab) => (
+        <Link
+          key={tab}
+          href={`?tab=${tab}`}
+          scroll={false}
+          aria-label={`${FIX_LABELS[tab]}: ${group.name}`}
+          onClick={() => setPieceId(group.pieceId)}
+          className="btn btn-xs btn-ghost gap-1 px-2"
+        >
+          {FIX_LABELS[tab]} <ArrowRight aria-hidden className="size-3" />
+        </Link>
+      ))}
+    </div>
   );
 }

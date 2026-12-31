@@ -281,7 +281,7 @@ export default function ExportPanel() {
           {summary && !busy && !run.error && (
             <div className="mt-4">
               <Alert tone={summary.failed ? "warning" : "success"} title={summary.failed ? `${summary.failed} ${summary.failed === 1 ? "piece" : "pieces"} failed` : "Export finished"}>
-                {`${summary.files} ${summary.files === 1 ? "PDF" : "PDFs"} saved. They are listed below.`}
+                {summary.files === 1 ? "1 PDF saved. It is listed below." : `${summary.files} PDFs saved. They are listed below.`}
               </Alert>
             </div>
           )}
