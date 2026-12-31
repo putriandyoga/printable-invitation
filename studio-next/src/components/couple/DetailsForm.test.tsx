@@ -62,6 +62,7 @@ describe("DetailsForm", () => {
     expect(bride.getByLabelText("Mother")).toHaveAttribute("placeholder", "Ibu …");
     expect(bride.getByLabelText("Relation")).toHaveAttribute("placeholder", "Putri pertama dari");
     expect(groom.getByLabelText("Relation")).toHaveAttribute("placeholder", "Putra pertama dari");
+    expect(within(screen.getByRole("group", { name: "Bride" })).getByLabelText("Nickname intro")).toHaveAttribute("placeholder", "biasa disapa");
   });
 
   it("gives English examples for an English couple", () => {
@@ -70,12 +71,21 @@ describe("DetailsForm", () => {
     const groom = within(screen.getByRole("group", { name: "Groom's parents" }));
     expect(groom.getByLabelText("Father")).toHaveAttribute("placeholder", "Mr. …");
     expect(groom.getByLabelText("Relation")).toHaveAttribute("placeholder", "First son of");
+    expect(within(screen.getByRole("group", { name: "Groom" })).getByLabelText("Nickname intro")).toHaveAttribute("placeholder", "known as");
   });
 
   it("names the event on each Remove button", () => {
     view();
     expect(screen.getByRole("button", { name: "Remove Akad nikah" })).toHaveTextContent("Remove event");
     expect(screen.getByRole("button", { name: "Remove Resepsi" })).toBeInTheDocument();
+  });
+
+  it("names the event on each calendar button", () => {
+    view();
+    expect(screen.getByRole("button", { name: "Open calendar for Akad nikah" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open calendar for Resepsi" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open calendar for Reply by" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Open calendar for Date" })).not.toBeInTheDocument();
   });
 
   it("autosaves the bride's full name and shows Saving then Saved", async () => {

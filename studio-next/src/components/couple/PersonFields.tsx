@@ -5,14 +5,17 @@ import FormInput from "@/components/FormInput";
 export type PersonKey = "short" | "full" | "title" | "father" | "mother" | "relation" | "nickname" | "nicknamePrefix" | "instagram";
 export type PersonField = { key: PersonKey; label: string; placeholder?: string; helpText?: string };
 
-export const COUPLE_FIELDS: PersonField[] = [
-  { key: "short", label: "Short name", helpText: "As it shows on most cards" },
-  { key: "full", label: "Full name" },
-  { key: "title", label: "Title", placeholder: "S.Pd." },
-  { key: "nickname", label: "Nickname" },
-  { key: "nicknamePrefix", label: "Nickname intro", placeholder: "biasa disapa", helpText: "The words before the nickname" },
-  { key: "instagram", label: "Instagram", placeholder: "@name" },
-];
+/** The bride's or groom's own fields; the nickname intro's example is in the couple's language. */
+export function coupleFields(lang: string): PersonField[] {
+  return [
+    { key: "short", label: "Short name", helpText: "As it shows on most cards" },
+    { key: "full", label: "Full name" },
+    { key: "title", label: "Title", placeholder: "S.Pd." },
+    { key: "nickname", label: "Nickname" },
+    { key: "nicknamePrefix", label: "Nickname intro", placeholder: lang === "id" ? "biasa disapa" : "known as", helpText: "The words before the nickname" },
+    { key: "instagram", label: "Instagram", placeholder: "@name" },
+  ];
+}
 
 /** The parents' fields, with examples in the couple's language for the bride's side or the groom's. */
 export function parentFields(lang: string, who: "bride" | "groom"): PersonField[] {

@@ -61,7 +61,11 @@ export default function SettingsPage() {
               <dt className="text-base-content/70">Version</dt>
               <dd>{data.version}</dd>
               <dt className="text-base-content/70">Open folder</dt>
-              <dd>{data.canOpenFolder ? "Available on this computer" : "Not available here: download the PDFs instead"}</dd>
+              <dd>
+                {data.canOpenFolder
+                  ? "Works here: on the Export tab, it shows a PDF in its folder."
+                  : "Not here: the studio runs on another computer. Download the PDFs instead."}
+              </dd>
             </dl>
           </section>
         </div>

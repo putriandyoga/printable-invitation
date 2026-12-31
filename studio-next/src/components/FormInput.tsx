@@ -26,6 +26,8 @@ type FormInputProps = {
   showSearch?: boolean;
   emptyLabel?: string;
   error?: string;
+  /** Dates only: names the calendar button "Open calendar for …" (see DateField). */
+  calendarFor?: string;
 };
 
 export default function FormInput({
@@ -47,6 +49,7 @@ export default function FormInput({
   showSearch = false,
   emptyLabel,
   error,
+  calendarFor,
 }: FormInputProps) {
   const id = useId();
   const labelId = `${id}-label`;
@@ -172,6 +175,7 @@ export default function FormInput({
         <DateField
           id={id}
           label={label}
+          calendarFor={calendarFor}
           value={String(value)}
           onChange={(v) => onChange?.(v)}
           min={min === undefined ? undefined : String(min)}

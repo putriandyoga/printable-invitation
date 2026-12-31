@@ -143,7 +143,7 @@ function EventCard({ projectId, ev, index, count, lang, qrChoices, onPatch, onMo
         <FormInput label="Name" value={ev.name} placeholder={typeName(ev.type)} onChange={(v) => onPatch({ name: String(v) })} />
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <FormInput label="Date" type="date" value={ev.date} helpText={words || undefined} onChange={(v) => onPatch({ date: String(v) })} />
+        <FormInput label="Date" type="date" calendarFor={title} value={ev.date} helpText={words || undefined} onChange={(v) => onPatch({ date: String(v) })} />
         <FormInput label="Start" value={ev.start} placeholder="07.00" onChange={(v) => onPatch({ start: String(v) })} />
         <FormInput label="End" value={ev.end} placeholder="09.00" onChange={(v) => onPatch({ end: String(v) })} />
       </div>

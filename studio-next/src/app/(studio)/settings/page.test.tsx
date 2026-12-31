@@ -20,6 +20,7 @@ describe("Settings", () => {
     expect(screen.getByText(/Installed\. The Export tab can make CMYK copies/)).toBeInTheDocument();
     expect(screen.getByLabelText("Ghostscript path")).toHaveTextContent("gswin64c.exe");
     expect(screen.getByText("0.1.0")).toBeInTheDocument();
+    expect(screen.getByText("Works here: on the Export tab, it shows a PDF in its folder.")).toBeInTheDocument();
   });
 
   it("says how to get Ghostscript when it isn't found", async () => {
@@ -27,7 +28,7 @@ describe("Settings", () => {
     view();
     expect(await screen.findByText(/Not found\. PDFs still export in RGB/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "ghostscript.com" })).toHaveAttribute("href", "https://ghostscript.com/releases/gsdnld.html");
-    expect(screen.getByText(/Not available here: download the PDFs instead/)).toBeInTheDocument();
+    expect(screen.getByText("Not here: the studio runs on another computer. Download the PDFs instead.")).toBeInTheDocument();
   });
 
   it("shows an error with Try again", async () => {

@@ -11,7 +11,7 @@ import { useProject } from "@/hooks/useProject";
 import { useCouple } from "./CoupleProvider";
 import EventFields from "./EventFields";
 import FamiliesField from "./FamiliesField";
-import PersonFields, { COUPLE_FIELDS, parentFields, type PersonKey } from "./PersonFields";
+import PersonFields, { coupleFields, parentFields, type PersonField, type PersonKey } from "./PersonFields";
 import ReligiousFields from "./ReligiousFields";
 
 const card = "scroll-mt-16 rounded-xl border border-base-300 bg-base-100 p-5 sm:p-6";
@@ -81,7 +81,7 @@ export default function DetailsForm() {
   const setPerson = (who: "bride" | "groom") => (key: PersonKey, value: string) =>
     save((p) => ({ couple: { ...p.couple, [who]: { ...p.couple[who], [key]: value } } }));
 
-  const two = (fields: (w: "bride" | "groom") => typeof COUPLE_FIELDS, ofWho: (w: "bride" | "groom") => string) => (
+  const two = (fields: (w: "bride" | "groom") => PersonField[], ofWho: (w: "bride" | "groom") => string) => (
     <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
       {(["bride", "groom"] as const).map((who) => (
         <PersonFields key={who} legend={ofWho(who)} fields={fields(who)} values={project.couple?.[who] ?? {}} onChange={setPerson(who)} />
@@ -94,7 +94,7 @@ export default function DetailsForm() {
       <SectionNav />
       <div id="details-couple" className={card}>
         <FormSection title="Couple" icon={HeartHandshake} description="Names as they appear on the cards.">
-          {two(() => COUPLE_FIELDS, (w) => (w === "bride" ? "Bride" : "Groom"))}
+          {two(() => coupleFields(project.lang), (w) => (w === "bride" ? "Bride" : "Groom"))}
         </FormSection>
       </div>
       <div id="details-parents" className={card}>
