@@ -33,6 +33,10 @@ Measured at 0 em in Tropical's and Sunflower's Dancing Script copies. No piece p
 `src/engine/core/layout.js:76` (S, Low)
 In a stack short of room, names that fill their width now shrink by up to 10 % (`NAMES_GIVE`) before the title, the "&" and the date shrink. That keeps a title from getting smaller because better width estimates let the names grow, but it applies to every long-name stack: with the extreme long-name fixture, names on some Boho, Sunflower and Eucalyptus pieces print 5 to 11 % smaller than before round 5 while their title grows by about as much. No name goes under 7 pt. If a customer's long names look too small, lower the step or let it stop once the title is back at its size.
 
+### 7. With very long bride names some dates and titles are still smaller than before round 5
+`src/engine/core/layout.js:230` (M, Med)
+With a bride name longer than the long-name fixture's, some dates and titles print 13 to 22 % smaller than at d8466c9 without any overflow to justify it. Example: the Tropical photo-top date goes from 4.14 to 3.22 mm. Found in the round 5 re-review. Give dates and titles a floor at their pre-round-5 size, or stop names growing once another row would shrink, and add the longer name to the fixtures.
+
 ## App and UX
 
 Nothing open.
