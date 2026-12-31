@@ -162,15 +162,20 @@ describe("brochure venue panel", () => {
     return p;
   };
   const mapH = (out) => Number(/<image [^>]*height="([\d.]+)"[^>]*data-image="map"/.exec(out.pages[1].svg)[1]);
+  // Arabesque fits them beside a full-size map, its spaces a little tighter; Boho's corners leave
+  // less room, so its map gets smaller. (Which way a theme goes turns on its measured widths.)
   it("makes the map smaller before any text on it goes under 7 pt", async () => {
-    const arabesque = await import("@/themes/arabesque/core-art.js");
-    const list = makeCorePieces("arabesque", arabesque.tokens, arabesque.default);
-    for (const stock of arabesque.tokens.stocks.map((s) => s.id)) {
-      const out = render(byKind(list, "brochure"), project(), { stock });
-      const small = out.layout.boxes.filter((b) => b.side === "venue" && b.size < MIN_SIZE);
-      expect(small.map((b) => b.text), stock).toEqual([]);
-      expect(out.warnings.join(" "), stock).not.toMatch(/smaller than 7 pt|doesn't fit/);
-      expect(mapH(out)).toBeLessThan(46);
+    for (const [id, full] of [["arabesque", true], ["boho", false]]) {
+      const theme = await import(`@/themes/${id}/core-art.js`);
+      const list = makeCorePieces(id, theme.tokens, theme.default);
+      for (const stock of theme.tokens.stocks.map((s) => s.id)) {
+        const out = render(byKind(list, "brochure"), project(), { stock });
+        const small = out.layout.boxes.filter((b) => b.side === "venue" && b.size < MIN_SIZE);
+        expect(small.map((b) => b.text), `${id} ${stock}`).toEqual([]);
+        expect(out.warnings.join(" "), `${id} ${stock}`).not.toMatch(/smaller than 7 pt|doesn't fit/);
+        if (full) expect(mapH(out), `${id} ${stock}`).toBe(46);
+        else expect(mapH(out), `${id} ${stock}`).toBeLessThan(46);
+      }
     }
   });
   it("keeps the map at its size when a smaller one would not help", () => {

@@ -6,9 +6,10 @@
 // A widths file: { [fontRole]: { family, roman, italic?, bold?, boldItalic? } }, each style
 // { weights, em, caps, tnum, widths: { "0.55": "acg", ... } }. Every character in a class string
 // has that advance in em or less (measured at each weight in `weights`, at print sizes from 2.4 to
-// 44 mm, with the font's own figures and with lining figures, then rounded up to the next STEP;
-// for a style whose lines print wider than their letters, a script's joins, with an even
-// allowance per character added first).
+// 44 mm, with the font's own figures and with lining figures, and as the most it adds to a line
+// after any other measured character, a script's join or a kerning pair, at 4 and 18 mm; then
+// rounded up to the next STEP; for a style whose lines still print wider than their letters, with
+// an even allowance per character added first).
 // em: the width a character not listed takes in mixed-case text (the widest lower-case letter but
 // m and w); caps: the same for capitals text (the widest capital but M and W); tnum: the width of
 // a tabular figure (font-variant-numeric: tabular-nums), which can be wider than the others;
