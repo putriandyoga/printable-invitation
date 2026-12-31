@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getTheme } from "@/themes/registry";
 import type { PieceModule, Project } from "@/themes/types";
 import PiecePreview, { vhWidth } from "./PiecePreview";
@@ -31,6 +31,19 @@ describe("PiecePreview", () => {
     expect(box.style.maxWidth).toMatch(/^min\(100%, (calc\(50vh \* 210 \/ 297\)|35\.35\d*vh)\)$/);
     await userEvent.click(screen.getByRole("button", { name: "100%" }));
     expect(screen.getByTestId("preview-page").getAttribute("style") ?? "").not.toContain("vh");
+  });
+
+  it("is not redrawn by a tick or by another piece's option, only by its own", async () => {
+    const render_ = vi.fn(() => ({ pages: [{ w: 210, h: 297, svg: "<text>A</text>" }] }));
+    const piece = { ...base, render: render_ } as unknown as PieceModule;
+    const { rerender } = render(<PiecePreview project={project} theme={theme} piece={piece} />);
+    await screen.findByRole("img", { name: "Test piece, page 1 of 1" });
+    expect(render_).toHaveBeenCalledTimes(1);
+    rerender(<PiecePreview project={{ ...project, updatedAt: "t2", pieces: { p: { inOrder: true, options: {} }, menu: { inOrder: true, options: { gap: 8 } } } }} theme={theme} piece={piece} />);
+    await new Promise((r) => setTimeout(r, 400));
+    expect(render_).toHaveBeenCalledTimes(1);
+    rerender(<PiecePreview project={{ ...project, pieces: { p: { inOrder: true, options: { gap: 2 } } } }} theme={theme} piece={piece} />);
+    await waitFor(() => expect(render_).toHaveBeenCalledTimes(2));
   });
 
   it("shows a render error inline, with Try again", async () => {

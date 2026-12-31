@@ -8,7 +8,7 @@ import { IndicatorError } from "@/components/IndicatorError";
 import { IndicatorLoading } from "@/components/IndicatorLoading";
 import PiecePreview from "@/components/preview/PiecePreview";
 import { useThemeFonts } from "@/components/preview/useThemeFonts";
-import { kindLabel } from "@/constants/pieceKinds";
+import { kindBadge } from "@/constants/pieceKinds";
 import { useProject } from "@/hooks/useProject";
 import { useCoupleTab } from "@/stores/coupleTab";
 import { getTheme } from "@/themes/registry";
@@ -42,7 +42,7 @@ export default function PiecesTab() {
       <div className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h2 id="piece-title" className="text-lg font-medium">{piece.name}</h2>
-          <span className="badge badge-sm badge-outline">{kindLabel(piece.kind)}</span>
+          {kindBadge(piece) && <span className="badge badge-sm badge-outline">{kindBadge(piece)}</span>}
           <span className="flex-1" />
           {(piece.textKeys?.length ?? 0) > 0 && (
             <Link href="?tab=texts" scroll={false} className="btn btn-sm btn-ghost">

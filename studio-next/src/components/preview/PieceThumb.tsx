@@ -1,25 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { FileImage } from "lucide-react";
 import { assetUrl, renderPages } from "@/engine/renderPages.js";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
+import { drawKey as drawKeyOf } from "./drawKey";
 import { QUEUED_CAP_MS, enqueueDrawing } from "./drawQueue";
 import PageView, { type DrawnPage } from "./PageView";
 
 const THUMB_DELAY = 1200;
-
-
-/**
- * What a piece's drawing can depend on: the project without its save stamp and without the other
- * pieces' entries (their ticks and options never change this piece), and without this piece's own
- * tick. Ticking a piece or setting another piece's option redraws no thumbnail.
- */
-export function thumbKey(p: Project, pieceId: string) {
-  const own = (p.pieces ?? {})[pieceId] as { inOrder?: boolean } | undefined;
-  const { inOrder: _inOrder, ...rest } = own ?? {}; // eslint-disable-line @typescript-eslint/no-unused-vars
-  return JSON.stringify({ ...p, updatedAt: undefined, pieces: own ? { [pieceId]: rest } : {} });
-}
 
 // Is el on screen (or near it, in its scrolling list)? Without IntersectionObserver: always.
 function useNearView<T extends HTMLElement>() {
@@ -34,17 +23,25 @@ function useNearView<T extends HTMLElement>() {
   return [ref, near] as const;
 }
 
+type Props = {
+  piece: PieceModule;
+  project: Project;
+  theme: ThemeEntry;
+  /** drawKey(project, piece.id), when the list has worked it out already. */
+  drawKey?: string;
+};
+
 /**
  * The first page of a piece, small, for the piece list. Drawn only when it is in view, and
- * redrawn a little after an edit that can change it settles (see thumbKey).
+ * redrawn a little after an edit that can change it settles (see drawKey).
  */
-export default function PieceThumb({ piece, project, theme }: { piece: PieceModule; project: Project; theme: ThemeEntry }) {
+function PieceThumb({ piece, project, theme, drawKey }: Props) {
   const [page, setPage] = useState<DrawnPage | null>(null);
   const [failed, setFailed] = useState(false);
   const [drawnKey, setDrawnKey] = useState<string | null>(null);
   const [box, near] = useNearView<HTMLDivElement>();
   const latest = useRef(project);
-  const key = useMemo(() => thumbKey(project, piece.id), [project, piece.id]);
+  const key = drawKey ?? drawKeyOf(project, piece.id);
   useEffect(() => {
     latest.current = project;
   }, [project]);
@@ -99,3 +96,12 @@ export default function PieceThumb({ piece, project, theme }: { piece: PieceModu
     </div>
   );
 }
+
+/**
+ * Renders again only when what its drawing depends on changes: a tick, or another piece's option,
+ * leaves every other thumbnail alone. A project it skips differs only in what the drawing ignores.
+ */
+export const sameThumb = (a: Props, b: Props) =>
+  a.piece === b.piece && a.theme === b.theme && (a.drawKey ?? drawKeyOf(a.project, a.piece.id)) === (b.drawKey ?? drawKeyOf(b.project, b.piece.id));
+
+export default memo(PieceThumb, sameThumb);

@@ -8,7 +8,7 @@ import Alert from "@/components/Alert";
 import { useCouple } from "@/components/couple/CoupleProvider";
 import { IndicatorError } from "@/components/IndicatorError";
 import { IndicatorLoading } from "@/components/IndicatorLoading";
-import { kindLabel } from "@/constants/pieceKinds";
+import { kindBadge } from "@/constants/pieceKinds";
 import { noBleedNote, noBleedReason, optionsWithDefaults, paperOf, pieceEntry, sheetOf } from "@/engine/options.js";
 import { resolveTexts } from "@/engine/project.js";
 import { pieceWarnings } from "@/engine/warnings.js";
@@ -215,7 +215,7 @@ export default function ExportPanel() {
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                       {p.name}
-                      <span className="badge badge-xs badge-outline font-normal">{kindLabel(p.kind)}</span>
+                      {kindBadge(p) && <span className="badge badge-xs badge-outline font-normal">{kindBadge(p)}</span>}
                     </p>
                     <p className="mt-0.5 text-xs text-base-content/70">
                       {paper ? paperLabel(paper) : "No paper"}

@@ -1,9 +1,11 @@
 "use client";
 
+import { memo, useCallback, useState } from "react";
 import { CircleAlert } from "lucide-react";
 import { useCouple } from "@/components/couple/CoupleProvider";
+import { drawKey } from "@/components/preview/drawKey";
 import PieceThumb from "@/components/preview/PieceThumb";
-import { kindLabel } from "@/constants/pieceKinds";
+import { kindBadge } from "@/constants/pieceKinds";
 import { pieceEntry } from "@/engine/options.js";
 import { listThemes } from "@/themes/registry";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
@@ -30,6 +32,7 @@ const nameOf = (id: string) => listThemes().flatMap((t) => t.pieces).find((p) =>
 /** Every piece of the theme: pick one to preview it, tick the ones this couple ordered. */
 export default function PieceList({ theme, project, selected, onSelect, thumbnails = true }: Props) {
   const { save } = useCouple();
+  const tick = useCallback((pieceId: string, on: boolean) => savePiece(save, pieceId, () => ({ inOrder: on })), [save]);
   const ticked = theme.pieces.filter((p) => pieceEntry(project, p.id).inOrder).length;
   // ticked pieces from another theme stay listed so nothing ordered is forgotten
   const missing = Object.entries(project.pieces ?? {})
@@ -44,45 +47,17 @@ export default function PieceList({ theme, project, selected, onSelect, thumbnai
       </div>
       <p className="text-xs text-base-content/70">Choose a piece to preview it. Tick the ones this couple ordered.</p>
       <ul className="flex flex-col gap-1.5">
-        {theme.pieces.map((p) => {
-          const isOn = p.id === selected;
-          const inOrder = pieceEntry(project, p.id).inOrder;
-          return (
-            <li
-              key={p.id}
-              aria-label={p.name}
-              className={`flex items-center gap-2 rounded-lg border p-1.5 pr-3 transition-colors ${
-                isOn ? "border-neutral bg-base-100" : "border-transparent hover:border-base-300 hover:bg-base-100"
-              }`}
-            >
-              <button
-                type="button"
-                aria-pressed={isOn}
-                onClick={() => onSelect(p.id)}
-                className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md text-left"
-              >
-                {thumbnails && <PieceThumb piece={p} project={project} theme={theme} />}
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{p.name}</span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                    <span className="badge badge-xs badge-outline whitespace-nowrap">{kindLabel(p.kind)}</span>
-                    <span className="truncate text-xs text-base-content/60">{sizeOf(p)}</span>
-                  </span>
-                </span>
-              </button>
-              <label className="flex shrink-0 cursor-pointer flex-col items-center gap-0.5" title="In this order">
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-sm checkbox-success"
-                  checked={inOrder}
-                  aria-label={`In this order: ${p.name}`}
-                  onChange={(e) => savePiece(save, p.id, () => ({ inOrder: e.target.checked }))}
-                />
-                <span aria-hidden className="text-[10px] leading-none text-base-content/60">Order</span>
-              </label>
-            </li>
-          );
-        })}
+        {theme.pieces.map((p) => (
+          <PieceRow
+            key={p.id}
+            piece={p}
+            selected={p.id === selected}
+            inOrder={pieceEntry(project, p.id).inOrder}
+            onSelect={onSelect}
+            onTick={tick}
+            thumb={thumbnails ? { project, theme, drawKey: drawKey(project, p.id) } : null}
+          />
+        ))}
         {missing.map((id) => (
           <li key={id} aria-label={id} className="flex items-center gap-2 rounded-lg border border-dashed border-warning/60 p-2 text-sm">
             <CircleAlert aria-hidden className="size-4 shrink-0 text-warning" />
@@ -94,3 +69,69 @@ export default function PieceList({ theme, project, selected, onSelect, thumbnai
     </div>
   );
 }
+
+type RowProps = {
+  piece: PieceModule;
+  selected: boolean;
+  inOrder: boolean;
+  onSelect: (pieceId: string) => void;
+  onTick: (pieceId: string, on: boolean) => void;
+  thumb: { project: Project; theme: ThemeEntry; drawKey: string } | null;
+};
+
+/**
+ * One piece in the list. The tick shows as soon as it is clicked, before the save has gone round
+ * the couple's copy; the row follows the saved copy again once that changes.
+ */
+const PieceRow = memo(
+  function PieceRow({ piece: p, selected, inOrder, onSelect, onTick, thumb }: RowProps) {
+    const [ticked, setTicked] = useState(inOrder);
+    const [saved, setSaved] = useState(inOrder);
+    if (saved !== inOrder) {
+      setSaved(inOrder);
+      setTicked(inOrder);
+    }
+    const badge = kindBadge(p);
+    return (
+      <li
+        aria-label={p.name}
+        className={`flex items-center gap-2 rounded-lg border p-1.5 pr-3 transition-colors ${
+          selected ? "border-neutral bg-base-100" : "border-transparent hover:border-base-300 hover:bg-base-100"
+        }`}
+      >
+        <button
+          type="button"
+          aria-pressed={selected}
+          onClick={() => onSelect(p.id)}
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md text-left"
+        >
+          {thumb && <PieceThumb piece={p} {...thumb} />}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium">{p.name}</span>
+            <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
+              {badge && <span className="badge badge-xs badge-outline whitespace-nowrap">{badge}</span>}
+              <span className="truncate text-xs text-base-content/60">{sizeOf(p)}</span>
+            </span>
+          </span>
+        </button>
+        <label className="flex shrink-0 cursor-pointer flex-col items-center gap-0.5" title="In this order">
+          <input
+            type="checkbox"
+            className="checkbox checkbox-sm checkbox-success"
+            checked={ticked}
+            aria-label={`In this order: ${p.name}`}
+            onChange={(e) => {
+              setTicked(e.target.checked);
+              onTick(p.id, e.target.checked);
+            }}
+          />
+          <span aria-hidden className="text-[10px] leading-none text-base-content/60">Order</span>
+        </label>
+      </li>
+    );
+  },
+  // the thumbnail's project matters only through its drawKey
+  (a, b) =>
+    a.piece === b.piece && a.selected === b.selected && a.inOrder === b.inOrder && a.onSelect === b.onSelect &&
+    a.onTick === b.onTick && a.thumb?.drawKey === b.thumb?.drawKey && a.thumb?.theme === b.thumb?.theme,
+);

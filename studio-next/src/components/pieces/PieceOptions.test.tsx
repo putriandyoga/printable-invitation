@@ -229,7 +229,9 @@ describe("PieceList", () => {
     view(<List />);
     expect(screen.getAllByRole("listitem")).toHaveLength(theme.pieces.length);
     const row = screen.getByRole("listitem", { name: "Invitation, flat cards" });
-    expect(within(row).getByText("Invitation")).toBeInTheDocument();
+    // the kind badge shows only when the name doesn't say it already
+    expect(within(row).queryByText("Invitation")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("listitem", { name: "Keepsake set" })).getByText("Extra")).toBeInTheDocument();
     expect(screen.getByText(`1 of ${theme.pieces.length} in this order`)).toBeInTheDocument();
     await userEvent.click(within(row).getByRole("checkbox", { name: "In this order: Invitation, flat cards" }));
     const p = await saved();

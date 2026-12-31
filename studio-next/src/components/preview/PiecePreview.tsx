@@ -6,6 +6,7 @@ import { assetUrl, renderPages } from "@/engine/renderPages.js";
 import { optionsWithDefaults, paperOf, pieceEntry } from "@/engine/options.js";
 import { pieceWarnings } from "@/engine/warnings.js";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
+import { drawKey } from "./drawKey";
 import { QUEUED_CAP_MS, enqueueDrawing } from "./drawQueue";
 import PageView, { type DrawnPage, type Zoom } from "./PageView";
 import type { FontsStatus } from "./useThemeFonts";
@@ -78,9 +79,6 @@ export function PreviewSkeleton({ piece, project }: { piece: PieceModule; projec
 
 type Drawn = { pages: DrawnPage[]; warnings: string[]; total: number };
 
-// The project without its save stamp: a save that lands changes nothing on the page.
-const contentKey = (p: Project) => JSON.stringify({ ...p, updatedAt: undefined });
-
 /**
  * The live preview of one piece: every page drawn by the engine (as the print route draws it,
  * with the screen-size photos), a page switcher, a zoom toggle and the "check before printing"
@@ -98,7 +96,8 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
   const latest = useRef(project);
   const token = useRef(0);
   const first = useRef(true);
-  const key = useMemo(() => contentKey(project), [project]);
+  // a save that lands, a tick or another piece's option changes nothing on the page (see drawKey)
+  const key = useMemo(() => drawKey(project, piece.id), [project, piece.id]);
   useEffect(() => {
     latest.current = project;
   }, [project]);

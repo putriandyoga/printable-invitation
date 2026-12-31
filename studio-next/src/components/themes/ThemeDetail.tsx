@@ -8,7 +8,7 @@ import PageLayout from "@/components/PageLayout";
 import { IndicatorEmpty } from "@/components/IndicatorEmptyData";
 import PiecePreview, { PreviewSkeleton } from "@/components/preview/PiecePreview";
 import { useThemeFonts } from "@/components/preview/useThemeFonts";
-import { kindLabel } from "@/constants/pieceKinds";
+import { kindBadge } from "@/constants/pieceKinds";
 import { sampleProject } from "@/engine/fixtures.js";
 import { getTheme } from "@/themes/registry";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
@@ -28,7 +28,7 @@ function PieceCard({ theme, piece, sample, stock }: { theme: ThemeEntry; piece: 
     <li className="flex min-w-0 flex-col gap-3 rounded-xl border border-base-300 bg-base-100 p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-1">
         <h2 className="heading-h4">{piece.name}</h2>
-        <span className="text-xs text-base-content/70">{kindLabel(piece.kind)}</span>
+        {kindBadge(piece) && <span className="text-xs text-base-content/70">{kindBadge(piece)}</span>}
       </div>
       <LazyMount fallback={<PreviewSkeleton piece={piece} project={project} />}>
         <PiecePreview project={project} theme={theme} piece={piece} fonts={fonts} bare />
