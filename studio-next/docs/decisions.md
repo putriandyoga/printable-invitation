@@ -39,7 +39,8 @@ Date: 2026-12-29.
 - **Titles shrink before they wrap.** A long title first shrinks to 75% (never below 7 pt) and only then wraps to two lines.
 - **Polite Indonesian wording.** The default Indonesian texts say "Bapak/Ibu/Saudara/i" instead of "Anda".
 - **Numbers on Deco and Tropical** use clearer fonts (Josefin Sans, Cormorant), because the display fonts made 1/I and 0/O look alike.
-- **Fonts.** All fonts are open-licence (OFL) and keep their original family names; the licence files are included.
+- **Fonts.** All fonts are open-licence (OFL), and their licence files are included. Where a font's licence reserves its name, the trimmed copy is declared under the theme's own name instead (for example "Boho Serif" for Lora, "Peony Script" for Parisienne); the others keep their original family names. Ivory's Libre Caslon italic is an edited copy: its everyday "st" and "sp" ligatures are switched off. Its licence reserves no name.
+- **Balancing the couple's names on the Boho welcome banner.** When a long name would print much smaller than the other one, the title, date and "&" on that banner may shrink by up to 15% so the two names stay close in size. Keeping those three at full size would leave the groom at about a third of the bride's size.
 - **Small style choices accepted as they are:**
   - Boho's script baseline;
   - Hydrangea's fixed lavender and sage tints;
