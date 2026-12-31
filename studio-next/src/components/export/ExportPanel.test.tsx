@@ -72,10 +72,10 @@ describe("ExportPanel", () => {
   it("\"Export all ticked\" posts them with the RGB/CMYK and bleed choices, then lists the files", async () => {
     seed(TICKED);
     run.mockResolvedValue({
-      files: ["exports/wish-cards-a4-landscape-20270117-0800.pdf", "exports/voting-poster-a2-20270117-0800-bleed.pdf"],
+      files: ["exports/wish-cards-a4-landscape-20270117-0800.pdf", "exports/wish-cards-a4-landscape-20270117-0800-cmyk.pdf", "exports/voting-poster-a2-20270117-0800-bleed.pdf"],
       warnings: [],
       results: [
-        { pieceId: "wish-cards", name: "Wish cards", files: ["exports/wish-cards-a4-landscape-20270117-0800.pdf"], warnings: [] },
+        { pieceId: "wish-cards", name: "Wish cards", files: ["exports/wish-cards-a4-landscape-20270117-0800.pdf", "exports/wish-cards-a4-landscape-20270117-0800-cmyk.pdf"], warnings: [] },
         { pieceId: "voting-poster", name: "Voting poster", files: ["exports/voting-poster-a2-20270117-0800-bleed.pdf"], warnings: [] },
       ],
     });
@@ -87,9 +87,11 @@ describe("ExportPanel", () => {
     const filesBefore = files.mock.calls.length;
     await userEvent.click(screen.getByRole("button", { name: "Export all ticked (2)" }));
     await waitFor(() => expect(run).toHaveBeenCalledWith("x", { pieces: ["wish-cards", "voting-poster"], cmyk: true, bleed: true }));
-    expect(await screen.findByText("2 PDFs saved. They are listed below.")).toBeInTheDocument();
+    expect(await screen.findByText("3 PDFs saved. They are listed below.")).toBeInTheDocument();
+    expect(within(screen.getByRole("listitem", { name: "Wish cards" })).getByText("Saved, with a CMYK copy. Both are listed under PDFs.")).toBeInTheDocument();
     const poster = screen.getByRole("listitem", { name: "Voting poster" });
-    expect(within(poster).getByText(/Saved as voting-poster-a2-20270117-0800-bleed\.pdf/)).toBeInTheDocument();
+    expect(within(poster).getByText("Saved. It is listed under PDFs.")).toBeInTheDocument();
+    expect(within(poster).queryByText(/voting-poster-a2/)).not.toBeInTheDocument();
     // "Export", then "Exported"
     expect(within(poster).getByRole("button", { name: "Export Voting poster" })).toHaveTextContent("Exported");
     await waitFor(() => expect(files.mock.calls.length).toBeGreaterThan(filesBefore));

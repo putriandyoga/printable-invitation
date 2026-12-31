@@ -50,9 +50,12 @@ function Choice({ opt, value, photos, onChange }: { opt: any; value: unknown; ph
         <div className="join flex-wrap">
           {fixed.map((c) => {
             const v = choiceValue(c);
+            const label = choiceLabel(c);
+            // under "Card stock", "card" in every stock's name only made the row wrap at 1024 wide
+            const shown = opt.key === "stock" ? label.replace(/ card\b/i, "") : label;
             return (
-              <button key={String(v)} type="button" aria-pressed={v === value} className={chip(v === value)} onClick={() => onChange(v)}>
-                {choiceLabel(c)}
+              <button key={String(v)} type="button" aria-pressed={v === value} title={shown === label ? undefined : label} className={chip(v === value)} onClick={() => onChange(v)}>
+                {shown}
               </button>
             );
           })}

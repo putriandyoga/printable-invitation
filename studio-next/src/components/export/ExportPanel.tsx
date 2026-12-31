@@ -61,6 +61,13 @@ function bleedNote(piece: PieceModule, bleed: boolean) {
   return piece.bleed ? "With 3 mm bleed and crop marks" : `No bleed: ${noBleedReason(piece)}`;
 }
 
+// After a piece's export: where its file went, not the file's whole name (the PDFs list names it).
+function savedNote(files: string[]) {
+  const cmyk = files.some((f) => f.endsWith("-cmyk.pdf"));
+  if (files.length <= 1) return "Saved. It is listed under PDFs.";
+  return cmyk && files.length === 2 ? "Saved, with a CMYK copy. Both are listed under PDFs." : `Saved as ${files.length} PDFs. They are listed under PDFs.`;
+}
+
 /**
  * The Export tab: the ticked pieces with "Export all ticked" or one at a time, the RGB/CMYK and
  * bleed choices, "check before printing" per piece, and the couple's PDFs.
@@ -222,9 +229,9 @@ export default function ExportPanel() {
                       {note && ` · ${note}`}
                     </p>
                     {last && !mine && (
-                      <p className={`mt-1 flex items-center gap-1 break-all text-xs ${last.error ? "text-error" : "text-base-content/70"}`}>
+                      <p className={`mt-1 flex items-center gap-1 text-xs ${last.error ? "text-error" : "text-base-content/70"}`}>
                         {last.error && <CircleX aria-hidden className="size-3.5 shrink-0" />}
-                        {last.error ? "Export failed" : `Saved as ${last.files.map((f) => f.replace(/^exports\//, "")).join(", ")}`}
+                        {last.error ? "Export failed" : savedNote(last.files)}
                       </p>
                     )}
                   </div>

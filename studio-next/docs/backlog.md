@@ -13,11 +13,7 @@ This is the list of review findings that are still open in `studio-next/`. It ca
 `src/themes/hydrangea/core-art.js:40` (S, Med)
 Structural lines in Ivory, Deco and Hydrangea now print at least 0.12 mm, but nobody has printed them yet. Print one proof of each on a home inkjet and at a shop. Check Hydrangea's 3.3 mm Alex Brush line ("Dengan penuh cinta," on the favor tags), Kawung's 0.12 mm paper slits and small diamonds in the parang strip on the favor tags (they may fill in on an inkjet), and the thin petal and leaf strokes other themes use for shading, which were left as drawn.
 
-### 2. Ivory names could use Bodoni's display shapes
-`src/themes/ivory/core-art.js:33` (M, Low)
-The optical size follows millimetres, so large names get less contrast than the font can give. A per-role `font-variation-settings` would need adding to every text writer, and the measured widths (`src/themes/ivory/widths.js`, written by `scripts/font-widths.mjs`) would need an optical size of their own per role, measured and checked as the others are. The widths script made the second half cheap, but not the first, so it was left.
-
-### 3. Long names give up to a quarter of their size, and a few rows are still a little smaller than before round 5
+### 2. Long names give up to a quarter of their size, and a few rows are still a little smaller than before round 5
 `src/engine/core/layout.js:78` (S, Low)
 A stack short of room now gives in one order: tight lines, spaces, then the couple's names (down to `NAMES_FLOOR`, 75 %, never below a line set smaller than them, never under 7 pt), then every row. Their "&" is not in the names' share: like the date and the title, it shrinks only with the whole stack. With the long and longer bride-name fixtures, names print up to 20 % smaller than at d8466c9 (Hydrangea welcome banner 20 %, Ivory invitation 17 %, Eucalyptus and Boho welcome banners 15 %). Most dates, titles and "&"s keep their size, but where the names alone can't free enough room the whole stack shrinks, and these rows come out smaller than at d8466c9 although they did not overflow there:
 
@@ -35,17 +31,20 @@ These sizes were measured before round 7, whose widths take in every pair of let
 
 If a customer's long names look too small, raise `NAMES_FLOOR`; if the title or date matter more on a piece, lower it.
 
+### 3. Round 9's visual audit: what was seen and left
+Found by rendering every theme and piece with the standard, long and short ("Ayu & Bima") couples, in both languages; see `.superpowers/sdd/improve/r9-report.md`. The more visible first.
+
+- **Sunflower wish cards: the "Who is more..." answers overlap their question with long names** (`src/themes/sunflower/pieces/wish-cards.js`, S, Med). The answer row's names ("Putri Nabella / Ramadhani") wrap upward into the question line ("Who likes spicy food more?"). Seen before round 9 too; the names could shrink to their box, or the row could start lower.
+- **Sunflower's long names print small** (S, Low). Round 9 stopped them running off the card: on the wish and guest-book covers, the date-night sign and labels, the voting poster and the banner, the two names now shrink together to one line, down to 7 pt. The longest couples get 6 to 19 mm names on signs where the source prints 17 to 72 mm. Two lines (bride, "&", groom) would keep them larger, but these pages copy the source's single line and its parity tests.
+- **A faint "&"** (Low). The accent "&" is under 3:1 against its card in Eucalyptus (sage, 2.1), Sunflower (2.2), Ivory (2.5), Peony (2.5) and Hydrangea (2.7). It is meant as a soft accent and reads at its size, but a darker accent would carry better on a home inkjet.
+- **Brochure's venue panel without a map** (S, Low). With no map image the "Lokasi Acara" panel holds only the address, and looks empty next to the other two.
+- **The date tight under the names** (Low). On the wish-card sign, guest-book cover and polaroid photo print, the date sits close under the names (it is set as a caption, and its gap shrinks with the stack).
+- **"happiest / day." breaks** (Low). The thank-you back message can break with one word on its last line in narrower themes.
+- **Arabesque's bottom corners** (Low). The two bottom corner flourishes are drawn a little differently from each other.
+
 ## App and UX
 
-Found in the round 8 work and not fixed yet. The round 7 findings are fixed; see `.superpowers/sdd/improve/r8-report.md`.
-
-### 1. The Export list still shows whole file names after an export
-`src/components/export/ExportPanel.tsx:227` (S, Low)
-Once a piece is exported, its row says "Saved as guest-book-a4-landscape-20261231-1319.pdf", broken across lines. The PDFs list below now names files by piece and paper, so this line could say "Saved. It is listed under PDFs." instead.
-
-### 2. Card stocks wrap at 1024 wide
-`src/components/pieces/OptionControl.tsx` (S, Low)
-At 1440 every theme's card stocks fit on one row (checked for all ten). At 1024 the options column is about 330 px wide, and Eucalyptus (4 stocks), Ivory and Deco wrap to two rows. It still reads well.
+Nothing open. Round 9 fixed the Export list's file names and the card stocks' wrap at 1024; see `.superpowers/sdd/improve/r9-report.md`.
 
 ## Data safety and robustness
 
