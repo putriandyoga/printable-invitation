@@ -25,19 +25,17 @@ A wrapping line stays on one line down to 86% of its size. The favor tag's thank
 `src/themes/ivory/core-art.js:31` (M, Low)
 The optical size follows millimetres, so large names get less contrast than the font can give. A per-role `font-variation-settings` would need adding to every text writer and its own width estimates, so it was left.
 
+### 5. Deco's guest book prompts overflow with long names
+`src/themes/deco/core-art.js:1` (S, Med)
+The browser check now draws every layout and style (it drew none before, see `test-print/themes.test.js`). On Deco's guest book in the prompts style, the long-name fixture prints "Muhammad Yoga" 20.5 mm wide in a 19.67 mm box (Indonesian) and "Both" 6.4 mm wide in a 6.05 mm box (English) on every inside page. Fit Deco's width estimates to these lines (see Print 2), then remove the two entries from `KNOWN` in the test.
+
+### 6. Arabesque asks for Amiri at 600, which it doesn't have
+`src/engine/core/layout.js:47` (S, Low)
+The calendar dates, the brochure's programme and the menu's dishes ask for weight 600; Amiri has 400 and 700, so they print in the 700 face. Nothing is faked, but set those roles to 700 (or 400) in Arabesque's `type` so the tokens say what prints, and check the snapshots.
+
 ## App and UX
 
-### 1. Theme gallery can stutter and jump while scrolling
-`src/components/preview/PiecePreview.tsx:97` (S, Low)
-Gallery previews all draw at once, and the placeholder height (`src/components/themes/LazyMount.tsx:22`) differs from the real cards. Share the thumbnail queue and reserve the real shape.
-
-### 2. A failed font load is never retried in the preview
-`src/engine/renderPages.js:17` (S, Low)
-The preview uses a fallback font until you reload the page. Remove the cache entry when a load fails or times out.
-
-### 3. An old project's location QR cannot be picked from its photos
-`src/components/couple/EventFields.tsx:176` (M, Low)
-The old studio let you choose an existing photo as the QR; this one only uploads. Add a picker only if you meet such a project.
+Nothing open.
 
 ## Data safety and robustness
 
@@ -45,70 +43,12 @@ The old studio let you choose an existing photo as the QR; this one only uploads
 `scripts/start.mjs:72` (S, Med)
 `start.bat`, `setup.bat` and the Explorer call (`src/server/reveal.ts:34`) were tested on Linux only, and stopping the server there is forceful. Run through them once on your PC.
 
-### 2. Upload limits are loose
-`src/app/api/projects/[id]/photos/route.ts:19` (M, Low)
-The 25 MB cap trusts the declared length, JSON bodies have no cap (`src/server/respond.ts:20`) and very large pixel sizes are accepted (`src/server/photos.ts:22`). Fine on your own computer; fix before hosting it.
-
-### 3. Unused files pile up in a couple's folder
-`src/server/projects.ts:313` (S, Low)
-A failed upload record leaves a stray photo, and replacing a QR or map leaves the old file. Delete on failure; clean up unused event images.
-
-### 4. Closing the tab within a second of typing only warns
-`src/hooks/useSaveProject.ts:193` (S, Low)
-The waiting edit is not sent in the background. Send it with `keepalive` when the page is hidden.
-
 ## Tests
 
-### 1. The print check of themes skips some combinations
-`test-print/themes.test.js:104` (M, Med)
-Layout variants run only in English, middle card stocks are never drawn, a piece with no text passes, and a missing italic or weight goes unnoticed. Add those cases.
-
-### 2. Print tests depend on the old pages outside `studio-next`
-`test-print/parity.js:26` (M, Med)
-The comparison prints the original HTML pages from the repository. Copy them into `test-print/fixtures` before removing any old files.
-
-### 3. Autosave and photo upload interactions are only partly tested
-`src/hooks/useSaveProject.test.tsx:28` (S, Med)
-No test covers the page unmounting with an edit waiting, an upload followed by a save (in the hook or the store), or `apiClient`.
-
-### 4. Hydrangea's clusters are not checked against their corner
-`src/themes/hydrangea/hydrangea.test.ts:71` (S, Low)
-Nothing checks that Hydrangea clusters stay inside their corner, as Eucalyptus's olives now are (`src/themes/eucalyptus/eucalyptus.test.ts`).
-
-### 5. Some engine script colours and texture cases are not asserted
-`src/engine/core/core-pieces.test.js:515` (S, Low)
-Brochure, favor tag and guest book script lines, the landscape photo banner texture and an HTML-escaping case for the table label are missing.
-
-### 6. A few screens have untested states
-`src/components/themes/ThemeDetail.tsx:37` (M, Low)
-No tests for the Download menu, photo drag-reorder, the gallery loading skeleton or the "keeps its own card colours" note.
+Nothing open.
 
 ## Code hygiene
 
-### 1. Remove dead code
-`src/components/ActionButton.tsx:1` (S, Low)
-`ActionButton` and the `framer-motion` dependency (`package.json:18`) are unused. The photo DELETE route (`src/app/api/projects/[id]/photos/[file]/route.ts:31`) has no caller in the app.
-
-### 2. A theme scaffold that fails leaves half a theme behind
-`scripts/new-theme.mjs:145` (S, Low)
-The retry then says the theme already exists. Remove the new folders on failure.
-
-### 3. Unknown `texture` keys are accepted and do nothing
-`src/engine/core/tokens.js:65` (S, Low)
-A typo is silent. Allow only `backs` and `banner`.
-
-### 4. Theme switching can drop a ticked piece in a future theme
-`src/engine/switchTheme.js:40` (S, Low)
-An unticked entry can take the only slot of a kind first. No theme has two pieces of one kind today; process ticked entries first.
-
-### 5. Themes README is slightly behind
-`src/themes/README.md:90` (S, Low)
-It leaves Hydrangea out of the themes that colour titles with `muted`, and does not say what the browser check misses (overlapping art, synthetic italics).
-
-### 6. Old ported tests are unchecked by TypeScript
-`src/engine/page.test.ts:2` (M, Low)
-Seven test files carry `@ts-nocheck`. Type them when you touch them.
-
-### 7. A font licence has a reserved name
-`public/themes/arabesque/fonts/OFL-CinzelDecorative.txt:1` (S, Low)
-The licence reserves the name "Cinzel" and the trimmed font files keep it. This was accepted as common practice; rename the family if you want to be strict, since you sell the prints.
+### 1. Nine font families keep a name their licence reserves
+`src/themes/registry.test.ts:1` (M, Low)
+The OFL forbids a modified copy, which a latin or latin-ext subset is, to keep a Reserved Font Name. Arabesque's Cinzel Decorative is now declared as "Arabesque Display". These are still declared under their own names: Lora and Sacramento (Boho), Josefin Sans (Deco), Lato, Parisienne and Playfair Display (Peony), Dancing Script, Marcellus and Raleway (Tropical). The licence of Sunflower's copies of Playfair Display and Dancing Script reserves no name, and Sunflower's bespoke HTML pieces use those names directly. Rename each in its `fonts.css` and `tokens.fonts` (the prints don't change, only the name), then take it off `RESERVED_STILL_IN_USE` in the test. The files' own name tables still say the original names; rewriting them is optional.

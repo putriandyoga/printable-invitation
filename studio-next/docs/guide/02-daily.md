@@ -36,6 +36,8 @@ There is no Save button to remember. The studio saves as you type, and the top o
 - **Saved**: it is on your disk.
 - **Not saved**: see [Troubleshooting](10-troubleshooting.md).
 
+If you close the tab, or switch to another one, while a change is waiting, the studio sends it at once. While it waits, closing the tab still asks first.
+
 ## Inside a couple
 
 A couple's page has five tabs:

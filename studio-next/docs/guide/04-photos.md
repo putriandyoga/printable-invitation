@@ -5,7 +5,7 @@
 1. Open the couple and choose the **Photos** tab.
 2. Drop files in the box, or click **Add photos**.
 
-Photos must be JPG, PNG or WebP, up to 25 MB each. iPhone HEIC photos need to be saved as JPG first.
+Photos must be JPG, PNG or WebP, up to 25 MB and 100 megapixels each (a QR or venue map image too). iPhone HEIC photos need to be saved as JPG first.
 
 ![The Photos tab](img/photos.png)
 
