@@ -6,6 +6,7 @@ import { assetUrl, renderPages } from "@/engine/renderPages.js";
 import { optionsWithDefaults, paperOf, pieceEntry } from "@/engine/options.js";
 import { pieceWarnings } from "@/engine/warnings.js";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
+import { enqueueDrawing } from "./drawQueue";
 import PageView, { type DrawnPage, type Zoom } from "./PageView";
 import type { FontsStatus } from "./useThemeFonts";
 
@@ -52,6 +53,10 @@ function Reserve({ size, maxPx, children }: { size: { w: number; h: number } | n
   );
 }
 
+// The line under a bare preview ("First of 3 pages"). It keeps its room when empty, and the
+// skeleton has it too, so a card keeps its height when its drawing arrives.
+const CAPTION = "h-4 text-xs leading-4 text-base-content/70";
+
 /** What a bare (gallery) preview shows before it is mounted: its box at the page's size. */
 export function PreviewSkeleton({ piece, project }: { piece: PieceModule; project: Project }) {
   return (
@@ -59,6 +64,7 @@ export function PreviewSkeleton({ piece, project }: { piece: PieceModule; projec
       <div className="flex min-h-64 flex-col justify-center overflow-hidden rounded-lg bg-base-200 p-4">
         <Reserve size={expectedPage(piece, project)} maxPx={BARE_MAX_PX} />
       </div>
+      <p data-caption aria-hidden className={CAPTION} />
     </div>
   );
 }
@@ -94,7 +100,9 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
     const my = ++token.current;
     const delay = first.current ? 0 : PREVIEW_DELAY;
     first.current = false;
-    const timer = setTimeout(async () => {
+    let live = true;
+    const draw = async () => {
+      if (!live || my !== token.current) return;
       setBusy(true);
       const stage = document.createElement("div");
       const p = structuredClone(latest.current);
@@ -116,8 +124,13 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
         setError(e instanceof Error ? e.message : String(e));
       }
       setBusy(false);
-    }, delay);
-    return () => clearTimeout(timer);
+    };
+    // the gallery's previews wait their turn with the thumbnails (see drawQueue)
+    const timer = setTimeout(() => void (bare ? enqueueDrawing(draw) : draw()), delay);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
   }, [key, piece, theme, bleed, bare, attempt]);
 
   const pages = drawn?.pages ?? [];
@@ -159,7 +172,7 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
             </div>
           ) : drawn ? empty : loading)}
         </div>
-        {total > 1 && !error && <p className="text-xs text-base-content/70">First of {total} pages</p>}
+        <p data-caption className={CAPTION}>{total > 1 && !error ? `First of ${total} pages` : ""}</p>
       </section>
     );
   }

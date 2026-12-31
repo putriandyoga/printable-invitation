@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getTheme } from "@/themes/registry";
 import { sampleProject } from "./fixtures.js";
 import { resolveTexts } from "./project.js";
-import { assetUrl, renderPages } from "./renderPages.js";
+import { assetUrl, ensureThemeFonts, renderPages } from "./renderPages.js";
 import { optionsWithDefaults, optionValue, paperOf } from "./options.js";
 
 const theme = getTheme("sunflower");
@@ -93,6 +93,47 @@ describe("renderPages", () => {
     const el = document.createElement("div");
     await expect(renderPages(el, { piece: "voting-poster", project: project(), theme, paperId: "zz", capMs: 50 })).rejects.toThrow(/can't be printed on paper zz/);
     await expect(renderPages(el, { piece: "nope", project: project(), theme, capMs: 50 })).rejects.toThrow(/has no piece nope/);
+  });
+});
+
+describe("ensureThemeFonts", () => {
+  const linkOf = (href) => [...document.head.querySelectorAll('link[rel="stylesheet"]')].find((l) => l.getAttribute("href") === href);
+  afterEach(() => {
+    for (const l of document.head.querySelectorAll("link[data-theme-fonts]")) l.remove();
+  });
+
+  it("links a stylesheet once and reuses the load", async () => {
+    const first = ensureThemeFonts("/themes/ok/fonts.css");
+    expect(ensureThemeFonts("/themes/ok/fonts.css")).toBe(first);
+    linkOf("/themes/ok/fonts.css").dispatchEvent(new Event("load"));
+    await first;
+    expect(document.head.querySelectorAll('link[href="/themes/ok/fonts.css"]')).toHaveLength(1);
+  });
+
+  it("tries again on the next call after a stylesheet failed to load", async () => {
+    const first = ensureThemeFonts("/themes/down/fonts.css");
+    linkOf("/themes/down/fonts.css").dispatchEvent(new Event("error"));
+    await first;
+    // the failed link is gone and a new one is made
+    const again = ensureThemeFonts("/themes/down/fonts.css");
+    expect(again).not.toBe(first);
+    const link = linkOf("/themes/down/fonts.css");
+    expect(link).toBeTruthy();
+    link.dispatchEvent(new Event("load"));
+    await again;
+    expect(document.head.querySelectorAll('link[href="/themes/down/fonts.css"]')).toHaveLength(1);
+  });
+
+  it("tries again after a load that timed out", async () => {
+    vi.useFakeTimers();
+    try {
+      const first = ensureThemeFonts("/themes/slow/fonts.css", { capMs: 100 });
+      await vi.advanceTimersByTimeAsync(150);
+      await first;
+      expect(ensureThemeFonts("/themes/slow/fonts.css", { capMs: 100 })).not.toBe(first);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

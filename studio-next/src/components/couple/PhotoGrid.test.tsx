@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -84,5 +84,26 @@ describe("PhotoGrid", () => {
     view();
     expect(screen.getByText("No photos yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add photos" })).toBeInTheDocument();
+  });
+
+  it("drags a photo onto another's place to reorder, and saves the new order", async () => {
+    seed(["a.jpg", "b.jpg", "c.jpg"]);
+    view();
+    const items = screen.getAllByRole("listitem");
+    fireEvent.dragStart(items[2]);
+    expect(items[2].className).toContain("opacity-50");
+    fireEvent.dragOver(items[0]);
+    fireEvent.drop(items[0]);
+    fireEvent.dragEnd(items[2]);
+    expect(names()).toEqual(["c.jpg", "a.jpg", "b.jpg"]);
+    await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
+    expect(update.mock.calls.at(-1)![0].photos).toEqual(["c.jpg", "a.jpg", "b.jpg"]);
+  });
+
+  it("a drop with nothing dragged changes nothing", () => {
+    seed(["a.jpg", "b.jpg"]);
+    view();
+    fireEvent.drop(screen.getAllByRole("listitem")[0]);
+    expect(names()).toEqual(["a.jpg", "b.jpg"]);
   });
 });

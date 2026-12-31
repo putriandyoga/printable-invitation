@@ -104,7 +104,7 @@ export default function DetailsForm() {
       </div>
       <div id="details-events" className={card}>
         <FormSection title="Events" icon={CalendarHeart} description="Dates, times and places. Pieces pick up the events they need.">
-          <EventFields projectId={id} lang={project.lang} events={project.events ?? []} hiddenEvents={project.hiddenEvents ?? []} onChange={(patch) => save(patch)} />
+          <EventFields projectId={id} lang={project.lang} events={project.events ?? []} hiddenEvents={project.hiddenEvents ?? []} photos={project.photos ?? []} onChange={(patch) => save(patch)} />
           <FormInput
             label="Reply by"
             type="date"

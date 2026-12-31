@@ -56,4 +56,16 @@ describe("ThemeGallery", () => {
     view();
     expect(await screen.findByText("No themes installed")).toBeInTheDocument();
   });
+
+  it("shows a loading skeleton while the themes arrive", async () => {
+    let answer!: (v: unknown) => void;
+    list.mockImplementationOnce(() => new Promise((r) => { answer = r; }));
+    view();
+    const loading = screen.getByRole("status", { name: "Loading themes" });
+    expect(loading.querySelectorAll(".skeleton")).toHaveLength(6);
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    answer(JSON.parse(JSON.stringify(listThemes().map(publicTheme))));
+    expect(await screen.findAllByRole("article")).toHaveLength(10);
+    expect(screen.queryByRole("status", { name: "Loading themes" })).not.toBeInTheDocument();
+  });
 });

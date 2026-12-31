@@ -32,10 +32,12 @@ const modeOf = (events: PrintEvent[]): Mode => {
 
 type Props = {
   projectId: string; events: PrintEvent[]; hiddenEvents?: PrintEvent[]; lang: string;
+  /** The couple's photos: an old project kept its location QR among them. */
+  photos?: string[];
   onChange: (patch: { events: PrintEvent[]; hiddenEvents?: PrintEvent[] }) => void;
 };
 
-export default function EventFields({ projectId, events, hiddenEvents = [], lang, onChange: emit }: Props) {
+export default function EventFields({ projectId, events, hiddenEvents = [], lang, photos = [], onChange: emit }: Props) {
   const onChange = (next: PrintEvent[]) => emit({ events: next });
   const mode = modeOf(events);
 
@@ -60,6 +62,8 @@ export default function EventFields({ projectId, events, hiddenEvents = [], lang
     next.splice(to, 0, item);
     onChange(next);
   };
+  // what a QR can be picked from: the photos, then every event's QR (one venue, one QR)
+  const pictures = [...new Set([...photos, ...events.map((e) => e.qr), ...hiddenEvents.map((e) => e.qr)])].filter(Boolean);
   const add = () => {
     const taken = new Set(events.map((e) => e.id));
     let n = events.length + 1;
@@ -98,6 +102,7 @@ export default function EventFields({ projectId, events, hiddenEvents = [], lang
           index={i}
           count={events.length}
           lang={lang}
+          qrChoices={pictures.filter((f) => f !== ev.qr)}
           onPatch={(p) => patch(i, p)}
           onMove={(to) => move(i, to)}
           onRemove={() => onChange(events.filter((_, n) => n !== i))}
@@ -112,11 +117,11 @@ export default function EventFields({ projectId, events, hiddenEvents = [], lang
 }
 
 type CardProps = {
-  projectId: string; ev: PrintEvent; index: number; count: number; lang: string;
+  projectId: string; ev: PrintEvent; index: number; count: number; lang: string; qrChoices: string[];
   onPatch: (p: Partial<PrintEvent>) => void; onMove: (to: number) => void; onRemove: () => void;
 };
 
-function EventCard({ projectId, ev, index, count, lang, onPatch, onMove, onRemove }: CardProps) {
+function EventCard({ projectId, ev, index, count, lang, qrChoices, onPatch, onMove, onRemove }: CardProps) {
   const title = ev.name || typeName(ev.type) || "Event";
   const words = dateWords(ev.date, lang)?.long;
   return (
@@ -146,7 +151,7 @@ function EventCard({ projectId, ev, index, count, lang, onPatch, onMove, onRemov
       <FormInput label="Address" type="textarea" rows={2} value={ev.address} onChange={(v) => onPatch({ address: String(v) })} />
       <FormInput label="Map link" value={ev.mapUrl} placeholder="https://maps.app.goo.gl/…" onChange={(v) => onPatch({ mapUrl: String(v) })} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <ImageSlot projectId={projectId} purpose="qr" title="Location QR" noun={`location QR for ${title}`} file={ev.qr} onFile={(qr) => onPatch({ qr })} />
+        <ImageSlot projectId={projectId} purpose="qr" title="Location QR" noun={`location QR for ${title}`} file={ev.qr} choices={qrChoices} onFile={(qr) => onPatch({ qr })} />
         <ImageSlot projectId={projectId} purpose="map" title="Venue map image" noun={`venue map for ${title}`} file={ev.map} onFile={(map) => onPatch({ map })} />
       </div>
       <div className="flex flex-wrap items-center gap-2 border-t border-base-300 pt-3">
@@ -171,10 +176,15 @@ function EventCard({ projectId, ev, index, count, lang, onPatch, onMove, onRemov
 
 type SlotProps = {
   projectId: string; purpose: "qr" | "map"; title: string; noun: string; file: string; onFile: (file: string) => void;
+  /** Pictures the couple already has that can be picked instead of uploading. */
+  choices?: string[];
 };
 
-/** A QR or map image of one event. It is stored with the couple but is not one of its photos. */
-function ImageSlot({ projectId, purpose, title, noun, file, onFile }: SlotProps) {
+/**
+ * A QR or map image of one event. It is stored with the couple but is not one of its photos. With
+ * `choices`, one of the couple's pictures can be picked instead.
+ */
+function ImageSlot({ projectId, purpose, title, noun, file, onFile, choices = [] }: SlotProps) {
   const { upload, url } = usePhotos(projectId);
   const [error, setError] = useState("");
   const [broken, setBroken] = useState(false);
@@ -220,6 +230,21 @@ function ImageSlot({ projectId, purpose, title, noun, file, onFile }: SlotProps)
           )}
         </div>
       </div>
+      {choices.length > 0 && (
+        <select
+          className="select select-sm w-full max-w-xs"
+          aria-label={`Pick the ${noun} from this couple's pictures`}
+          value=""
+          onChange={(e) => {
+            if (!e.target.value) return;
+            setBroken(false);
+            onFile(e.target.value);
+          }}
+        >
+          <option value="">Pick a picture…</option>
+          {choices.map((f) => <option key={f} value={f}>{f}</option>)}
+        </select>
+      )}
       {error && <p role="alert" className="text-xs text-error">{error}</p>}
     </div>
   );

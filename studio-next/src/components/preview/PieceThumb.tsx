@@ -4,18 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FileImage } from "lucide-react";
 import { assetUrl, renderPages } from "@/engine/renderPages.js";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
+import { enqueueDrawing } from "./drawQueue";
 import PageView, { type DrawnPage } from "./PageView";
 
 const THUMB_DELAY = 1200;
 const THUMB_CAP_MS = 4000;
 
-// One thumbnail is drawn at a time, so opening the tab never stalls the page.
-let queue: Promise<unknown> = Promise.resolve();
-const enqueue = <T,>(job: () => Promise<T>) => {
-  const run = queue.then(job, job);
-  queue = run.catch(() => {});
-  return run;
-};
 
 /**
  * What a piece's drawing can depend on: the project without its save stamp and without the other
@@ -62,7 +56,7 @@ export default function PieceThumb({ piece, project, theme }: { piece: PieceModu
     let live = true;
     // the first drawing goes straight in the queue; a redraw waits for the edits to settle
     const timer = setTimeout(() => {
-      void enqueue(async () => {
+      void enqueueDrawing(async () => {
         if (!live) return;
         const stage = document.createElement("div");
         const p = structuredClone(latest.current);

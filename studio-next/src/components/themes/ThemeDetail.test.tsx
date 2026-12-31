@@ -58,4 +58,28 @@ describe("ThemeDetail", () => {
     expect(screen.getByText("Theme not found")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Back to themes" })).toBeInTheDocument();
   });
+
+  it("shows each piece's skeleton until it is scrolled near", () => {
+    const seen: ((e: { isIntersecting: boolean }[]) => void)[] = [];
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(cb: (e: { isIntersecting: boolean }[]) => void) { seen.push(cb); }
+      observe() {}
+      disconnect() {}
+    });
+    render(<ThemeDetail id="kawung" />);
+    expect(screen.getAllByTestId("skeleton")).toHaveLength(kawung.pieces.length);
+    act(() => seen[0]([{ isIntersecting: true }]));
+    expect(screen.getAllByTestId("skeleton")).toHaveLength(kawung.pieces.length - 1);
+    vi.unstubAllGlobals();
+  });
+
+  it("notes the pieces that keep their own card colours when another stock is picked", async () => {
+    const sunflower = getTheme("sunflower")!;
+    const own = sunflower.pieces.filter((p) => !p.options.some((o) => o.key === "stock"));
+    expect(own.length).toBeGreaterThan(0);
+    render(<ThemeDetail id="sunflower" />);
+    expect(screen.queryByText("This piece keeps its own card colours.")).not.toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("radiogroup", { name: "Card stock" })).getByRole("radio", { name: sunflower.stocks[1].label }));
+    expect(screen.getAllByText("This piece keeps its own card colours.")).toHaveLength(own.length);
+  });
 });

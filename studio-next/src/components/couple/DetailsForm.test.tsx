@@ -160,6 +160,24 @@ describe("DetailsForm", () => {
     expect(lastSaved().events[1].qr).toBe("qr-1.png");
     expect(lastSaved().photos).toEqual([]);
   });
+
+  it("lets an event's QR be picked from the couple's photos and the other events' QRs (an old project kept its QR among the photos)", async () => {
+    qc.setQueryData(queryKeys.project("x"), { ...base(), photos: ["prewed.jpg", "lokasi-qr.png"], events: [{ ...ev("akad", "akad", "Akad nikah"), qr: "akad-qr.png" }, ev("resepsi", "resepsi", "Resepsi")] });
+    view();
+    const pick = screen.getByLabelText("Pick the location QR for Resepsi from this couple's pictures");
+    expect([...pick.querySelectorAll("option")].map((o) => o.textContent)).toEqual(["Pick a picture…", "prewed.jpg", "lokasi-qr.png", "akad-qr.png"]);
+    await userEvent.selectOptions(pick, "lokasi-qr.png");
+    await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
+    expect(lastSaved().events[1].qr).toBe("lokasi-qr.png");
+    // the akad's own QR is not offered to itself
+    const own = screen.getByLabelText("Pick the location QR for Akad nikah from this couple's pictures");
+    expect([...own.querySelectorAll("option")].map((o) => o.textContent)).not.toContain("akad-qr.png");
+  });
+
+  it("offers no picker when the couple has no other picture", () => {
+    view();
+    expect(screen.queryByLabelText("Pick the location QR for Resepsi from this couple's pictures")).not.toBeInTheDocument();
+  });
 });
 
 describe("Details section nav", () => {

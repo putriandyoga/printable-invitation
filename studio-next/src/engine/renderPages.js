@@ -14,6 +14,8 @@ export function assetUrl(projectId, file, { preview = false } = {}) {
 }
 
 // Links a theme's font stylesheet once and resolves when it has loaded (or failed, or timed out).
+// A load that failed or timed out is forgotten, so the next drawing tries again (a stylesheet that
+// failed is unlinked first); the drawing meanwhile uses the fallback fonts.
 const fontLoads = new Map();
 export function ensureThemeFonts(href, { capMs = LOAD_CAP_MS } = {}) {
   if (!href || typeof document === "undefined") return Promise.resolve();
@@ -23,9 +25,14 @@ export function ensureThemeFonts(href, { capMs = LOAD_CAP_MS } = {}) {
   const done = existing && existing.sheet
     ? Promise.resolve()
     : capped(new Promise((resolve) => {
-      link.addEventListener("load", () => resolve(), { once: true });
-      link.addEventListener("error", () => resolve(), { once: true });
-    }), capMs);
+      link.addEventListener("load", () => resolve(true), { once: true });
+      link.addEventListener("error", () => {
+        link.remove();
+        resolve(false);
+      }, { once: true });
+    }), capMs, false).then((loaded) => {
+      if (!loaded && fontLoads.get(href) === done) fontLoads.delete(href);
+    });
   if (!existing) {
     link.rel = "stylesheet";
     link.href = href;
