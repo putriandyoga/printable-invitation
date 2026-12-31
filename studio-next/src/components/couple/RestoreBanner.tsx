@@ -22,7 +22,7 @@ export default function RestoreBanner({ draft, onRestore, onDiscard }: { draft: 
     >
       This browser kept edits made to this couple on {when(at)} that were not saved.
       {n > 0 && !moved && " Restore saves them now; Discard keeps the saved copy."}
-      {n > 0 && moved && ` The couple was saved again since then. Restore puts back ${changes(n)}${kept ? `, and keeps the newer version of ${kept} that were changed there too` : ""}; nothing else in the saved copy changes.`}
+      {n > 0 && moved && ` The couple was saved again since then. Restore puts back ${changes(n)}${kept ? `, and keeps the newer version of ${kept === 1 ? "1 that was" : `${kept} that were`} changed there too` : ""}; nothing else in the saved copy changes.`}
       {n === 0 && ` The couple was saved again since then, and ${kept === 1 ? "the one place these edits touch was" : `all ${kept} places these edits touch were`} changed there too, so there is nothing to put back. Discard to forget them.`}
     </Alert>
   );

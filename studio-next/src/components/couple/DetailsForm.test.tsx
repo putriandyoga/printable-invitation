@@ -227,11 +227,18 @@ describe("restoring unsaved edits", () => {
     await waitFor(() => expect(Object.keys(localStorage)).toEqual([]));
   });
 
+  it("says it in the singular when it keeps one change", () => {
+    qc.setQueryData(queryKeys.project("x"), { ...base(), updatedAt: "t4", rsvpBy: "2027-02-02" });
+    leave(base(), (p) => ({ ...p, rsvpBy: "2027-01-01", couple: { ...p.couple, bride: { ...p.couple.bride, full: "Nadia Putri" } } }));
+    open();
+    expect(screen.getByText(/Restore puts back 1 change, and keeps the newer version of 1 that was changed there too;/)).toBeInTheDocument();
+  });
+
   it("says how many changes it kept from a newer saved copy", async () => {
     qc.setQueryData(queryKeys.project("x"), { ...base(), updatedAt: "t4", rsvpBy: "2027-02-02", couple: { ...base().couple, bride: { ...base().couple.bride, full: "Nadia Ayu" } } });
     leave(base(), (p) => ({ ...p, rsvpBy: "2027-01-01", couple: { ...p.couple, bride: { ...p.couple.bride, full: "Nadia Putri", title: "S.T." } } }));
     open();
-    expect(screen.getByText(/Restore puts back 1 change, and keeps the newer version of 2/)).toBeInTheDocument();
+    expect(screen.getByText(/Restore puts back 1 change, and keeps the newer version of 2 that were changed there too;/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Restore" }));
     expect(screen.getByText("Restored 1 change")).toBeInTheDocument();
     expect(screen.getByText(/2 changes were left out/)).toBeInTheDocument();
