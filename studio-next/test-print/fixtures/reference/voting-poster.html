@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Poster Voting — Putri &amp; Yoga (Portrait)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;700&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream: #fff8e7;
+        --vanilla: #fff1cc;
+        --honey: #d9a441;
+        --sage: #a8b58a;
+        --olive: #68794d;
+        --brown: #76543a;
+        --f-serif: "Cormorant Garamond", Georgia, serif;
+        --f-display: "Playfair Display", Georgia, serif;
+        --f-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --s: 1;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: #e9e4d9;
+        color: var(--brown);
+        font-family: var(--f-ui);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      p {
+        margin: 0;
+      }
+
+      /* ---------- Screen-only controls ---------- */
+      .ui {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 16px 16px 4px;
+      }
+      .ui-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        background: var(--cream);
+        border: 2px solid var(--brown);
+        border-radius: 14px;
+        padding: 12px 18px;
+      }
+      .ui-card p {
+        font-size: 0.92rem;
+        max-width: 66ch;
+      }
+      .opts {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .opts label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+      }
+      .opts input {
+        width: 64px;
+        padding: 4px 6px;
+        border: 1px solid var(--sage);
+        border-radius: 6px;
+        font: 0.9rem var(--f-ui);
+        background: #fff;
+      }
+      .btn {
+        min-height: 46px;
+        padding: 0.6em 1.6em;
+        font: 700 0.95rem var(--f-ui);
+        background: var(--olive);
+        color: var(--cream);
+        border: 2px solid var(--brown);
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: #788b58;
+      }
+      .btn:focus-visible {
+        outline: 3px solid var(--olive);
+        outline-offset: 3px;
+      }
+
+      .opts select {
+        padding: 4px 6px;
+        border: 1px solid var(--sage);
+        border-radius: 6px;
+        font: 0.9rem var(--f-ui);
+        background: #fff;
+      }
+      .tips {
+        margin-top: 6px;
+        font-size: 0.86rem;
+        color: var(--olive);
+      }
+
+      /* ---------- Preview (portrait; --pw / --ph = paper size in mm, set by JS) ---------- */
+      #stage {
+        display: flex;
+        justify-content: center;
+        padding: 14px 16px 32px;
+      }
+      .scaler {
+        position: relative;
+        width: calc(var(--pw) * 1mm * var(--s));
+        height: calc(var(--ph) * 1mm * var(--s));
+        background: #fff;
+        box-shadow:
+          0 14px 30px -12px rgba(94, 66, 48, 0.55),
+          0 2px 6px rgba(94, 66, 48, 0.2);
+      }
+      .page {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: calc(var(--pw) * 1mm);
+        height: calc(var(--ph) * 1mm);
+        overflow: hidden;
+        transform-origin: 0 0;
+        transform: scale(var(--s));
+        background: #fff;
+      }
+      .art {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* ---------- Print ---------- */
+      @media print {
+        :root {
+          --s: 1 !important;
+        }
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+          background: #fff !important;
+        }
+        .ui {
+          display: none !important;
+        }
+        #stage {
+          display: block;
+          padding: 0;
+        }
+        .scaler {
+          box-shadow: none;
+          overflow: hidden;
+          height: calc(var(--ph) * 1mm - 0.4mm);
+        }
+      }
+    </style>
+    <style id="pageSize">
+      @page {
+        size: A3 portrait;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="ui">
+      <div class="ui-card">
+        <div>
+          <p>
+            <strong>Poster voting "Siapa yang lebih…?":</strong> tamu menempel
+            satu stiker bulat di kolom Putri atau Yoga untuk tiap pertanyaan,
+            cukup beberapa detik dan jadi kenang-kenangan hasil voting. Cetak
+            portrait, margin None, skala 100%, Background graphics aktif.
+          </p>
+          <p class="tips">
+            <strong>Tips:</strong> A3 bisa dicetak di percetakan/fotokopi
+            (art carton 260 gsm, doff); A2 sebaiknya dicetak di percetakan lalu
+            ditempel di foam board. Siapkan stiker bulat 8 mm (± 300–500 buah)
+            di wadah kecil di samping poster. Pertanyaan bisa diganti di
+            <code>CFG.questions</code>.
+          </p>
+          <div class="opts">
+            <label
+              >Ukuran kertas
+              <select id="size">
+                <option value="A4">A4 (210 × 297 mm)</option>
+                <option value="A3" selected>A3 (297 × 420 mm)</option>
+                <option value="A2">A2 (420 × 594 mm)</option>
+              </select></label
+            >
+          </div>
+        </div>
+        <button class="btn" id="printBtn" type="button">
+          Cetak / Simpan PDF
+        </button>
+      </div>
+    </header>
+
+    <main id="stage"></main>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs id="defs"></defs>
+    </svg>
+
+    <script>
+      (function () {
+        /* =====================  CONFIGURATION  ===================== */
+        var CFG = {
+          size: "A3",
+          bride: "PUTRI",
+          groom: "YOGA",
+          col1: "Putri",
+          col2: "Yoga",
+          date: "17 JANUARI 2027",
+          title: "Siapa yang lebih\u2026?",
+          subtitle: "Tempel satu stiker di jawabanmu untuk setiap pertanyaan",
+          // each line finishes the title "Siapa yang lebih ...?" (4 to 8 questions)
+          questions: [
+            "sabar?",
+            "dulu minta maaf?",
+            "pandai memasak?",
+            "sering bikin tertawa?",
+            "tepat waktu?",
+            "hemat?",
+          ],
+        };
+        /* ========================================================= */
+        var SIZES = { A4: [210, 297], A3: [297, 420], A2: [420, 594] };
+
+        var f = function (n) {
+          return Math.round(n * 100) / 100;
+        };
+        var esc = function (t) {
+          return String(t).replace(/&/g, "&amp;");
+        };
+
+        /* ---- Vector symbols (same as all other designs) ---- */
+        function sunflower() {
+          var s =
+              '<symbol id="sf" viewBox="-50 -50 100 100"><g fill="#F4B731">',
+            i;
+          for (i = 0; i < 14; i++)
+            s +=
+              '<ellipse cx="0" cy="-33" rx="8.2" ry="17" transform="rotate(' +
+              (i * 360) / 14 +
+              ')"/>';
+          s += '</g><g fill="#FFDB3D">';
+          for (i = 0; i < 14; i++)
+            s +=
+              '<ellipse cx="0" cy="-31" rx="7.6" ry="15.5" transform="rotate(' +
+              ((i + 0.5) * 360) / 14 +
+              ')"/>';
+          s += "</g>";
+          for (i = 0; i < 14; i++)
+            s +=
+              '<path d="M0 -20V-42" stroke="#F4B731" stroke-width=".9" opacity=".55" stroke-linecap="round" fill="none" transform="rotate(' +
+              ((i + 0.5) * 360) / 14 +
+              ')"/>';
+          s +=
+            '<circle r="18" fill="#76543A"/><circle r="14.5" fill="#5E4230"/>';
+          [
+            [5, "1.3 3.8"],
+            [9, "1.7 4.0"],
+            [12.5, "2 4.4"],
+          ].forEach(function (a) {
+            s +=
+              '<circle r="' +
+              a[0] +
+              '" fill="none" stroke="#F4B731" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="' +
+              a[1] +
+              '" opacity=".9"/>';
+          });
+          return s + "</symbol>";
+        }
+        function daisy() {
+          var s = '<symbol id="dz" viewBox="-50 -50 100 100">',
+            i;
+          for (i = 0; i < 10; i++)
+            s +=
+              '<ellipse cx="0" cy="-30" rx="7.2" ry="17" fill="#FFFDF5" stroke="#E0CE9A" stroke-width="1.2" transform="rotate(' +
+              i * 36 +
+              ')"/>';
+          return (
+            s +
+            '<circle r="12" fill="#FFDB3D" stroke="#F4B731" stroke-width="1.5"/><circle r="5" fill="#F4B731"/></symbol>'
+          );
+        }
+        document.getElementById("defs").innerHTML =
+          sunflower() +
+          daisy() +
+          '<symbol id="leaf" viewBox="0 0 40 28"><path d="M0 14C9 -2 28 -2 40 14 28 30 9 30 0 14Z" fill="#A8B58A"/><path d="M2 14H36" stroke="#68794D" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></symbol>' +
+          '<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.5 3 5 6.4 5c2 0 3.5 1.1 5.6 3.2C14.1 6.1 15.6 5 17.6 5 21 5 23 8.5 21.6 11.8 19.5 16.4 12 21 12 21z" fill="currentColor"/></symbol>' +
+          '<symbol id="bfly" viewBox="0 0 60 40"><path d="M30 20C22 4 6 2 4 12c-1 8 8 12 16 10-6 2-12 6-9 12 3 5 14 2 19-14z" fill="currentColor"/><path d="M30 20C38 4 54 2 56 12c1 8-8 12-16 10 6 2 12 6 9 12-3 5-14 2-19-14z" fill="currentColor"/><circle cx="14" cy="13" r="3" fill="#FFF8E7" opacity=".85"/><circle cx="46" cy="13" r="3" fill="#FFF8E7" opacity=".85"/><path d="M30 12v18" stroke="#76543A" stroke-width="2.4" stroke-linecap="round"/><path d="M30 12q-4-7-8-8M30 12q4-7 8-8" fill="none" stroke="#76543A" stroke-width="1.2" stroke-linecap="round"/></symbol>';
+
+        function bouquet(ax, ay, sx, sy, S) {
+          function p(v) {
+            return f((v / 100) * S);
+          }
+          function leaf(l, t, r) {
+            var w = (34 / 100) * S,
+              h = (w * 28) / 40;
+            return (
+              '<use href="#leaf" x="' +
+              p(l) +
+              '" y="' +
+              p(t) +
+              '" width="' +
+              f(w) +
+              '" height="' +
+              f(h) +
+              '" transform="rotate(' +
+              r +
+              " " +
+              f(p(l) + w / 2) +
+              " " +
+              f(p(t) + h / 2) +
+              ')"/>'
+            );
+          }
+          function box(sym, l, t, w) {
+            return (
+              '<use href="#' +
+              sym +
+              '" x="' +
+              p(l) +
+              '" y="' +
+              p(t) +
+              '" width="' +
+              p(w) +
+              '" height="' +
+              p(w) +
+              '"/>'
+            );
+          }
+          return (
+            '<g transform="translate(' +
+            ax +
+            " " +
+            ay +
+            ") scale(" +
+            sx +
+            " " +
+            sy +
+            ')">' +
+            leaf(46, 2, 25) +
+            leaf(2, 50, 75) +
+            leaf(42, 52, -20) +
+            box("sf", 0, 0, 62) +
+            box("sf", 48, 30, 38) +
+            box("sf", 12, 58, 26) +
+            box("dz", 62, 6, 15) +
+            box("dz", 36, 70, 15) +
+            "</g>"
+          );
+        }
+        function divider(cx, cy, half) {
+          return (
+            '<path d="M' +
+            (cx - half) +
+            " " +
+            cy +
+            "H" +
+            (cx - 7) +
+            "M" +
+            (cx + 7) +
+            " " +
+            cy +
+            "H" +
+            (cx + half) +
+            '" stroke="#D9A441" stroke-width=".4" stroke-linecap="round" opacity=".85"/>' +
+            '<circle cx="' +
+            (cx - half - 4) +
+            '" cy="' +
+            cy +
+            '" r=".9" fill="#A8B58A"/>' +
+            '<circle cx="' +
+            (cx + half + 4) +
+            '" cy="' +
+            cy +
+            '" r=".9" fill="#A8B58A"/>' +
+            '<use href="#sf" x="' + (cx - 3.4) + '" y="' + (cy - 3.4) + '" width="6.8" height="6.8"/>'
+          );
+        }
+        function names(x, y, size, amp, ls) {
+          return (
+            '<text x="' +
+            x +
+            '" y="' +
+            y +
+            '" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="500" font-size="' +
+            size +
+            '" letter-spacing="' +
+            ls +
+            '" fill="#76543A">' +
+            CFG.bride +
+            ' <tspan font-family="Dancing Script,cursive" font-weight="700" font-size="' +
+            amp +
+            '" letter-spacing="0" fill="#D9A441">&amp;</tspan> ' +
+            CFG.groom +
+            "</text>"
+          );
+        }
+
+        /* ---------------- POSTER (drawn on a 297 x 420 grid, scaled to the paper) ---------------- */
+        function poster() {
+          var W = 297,
+            H = 420,
+            cx = W / 2,
+            m = 16,
+            n = m + 2.4,
+            S = 62,
+            s = "";
+          s +=
+            '<rect x="' + m + '" y="' + m + '" width="' + (W - 2 * m) + '" height="' + (H - 2 * m) +
+            '" rx="3" fill="none" stroke="#A8B58A" stroke-width=".35"/>' +
+            '<rect x="' + n + '" y="' + n + '" width="' + f(W - 2 * n) + '" height="' + f(H - 2 * n) +
+            '" rx="2" fill="none" stroke="rgba(217,164,65,.8)" stroke-width=".2" stroke-dasharray=".9 .7"/>';
+          s +=
+            bouquet(6.5, 6.5, 1, 1, S) +
+            bouquet(W - 6.5, 6.5, -1, 1, S) +
+            bouquet(6.5, H - 6.5, 1, -1, S) +
+            bouquet(W - 6.5, H - 6.5, -1, -1, S);
+
+          // heading
+          s +=
+            '<text x="' + cx +
+            '" y="81" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="27" fill="#68794D">' +
+            esc(CFG.title) + "</text>";
+          s +=
+            '<text x="' + cx +
+            '" y="94" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="7.6" fill="#76543A">' +
+            esc(CFG.subtitle) + "</text>";
+          s += divider(cx, 104, 40);
+
+          // grid: question | Putri | Yoga
+          var q = CFG.questions,
+            L = 30, // question text starts here
+            bw = 74, // sticker box width
+            x1 = 120,
+            x2 = x1 + bw + 4,
+            top = 125,
+            bottom = 352,
+            rh = (bottom - top) / q.length,
+            bh = rh - 4;
+          [
+            [x1, CFG.col1],
+            [x2, CFG.col2],
+          ].forEach(function (c) {
+            s +=
+              '<text x="' + (c[0] + bw / 2) +
+              '" y="119" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="500" font-size="9" letter-spacing=".8" fill="#76543A">' +
+              esc(c[1]).toUpperCase() + "</text>";
+          });
+          for (var i = 0; i < q.length; i++) {
+            var y = top + i * rh,
+              mid = y + bh / 2;
+            s +=
+              '<use href="#sf" x="' + (L - 6.4) + '" y="' + f(mid - 2.6) + '" width="5.2" height="5.2"/>' +
+              '<text class="ql" x="' + (L + 1) + '" y="' + f(mid + 3) +
+              '" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="10" fill="#76543A">' +
+              esc(q[i]) + "</text>";
+            [x1, x2].forEach(function (x) {
+              s +=
+                '<rect x="' + x + '" y="' + f(y) + '" width="' + bw + '" height="' + f(bh) +
+                '" rx="3" fill="none" stroke="rgba(217,164,65,.85)" stroke-width=".3" stroke-dasharray="1.2 .9"/>';
+            });
+          }
+
+          // footer
+          s += divider(cx, 364, 30);
+          s += names(cx, 381, 11, 13, 0.8);
+          s +=
+            '<text x="' + (cx + 0.6) +
+            '" y="391" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="3.8" letter-spacing="1.2" fill="#76543A">' +
+            CFG.date + "</text>";
+          return (
+            '<svg class="art" viewBox="0 0 ' + W + " " + H +
+            '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + s + "</svg>"
+          );
+        }
+
+        var MM = 96 / 25.4,
+          root = document.documentElement;
+        function render() {
+          var d = SIZES[CFG.size];
+          root.style.setProperty("--pw", d[0]);
+          root.style.setProperty("--ph", d[1]);
+          document.getElementById("pageSize").textContent =
+            "@page { size: " + d[0] + "mm " + d[1] + "mm; margin: 0; }";
+          document.getElementById("stage").innerHTML =
+            '<div class="scaler"><div class="page">' + poster() + "</div></div>";
+          // shrink any question that is too long for its column
+          [].forEach.call(document.querySelectorAll(".ql"), function (t) {
+            var max = 120 - 6 - 31;
+            if (t.getComputedTextLength() > max) {
+              t.setAttribute("textLength", max);
+              t.setAttribute("lengthAdjust", "spacingAndGlyphs");
+            }
+          });
+          fit();
+        }
+        function fit() {
+          var d = SIZES[CFG.size],
+            availW = Math.max(240, window.innerWidth - 32),
+            availH = Math.max(400, window.innerHeight - 40);
+          root.style.setProperty(
+            "--s",
+            Math.min(1, availW / (d[0] * MM), availH / (d[1] * MM)).toFixed(4),
+          );
+        }
+        document.getElementById("size").addEventListener("change", function (e) {
+          CFG.size = e.target.value;
+          render();
+        });
+        window.addEventListener("resize", fit);
+        window.addEventListener("beforeprint", function () {
+          root.style.setProperty("--s", "1");
+        });
+        window.addEventListener("afterprint", fit);
+        document.getElementById("printBtn").addEventListener("click", function () {
+          window.print();
+        });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+        render();
+      })();
+    </script>
+  </body>
+</html>

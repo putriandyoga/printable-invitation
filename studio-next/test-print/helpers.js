@@ -12,8 +12,10 @@ import { defaultProject } from "../src/engine/project.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const appRoot = path.join(here, "..");
-export const repoRoot = path.join(appRoot, "..");
 export const fixtures = path.join(here, "fixtures");
+// Copies of the original HTML pages the studio reproduces (from the repository root, with the
+// img/location.png they use), so the parity checks need nothing outside studio-next.
+export const referenceRoot = path.join(fixtures, "reference");
 // The old studio/test/fixtures images (maps and the QR) live with the engine fixtures.
 export const images = path.join(appRoot, "src", "engine", "fixtures");
 export const J = { "Content-Type": "application/json" };
@@ -102,7 +104,7 @@ export async function makeProject(srv, themeId, withQr) {
     // to the photo list, and saves never drop listed photos, so it would fill a photo frame.
     const photos = path.join(projectFolder(srv, created.id), "photos");
     await fs.mkdir(photos, { recursive: true });
-    await fs.copyFile(path.join(repoRoot, "img", "location.png"), path.join(photos, "location.png"));
+    await fs.copyFile(path.join(referenceRoot, "img", "location.png"), path.join(photos, "location.png"));
     p.events[1].qr = "location.png";
   }
   r = await fetch(base + `/api/projects/${created.id}`, { method: "PUT", headers: J, body: JSON.stringify({ ...created, ...p, id: created.id, updatedAt: created.updatedAt }) });

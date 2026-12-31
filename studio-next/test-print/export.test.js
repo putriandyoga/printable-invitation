@@ -10,7 +10,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { chromium } from "playwright";
 import { PDFDocument } from "pdf-lib";
-import { MM, J, baseOf, exportReq, makeProject, openPrint, projectFolder, repoRoot, startStudio, updateProject } from "./helpers.js";
+import { MM, J, baseOf, exportReq, makeProject, openPrint, projectFolder, referenceRoot, startStudio, updateProject } from "./helpers.js";
 import { referencePdf, studioPdf, comparePdfs, parityReady, putriYoga, createProject, pdfPixels } from "./parity.js";
 
 let real, dataDir;
@@ -95,7 +95,7 @@ test("parity: page 1 matches collection/keepsake-print.html", { timeout: 120000,
 
 test("putriYoga and createProject give the inventory couple on the server", { timeout: 60000 }, async () => {
   const fixture = putriYoga({ nickname: "Kano-kano", islamic: true, qr: "location.png", resepsiOnly: true, longNames: true, project: { couple: { bride: { instagram: "@putri" } } } });
-  const id = await createProject(real, fixture, { assets: [["location.png", path.join(repoRoot, "img", "location.png")]] });
+  const id = await createProject(real, fixture, { assets: [["location.png", path.join(referenceRoot, "img", "location.png")]] });
   const p = await (await fetch(baseOf(real) + `/api/projects/${id}`)).json();
   assert.equal(p.lang, "id");
   assert.deepEqual(p.events.map((e) => [e.type, e.date, e.start, e.qr]), [["resepsi", "2027-01-17", "08.00", "location.png"]]);

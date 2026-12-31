@@ -1,5 +1,5 @@
 // Test helper, ported from studio/test/parity.js: compare a studio PDF with the PDF of the source
-// page it reproduces (the *.html at the repo root, referenced by path).
+// page it reproduces (a copy of the *.html at the repo root, in fixtures/reference).
 //   const ref = await referencePdf("aa-undangan-bigger.html", { setup: async (page) => ... });
 //   const mine = await studioPdf(srv, id, { pieceId, paper, options });
 //   const { pages, worst } = await comparePdfs(mine, ref);
@@ -11,7 +11,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { chromium } from "playwright";
 import { sampleProject } from "../src/engine/fixtures.js";
-import { J, appRoot, baseOf, exportReq, projectFolder, repoRoot } from "./helpers.js";
+import { J, appRoot, baseOf, exportReq, projectFolder, referenceRoot } from "./helpers.js";
 
 const themesDir = path.join(appRoot, "public", "themes");
 
@@ -19,7 +19,7 @@ export const parityReady = spawnSync("python3", ["-c", "import pypdfium2, PIL"])
   ? false
   : "python3 with pypdfium2 and Pillow not available";
 
-// Renders a source page (repo-relative) to PDF the way the owner prints it: print media,
+// Renders a source page (relative to fixtures/reference) to PDF the way the owner prints it: print media,
 // preferCSSPageSize, backgrounds on. Google Fonts requests are served from the theme's local
 // fonts; every other external request is aborted and listed in the result's `blocked`.
 // setup(page) runs before printing and sets the page's own inputs (paper tabs, counts, ...).
@@ -40,7 +40,7 @@ export async function referencePdf(file, { setup, theme = "sunflower" } = {}) {
       blocked.push(url.href);
       return route.abort();
     });
-    await page.goto("file://" + path.join(repoRoot, file));
+    await page.goto("file://" + path.join(referenceRoot, file));
     // load every face the local css declares (as the print view does), then let the page re-render
     await page.evaluate(async () => {
       await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));

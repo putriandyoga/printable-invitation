@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keepsake Props Gold — Putri &amp; Yoga (A4 Portrait)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400&family=DM+Sans:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream: #fff8e7;
+        --vanilla: #fff1cc;
+        --honey: #d9a441;
+        --sage: #a8b58a;
+        --olive: #68794d;
+        --brown: #76543a;
+        --f-serif: "Cormorant Garamond", Georgia, serif;
+        --f-display: "Playfair Display", Georgia, serif;
+        --f-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --s: 1;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: #e9e4d9;
+        color: var(--brown);
+        font-family: var(--f-ui);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      p {
+        margin: 0;
+      }
+
+      /* ---------- Screen-only controls ---------- */
+      .ui {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 16px 16px 4px;
+      }
+      .ui-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        background: var(--cream);
+        border: 2px solid var(--brown);
+        border-radius: 14px;
+        padding: 12px 18px;
+      }
+      .ui-card p {
+        font-size: 0.92rem;
+        max-width: 66ch;
+      }
+      .opts {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .opts label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+      }
+      .opts input {
+        width: 64px;
+        padding: 4px 6px;
+        border: 1px solid var(--sage);
+        border-radius: 6px;
+        font: 0.9rem var(--f-ui);
+        background: #fff;
+      }
+      .btn {
+        min-height: 46px;
+        padding: 0.6em 1.6em;
+        font: 700 0.95rem var(--f-ui);
+        background: var(--olive);
+        color: var(--cream);
+        border: 2px solid var(--brown);
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: #788b58;
+      }
+      .btn:focus-visible {
+        outline: 3px solid var(--olive);
+        outline-offset: 3px;
+      }
+
+      .tips {
+        margin-top: 6px;
+        font-size: 0.86rem;
+        color: var(--olive);
+      }
+
+      /* ---------- Preview: A4 portrait sheets ---------- */
+      #stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 22px;
+        padding: 14px 16px 32px;
+      }
+      .cap {
+        font: 700 0.78rem var(--f-ui);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--olive);
+        margin: 0 0 8px;
+      }
+      .scaler {
+        position: relative;
+        width: calc(210mm * var(--s));
+        height: calc(297mm * var(--s));
+        background: #fff;
+        box-shadow:
+          0 14px 30px -12px rgba(94, 66, 48, 0.55),
+          0 2px 6px rgba(94, 66, 48, 0.2);
+      }
+      .page {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 210mm;
+        height: 297mm;
+        overflow: hidden;
+        transform-origin: 0 0;
+        transform: scale(var(--s));
+        background: #fff;
+      }
+      .art {
+        display: block;
+        width: 210mm;
+        height: 297mm;
+      }
+
+      /* ---------- Print ---------- */
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      @media print {
+        :root {
+          --s: 1 !important;
+        }
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+          background: #fff !important;
+          width: 210mm;
+        }
+        .ui,
+        .cap {
+          display: none !important;
+        }
+        #stage {
+          display: block;
+          padding: 0;
+          gap: 0;
+        }
+        .scaler {
+          width: 210mm;
+          height: 296.6mm;
+          box-shadow: none;
+          overflow: hidden;
+          break-after: page;
+          page-break-after: always;
+        }
+        .side:last-child .scaler {
+          break-after: auto;
+          page-break-after: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="ui">
+      <div class="ui-card">
+        <div>
+          <p>
+            <strong>Properti foto keepsake (flat lay):</strong> mahogany,
+            kertas parchment, dan bunga matahari garis emas. Cetak A4 portrait,
+            margin None, skala 100%, Background graphics aktif, lalu gunting
+            mengikuti garis tipis di tepi tiap bagian.
+          </p>
+          <p class="tips">
+            <strong>Tips:</strong> cetak di percetakan digital, kertas linen
+            atau art carton doff 260–310 gsm. Untuk hasil paling mewah, minta
+            bagian emas dicetak hot foil emas. Buku vows: lipat di tanda tengah
+            dan tulis janji di dalam. Segel lilin: kertas stiker. Pelapis
+            amplop: jiplak bentuk tutup amplop, gunting, tempel.
+          </p>
+        </div>
+        <button class="btn" id="printBtn" type="button">
+          Cetak / Simpan PDF
+        </button>
+      </div>
+    </header>
+
+    <main id="stage"></main>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs id="defs"></defs>
+    </svg>
+
+    <script>
+      (function () {
+        /* =====================  CONFIGURATION  ===================== */
+        var CFG = {
+          bride: "Putri",
+          groom: "Yoga",
+          initials: "P",
+          initials2: "Y",
+          brideRole: "the bride",
+          groomRole: "the groom",
+          together: "together with their families",
+          invite: "joyfully invite you to celebrate their marriage",
+          dateLine1: "Sunday, the seventeenth of January",
+          dateLine2: "two thousand twenty-seven",
+          times: "Akad at 07.00, reception from 08.00",
+          month: "January 2027",
+          monthId: "Januari",
+          day: 17,
+          year: "2027",
+          firstWeekday: 5, // 1 January 2027 is a Friday (0 = Sunday)
+          daysInMonth: 31,
+          verse: [
+            "Dan di antara tanda-tanda",
+            "kebesaran-Nya ialah Dia menciptakan",
+            "pasangan-pasangan untukmu",
+            "dari jenismu sendiri, agar kamu",
+            "merasa tenteram kepadanya, dan",
+            "Dia menjadikan di antaramu",
+            "rasa kasih dan sayang.",
+          ],
+          verseRef: "QS. Ar-Rum: 21",
+        };
+        /* ========================================================= */
+
+        /* ================= palette ================= */
+        var MAH = "#4A1915", // deep mahogany paper
+          INK = "#5B211B", // mahogany ink on light paper
+          PAPER = "#EEDFCC", // parchment blush
+          CUT = "#b3a594"; // thin cut line
+
+        var f = function (n) {
+          return Math.round(n * 100) / 100;
+        };
+        var esc = function (t) {
+          return String(t).replace(/&/g, "&amp;");
+        };
+
+        /* ================= the gilt line sunflower =================
+           petals drawn as outlines, seed head as a golden-angle (phyllotaxis) dot spiral.
+           Paint comes from the <use>: stroke + fill = a gold gradient, stroke-width set per use. */
+        function petals(n, scale, rot) {
+          var p = "";
+          for (var i = 0; i < n; i++)
+            p +=
+              '<g transform="rotate(' + f((i * 360) / n + rot) + ") scale(" + scale + ')">' +
+              '<path d="M0 -17C4.4 -24 6 -36 0 -48C-6 -36 -4.4 -24 0 -17Z" fill="none"/>' +
+              '<path d="M0 -21V-42" fill="none" opacity=".55"/></g>';
+          return p;
+        }
+        function seeds() {
+          var s = "";
+          for (var i = 1; i <= 150; i++) {
+            var r = 1.3 * Math.sqrt(i),
+              a = (i * 137.508 * Math.PI) / 180;
+            s += '<circle cx="' + f(r * Math.cos(a)) + '" cy="' + f(r * Math.sin(a)) + '" r="' + f(0.38 + i / 600) + '" stroke="none"/>';
+          }
+          return s;
+        }
+        document.getElementById("defs").innerHTML =
+          '<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9772A"/><stop offset=".5" stop-color="#E0B65E"/><stop offset="1" stop-color="#B5832F"/></linearGradient>' +
+          '<linearGradient id="goldD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7E5217"/><stop offset=".5" stop-color="#A8792C"/><stop offset="1" stop-color="#83561A"/></linearGradient>' +
+          '<radialGradient id="wax" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#EFCB7A"/><stop offset=".5" stop-color="#C99A42"/><stop offset="1" stop-color="#8F6320"/></radialGradient>' +
+          '<symbol id="sfl" viewBox="-50 -50 100 100" overflow="visible">' + petals(18, 0.84, 10) + petals(18, 1, 0) +
+          '<circle r="17" fill="none"/>' + seeds() + "</symbol>" +
+          '<symbol id="ring" viewBox="-50 -50 100 100" overflow="visible">' + petals(22, 0.86, 8.18) + petals(22, 1, 0) +
+          '<circle r="17" fill="none"/></symbol>' +
+          // halo: short petals around a wide open centre, for framing one number
+          '<symbol id="halo" viewBox="-50 -50 100 100" overflow="visible">' +
+          (function () {
+            var h = "";
+            for (var i = 0; i < 24; i++)
+              h += '<path transform="rotate(' + f(i * 15) + ')" d="M0 -29C3.6 -34 4.4 -42 0 -49C-4.4 -42 -3.6 -34 0 -29Z" fill="none"/>';
+            return h;
+          })() +
+          '<circle r="26" fill="none"/></symbol>';
+
+        /* ================= helpers ================= */
+        var BI = 'font-family="Bodoni Moda,Didot,serif" font-style="italic" font-weight="400"',
+          BR = 'font-family="Bodoni Moda,Didot,serif" font-weight="400"',
+          JO = 'font-family="Jost,sans-serif" font-weight="300"';
+        function T(x, y, txt, a) {
+          return '<text x="' + f(x) + '" y="' + f(y) + '" text-anchor="middle" ' + a + ">" + txt + "</text>";
+        }
+        function flower(id, cx, cy, d, deep, sw, rot) {
+          return '<use href="#' + id + '" x="' + f(cx - d / 2) + '" y="' + f(cy - d / 2) + '" width="' + d + '" height="' + d +
+            '" fill="url(#' + (deep ? "goldD" : "gold") + ')" stroke="url(#' + (deep ? "goldD" : "gold") + ')" stroke-width="' + (sw || 1.1) + '"' +
+            (rot ? ' transform="rotate(' + rot + " " + f(cx) + " " + f(cy) + ')"' : "") + "/>";
+        }
+        function piece(d, fill) {
+          return '<path d="' + d + '" fill="' + fill + '" stroke="' + fill + '" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="' + d + '" fill="none" stroke="' + CUT + '" stroke-width=".15"/>';
+        }
+        function hair(d, deep, w) {
+          return '<path d="' + d + '" fill="none" stroke="url(#' + (deep ? "goldD" : "gold") + ')" stroke-width="' + (w || 0.3) + '"/>';
+        }
+        function rule(cx, y, half, deep) {
+          return hair("M" + f(cx - half) + " " + y + "H" + f(cx + half), deep, 0.25);
+        }
+
+        /* ================= silhouettes ================= */
+        function arch(x, y, w, h) {
+          var r = w / 2;
+          return "M" + x + " " + f(y + h) + "V" + f(y + r) + "A" + r + " " + r + " 0 0 1 " + f(x + w) + " " + f(y + r) + "V" + f(y + h) + "Z";
+        }
+        function cham(x, y, w, h, c) {
+          return "M" + f(x + c) + " " + y + "H" + f(x + w - c) + "L" + f(x + w) + " " + f(y + c) + "V" + f(y + h - c) + "L" + f(x + w - c) + " " + f(y + h) +
+            "H" + f(x + c) + "L" + x + " " + f(y + h - c) + "V" + f(y + c) + "Z";
+        }
+        function circle(cx, cy, r) {
+          return "M" + f(cx - r) + " " + cy + "A" + r + " " + r + " 0 1 0 " + f(cx + r) + " " + cy + "A" + r + " " + r + " 0 1 0 " + f(cx - r) + " " + cy + "Z";
+        }
+        function ribbonPath(x, y, w, h) {
+          var k = 5;
+          return "M" + x + " " + y + "H" + f(x + w) + "L" + f(x + w - k) + " " + f(y + h / 2) + "L" + f(x + w) + " " + f(y + h) +
+            "H" + x + "L" + f(x + k) + " " + f(y + h / 2) + "Z";
+        }
+
+        /* ================= pieces ================= */
+        // 1. the invitation: tall arch, parchment, gilt sunflower crest
+        function mainCard(x, y) {
+          var w = 112,
+            h = 176,
+            cx = x + w / 2,
+            s = piece(arch(x, y, w, h), PAPER);
+          s += hair(arch(x + 5, y + 5, w - 10, h - 10), true, 0.3);
+          s += flower("sfl", cx, y + 30, 30, true, 1.05);
+          s += T(cx, y + 62, esc(CFG.together), JO + ' font-size="3.3" letter-spacing=".25" fill="' + INK + '"');
+          s += T(cx, y + 84, esc(CFG.bride), BI + ' font-size="20" fill="' + INK + '"');
+          s += T(cx, y + 94, "and", BI + ' font-size="6" fill="#8E5F1C"');
+          s += T(cx, y + 111, esc(CFG.groom), BI + ' font-size="20" fill="' + INK + '"');
+          s += T(cx, y + 123, esc(CFG.invite), JO + ' font-size="3.3" letter-spacing=".25" fill="' + INK + '"');
+          s += rule(cx, y + 131, 10, true);
+          s += T(cx, y + 141, esc(CFG.dateLine1), BR + ' font-size="5" fill="' + INK + '"');
+          s += T(cx, y + 148, esc(CFG.dateLine2), BR + ' font-size="5" fill="' + INK + '"');
+          s += T(cx, y + 160, esc(CFG.times), JO + ' font-size="3" letter-spacing=".25" fill="' + INK + '"');
+          return s;
+        }
+
+        // 2. save the date: mahogany, 17 held inside a gilt petal ring
+        function calendar(x, y) {
+          var w = 72,
+            h = 102,
+            cx = x + w / 2,
+            s = piece(cham(x, y, w, h, 6), MAH);
+          s += hair(cham(x + 3.5, y + 3.5, w - 7, h - 7, 4.5), false, 0.3);
+          s += T(cx, y + 18, "Save the date", BI + ' font-size="8" fill="' + PAPER + '"');
+          s += T(cx, y + 25, esc(CFG.month), JO + ' font-size="3.2" letter-spacing=".4" fill="' + PAPER + '" opacity=".75"');
+          var gx = x + 9,
+            cw = (w - 18) / 7;
+          ["S", "M", "T", "W", "T", "F", "S"].forEach(function (d, i) {
+            s += T(gx + cw * (i + 0.5), y + 35, d, JO + ' font-size="2.7" fill="#E0B65E"');
+          });
+          for (var dn = 1; dn <= CFG.daysInMonth; dn++) {
+            var k = CFG.firstWeekday + dn - 1,
+              tx = gx + cw * ((k % 7) + 0.5),
+              ty = y + 44 + Math.floor(k / 7) * 8.3;
+            if (dn === CFG.day)
+              s += flower("halo", tx, ty - 1.25, 11.4, false, 2.2);
+            s += T(tx, ty, dn, BR + ' font-size="3.5" fill="' + PAPER + '"' + (dn === CFG.day ? ' font-weight="500"' : ' opacity=".85"'));
+          }
+          s += T(cx, y + 95, esc(CFG.bride) + " &amp; " + esc(CFG.groom), BI + ' font-size="4.4" fill="#E0B65E"');
+          return s;
+        }
+
+        // 3. the numeral: a Didone 17
+        function numeral(x, y) {
+          var w = 56,
+            h = 88,
+            cx = x + w / 2,
+            s = piece(arch(x, y, w, h), PAPER);
+          s += hair(arch(x + 3.5, y + 3.5, w - 7, h - 7), true, 0.3);
+          s += flower("sfl", cx, y + 15, 12, true, 1.5);
+          s += T(cx, y + 54, CFG.day, BR + ' font-size="34" fill="' + INK + '"');
+          s += T(cx, y + 67, esc(CFG.monthId), BI + ' font-size="7.5" fill="' + INK + '"');
+          s += T(cx, y + 76, CFG.year, JO + ' font-size="3.6" letter-spacing="1.2" fill="' + INK + '"');
+          return s;
+        }
+
+        // 4. monogram disc
+        function monogram(cx, cy) {
+          var s = piece(circle(cx, cy, 34), MAH);
+          s += flower("ring", cx, cy, 60, false, 0.55);
+          s += '<circle cx="' + cx + '" cy="' + cy + '" r="15.5" fill="' + MAH + '"/>';
+          s += hair("M" + f(cx + 0.5) + " " + f(cy - 9) + "L" + f(cx - 0.5) + " " + f(cy + 9), false, 0.25);
+          s += T(cx - 5.2, cy + 4.2, CFG.initials, BI + ' font-size="15" fill="' + PAPER + '"');
+          s += T(cx + 5.4, cy + 7.2, CFG.initials2, BI + ' font-size="15" fill="' + PAPER + '"');
+          return s;
+        }
+
+        // 5. name tags
+        function nameTag(x, y, name, role, dark) {
+          var w = 112,
+            h = 30,
+            bg = dark ? MAH : PAPER,
+            fg = dark ? PAPER : INK,
+            s = piece(cham(x, y, w, h, 5), bg);
+          s += hair(cham(x + 2.5, y + 2.5, w - 5, h - 5, 3.6), !dark, 0.25);
+          s += '<circle cx="' + (x + 10) + '" cy="' + (y + h / 2) + '" r="2.1" fill="#fff" stroke="' + CUT + '" stroke-width=".15"/>' +
+            '<circle cx="' + (x + 10) + '" cy="' + (y + h / 2) + '" r="3.1" fill="none" stroke="url(#' + (dark ? "gold" : "goldD") + ')" stroke-width=".35"/>';
+          s += T(x + 62, y + 17, esc(name), BI + ' font-size="13" fill="' + fg + '"');
+          s += T(x + 62, y + 24, esc(role), JO + ' font-size="3" letter-spacing=".3" fill="' + fg + '" opacity=".8"');
+          return s;
+        }
+
+        // 6. vows booklet (outside spread: back | front, fold in the middle)
+        function vows(x, y, who, dark) {
+          var w = 128,
+            h = 90,
+            half = w / 2,
+            bg = dark ? MAH : PAPER,
+            fg = dark ? PAPER : INK,
+            s = piece(cham(x, y, w, h, 5), bg),
+            fx = x + half,
+            cx = fx + half / 2;
+          s += '<path d="M' + fx + " " + (y - 6) + "V" + (y - 2) + "M" + fx + " " + (y + h + 2) + "V" + (y + h + 6) + '" stroke="' + CUT + '" stroke-width=".2"/>';
+          s += flower("sfl", x + half / 2, y + h / 2, 12, !dark, 1.5);
+          s += hair(arch(fx + 9, y + 9, half - 18, h - 18), !dark, 0.3);
+          s += flower("sfl", cx, y + 28, 16, !dark, 1.3);
+          s += T(cx, y + 52, esc(who) + "’s", BI + ' font-size="7" fill="' + fg + '"');
+          s += T(cx, y + 64, "Vows", BI + ' font-size="13" fill="' + fg + '"');
+          return s;
+        }
+
+        // 7. ribbons
+        function ribbon(x, y, w, txt, dark) {
+          var h = 15,
+            bg = dark ? MAH : PAPER,
+            fg = dark ? PAPER : INK,
+            s = piece(ribbonPath(x, y, w, h), bg);
+          s += hair("M" + (x + 8) + " " + (y + 2) + "H" + (x + w - 8) + "M" + (x + 8) + " " + (y + h - 2) + "H" + (x + w - 8), !dark, 0.25);
+          s += T(x + w / 2, y + 10, esc(txt), BI + ' font-size="7.5" fill="' + fg + '"');
+          return s;
+        }
+
+        // 8. verse card
+        function verseCard(x, y) {
+          var w = 92,
+            h = 130,
+            cx = x + w / 2,
+            s = piece(arch(x, y, w, h), MAH);
+          s += hair(arch(x + 4, y + 4, w - 8, h - 8), false, 0.3);
+          s += flower("sfl", cx, y + 26, 22, false, 1.1);
+          CFG.verse.forEach(function (l, i) {
+            s += T(cx, y + 54 + i * 7.6, esc(l), BI + ' font-size="4.4" fill="' + PAPER + '"');
+          });
+          s += rule(cx, y + 108, 8, false);
+          s += T(cx, y + 117, esc(CFG.verseRef), JO + ' font-size="3.2" letter-spacing=".4" fill="#E0B65E"');
+          return s;
+        }
+
+        // 9. wax seals (printed)
+        function seal(cx, cy, mono) {
+          var d = "";
+          for (var i = 0; i <= 120; i++) {
+            var a = (i / 120) * Math.PI * 2,
+              r = 15 + 0.9 * Math.sin(a * 9) + 0.5 * Math.sin(a * 5 + 1.3);
+            d += (i ? "L" : "M") + f(cx + r * Math.cos(a)) + " " + f(cy + r * Math.sin(a));
+          }
+          var s = '<path d="' + d + 'Z" fill="url(#wax)" stroke="' + CUT + '" stroke-width=".15"/>' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="11" fill="none" stroke="#7A5216" stroke-width=".45" opacity=".55"/>' +
+            '<circle cx="' + f(cx - 0.3) + '" cy="' + f(cy - 0.3) + '" r="11" fill="none" stroke="#F7DFA0" stroke-width=".3" opacity=".7"/>';
+          if (mono) {
+            s += T(cx - 2.8 + 0.25, cy + 2.6 + 0.25, CFG.initials, BI + ' font-size="9" fill="#7A5216" opacity=".7"') +
+              T(cx + 3 + 0.25, cy + 4.4 + 0.25, CFG.initials2, BI + ' font-size="9" fill="#7A5216" opacity=".7"') +
+              T(cx - 2.8, cy + 2.6, CFG.initials, BI + ' font-size="9" fill="#F5D98F"') +
+              T(cx + 3, cy + 4.4, CFG.initials2, BI + ' font-size="9" fill="#F5D98F"');
+          } else {
+            s += '<use href="#sfl" x="' + f(cx - 8.5 + 0.3) + '" y="' + f(cy - 8.5 + 0.3) + '" width="17" height="17" fill="#7A5216" stroke="#7A5216" stroke-width="1.6" opacity=".6"/>' +
+              '<use href="#sfl" x="' + f(cx - 8.5) + '" y="' + f(cy - 8.5) + '" width="17" height="17" fill="#F5D98F" stroke="#F5D98F" stroke-width="1.6"/>';
+          }
+          return s;
+        }
+
+        // 10. envelope liner: sparse gilt sunflowers on mahogany
+        function liner() {
+          var s = '<rect width="210" height="297" fill="' + MAH + '"/>',
+            seed = 17,
+            rnd = function () {
+              seed = (seed * 1103515245 + 12345) % 2147483648;
+              return seed / 2147483648;
+            };
+          for (var r = 0; r < 7; r++)
+            for (var c = 0; c < 4; c++) {
+              var x = c * 56 + (r % 2 ? 28 : 6) + (rnd() - 0.5) * 12,
+                y = r * 45 + 10 + (rnd() - 0.5) * 12,
+                d = 15 + rnd() * 13;
+              s += flower(rnd() < 0.8 ? "sfl" : "ring", x, y, f(d), false, f(1.6 * (24 / d)), Math.round(rnd() * 360));
+            }
+          return s;
+        }
+
+        /* ================= sheets ================= */
+        function svg(inner) {
+          return '<svg class="art" viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + inner + "</svg>";
+        }
+        function sheet(cap, inner) {
+          return '<section class="side"><p class="cap">' + cap + '</p><div class="scaler"><div class="page">' + inner + "</div></div></section>";
+        }
+        function render() {
+          document.getElementById("stage").innerHTML =
+            sheet("Lembar 1 · undangan, save the date, angka 17, monogram", svg(
+              mainCard(12, 12) + calendar(132, 12) + numeral(140, 124) + monogram(168, 252) +
+              nameTag(12, 206, CFG.bride, CFG.brideRole, false) + nameTag(12, 248, CFG.groom, CFG.groomRole, true))) +
+            sheet("Lembar 2 · buku vows & pita", svg(
+              vows(41, 14, CFG.bride, true) + vows(41, 118, CFG.groom, false) +
+              ribbon(30, 228, 150, CFG.brideRole, false) + ribbon(30, 252, 150, CFG.groomRole, true))) +
+            sheet("Lembar 3 · kartu ayat & segel lilin", svg(
+              verseCard(14, 14) + seal(140, 40, true) + seal(178, 40, false) + seal(140, 82, false) + seal(178, 82, true) +
+              seal(140, 124, true) + seal(178, 124, false))) +
+            sheet("Lembar 4 · pelapis amplop", svg(liner()));
+          fit();
+        }
+        var MM = 96 / 25.4,
+          root = document.documentElement;
+        function fit() {
+          var avail = Math.max(240, window.innerWidth - 32);
+          root.style.setProperty("--s", Math.min(1, avail / (210 * MM)).toFixed(4));
+        }
+        window.addEventListener("resize", fit);
+        window.addEventListener("beforeprint", function () {
+          root.style.setProperty("--s", "1");
+        });
+        window.addEventListener("afterprint", fit);
+        document.getElementById("printBtn").addEventListener("click", function () {
+          window.print();
+        });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+        render();
+      })();
+    </script>
+  </body>
+</html>

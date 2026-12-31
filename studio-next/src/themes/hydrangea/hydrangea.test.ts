@@ -90,4 +90,72 @@ describe("Hydrangea Blue", () => {
     expect((tile.match(/fill-opacity="0.6"/g) || []).length).toBeGreaterThanOrEqual(2);
     expect((tile.match(/<g transform="translate\([^)]*\) rotate/g) || []).length).toBeGreaterThanOrEqual(4);
   });
+
+  it("keeps every cluster inside its corner square and clear of the trim, on every card size", () => {
+    type M = [number, number, number, number, number, number];
+    const mul = (m: M, n: M): M => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+    const parse = (t: string | null): M => {
+      let m: M = [1, 0, 0, 1, 0, 0];
+      for (const [, op, args] of (t || "").matchAll(/(\w+)\(([^)]*)\)/g)) {
+        const a = args.split(/[\s,]+/).filter(Boolean).map(Number);
+        const step: M = op === "translate" ? [1, 0, 0, 1, a[0], a[1] ?? 0]
+          : op === "scale" ? [a[0], 0, 0, a[1] ?? a[0], 0, 0]
+          : op === "rotate" && a.length === 1 ? [Math.cos((a[0] * Math.PI) / 180), Math.sin((a[0] * Math.PI) / 180), -Math.sin((a[0] * Math.PI) / 180), Math.cos((a[0] * Math.PI) / 180), 0, 0]
+          : (() => { throw new Error(`unexpected transform ${op}(${args})`); })();
+        m = mul(m, step);
+      }
+      return m;
+    };
+    // a path's points: Béziers stay inside the hull of their control points, so these bound it
+    const pointsOf = (d: string) => {
+      expect(d, "absolute M, L, C, Q and Z only").toMatch(/^[MLCQZ\d\s.,-]*$/);
+      const n = (d.match(/-?[\d.]+/g) || []).map(Number);
+      return Array.from({ length: n.length / 2 }, (_, k) => [n[2 * k], n[2 * k + 1]]);
+    };
+    const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${art.defs(paintOf("mist"))}</svg>`, "image/svg+xml");
+    const shapes = new Map([...doc.querySelectorAll("path[id]")].map((p) => [p.id, pointsOf(p.getAttribute("d")!)]));
+    // every point the drawing can reach, in card mm
+    const reach = (svg: string) => {
+      const root = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${svg}</svg>`, "image/svg+xml").documentElement;
+      const out: number[][] = [];
+      const walk = (el: Element, m: M) => {
+        const here = mul(m, parse(el.getAttribute("transform")));
+        let pts: number[][] = [];
+        if (el.localName === "path") pts = pointsOf(el.getAttribute("d")!);
+        else if (el.localName === "use") pts = shapes.get(el.getAttribute("href")!.slice(1))!;
+        else if (el.localName === "circle") {
+          const [cx, cy, rr] = ["cx", "cy", "r"].map((k) => Number(el.getAttribute(k)));
+          pts = Array.from({ length: 8 }, (_, k) => [cx + rr * Math.cos((k * Math.PI) / 4), cy + rr * Math.sin((k * Math.PI) / 4)]);
+        }
+        for (const [x, y] of pts) out.push([here[0] * x + here[2] * y + here[4], here[1] * x + here[3] * y + here[5]]);
+        for (const c of el.children) walk(c, here);
+      };
+      walk(root, [1, 0, 0, 1, 0, 0]);
+      return out;
+    };
+    const o = paintOf("mist");
+    let checked = 0;
+    // the furthest any point goes past its square, and the nearest any comes to the trim
+    let out = { by: -Infinity, where: "" };
+    let near = { by: Infinity, where: "" };
+    for (const [w, h] of [[148, 210], [105, 148], [99, 210], [297, 210], [210, 297], [50, 80], [148, 105], [760, 1010]]) {
+      for (let size = 6; size <= 60; size += 2) {
+        for (const which of ["tl", "tr", "bl", "br"] as const) {
+          for (const [x, y] of reach(art.corner(w, h, size, which, o))) {
+            // mm from the corner along each edge
+            const u = which === "tr" || which === "br" ? w - x : x;
+            const v = which === "bl" || which === "br" ? h - y : y;
+            const where = `${w}x${h} ${size} ${which} at (${u.toFixed(2)}, ${v.toFixed(2)})`;
+            if (Math.max(u, v) - size > out.by) out = { by: Math.max(u, v) - size, where };
+            if (Math.min(u, v) < near.by) near = { by: Math.min(u, v), where };
+            checked++;
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(10000);
+    // (0.05 mm for the rounding of the drawn coordinates)
+    expect(out.by, out.where).toBeLessThanOrEqual(0.05);
+    expect(near.by, near.where).toBeGreaterThanOrEqual(2);
+  });
 });
