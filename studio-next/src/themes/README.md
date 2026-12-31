@@ -282,6 +282,14 @@ Decorative as "Arabesque Display", Boho declares Lora and Sacramento as "Boho Se
 only the declared family changes. (Sunflower's copies of Playfair Display and Dancing Script come
 from versions whose licence reserves no name.)
 
+A font can class a glyph as a mark, and Chromium then prints it with no width, on top of the letter
+before it: Dancing Script does this to "·". `bun run test` catches it ("fonts", the dots and the
+punctuation a couple can type, from `widths.js`). Leave that character out of the font's latin
+`unicode-range` and declare one more face under the same family name that draws only it from another
+of the theme's fonts, one per weight the family declares (a face whose weights differ starts a group of
+its own, and text in the others falls back): Tropical's and Sunflower's `fonts.css` take "·" from
+Cormorant Garamond. Then run `bun scripts/font-widths.mjs <id>` again.
+
 ## 5. Check it
 
 ```sh

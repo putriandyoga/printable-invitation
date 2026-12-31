@@ -86,4 +86,21 @@ describe.each(listThemes().map((t) => [t.id, t] as const))("%s's fonts", (id, th
     })).filter(Boolean);
     expect(unmeasured, `run bun scripts/font-widths.mjs ${id}`).toEqual([]);
   });
+
+  // a font that classes a glyph as a mark prints it with no width, on top of the letter beside it
+  // (Dancing Script's "·"): fonts.css then draws that character from another face of the family
+  it("prints the dots and the punctuation a couple can type with a width of their own", async () => {
+    const widths = (await import(/* @vite-ignore */ path.join(import.meta.dirname, id, "widths.js"))).default as Record<string, Record<string, { widths?: Record<string, string> }>>;
+    const thin = [];
+    for (const [role, r] of Object.entries(widths)) {
+      for (const [cls, s] of Object.entries(r)) {
+        if (!s || typeof s !== "object" || !s.widths) continue;
+        for (const ch of "·.,:;-–'") {
+          const at = Object.entries(s.widths).find(([, list]) => list.includes(ch));
+          if (at && Number(at[0]) < 0.08) thin.push(`${role} ${cls} "${ch}" ${at[0]} em`);
+        }
+      }
+    }
+    expect(thin).toEqual([]);
+  });
 });
