@@ -21,21 +21,15 @@ The optical size follows millimetres, so large names get less contrast than the 
 `scripts/font-widths.mjs:335` (S, Low)
 Great Vibes (Kawung), Allura (Eucalyptus) and Pinyon Script (Ivory) join their letters, so a line prints up to 2.5 % wider than its letters added up. The widths script adds the smallest even allowance per letter that clears every script line the Putri and long-name fixtures print, plus 0.01 em. A couple's own text in a script role (a custom welcome or menu title) could still come out a fraction wider than estimated. If one ever overflows in the browser check, add its text to the fixtures and run the script again.
 
-### 4. Letter-spaced centred lines sit half a space left of centre
-`src/engine/core/layout.js:187` (S, Low)
-Chromium adds letter spacing after the last letter too, and centres the line with it, so a tracked label ("TO THE WEDDING OF", the date lines) sits half its letter spacing left of the centre: 0.1 to 0.5 mm on most pieces. The width estimates now count that space, so nothing overflows, but centring would need the anchor moved right by half the spacing.
+### 4. Long names give up to a quarter of their size, and a few rows are still a little smaller than before round 5
+`src/engine/core/layout.js:78` (S, Low)
+A stack short of room now gives in one order: tight lines, spaces, then the couple's names and their "&" (down to `NAMES_FLOOR`, 75 %, never below a line set smaller than them, never under 7 pt), then every row. With the long and longer bride-name fixtures, names print up to 20 % smaller than at d8466c9 (Hydrangea welcome banner 20 %, Ivory invitation 17 %, Eucalyptus and Boho welcome banners 15 %), while dates and titles keep their size. Three rows are still smaller than at d8466c9 without overflowing there:
 
-### 5. Dancing Script draws "·" as an empty glyph
-`src/themes/tropical/core-art.js:44` (S, Low)
-Measured at 0 em in Tropical's and Sunflower's Dancing Script copies. No piece prints a "·" in a script role today (the dotted dates use the date roles), so nothing is missing. A couple who types one in a script text would get a gap; the widths script counts it as 0.05 em.
+- Kawung menu title "Menu": 15 to 14.75 mm (1.7 %). The estimate puts it 0.6 mm over its 36 mm corner band; Chromium measures 35.99 mm.
+- Boho, Arabesque and Eucalyptus table numbers with the long fixture: date 2.6 to 2.5 mm and "MEJA" 4 to 3.8 mm, so the names, pinched at 2.77 mm before, can print at 3.92 mm and stay above the "MEJA" line.
+- Boho photo welcome banner with the longer bride's name: date 4.1 to 3.9 mm and title 11.48 to 10.92 mm (4.9 %), because the names stay at least as large as the date.
 
-### 6. Long names give back size even where they had not grown
-`src/engine/core/layout.js:76` (S, Low)
-In a stack short of room, names that fill their width now shrink by up to 10 % (`NAMES_GIVE`) before the title, the "&" and the date shrink. That keeps a title from getting smaller because better width estimates let the names grow, but it applies to every long-name stack: with the extreme long-name fixture, names on some Boho, Sunflower and Eucalyptus pieces print 5 to 11 % smaller than before round 5 while their title grows by about as much. No name goes under 7 pt. If a customer's long names look too small, lower the step or let it stop once the title is back at its size.
-
-### 7. With very long bride names some dates and titles are still smaller than before round 5
-`src/engine/core/layout.js:230` (M, Med)
-With a bride name longer than the long-name fixture's, some dates and titles print 13 to 22 % smaller than at d8466c9 without any overflow to justify it. Example: the Tropical photo-top date goes from 4.14 to 3.22 mm. Found in the round 5 re-review. Give dates and titles a floor at their pre-round-5 size, or stop names growing once another row would shrink, and add the longer name to the fixtures.
+If a customer's long names look too small, raise `NAMES_FLOOR`; if the title or date matter more on a piece, lower it.
 
 ## App and UX
 
@@ -47,9 +41,9 @@ Nothing open.
 `scripts/start.mjs:72` (S, Med)
 `start.bat`, `setup.bat` and the Explorer call (`src/server/reveal.ts:34`) were tested on Linux only, and stopping the server there is forceful. Run through them once on your PC.
 
-### 2. Closing the tab just after an edit can still lose it
-`src/hooks/useSaveProject.ts:258` (M, Low)
-Hiding the page sends a waiting edit as a keepalive request, which outlives the tab. Two cases still rely on the browser's "leave this page?" question: an edit made while another save is on its way (it is sent only once that one lands, so a closed tab never sends it), and a couple whose project is over 60 KB (browsers refuse bigger keepalive requests). A fix would send such an edit with `navigator.sendBeacon` or keep a copy in `localStorage` to offer on the next visit.
+### 2. A second tab on the same couple offers the first tab's unsaved edits
+`src/hooks/useSaveProject.ts:238` (S, Low)
+Unsaved edits are kept in this browser until saved, and a couple opened with such a draft offers "Restore unsaved edits?". A second tab opened on the same couple while the first still has an edit waiting (under a second, or while the studio is down) offers it too. Restoring there only applies edits the first tab is saving anyway, and Discard is harmless, but the question is confusing. A fix would mark the draft with the tab that wrote it (in `sessionStorage`) and skip drafts of tabs still open (`BroadcastChannel`).
 
 ## Tests
 
