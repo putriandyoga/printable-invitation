@@ -128,6 +128,8 @@ export default function ExportPanel() {
     }
   };
 
+  // a QR code or a map is replaced in Details, a photo in Photos
+  const placeFiles: string[] = (project.events ?? []).flatMap((e: { qr?: string; map?: string }) => [e.qr, e.map]).filter((f: unknown): f is string => typeof f === "string" && !!f);
   const groups: CheckGroup[] = ticked.map((p) => {
     const last = results[p.id];
     // "exported without bleed" is already said beside the piece, so it isn't something to check
@@ -294,7 +296,7 @@ export default function ExportPanel() {
       </div>
 
       <aside className={`${card} lg:sticky lg:top-4 lg:self-start`}>
-        <CheckList groups={groups} />
+        <CheckList groups={groups} placeFiles={placeFiles} />
       </aside>
     </div>
   );
