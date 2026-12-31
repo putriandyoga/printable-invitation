@@ -66,7 +66,8 @@ export function styleOf(tokens, role, over, seen = []) {
 }
 
 // face.stack: a row that a corner squeezes under PINCH of its size shrinks the stack, down to
-// PINCH_K, and the smaller stack is kept when its smallest row gains PINCH_GAIN of its size.
+// PINCH_K, and the smaller stack is kept when its smallest row gains PINCH_GAIN of its size and
+// more than the rest lose.
 const PINCH = 0.85;
 const PINCH_K = 0.75;
 const PINCH_GAIN = 0.05;
@@ -364,8 +365,9 @@ export function makeFace(env, o) {
     // size it has in the open middle of the area. The stack then shrinks as when it is too tall
     // (down to PINCH_K), which can pull the rows away from the corners, and keeps whichever of the
     // placements it tried gives its smallest row the most of its open size (by PINCH_GAIN at least,
-    // else the first): a banner's names no longer collapse to a third of their size beside its
-    // large corners, and a row that no shrinking frees does not shrink the rest for nothing.
+    // and by more than the stack shrank, else the first): a banner's names no longer collapse to a
+    // third of their size beside its large corners, and a row that shrinking frees little (a
+    // script line in a corner's band) does not shrink the rest for it.
     const textRows = rows.map((row, i) => (row.t === "text" || row.t === "couple" ? i : -1)).filter((i) => i >= 0);
     const measureRow = (row, a, kk) => (row.t === "text" ? measureText(row, a, kk) : measureCouple(row, a, kk));
     let open = null;
@@ -380,8 +382,9 @@ export function makeFace(env, o) {
         return ms[i].size < PINCH * measureRow(row, open(i), k).size;
       });
     };
-    // the share of its open, full size the smallest row prints at
-    const score = () => Math.min(1, ...textRows.map((i) => ms[i].size / full[i]));
+    // the share of its open, full size each row prints at, and the smallest row
+    const shares = () => rows.map((row, i) => (textRows.includes(i) ? Math.min(1, ms[i].size / full[i]) : 1));
+    const worstOf = (sh) => sh.reduce((w, v, i) => (v < sh[w] ? i : w), 0);
     const same = (a, b) => a && b && a.length === b.length && a.every((v, i) => Math.abs(v[0] - b[i][0]) < 0.05 && Math.abs(v[1] - b[i][1]) < 0.05);
     let total = 0;
     let best = null;
@@ -421,9 +424,11 @@ export function makeFace(env, o) {
         open = widthFor(null);
         full = rows.map((row, i) => (textRows.includes(i) ? measureRow(row, open(i), 1).size : 1));
       }
-      const sc = score();
-      // a smaller stack wins only if it gives its smallest row a real gain (PINCH_GAIN of its size)
-      if (!best || sc > best.sc + PINCH_GAIN) best = { sc, ms, ys, total };
+      const sh = shares();
+      // a smaller stack wins only if the best one's smallest row gains PINCH_GAIN of its size, more
+      // than the stack shrank, and no row ends up smaller than that one was
+      const gain = best ? sh[best.worst] - best.sh[best.worst] : 0;
+      if (!best || (gain > PINCH_GAIN && gain > best.k - k && sh[worstOf(sh)] >= best.sh[best.worst])) best = { sh, worst: worstOf(sh), k, ms, ys, total };
       if (!pinched(prev)) break;
       if (gk > 0.46) gk = r2(gk - 0.11);
       else k = r2(k * 0.95);

@@ -12,14 +12,20 @@ describe("a stack beside large corners", () => {
     ...Array.from({ length: n }, (_, i) => [{ t: "space", h: 4 }, { t: "text", text: `NAMA BARIS KE ${i + 1}`, style: "names", size, maxLines: 2, w: 112 }]).flat(),
   ];
   it("shrinks the whole stack a little rather than one row a lot", () => {
-    for (const [n, size] of [[5, 13], [6, 12]]) {
-      const f = face();
-      f.stack(rows(n, size), {});
-      const open = f.boxes.filter((b) => b.w >= 100);
-      const pinched = f.boxes.filter((b) => b.w < 100);
-      // a row in a corner's band prints at no less than 85 % of the rows in the open
-      const big = Math.max(...open.filter((b) => b.id !== "r0").map((b) => b.size));
-      for (const b of pinched) expect(b.size, `${n} rows: ${b.text}`).toBeGreaterThanOrEqual(0.85 * (b.id === "r0" ? 19 * (big / size) : big) - 0.01);
-    }
+    const f = face();
+    f.stack(rows(5, 13), {});
+    const open = f.boxes.filter((b) => b.w >= 100);
+    const pinched = f.boxes.filter((b) => b.w < 100);
+    const big = Math.max(...open.filter((b) => b.id !== "r0").map((b) => b.size));
+    // a row in a corner's band prints at no less than 85 % of the rows in the open
+    for (const b of pinched) expect(b.size, b.text).toBeGreaterThanOrEqual(0.85 * (b.id === "r0" ? 19 * (big / 13) : big) - 0.01);
+    expect(big).toBeGreaterThanOrEqual(13 * 0.9 - 0.01);
+  });
+  it("does not shrink the whole stack a lot for a row it frees a little", () => {
+    // with six rows the last one is free of the corner only once the stack is down to 74 %
+    const f = face();
+    f.stack(rows(6, 12), {});
+    const open = f.boxes.filter((b) => b.w >= 100 && b.id !== "r0");
+    for (const b of open) expect(b.size, b.text).toBe(12);
   });
 });
