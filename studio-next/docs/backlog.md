@@ -23,13 +23,14 @@ Great Vibes (Kawung), Allura (Eucalyptus) and Pinyon Script (Ivory) join their l
 
 ### 4. Long names give up to a quarter of their size, and a few rows are still a little smaller than before round 5
 `src/engine/core/layout.js:78` (S, Low)
-A stack short of room now gives in one order: tight lines, spaces, then the couple's names (down to `NAMES_FLOOR`, 75 %, never below a line set smaller than them, never under 7 pt), then every row. Their "&" is not in the names' share: like the date and the title, it shrinks only with the whole stack. With the long and longer bride-name fixtures, names print up to 20 % smaller than at d8466c9 (Hydrangea welcome banner 20 %, Ivory invitation 17 %, Eucalyptus and Boho welcome banners 15 %), while dates, titles and the "&" keep their size. These rows are still smaller than at d8466c9 without overflowing there:
+A stack short of room now gives in one order: tight lines, spaces, then the couple's names (down to `NAMES_FLOOR`, 75 %, never below a line set smaller than them, never under 7 pt), then every row. Their "&" is not in the names' share: like the date and the title, it shrinks only with the whole stack. With the long and longer bride-name fixtures, names print up to 20 % smaller than at d8466c9 (Hydrangea welcome banner 20 %, Ivory invitation 17 %, Eucalyptus and Boho welcome banners 15 %). Most dates, titles and "&"s keep their size, but where the names alone can't free enough room the whole stack shrinks, and these rows come out smaller than at d8466c9 although they did not overflow there:
 
 - Kawung menu title "Menu": 15 to 14.75 mm (1.7 %). The estimate puts it 0.6 mm over its 36 mm corner band; Chromium measures 35.99 mm.
 - Boho, Arabesque and Eucalyptus table numbers with the long fixture: date 2.6 to 2.5 mm and "MEJA" 4 to 3.8 mm, so the names, pinched at 2.77 mm before, can print at 3.92 mm and stay above the "MEJA" line.
 - Boho photo welcome banner with the longer bride's name: date 4.1 to 3.9 mm and title 11.48 to 10.92 mm (4.9 %), because the names stay at least as large as the date.
 - Arabesque wish cards with the longer bride's name: the heading prints 18.81 to 17.92 mm ("Titip Ucapan & Doa") and 18.19 to 17.15 mm ("Leave us a little wish"), the same as after round 5. This stack is not short of room: its names print larger than at d8466c9 (9.28 to 11.39 mm), so the stack is taller and the heading sits higher in the arch, where it is narrower. Stopping that would need the names to give when another row loses width, not only height.
 - Deco invitation, Islamic greeting with the long fixtures: 3.75 to 3.72 mm (0.8 %).
+- No-photo welcome banners with the long names: the "&" 11.05 to 9.06 mm (18 %) on Arabesque and 11.05 to 9.94 mm (10 %) on Eucalyptus and Tropical, and Arabesque's date 5.24 to 4.92 mm. The same as after round 5 (7115525).
 - Boho thank-you without a photo, long fixtures: the "&" 5.6 to 5.32 mm, with the stack's step that frees the names from the corners (round 5's pinch rule).
 - Ordinary names ("Siti Nur Aisyah Humaira & Ahmad Fauzan Alfarizi", "Anastasia Kirana & Bartholomeus Aryasatya"), all from round 5 and no smaller now than after it: the no-photo welcome banners' title, kicker and "&" (up to 18 %, Arabesque "Welcome" 19 to 15.58 mm, after round 5 14.06 mm), where round 5's pinch rule frees a groom's name that the corner squeezed to 4.2 mm; Arabesque menu "Menu" 15 to 13.13 mm; Boho invitation with the guest label, the venue line 3.9 to 3.48 mm.
 
@@ -46,7 +47,7 @@ Nothing open.
 `start.bat`, `setup.bat` and the Explorer call (`src/server/reveal.ts:34`) were tested on Linux only, and stopping the server there is forceful. Run through them once on your PC.
 
 ### 2. A second tab on the same couple offers the first tab's waiting edits
-`src/hooks/useSaveProject.ts:359` (S, Low)
+`src/hooks/useSaveProject.ts:387` (S, Low)
 Each tab keeps its own draft and clears only its own, or the one it was offered. A second tab opened on the same couple while the first still has an edit waiting (under a second, or while the studio is down) offers that edit, and moves it out of the first tab's reach. Restore merges it field by field, so it never undoes a newer saved value, and the first tab writes its draft again with its next edit, and when it is hidden or closed. What is left: the first tab killed outright (the browser crashes) after the second tab's Discard loses those edits, and the second tab's question is confusing while the first is still open. A fix would let each open tab announce itself (`BroadcastChannel`) and skip the drafts of tabs still open.
 
 ## Tests
