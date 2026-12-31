@@ -40,7 +40,7 @@ If a customer's long names look too small, raise `NAMES_FLOOR`; if the title or 
 Found in the round 8 work and not fixed yet. The round 7 findings are fixed; see `.superpowers/sdd/improve/r8-report.md`.
 
 ### 1. The Export list still shows whole file names after an export
-`src/components/export/ExportPanel.tsx:224` (S, Low)
+`src/components/export/ExportPanel.tsx:227` (S, Low)
 Once a piece is exported, its row says "Saved as guest-book-a4-landscape-20261231-1319.pdf", broken across lines. The PDFs list below now names files by piece and paper, so this line could say "Saved. It is listed under PDFs." instead.
 
 ### 2. After the Archive question closes, the focus is lost
