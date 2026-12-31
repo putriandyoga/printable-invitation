@@ -1,6 +1,6 @@
 # Backlog
 
-This is the list of review findings that are still open in `studio-next/`. It came from the reviews done while the studio was built (one per task, plus a final review of the whole branch). Each item was checked against the code on 2026-12-29. Findings already fixed are not listed.
+This is the list of review findings that are still open in `studio-next/`. It came from the reviews done while the studio was built (one per task, plus a final review of the whole branch). Each item was checked against the code on 2026-12-31. Findings already fixed are not listed.
 
 - Pointers are `file:line`, relative to `studio-next/`.
 - **Size:** S is under an hour or two, M is about half a day to a day, L is more.
@@ -13,25 +13,21 @@ This is the list of review findings that are still open in `studio-next/`. It ca
 `src/themes/hydrangea/core-art.js:40` (S, Med)
 Structural lines in Ivory, Deco and Hydrangea now print at least 0.12 mm, but nobody has printed them yet. Print one proof of each on a home inkjet and at a shop. Check Hydrangea's 3.3 mm Alex Brush line ("Dengan penuh cinta," on the favor tags), Kawung's 0.12 mm paper slits and small diamonds in the parang strip on the favor tags (they may fill in on an inkjet), and the thin petal and leaf strokes other themes use for shading, which were left as drawn.
 
-### 2. Other themes' width estimates were never fitted to the real fonts
-`src/engine/core/fitText.js:13` (M, Med)
-Ivory's serif estimates are now fitted in Chromium per style (`src/themes/ivory/core-art.js:66`), each capital and wide letter listed. The other themes still use one em per font, made for their widest style, so their italic lines print a little smaller than they could. Fit them the same way, a theme at a time, checking the snapshots for overflow.
+### 2. Ivory names could use Bodoni's display shapes
+`src/themes/ivory/core-art.js:33` (M, Low)
+The optical size follows millimetres, so large names get less contrast than the font can give. A per-role `font-variation-settings` would need adding to every text writer, and the measured widths (`src/themes/ivory/widths.js`, written by `scripts/font-widths.mjs`) would need an optical size of their own per role, measured and checked as the others are. The widths script made the second half cheap, but not the first, so it was left.
 
-### 3. Short lines shrink to stay on one line instead of wrapping
-`src/engine/core/fitText.js:204` (S, Low)
-A wrapping line stays on one line down to 86% of its size. The favor tag's thank-you line now wraps below 95% (`src/engine/core/pieces/favor-tags.js:36`), but others still shrink. For example, Ivory's brochure prints a parents line (long-name fixture) on one line at 3.1 mm where two lines at 3.3 fit. (A full save-the-date address, kelurahan to postcode, now takes up to three lines at 3.1 mm instead of two at about 2.2.) Consider a higher floor for short body lines after a proof print.
+### 3. Script lines are fitted to the lines the fixtures print
+`scripts/font-widths.mjs:287` (S, Low)
+Great Vibes (Kawung), Allura (Eucalyptus) and Pinyon Script (Ivory) join their letters, so a line prints up to 2.5 % wider than its letters added up. The widths script adds the smallest even allowance per letter that clears every script line the Putri and long-name fixtures print, plus 0.01 em. A couple's own text in a script role (a custom welcome or menu title) could still come out a fraction wider than estimated. If one ever overflows in the browser check, add its text to the fixtures and run the script again.
 
-### 4. Ivory names could use Bodoni's display shapes
-`src/themes/ivory/core-art.js:31` (M, Low)
-The optical size follows millimetres, so large names get less contrast than the font can give. A per-role `font-variation-settings` would need adding to every text writer and its own width estimates, so it was left.
+### 4. Letter-spaced centred lines sit half a space left of centre
+`src/engine/core/layout.js:184` (S, Low)
+Chromium adds letter spacing after the last letter too, and centres the line with it, so a tracked label ("TO THE WEDDING OF", the date lines) sits half its letter spacing left of the centre: 0.1 to 0.5 mm on most pieces. The width estimates now count that space, so nothing overflows, but centring would need the anchor moved right by half the spacing.
 
-### 5. Deco's guest book prompts overflow with long names
-`src/themes/deco/core-art.js:1` (S, Med)
-The browser check now draws every layout and style (it drew none before, see `test-print/themes.test.js`). On Deco's guest book in the prompts style, the long-name fixture prints "Muhammad Yoga" 20.5 mm wide in a 19.67 mm box (Indonesian) and "Both" 6.4 mm wide in a 6.05 mm box (English) on every inside page. Fit Deco's width estimates to these lines (see Print 2), then remove the two entries from `KNOWN` in the test.
-
-### 6. Arabesque asks for Amiri at 600, which it doesn't have
-`src/engine/core/layout.js:47` (S, Low)
-The calendar dates, the brochure's programme and the menu's dishes ask for weight 600; Amiri has 400 and 700, so they print in the 700 face. Nothing is faked, but set those roles to 700 (or 400) in Arabesque's `type` so the tokens say what prints, and check the snapshots.
+### 5. Dancing Script draws "·" as an empty glyph
+`src/themes/tropical/core-art.js:44` (S, Low)
+Measured at 0 em in Tropical's and Sunflower's Dancing Script copies. No piece prints a "·" in a script role today (the dotted dates use the date roles), so nothing is missing. A couple who types one in a script text would get a gap; the widths script counts it as 0.05 em.
 
 ## App and UX
 
@@ -53,6 +49,4 @@ Nothing open.
 
 ## Code hygiene
 
-### 1. Nine font families keep a name their licence reserves
-`src/themes/registry.test.ts:1` (M, Low)
-The OFL forbids a modified copy, which a latin or latin-ext subset is, to keep a Reserved Font Name. Arabesque's Cinzel Decorative is now declared as "Arabesque Display". These are still declared under their own names: Lora and Sacramento (Boho), Josefin Sans (Deco), Lato, Parisienne and Playfair Display (Peony), Dancing Script, Marcellus and Raleway (Tropical). The licence of Sunflower's copies of Playfair Display and Dancing Script reserves no name, and Sunflower's bespoke HTML pieces use those names directly. Rename each in its `fonts.css` and `tokens.fonts` (the prints don't change, only the name), then take it off `RESERVED_STILL_IN_USE` in the test. The files' own name tables still say the original names; rewriting them is optional.
+Nothing open.

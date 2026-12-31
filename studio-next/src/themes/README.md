@@ -132,34 +132,41 @@ sets `title: { lh: 1.15, tail: 0.15 }`, so the two lines of "Selamat Datang" sta
 `fonts.title` is the font of the `title` role (the large script titles). Leave it out and the titles
 use `fonts.script`. Give it when the titles want another face than the short script lines.
 
-`metrics` gives the average glyph widths of a font role, `{ em, caps }` in em for mixed case and
-capitals, so the layout can estimate how wide a line prints. The roles are `display`, `serif`,
-`sans`, `script` and `title`. The defaults were measured on Playfair Display, Cormorant Garamond,
+`metrics` gives the glyph widths of each font role, so the layout can estimate how wide a line
+prints without a browser. The roles are `display`, `serif`, `sans`, `script` and `title`. Every
+theme measures its own:
+
+```sh
+bun scripts/font-widths.mjs kawung          # writes src/themes/kawung/widths.js, then checks it
+bun scripts/font-widths.mjs kawung --check  # only checks the widths.js there is
+```
+
+and its tokens take `metrics: fittedMetrics(widths)` (from `engine/core/fontWidths.js`). The script
+renders every core piece with the Putri & Yoga and long-name fixtures, in each layout and option,
+and collects every font role, style and weight they print. It loads the theme's own `fonts.css` in
+Chromium and measures each character (printable ASCII and the accents, quotes and dashes names and
+addresses use) at print sizes from 2.4 to 44 mm, so a font with an optical size axis is measured
+where it is widest. Advances are rounded up to 0.01 em and grouped by width, with:
+
+- `em` and `caps`: the width a character not listed takes in mixed case and in capitals;
+- `tnum`: the width of a tabular figure (a role printed with `nums: "tabular-nums"`);
+- `left` and `right`: the characters whose ink reaches past the start or the end of their advance
+  (an italic capital, a swash), by how far. A line counts its first character's left and its last
+  one's right;
+- one table per style: `roman`, `italic`, `bold` (600 and up) and `boldItalic`, each measured at the
+  weights the pieces print it in.
+
+Then it estimates every line the pieces print and compares it with Chromium's width, ink included:
+it fails if any estimate comes out narrower. A script whose joins and contextual forms make a line
+wider than its letters (Kawung's Great Vibes, Eucalyptus's Allura, Ivory's Pinyon Script) gets the smallest even allowance per character
+that clears its lines, plus 0.01 em. Long lines come out 1 to 8 % wider than they print. Run it
+again when you change a font or a weight, or when the fonts test says a printed weight was never
+measured. Letter spacing counts after every letter, the last one too, as Chromium draws it.
+
+A theme can still set `metrics` by hand, `{ em, caps, glyphs? }` per role in em, as a new theme does
+before its first measurement. The defaults were measured on Playfair Display, Cormorant Garamond,
 DM Sans and Dancing Script (display .56/.68, serif .49/.67, sans .58/.70, script .47/.62).
-`metrics.title` starts from the script's own (yours included) and overrides what it sets. Set
-`metrics` when a font is clearly wider, or long names will overflow (the checks tell you). A
-swashed script is often widest on a short word with a capital ("Menu"): if the estimate that word
-needs would shrink the short script lines too much, set it as `metrics.title` and keep `script`
-for the lines, as Boho does.
-
-When a few glyphs are far wider or narrower than the rest (Aref Ruqaa's Latin has an M and a W
-twice its average letter), list them as `glyphs`, widths in em of single characters:
-`metrics: { script: { em: 0.56, glyphs: { M: 1.01, W: 1.1, m: 0.91 } } }`. Mixed-case text is then
-estimated glyph by glyph (characters not listed take `em`); capitals text keeps `caps`. A title
-role inherits the script's glyphs, as it inherits its `em`, even when `fonts.title` names another
-face: set `metrics.title.glyphs` (or `{}`) when `fonts.title` is a different face. Emerald Arabesque lists every letter,
-so "Menu" fits its narrow band and "Selamat Datang" still fits the banner on one line.
-
-A role can give its italic and its bold (weight 600 and up) their own `{ em, caps, glyphs }` as
-`italic` and `bold`, when they run clearly narrower or wider than the roman: a line is then
-estimated by its own style (the bold's for a bold italic). Without them one estimate has to cover
-the widest style, and the narrow italic lines shrink for nothing. Ivory fits all three of its
-Libre Caslon styles this way: every printable character is listed by its measured advance,
-rounded up to the next 0.05 em, so no line is estimated narrower than it prints (digits, `h`, `u`
-and `—` included) and long lines come out only 5 to 16 % wide. Listing only the widest glyphs is
-not enough: digits and letters such as `b h k o u` sit above a fair average em. Measure in a
-browser with the font loaded under its exact family name (`getComputedTextLength` of an SVG
-`<text>`): a name that does not match measures the fallback font.
+`metrics.title` starts from the script's own and overrides what it sets.
 
 ### How titles fit
 
@@ -169,9 +176,18 @@ would need less than that. On a crowded card the layout first reduces every row'
 fits the card's height, and the 75 % is measured from that reduced size. A title can therefore print
 smaller than 75 % of its `TYPE` size without wrapping (Boho's welcome banner keeps "Selamat Datang"
 on one line this way). That is intended: wrapping a short title there adds a line's height and
-pushes the names into the corners, which reads worse than a slightly smaller title. Other text keeps its own rule: it wraps once it would shrink below 86 %.
-The couple's names go one above the other when they don't fit on one row; a long name then follows
-the same rule, wrapping onto a second line below 86 % and shrinking further only after that.
+pushes the names into the corners, which reads worse than a slightly smaller title.
+
+Other text that may wrap stays on one line only down to 95 % of its size (`LINE_FLOOR` in
+`fitText.js`): two lines at full size read better than one squeezed line. Either kind wraps only
+onto lines that print larger than the one line would. The couple's names go one above the other
+when they don't fit on one row; a long name then follows the same rule.
+
+A stack short of room first lets its lines keep to one line down to 86 % again
+(`TIGHT_LINE_FLOOR`), since wrapping makes it taller; then its spaces shrink, then all of its text.
+A row that a corner squeezes under 85 % of the size it has in the open middle of the card makes the
+stack shrink a little, so the rows move clear of the corner, but only when that row gains more than
+the rest lose (the no-photo welcome banner's names beside its large corners).
 
 ## 3. Art
 
@@ -237,8 +253,10 @@ Include latin and latin-ext (and Arabic, if the theme prints Arabic).
 Look at the licence's first lines. If it says "with Reserved Font Name ..." the OFL does not let a
 modified copy keep that name, and a latin or latin-ext subset is a modified copy. Declare the family in
 `fonts.css` under a name of your own and use that name in `tokens.fonts`: Arabesque declares Cinzel
-Decorative as "Arabesque Display". `bun run test` checks this (`registry.test.ts`, "font licences"), and
-lists the families still to rename.
+Decorative as "Arabesque Display", Boho declares Lora and Sacramento as "Boho Serif" and "Boho Script".
+`bun run test` checks this (`registry.test.ts`, "font licences"). The files keep their own names inside;
+only the declared family changes. (Sunflower's copies of Playfair Display and Dancing Script come
+from versions whose licence reserves no name.)
 
 ## 5. Check it
 
@@ -247,6 +265,7 @@ bun run test                          # every kind offered, fonts and licence pr
 bun run test:print                    # builds, then draws every core piece in a real browser
 THEME=kawung node test-print/run.mjs test-print/themes.test.js   # only one theme
 bun scripts/theme-sheet.mjs kawung    # docs/theme-sheets/kawung.png and preview.png
+bun scripts/font-widths.mjs kawung    # the width tables, after a font or weight changes
 ```
 
 The browser check fails on console errors, a piece that draws no text, text outside the trim, off its own card or
@@ -255,8 +274,8 @@ for an italic or a bold (600 and up) that `fonts.css` does not declare, which th
 stock, and every layout or style in both languages, with Putri & Yoga and a long-name couple.
 
 It does not see art that overlaps text or other art, a heavier face standing in for a weight that is not declared
-(Arabesque's Amiri prints its 600 lines with the 700 face), or anything wrong in the drawings themselves: look at the
-sheet for those.
+(Amiri has 400 and 700 only, so Arabesque's `type` asks for 700 where a role would be 600), or anything wrong in
+the drawings themselves: look at the sheet for those.
 
 The sheet script also builds first; `--no-build` reuses the last build. Sunflower keeps its own
 `preview.png` unless you add `--preview`.
