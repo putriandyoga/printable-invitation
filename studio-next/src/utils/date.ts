@@ -9,7 +9,7 @@ export function timeAgo(iso: string, now = Date.now()): string {
   if (Number.isNaN(t)) return "";
   const secs = Math.round((t - now) / 1000);
   for (const [unit, size] of UNITS) {
-    if (Math.abs(secs) >= size) return rtf.format(Math.round(secs / size), unit);
+    if (Math.abs(secs) >= size) return rtf.format(Math.trunc(secs / size), unit);
   }
   return "just now";
 }
