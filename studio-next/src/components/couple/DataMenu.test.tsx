@@ -22,7 +22,10 @@ describe("DataMenu", () => {
     render(<DataMenu />);
     await userEvent.click(screen.getByRole("button", { name: /back up/i }));
     const menu = screen.getByRole("menu", { name: "Back up this couple" });
-    expect(menu).toHaveTextContent("Keep a copy safe, or move the couple to another computer with Import. PDFs are not included.");
+    const note = "Keep a copy safe, or move the couple to another computer with Import a couple on the Couples page. PDFs are not included.";
+    expect(menu).toHaveTextContent(note);
+    // the note is read with the menu, not skipped as a plain item
+    expect(menu).toHaveAccessibleDescription(note);
     expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Download the couple file (.json)", "Download the file and photos (.zip)"]);
   });
 

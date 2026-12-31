@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, Download, FileJson, Loader2, Archive } from "lucide-react";
 import { useCouple } from "@/components/couple/CoupleProvider";
 import { projectsService } from "@/services/api/projects";
 import { saveBlob } from "@/utils/download";
 
 /** The couple page's Back up menu: the couple's file, with or without its photos (a backup, or to move it to another computer). */
+const BACKUP_NOTE = "Keep a copy safe, or move the couple to another computer with Import a couple on the Couples page. PDFs are not included.";
+
 export default function DataMenu() {
   const { id, flush } = useCouple();
   const [open, setOpen] = useState(false);
@@ -49,6 +51,7 @@ export default function DataMenu() {
     }
   };
 
+  const noteId = useId();
   const item = "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-base-200 disabled:opacity-50";
 
   return (
@@ -59,8 +62,8 @@ export default function DataMenu() {
         <ChevronDown aria-hidden className="size-3.5" />
       </button>
       {open && (
-        <ul role="menu" aria-label="Back up this couple" className="absolute right-0 top-full z-30 mt-1 w-80 rounded-lg border border-base-300 bg-base-100 p-1 shadow-lg">
-          <li role="none" className="px-3 pt-2 pb-1 text-xs text-base-content/70">Keep a copy safe, or move the couple to another computer with Import. PDFs are not included.</li>
+        <ul role="menu" aria-label="Back up this couple" aria-describedby={noteId} className="absolute right-0 top-full z-30 mt-1 w-80 rounded-lg border border-base-300 bg-base-100 p-1 shadow-lg">
+          <li role="none" id={noteId} className="px-3 pt-2 pb-1 text-xs text-base-content/70">{BACKUP_NOTE}</li>
           <li role="none"><button role="menuitem" type="button" className={item} onClick={() => void download(false)}><FileJson aria-hidden className="size-4" />Download the couple file (.json)</button></li>
           <li role="none"><button role="menuitem" type="button" className={item} onClick={() => void download(true)}><Archive aria-hidden className="size-4" />Download the file and photos (.zip)</button></li>
         </ul>
