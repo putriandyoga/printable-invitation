@@ -134,7 +134,7 @@ const pieceCss = `
   font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; }
 .ivv .qr { width: 31mm; height: 31mm; aspect-ratio: 1; flex: none; padding: 2%; background: #fff; border: 0.3mm solid rgba(118, 84, 58, 0.3); }
 .ivv .qr img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.ivv .qr-ph { display: flex; align-items: center; justify-content: center; text-align: center; border: 0.3mm dashed rgba(118, 84, 58, 0.4); font: 700 2.3mm/1.4 var(--f-ui);
+.ivv .qr-ph { display: flex; align-items: center; justify-content: center; text-align: center; border: 0.3mm dashed rgba(118, 84, 58, 0.4); font: 700 2.5mm/1.4 var(--f-ui);
   letter-spacing: 0.35mm; text-transform: uppercase; color: rgba(118, 84, 58, 0.45); }
 .ivv .cl1 { font-family: var(--f-serif); font-style: normal; font-weight: 500; font-size: 4.7mm; line-height: 1.3; color: var(--ink); }
 .ivv .tm-block { margin-top: 5mm; width: 112mm; display: flex; flex-direction: column; align-items: center; }

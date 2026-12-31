@@ -2,6 +2,7 @@
 // Photo-shoot keepsake props, mahogany + sunflower: six A4 portrait SVG sheets of die-less pieces
 // cut by hand along thin grey lines. Ported from keepsake-props.html; geometry, sizes and colours
 // are the page's own. The calendar is worked out from the first event's date.
+import { MIN_MM, layLines } from "../wrap.js";
 import { fill, textVars, escHtml } from "../../../engine/text.js";
 import { firstDate } from "../../../engine/events.js";
 import { dateWords } from "../../../engine/dates.js";
@@ -74,7 +75,7 @@ function clock(t) {
 }
 
 /* ================= small helpers (txt is escaped by the caller) ================= */
-const T = (x, y, txt, a) => '<text x="' + f(x) + '" y="' + f(y) + '" text-anchor="middle" ' + a + ">" + txt + "</text>";
+const T = (x, y, txt, a) => textAt(x, y, txt, a);
 const DS = 'font-family="Dancing Script,cursive" font-weight="700"';
 const PF = 'font-family="Playfair Display,Georgia,serif" font-weight="500"';
 const CG = 'font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600"';
@@ -87,14 +88,37 @@ const minidiv = (cx, cy, half, color) =>
 const bouquet = (ax, ay, sx, sy, S) => flBouquet(ax, ay, S, { sx, sy });
 const e = escHtml;
 // Pure SVG has no fit(): long text shrinks by an estimate from its character count (em = a wide
-// average glyph width of these fonts, ls = letter spacing) so it stays inside maxW mm.
-// Text that fits keeps its base size, so the page's own names print exactly as the source.
+// average glyph width of these fonts, ls = letter spacing) so it stays inside maxW mm, but not
+// under 7 pt. Text that fits keeps its base size, so the page's own names print exactly as the source.
 export function fitSize(text, base, maxW, ls = 0, em = 0.62) {
   const n = Array.from(String(text == null ? "" : text)).length;
   if (!n || n * (base * em + ls) <= maxW) return base;
-  return f(Math.max(0.5, (maxW / n - ls) / em));
+  return f(Math.max(Math.min(MIN_MM, base), (maxW / n - ls) / em));
 }
-const sz = (text, base, maxW, ls) => ' font-size="' + fitSize(text, base, maxW, ls) + '"';
+// font-size for T: fitSize's, and when the text cannot fit one line at 7 pt, what T needs to break
+// it onto two or three lines (data-wrap: base size, room, letter spacing, em; T removes it)
+// first: a narrower room for the first of two or more lines (beside a calendar's last row)
+export function sizeAttr(text, base, maxW, ls = 0, em = 0.62, first = 0) {
+  const n = Array.from(String(text == null ? "" : text)).length;
+  const wraps = n && n * (Math.min(MIN_MM, base) * em + ls) > maxW;
+  return ' font-size="' + fitSize(text, base, maxW, ls, em) + '"' + (wraps ? ' data-wrap="' + [base, maxW, ls, em, first].join(" ") + '"' : "");
+}
+const plainLen = (s) => Array.from(String(s).replace(/&[a-z#0-9]+;/gi, "&")).length;
+// A centred text at (x, y) with attributes a; with sizeAttr's data-wrap, its lines (see wrap.js),
+// 1.2 em apart, going up from y (the last line on y's baseline): what such a line sits over (a
+// title, the card's frame) keeps its room.
+export function textAt(x, y, txt, a) {
+  const one = (yy, t, attrs) => '<text x="' + f(x) + '" y="' + f(yy) + '" text-anchor="middle" ' + attrs + ">" + t + "</text>";
+  const m = / data-wrap="([^"]+)"/.exec(a);
+  if (!m) return one(y, txt, a);
+  const [base, maxW, ls, em, first] = m[1].split(" ").map(Number);
+  const room = (i, n) => (first && i === 0 && n > 1 ? first : maxW);
+  const lay = layLines(txt, base, room, (str, size) => plainLen(str) * (size * em + ls));
+  const attrs = a.replace(m[0], "").replace(/font-size="[^"]*"/, 'font-size="' + lay.size + '"');
+  const n = lay.lines.length;
+  return lay.lines.map((l, i) => one(y - (n - 1 - i) * lay.size * 1.2, l, attrs)).join("");
+}
+const sz = (text, base, maxW, ls) => sizeAttr(text, base, maxW, ls);
 // a text line only when there is something to print
 const opt = (s, out) => (String(s || "").trim() ? out : "");
 

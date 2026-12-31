@@ -6,7 +6,7 @@ import { fill, textVars, escHtml } from "../../../engine/text.js";
 import { firstDate } from "../../../engine/events.js";
 import { dateWords } from "../../../engine/dates.js";
 import { f, piece as shapePiece, ellipse, ribbonPath } from "./props/shapes.js";
-import { calendarOf, fitSize } from "./keepsake-props.js";
+import { calendarOf, sizeAttr, textAt } from "./keepsake-props.js";
 
 const W = 210;
 const H = 297;
@@ -80,10 +80,11 @@ const BI = 'font-family="Bodoni Moda,Didot,serif" font-style="italic" font-weigh
 const BR = 'font-family="Bodoni Moda,Didot,serif" font-weight="400"';
 const JO = 'font-family="Jost,sans-serif" font-weight="300"';
 const e = escHtml;
-const T = (x, y, txt, a) => '<text x="' + f(x) + '" y="' + f(y) + '" text-anchor="middle" ' + a + ">" + txt + "</text>";
+const T = (x, y, txt, a) => textAt(x, y, txt, a);
 // Pure SVG has no fit(): long text shrinks by an estimate from its character count so it stays
-// inside maxW mm. Text that fits keeps the page's own size (em: average glyph width in em).
-const sz = (text, base, maxW, ls, em) => ' font-size="' + fitSize(text, base, maxW, ls, em) + '"';
+// inside maxW mm, not under 7 pt, and breaks onto lines past that (keepsake-props.js sizeAttr).
+// Text that fits keeps the page's own size (em: average glyph width in em).
+const sz = (text, base, maxW, ls, em) => sizeAttr(text, base, maxW, ls, em);
 const opt = (s, out) => (String(s || "").trim() ? out : "");
 const piece = (d, fillColor) => shapePiece(d, fillColor, CUT);
 
@@ -160,7 +161,7 @@ function makePieces(d) {
         s += T(tx, ty, dn, BR + ' font-size="3.5" fill="' + PAPER + '"' + (dn === d.cal.day ? ' font-weight="500"' : ' opacity=".85"'));
       }
     }
-    s += T(cx, y + 95, e(d.bride) + " &amp; " + e(d.groom), BI + sz(d.bride + " & " + d.groom, 4.4, 58) + ' fill="#E0B65E"');
+    s += T(cx, y + 95, e(d.bride) + " &amp; " + e(d.groom), BI + sizeAttr(d.bride + " & " + d.groom, 4.4, 58, 0, 0.62, 40) + ' fill="#E0B65E"');
     return s;
   }
 

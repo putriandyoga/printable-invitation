@@ -5,7 +5,8 @@
 // scoped under .dn-page (the page shares a shadow root with the frame's crop-mark wrapper).
 import { fill, textVars, escHtml } from "../../../engine/text.js";
 import { firstDate } from "../../../engine/events.js";
-import { SYMBOLS, bouquet, corners, frame, divider, names, cutMarks, fitTo } from "../flora.js";
+import { SYMBOLS, bouquet, corners, frame, divider, names, namesLayout, namesSvg, cutMarks, textLines } from "../flora.js";
+import { MIN_MM } from "../wrap.js";
 
 const W = 297;
 const H = 210;
@@ -84,10 +85,31 @@ function label(cx, cy, t, v) {
   s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="10.5" fill="#68794D">${escHtml(t.labelTitle)}</text>`;
   s += `<text x="${cx}" y="${cy + 11}" text-anchor="middle" ${SERIF} font-size="4.6" fill="#76543A">${escHtml(t.labelSub)}</text>`;
   s += `<path d="M${cx - 18} ${cy + 15.5}H${cx + 18}" stroke="#D9A441" stroke-width=".3" stroke-linecap="round" opacity=".85"/>`;
-  s += names(cx, cy + 23, 5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: 60 });
+  const lay = labelNames(v);
+  const ys = lay.lines.length === 1 ? [23] : lay.lines.map((_, i) => f(LABEL_TOP + i * lay.size * LABEL_LH));
+  s += lay.lines.length === 1 ? namesSvg(cx, cy + 23, lay) : namesSvg(cx, f(cy + ys[0]), lay, { at: "top", lh: LABEL_LH });
   if (v.dots)
-    s += `<text x="${f(cx + 0.4)}" y="${cy + 29}" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="600" font-size="2.8" letter-spacing=".9" fill="#68794D">${escHtml(v.dots)}</text>`;
+    s += `<text x="${f(cx + 0.4)}" y="${f(cy + ys[ys.length - 1] + 6)}" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="600" font-size="2.8" letter-spacing=".9" fill="#68794D">${escHtml(v.dots)}</text>`;
   return s;
+}
+
+// The jar label's names: one line, as the source has it, while they fit 60 mm at 7 pt or more;
+// else two or three lines stacked down from below the gold rule, each as wide as the circle allows
+// at its depth (the chord of a circle LABEL_R from the centre, 1.8 mm inside the dotted ring).
+export const LABEL_R = 44 - 6;
+export const LABEL_TOP = 20.5; // the first line's baseline below the centre
+export const LABEL_LH = 1.25;
+const chord = (d) => 2 * Math.sqrt(Math.max(0, LABEL_R * LABEL_R - d * d));
+export function labelNames(v) {
+  const at = (size) => (i, n) => (n === 1 ? 60 : chord(LABEL_TOP + i * size * LABEL_LH + 0.35 * size));
+  let lay = namesLayout(5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: at(MIN_MM) });
+  // the room depends on the size the lines get: settle it (a larger size moves the lines down)
+  for (let i = 0; i < 3 && lay.lines.length > 1; i++) {
+    const next = namesLayout(5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: at(lay.size) });
+    if (next.size === lay.size && next.lines.join() === lay.lines.join()) break;
+    lay = next;
+  }
+  return lay;
 }
 
 function labelsSvg(t, v) {
@@ -102,7 +124,7 @@ function cardArt(t, rows) {
     `<rect x="${m}" y="${m}" width="${CW - 2 * m}" height="${CH - 2 * m}" rx="2" fill="none" stroke="#A8B58A" stroke-width=".3"/>` +
     `<rect x="${n}" y="${n}" width="${f(CW - 2 * n)}" height="${f(CH - 2 * n)}" rx="1.5" fill="none" stroke="rgba(217,164,65,.8)" stroke-width=".2" stroke-dasharray=".9 .7"/>`;
   s += bouquet(2.5, 2.5, 13) + bouquet(CW - 2.5, 2.5, 13, { sx: -1 });
-  s += `<text x="${cx}" y="14.2" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="${fitTo(t.cardTitle, 7, CW - 32, { font: "script", weight: 700 })}" fill="#68794D">${escHtml(t.cardTitle)}</text>`;
+  s += textLines(cx, 14.2, t.cardTitle, 7, CW - 32, { font: "script", weight: 700, lh: 1.15, maxLines: 2, attrs: 'text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" fill="#68794D"' });
   if (rows[4])
     s += `<text x="${CW - 9}" y="${CH - 7.6}" text-anchor="end" ${SERIF} font-size="3" fill="#A8B58A">${escHtml(rows[4])}</text>`;
   return `<svg class="art" viewBox="0 0 ${CW} ${CH}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;

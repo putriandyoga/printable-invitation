@@ -4,24 +4,44 @@
 // guest-book-new.html (monogram seal); bouquetHtml mirrors fillBouquets() / .bq in invitation-v1.html.
 // Keep the numbers identical: parity tests compare against those pages.
 import { escHtml } from "../../engine/text.js";
-import { fitText, textWidth } from "../../engine/core/fitText.js";
+import { textWidth } from "../../engine/core/fitText.js";
 import { fittedMetrics } from "../../engine/core/fontWidths.js";
 import widths from "./widths.js";
+import { MIN_MM, layLines, baselines } from "./wrap.js";
 
 // The Sunflower fonts' measured widths (the core pieces' widths.js), for fitting the pages' names.
 const METRICS = fittedMetrics(widths);
 // The estimate's margin: these pages print weights and spacings the widths were not checked at.
 const SAFE = 1.04;
 
-// The size (<= size) at which one line fits maxW mm, estimated from the Sunflower fonts' widths:
-// font "display" (Playfair Display), "serif" (Cormorant Garamond), "sans" (DM Sans) or "script"
-// (Dancing Script). Unchanged when it fits, so a name that fits prints as the source page does.
-export function fitTo(text, size, maxW, { font = "display", ls = 0, weight = 500, italic = false } = {}) {
-  const t = String(text == null ? "" : text);
-  const caps = t === t.toLocaleUpperCase("id") && /\p{Lu}/u.test(t);
-  const o = { size, font, caps, ls, metrics: METRICS, weight, italic };
-  if (textWidth(t, o) * SAFE <= maxW) return size;
-  return f(fitText(t, maxW / SAFE, { ...o, min: 2.5 }));
+const isCaps = (t) => t === t.toLocaleUpperCase("id") && /\p{Lu}/u.test(t);
+
+// A line's estimated width (mm) in a Sunflower font: "display" (Playfair Display), "serif"
+// (Cormorant Garamond), "sans" (DM Sans) or "script" (Dancing Script), with the estimate's margin.
+// ls: letter spacing at `size`; it scales with the size.
+export function widthIn({ font = "display", ls = 0, weight = 500, italic = false, size: base = 1 } = {}) {
+  return (str, size) =>
+    textWidth(str, { size, font, caps: isCaps(str), ls: (ls * size) / base, metrics: METRICS, weight, italic }) * SAFE;
+}
+
+// textLines' layout: { size, lines } (see wrap.js layLines).
+export function textLayout(text, size, maxW, { font = "display", ls = 0, weight = 500, italic = false, min = MIN_MM, maxLines = 3 } = {}) {
+  return layLines(text, size, maxW, widthIn({ font, ls, weight, italic, size }), { min, maxLines });
+}
+
+/**
+ * A text line, or two or three, centred at x: the text keeps `size` when it fits maxW, shrinks to
+ * fit one line while that stays at `min` or more (7 pt in the page's units), and otherwise breaks
+ * onto up to 3 lines (see wrap.js). `at`: where y is: "middle" (default, the one line's baseline;
+ * more lines are centred on it) or "bottom" (the last line's baseline; more lines go up).
+ * attrs: the <text>'s other attributes (without x, y and font-size). lh: line pitch in em.
+ */
+export function textLines(x, y, text, size, maxW, { font = "display", ls = 0, weight = 500, italic = false, min = MIN_MM, attrs = "", lh = 1.2, at = "middle", maxLines = 3 } = {}) {
+  const lay = textLayout(text, size, maxW, { font, ls, weight, italic, min, maxLines });
+  const n = lay.lines.length, pitch = lay.size * lh;
+  const ys = at === "bottom" ? lay.lines.map((_, i) => f(y - (n - 1 - i) * pitch)) : baselines(y, n, pitch);
+  const lsAttr = ls ? ` letter-spacing="${f((ls * lay.size) / size)}"` : "";
+  return lay.lines.map((l, i) => `<text x="${x}" y="${ys[i]}" font-size="${lay.size}"${lsAttr} ${attrs}>${escHtml(l)}</text>`).join("");
 }
 
 const f = (n) => Math.round(n * 100) / 100;
@@ -112,28 +132,58 @@ export function divider(cx, cy, half) {
   );
 }
 
-// "BRIDE & GROOM" centred at x; amp = size of the gold script ampersand, ls = letter spacing.
-// maxW: the room the line has (mm). Names too long for it print smaller, the "&" and the letter
-// spacing with them, never under 7 pt; names that fit print as the source page has them.
-export function names(x, y, size, bride, groom, { amp, ls, maxW } = {}) {
-  if (maxW) {
-    const est = (k) =>
-      textWidth(`${bride} ${groom} `, { size: size * k, font: "display", caps: true, ls: ls * k, metrics: METRICS, weight: 500 }) +
-      textWidth("&", { size: amp * k, font: "script", metrics: METRICS, weight: 700 });
-    const full = est(1) * SAFE;
-    if (full > maxW) {
-      const k = Math.max(2.5 / size, maxW / full);
-      size = f(size * k);
-      amp = f(amp * k);
-      ls = f(ls * k);
-    }
-  }
+// The couple's "&" in a laid-out line (a private-use character, so an "&" in a name stays text).
+const AND = "\uE000";
+
+// One line of the couple's names: words around the gold script "&" (tspan).
+function namesLine(x, y, size, amp, ls, text) {
+  const AMP = '<tspan font-family="Dancing Script,cursive" font-weight="700" font-size="' + amp + '" letter-spacing="0" fill="#D9A441">&amp;</tspan>';
+  const body = String(text).split(AND).map(escHtml).join(AMP);
   return (
     '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="500" font-size="' +
-    size + '" letter-spacing="' + ls + '" fill="#76543A">' + escHtml(bride) +
-    ' <tspan font-family="Dancing Script,cursive" font-weight="700" font-size="' + amp +
-    '" letter-spacing="0" fill="#D9A441">&amp;</tspan> ' + escHtml(groom) + "</text>"
+    size + '" letter-spacing="' + ls + '" fill="#76543A">' + body.trim() + "</text>"
   );
+}
+
+/**
+ * Where the couple's names go: { size, amp, ls, lines }. size, amp (the gold script "&") and ls
+ * (letter spacing) are the source's one-line sizes; maxW the room (mm, or (line, lines) => mm);
+ * min the smallest size, 7 pt in the page's units. Names that fit keep the source's sizes; longer
+ * ones shrink, the "&" and spacing with them, while one line stays at min or more, and then break
+ * onto two or three lines (bride, "&", groom; a long name split at a space).
+ */
+export function namesLayout(size, bride, groom, { amp, ls, maxW, min = MIN_MM, maxLines = 3 } = {}) {
+  const text = `${bride} ${AND} ${groom}`;
+  if (!maxW) return { size, amp, ls, lines: [text] };
+  const ka = amp / size, kl = ls / size;
+  // as the line prints: the names in capitals with their spaces, and a script "&" for each "&"
+  const width = (str, s) => {
+    const amps = str.split(" ").filter((w) => w === AND).length;
+    const rest = str.split(AND).join("");
+    return (
+      textWidth(rest, { size: s, font: "display", caps: true, ls: kl * s, metrics: METRICS, weight: 500 }) +
+      amps * textWidth("&", { size: ka * s, font: "script", metrics: METRICS, weight: 700 })
+    ) * SAFE;
+  };
+  // a line that holds part of each name (around its "&") only when that prints much larger
+  const weight = (lines) => (lines.some((l) => l.includes(` ${AND} `)) ? 0.8 : 1);
+  const lay = layLines(text, size, maxW, width, { min, maxLines, weight });
+  const k = lay.size / size;
+  return k === 1 ? { size, amp, ls, lines: lay.lines } : { size: f(lay.size), amp: f(amp * k), ls: f(ls * k), lines: lay.lines };
+}
+
+// The names as laid out by namesLayout, centred at x, lines lh em apart: baselines from y for
+// at "top", centred on y (the one line's baseline) for "middle".
+export function namesSvg(x, y, lay, { lh = 1.25, at = "middle" } = {}) {
+  const n = lay.lines.length, pitch = lay.size * lh;
+  const ys = at === "top" ? lay.lines.map((_, i) => f(y + i * pitch)) : baselines(y, n, pitch);
+  return lay.lines.map((l, i) => namesLine(x, ys[i], lay.size, lay.amp, lay.ls, l)).join("");
+}
+
+// "BRIDE & GROOM" centred at x; amp = size of the gold script ampersand, ls = letter spacing.
+// maxW (mm) and min: see namesLayout. Names that fit print as the source page has them.
+export function names(x, y, size, bride, groom, { amp, ls, maxW, min, lh } = {}) {
+  return namesSvg(x, y, namesLayout(size, bride, groom, { amp, ls, maxW, min }), { lh });
 }
 
 // Monogram seal: sage ring, dotted gold ring (dots), sunflower crown, "P & Y" inside.

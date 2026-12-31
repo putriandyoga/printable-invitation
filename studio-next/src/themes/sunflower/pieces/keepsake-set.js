@@ -205,7 +205,7 @@ function cardsFor(cf) {
     s += underline(cx, 129, 22);
     var when = cf.akad ? fillT(T.whenBoth, { akad: esc(cf.akad), resepsi: esc(cf.resepsi) }) : fillT(T.whenOne, { resepsi: esc(cf.resepsi) });
     s += txFit(cx, 137.5, when, 84, { w: 600, s: 4, c: K.ink });
-    s += txFit(cx, 143, esc(cf.venue), 62, { it: 1, s: 3.8, c: K.ink });
+    s += txFit(cx, 143, esc(cf.venue), 62, { it: 1, s: 3.8, c: K.ink, down: 1 });
     return { w: w, h: h, svg: s, die: die };
   };
 

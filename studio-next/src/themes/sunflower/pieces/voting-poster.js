@@ -4,7 +4,8 @@
 // page is HTML (the art is one inline SVG) so that fit(root) can shrink long questions like the
 // source's textLength code. All css is scoped under .vp-page.
 import { fill, textVars, escHtml } from "../../../engine/text.js";
-import { SYMBOLS, corners, frame, divider, names, fitTo } from "../flora.js";
+import { SYMBOLS, corners, frame, divider, names, textLayout } from "../flora.js";
+import { minFor } from "../wrap.js";
 
 const W = 297;
 const H = 420;
@@ -27,7 +28,8 @@ export const css = `
 .vp-page .art { display: block; width: 100%; height: 100%; }
 `;
 
-function posterSvg(t, v) {
+// min: 7 pt on the chosen paper, in the grid's units (the poster is drawn 297 wide and scaled).
+function posterSvg(t, v, min) {
   const m = 16;
   let s = frame(W, H, m) + corners(W, H, 62);
   s += `<text x="${CX}" y="81" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="27" fill="#68794D">${escHtml(t.title)}</text>`;
@@ -44,8 +46,15 @@ function posterSvg(t, v) {
   const bottom = 352;
   const rh = (bottom - top) / (q.length || 1);
   const bh = rh - 4;
-  [[x1, t.col1], [x2, t.col2]].forEach(([x, label]) => {
-    s += `<text x="${x + bw / 2}" y="119" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="500" font-size="${fitTo(String(label).toUpperCase(), 9, bw - 6, { ls: 0.8 })}" letter-spacing=".8" fill="#76543A">${escHtml(String(label).toUpperCase())}</text>`;
+  // a long name breaks onto two or three lines, up from the source's baseline into the room under
+  // the divider, so it stays over its own column at 7 pt or more on the paper; the two headers
+  // share the smaller of their sizes
+  const heads = [[x1, String(t.col1).toUpperCase()], [x2, String(t.col2).toUpperCase()]].map(([x, label]) => [x, textLayout(label, 9, bw - 6, { ls: 0.8, min })]);
+  const hs = Math.min(...heads.map(([, lay]) => lay.size));
+  heads.forEach(([x, lay]) => {
+    lay.lines.forEach((l, i) => {
+      s += `<text x="${x + bw / 2}" y="${f(119 - (lay.lines.length - 1 - i) * hs * 1.12)}" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="500" font-size="${hs}" letter-spacing="${f((0.8 * hs) / 9)}" fill="#76543A">${escHtml(l)}</text>`;
+    });
   });
   q.forEach((text, i) => {
     const y = top + i * rh;
@@ -59,7 +68,7 @@ function posterSvg(t, v) {
 
   // footer
   s += divider(CX, 364, 30);
-  s += names(CX, 381, 11, v.BRIDE, v.GROOM, { amp: 13, ls: 0.8, maxW: W - 130 });
+  s += names(CX, 381, 11, v.BRIDE, v.GROOM, { amp: 13, ls: 0.8, maxW: W - 130, min });
   if (v.DATE)
     s += `<text x="${CX + 0.6}" y="391" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="3.8" letter-spacing="1.2" fill="#76543A">${escHtml(v.DATE)}</text>`;
   return `<svg class="art" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;
@@ -84,7 +93,7 @@ function render(ctx) {
   if (!v.DATE) warnings.push("No event date yet: the poster prints without a date");
   const html =
     `<div class="vp-page" style="width:${paper.w}mm; height:${paper.h}mm">` +
-    `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${SYMBOLS}</svg>${posterSvg(t, v)}</div>`;
+    `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${SYMBOLS}</svg>${posterSvg(t, v, minFor(W, paper.w))}</div>`;
   return { pages: [{ w: paper.w, h: paper.h, html, label: "Voting poster" }], warnings };
 }
 

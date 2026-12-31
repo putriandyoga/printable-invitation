@@ -6,6 +6,7 @@
 // The same code is copied into collection/keepsake-print.html and keepsake-collection.html.
 // No module-level mutable state: photo clip ids come from the caller's counter.
 
+import { MIN_MM, layLines, baselines } from "./wrap.js";
 export const K = {
   paper: "#FFFFFF", // the invitation's white paper
   sun: "#F6C945",
@@ -82,12 +83,37 @@ export function fitS(s, maxW, o) {
   var w = textW(s, o);
   return r(w > maxW ? ((o.s || 3.5) * maxW) / w : o.s || 3.5);
 }
-// one line of text shrunk to fit maxW
+// one line of text shrunk to fit maxW; one that would print under 7 pt breaks onto two or three
+// lines instead (see wrap.js), 1.2 em apart: centred on y, or down from it (o.down). One that
+// misses 7 pt by under 5 % prints at 7 pt on one line: these widths are rough estimates that run
+// wide, so it still fits.
 export function txFit(x, y, s, maxW, o) {
   var p = {};
   for (var k in o) p[k] = o[k];
   p.s = fitS(s, maxW, o);
-  return tx(x, y, s, p);
+  var floor = Math.min(MIN_MM, o.s || 3.5);
+  if (p.s >= floor) return tx(x, y, s, p);
+  if (p.s >= floor * 0.95) {
+    p.s = r(Math.ceil(floor * 100) / 100);
+    return tx(x, y, s, p);
+  }
+  var lay = layLines(s, o.s || 3.5, maxW, function (str, size) {
+    var q = {};
+    for (var k2 in o) q[k2] = o[k2];
+    q.s = size;
+    return textW(str, q);
+  });
+  p.s = lay.size;
+  var ys = o.down
+    ? lay.lines.map(function (_, i) {
+        return y + i * lay.size * 1.2;
+      })
+    : baselines(y, lay.lines.length, lay.size * 1.2);
+  return lay.lines
+    .map(function (l, i) {
+      return tx(x, ys[i], l, p);
+    })
+    .join("");
 }
 // split a long name into two balanced lines at a space
 export function split2(s) {

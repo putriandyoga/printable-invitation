@@ -5,9 +5,10 @@
 // shadow root with the frame's crop-mark wrapper).
 import { fill, textVars, escHtml } from "../../../engine/text.js";
 import { firstDate } from "../../../engine/events.js";
-import { SYMBOLS, bouquet, corners, frame, divider, names, cutMarks } from "../flora.js";
+import { SYMBOLS, bouquet, corners, frame, divider, names, namesLayout, namesSvg, cutMarks } from "../flora.js";
 import { HOME_MARGIN, homeMarginOption, sheetLayout, sheetPaper, turnedNote } from "../../../engine/core/common.js";
 import { cutMarks as marginMarks } from "../../../engine/core/layout.js";
+import { MIN_MM } from "../wrap.js";
 
 const W = 297;
 const H = 210;
@@ -80,6 +81,9 @@ export const css = `
 .wc-page .row.chk b { flex: none; width: 3.6mm; height: 3.6mm; margin-bottom: 0.8mm; border: 0.3mm solid var(--sage); border-radius: 0.8mm; }
 .wc-page .row.chk em { font-family: var(--f-serif); font-style: italic; font-weight: 600; font-size: 4.6mm; line-height: 1;
   color: var(--brown); margin-right: 3.4mm; padding-bottom: 0.4mm; }
+.wc-page .row.chk.wrap { height: auto; min-height: 7mm; align-items: flex-start; padding-top: 2.2mm; }
+.wc-page .row.chk.wrap b { margin-bottom: 0; }
+.wc-page .row.chk.wrap em { white-space: normal; line-height: 1.1; }
 .wc-page .cut { position: absolute; inset: 0; width: 297mm; height: 210mm; z-index: 3; pointer-events: none; }
 `;
 
@@ -89,14 +93,16 @@ const pageHtml = (inner, lay) =>
   `<div class="wc-page"${lay ? ` style="width:${lay.PW}mm; height:${lay.PH}mm"` : ""}><svg width="0" height="0" style="position:absolute" aria-hidden="true">${SYMBOLS}</svg>${inner}</div>`;
 
 // The table sign on the upright sheet: a quarter turn, scaled to keep inside the margin.
+const signScale = (lay) => f(Math.min((lay.PW - 2 * HOME_MARGIN) / H, (lay.PH - 2 * HOME_MARGIN) / W));
 function turnedSign(svg, lay) {
-  const k = f(Math.min((lay.PW - 2 * HOME_MARGIN) / H, (lay.PH - 2 * HOME_MARGIN) / W));
+  const k = signScale(lay);
   const left = f((lay.PW - H * k) / 2 + H * k);
   const top = f((lay.PH - W * k) / 2);
   return `<div data-sign="1" style="position:absolute; left:0; top:0; width:${W}mm; height:${H}mm; transform-origin:0 0; transform:translate(${left}mm, ${top}mm) rotate(90deg) scale(${k})">${svg}</div>`;
 }
 
-function signSvg(t, v) {
+// min: 7 pt on paper in the sign's units (the margin layout prints it turned and scaled down).
+function signSvg(t, v, min) {
   const cx = W / 2;
   const head = (y, text, size) =>
     `<text x="${cx}" y="${y}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="${size}" fill="#76543A">${escHtml(text)}</text>`;
@@ -104,7 +110,7 @@ function signSvg(t, v) {
   s += `<text x="${cx}" y="78" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="27" fill="#68794D">${escHtml(t.signTitle)}</text>`;
   s += head(94, t.signText, 7.4) + head(103.5, t.signText2, 7.4);
   s += divider(cx, 115, 40);
-  s += names(cx, 137, 17, v.BRIDE, v.GROOM, { amp: 20, ls: 1, maxW: W - 52 });
+  s += names(cx, 137, 17, v.BRIDE, v.GROOM, { amp: 20, ls: 1, maxW: W - 52, min });
   // the source prints its English cover date here, whatever the language
   if (v.DATE_EN)
     s += `<text x="${cx + 0.8}" y="151" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="5" letter-spacing="1.6" fill="#76543A">${escHtml(v.DATE_EN)}</text>`;
@@ -121,7 +127,10 @@ function cardArt(v) {
     `<rect x="${m}" y="${m}" width="${CW - 2 * m}" height="${CH - 2 * m}" rx="2.5" fill="none" stroke="#A8B58A" stroke-width=".3"/>` +
     `<rect x="${n}" y="${n}" width="${f(CW - 2 * n)}" height="${f(CH - 2 * n)}" rx="1.8" fill="none" stroke="rgba(217,164,65,.8)" stroke-width=".2" stroke-dasharray=".9 .7"/>`;
   s += bouquet(a, a, S) + bouquet(CW - a, a, S, { sx: -1 }) + bouquet(a, CH - a, S, { sy: -1 }) + bouquet(CW - a, CH - a, S, { sx: -1, sy: -1 });
-  s += names(cx, 16.2, 5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: CW - 46 });
+  // long names on two or three lines go up from the one line's place, clear of the date below
+  const lay = namesLayout(5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: CW - 46 });
+  const nl = lay.lines.length;
+  s += nl === 1 ? namesSvg(cx, 16.2, lay) : namesSvg(cx, f(17 - (nl - 1) * lay.size * 1.2), lay, { at: "top", lh: 1.2 });
   s += `<path d="M${cx - 36} 20.6H${cx - 19}M${cx + 19} 20.6H${cx + 36}" stroke="#D9A441" stroke-width=".3" stroke-linecap="round" opacity=".85"/>`;
   if (v.DATE)
     s += `<text x="${cx + 0.4}" y="21.7" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="2.8" letter-spacing=".8" fill="#76543A">${escHtml(v.DATE)}</text>`;
@@ -173,11 +182,34 @@ function render(ctx) {
   const note = lay ? turnedNote(lay) : "";
 
   const pages = [];
-  if (opt.sign) pages.push({ w: PW, h: PH, html: pageHtml(lay ? turnedSign(signSvg(t, v), lay) : signSvg(t, v), lay), label: `Table sign${note}` });
+  if (opt.sign) pages.push({ w: PW, h: PH, html: pageHtml(lay ? turnedSign(signSvg(t, v, MIN_MM / signScale(lay)), lay) : signSvg(t, v, MIN_MM), lay), label: `Table sign${note}` });
   for (let p = 0; p < opt.sheets; p++) {
     pages.push({ w: PW, h: PH, html: pageHtml(sheet(p), lay), label: `Cards, sheet ${p + 1} of ${opt.sheets} (${per} cards)${note}` });
   }
   return { pages, warnings };
+}
+
+// Not in the source, which let long names wrap up into the question above them: the answer row's
+// names ("bride", "groom", "both") share one size, from 4.6 mm down to 7 pt while the row is too
+// wide for them on one line each; if they are still too wide, they wrap, and the row grows down
+// from its place (into the room under the card's lines), never up over the question.
+export function fit(root) {
+  for (const row of root.querySelectorAll(".row.chk")) {
+    const ems = [...row.querySelectorAll("em")];
+    row.classList.remove("wrap");
+    ems.forEach((e) => { e.style.fontSize = ""; e.style.whiteSpace = "nowrap"; });
+    const over = () => row.scrollWidth > row.clientWidth + 1;
+    let size = 4.6;
+    while (over() && size > MIN_MM + 0.001) {
+      size = Math.max(MIN_MM, Math.round((size - 0.1) * 100) / 100);
+      ems.forEach((e) => (e.style.fontSize = size + "mm"));
+    }
+    if (over()) {
+      row.classList.add("wrap");
+      // names wrap at their spaces; one word ("Dua-duanya") is not broken at its hyphen
+      ems.forEach((e) => (e.style.whiteSpace = /\s/.test(e.textContent.trim()) ? "" : "nowrap"));
+    }
+  }
 }
 
 export default {
@@ -194,4 +226,5 @@ export default {
   textKeys: ["wishCards.signTitle", "wishCards.signText", "wishCards.signText2", "wishCards.questions", "wishCards.rows", "wishCards.who"],
   css,
   render,
+  fit,
 };
