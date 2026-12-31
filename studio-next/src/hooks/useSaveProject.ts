@@ -330,10 +330,11 @@ export function useSaveProject(id: string) {
   }, [send]);
   useEffect(() => { flushRef.current = flush; }, [flush]);
 
+  // true when the edit was taken; false when there is no copy yet or a conflict blocks edits
   const save = useCallback(
-    (patch: Partial<Project> | ((p: Project) => Partial<Project>)) => {
+    (patch: Partial<Project> | ((p: Project) => Partial<Project>)): boolean => {
       const cur = qc.getQueryData<Project>(key);
-      if (!cur || blocked.current) return;
+      if (!cur || blocked.current) return false;
       const next = typeof patch === "function" ? patch(cur) : patch;
       // nothing unsaved yet: the cached copy is the server's, the base these edits start from
       if (!basesOf(qc).has(id) || (!dirty.current && !inFlight.current && !unsavedOf(qc).has(id))) basesOf(qc).set(id, cur);
@@ -346,6 +347,7 @@ export function useSaveProject(id: string) {
       // an edit waiting for the autosave is not "Saved" yet
       setStatus("saving");
       schedule();
+      return true;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [id, qc, schedule, keepDraft],

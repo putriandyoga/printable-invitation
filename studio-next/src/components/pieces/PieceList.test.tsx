@@ -1,10 +1,13 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { useQuery } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const update = vi.fn();
+const get = vi.fn();
 vi.mock("@/services/api/projects", () => ({
-  projectsService: { update: vi.fn(() => new Promise(() => {})), get: vi.fn(), uploadPhoto: vi.fn(), photoUrl: vi.fn() },
+  projectsService: { update: (...a: unknown[]) => update(...a), get: (...a: unknown[]) => get(...a), uploadPhoto: vi.fn(), photoUrl: vi.fn() },
 }));
 // each thumbnail counts its renders
 const drawn = new Map<string, number>();
@@ -15,7 +18,8 @@ vi.mock("@/components/preview/PieceThumb", () => ({
   },
 }));
 
-import { CoupleProvider } from "@/components/couple/CoupleProvider";
+import { CoupleProvider, useCouple } from "@/components/couple/CoupleProvider";
+import { ApiError } from "@/services/api/apiError";
 import { queryKeys } from "@/hooks/queryKeys";
 import { getTheme } from "@/themes/registry";
 import type { Project } from "@/themes/types";
@@ -34,6 +38,8 @@ const ui = (project: Project) => (
 );
 
 beforeEach(() => {
+  update.mockReset().mockImplementation(() => new Promise(() => {}));
+  get.mockReset();
   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   qc.setQueryData(queryKeys.project("x"), base);
   drawn.clear();
@@ -78,5 +84,33 @@ describe("PieceList", () => {
     render(ui(base));
     expect(within(screen.getByRole("listitem", { name: "Guest book" })).queryByText("Guest book", { selector: ".badge" })).not.toBeInTheDocument();
     expect(within(screen.getByRole("listitem", { name: "Keepsake set" })).getByText("Extra", { selector: ".badge" })).toBeInTheDocument();
+  });
+
+  it("after a conflict, Reload shows the saved copy's tick, and no tick can be made before it", async () => {
+    // the save of the tick meets a newer copy from another tab, which has Wish cards unticked
+    update.mockRejectedValue(new ApiError("changed", { status: 409, code: "conflict" }));
+    get.mockResolvedValue({ ...base, updatedAt: "t9", rsvpBy: "2027-01-01" });
+    function Live() {
+      const { data } = useQuery<Project>({ queryKey: queryKeys.project("x"), enabled: false, queryFn: () => null as never });
+      const { status, reload } = useCouple();
+      return (
+        <>
+          <p>{`Status: ${status}`}</p>
+          <button type="button" onClick={() => void reload()}>Reload</button>
+          {data && <PieceList theme={theme} project={data} selected="invitation-flat" onSelect={onSelect} />}
+        </>
+      );
+    }
+    render(<QueryClientProvider client={qc}><CoupleProvider id="x"><Live /></CoupleProvider></QueryClientProvider>);
+    const box = () => screen.getByRole("checkbox", { name: "In this order: Wish cards" });
+    await userEvent.click(box());
+    expect(box()).toBeChecked();
+    await screen.findByText("Status: conflict", {}, { timeout: 3000 });
+    // nothing is saved now, so the boxes can't be ticked
+    expect(screen.getByRole("checkbox", { name: "In this order: Menu cards" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Reload" }));
+    await waitFor(() => expect(screen.queryByText("Status: conflict")).not.toBeInTheDocument());
+    expect(box()).not.toBeChecked();
+    expect(box()).toBeEnabled();
   });
 });

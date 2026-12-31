@@ -31,7 +31,9 @@ const nameOf = (id: string) => listThemes().flatMap((t) => t.pieces).find((p) =>
 
 /** Every piece of the theme: pick one to preview it, tick the ones this couple ordered. */
 export default function PieceList({ theme, project, selected, onSelect, thumbnails = true }: Props) {
-  const { save } = useCouple();
+  const { save, status } = useCouple();
+  // during a conflict nothing is saved, so a tick would show what isn't in the order
+  const locked = status === "conflict";
   const tick = useCallback((pieceId: string, on: boolean) => savePiece(save, pieceId, () => ({ inOrder: on })), [save]);
   const ticked = theme.pieces.filter((p) => pieceEntry(project, p.id).inOrder).length;
   // ticked pieces from another theme stay listed so nothing ordered is forgotten
@@ -55,6 +57,7 @@ export default function PieceList({ theme, project, selected, onSelect, thumbnai
             inOrder={pieceEntry(project, p.id).inOrder}
             onSelect={onSelect}
             onTick={tick}
+            locked={locked}
             thumb={thumbnails ? { project, theme, drawKey: drawKey(project, p.id) } : null}
           />
         ))}
@@ -75,16 +78,20 @@ type RowProps = {
   selected: boolean;
   inOrder: boolean;
   onSelect: (pieceId: string) => void;
-  onTick: (pieceId: string, on: boolean) => void;
+  /** Saves the tick; false when the autosave refused it. */
+  onTick: (pieceId: string, on: boolean) => boolean;
+  /** No ticking while the couple is in conflict. */
+  locked: boolean;
   thumb: { project: Project; theme: ThemeEntry; drawKey: string } | null;
 };
 
 /**
- * One piece in the list. The tick shows as soon as it is clicked, before the save has gone round
- * the couple's copy; the row follows the saved copy again once that changes.
+ * One piece in the list. The tick shows as soon as the autosave takes it, before the save has gone
+ * round the couple's copy; the row follows the saved copy again once that changes. A tick the
+ * autosave refuses (a conflict) never shows.
  */
 const PieceRow = memo(
-  function PieceRow({ piece: p, selected, inOrder, onSelect, onTick, thumb }: RowProps) {
+  function PieceRow({ piece: p, selected, inOrder, onSelect, onTick, locked, thumb }: RowProps) {
     const [ticked, setTicked] = useState(inOrder);
     const [saved, setSaved] = useState(inOrder);
     if (saved !== inOrder) {
@@ -114,15 +121,16 @@ const PieceRow = memo(
             </span>
           </span>
         </button>
-        <label className="flex shrink-0 cursor-pointer flex-col items-center gap-0.5" title="In this order">
+        <label className={`flex shrink-0 flex-col items-center gap-0.5 ${locked ? "cursor-not-allowed" : "cursor-pointer"}`} title={locked ? "Reload the couple first" : "In this order"}>
           <input
             type="checkbox"
             className="checkbox checkbox-sm checkbox-success"
             checked={ticked}
+            disabled={locked}
             aria-label={`In this order: ${p.name}`}
             onChange={(e) => {
-              setTicked(e.target.checked);
-              onTick(p.id, e.target.checked);
+              const on = e.target.checked;
+              if (onTick(p.id, on)) setTicked(on);
             }}
           />
           <span aria-hidden className="text-[10px] leading-none text-base-content/60">Order</span>
@@ -133,5 +141,5 @@ const PieceRow = memo(
   // the thumbnail's project matters only through its drawKey
   (a, b) =>
     a.piece === b.piece && a.selected === b.selected && a.inOrder === b.inOrder && a.onSelect === b.onSelect &&
-    a.onTick === b.onTick && a.thumb?.drawKey === b.thumb?.drawKey && a.thumb?.theme === b.thumb?.theme,
+    a.onTick === b.onTick && a.locked === b.locked && a.thumb?.drawKey === b.thumb?.drawKey && a.thumb?.theme === b.thumb?.theme,
 );
