@@ -2,7 +2,7 @@
 // Rows guests write on, shared by the guest book and the wish cards: a ruled or dotted line, a
 // labelled line ("From: ......") and a row of tick boxes for a "who is more ...?" question.
 import { styleOf } from "../layout.js";
-import { textWidth, balance, MIN_SIZE } from "../fitText.js";
+import { textWidth, balance, MIN_SIZE, LINE_FLOOR } from "../fitText.js";
 
 const r2 = (n) => Math.round(n * 100) / 100;
 
@@ -47,22 +47,33 @@ export function planTicks(face, list, w, { size = 3.5 } = {}) {
   const est = (s, sz) => textWidth(s, { size: sz, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: tokens.metrics, italic: !!st.italic, weight: st.weight, nums: st.nums });
   let names = list.map((s) => [String(s)]);
   const needOf = (ls, sz) => BOX + GAP + Math.max(...ls.map((l) => est(l, sz)));
-  const sum = (sz) => names.reduce((a, ls) => a + needOf(ls, sz), 0) + 3 * (n - 1);
-  if (n && sum(MIN_SIZE) > w) {
+  const sumOf = (nm, sz) => nm.reduce((a, ls) => a + needOf(ls, sz), 0) + 3 * (n - 1);
+  const sum = (sz) => sumOf(names, sz);
+  // the largest size, in 0.1 mm steps down to 7 pt, the names fit at
+  const sizeOf = (nm) => {
+    let sz = size;
+    while (sz > MIN_SIZE && sumOf(nm, sz) > w) sz = Math.max(MIN_SIZE, Math.round((sz - 0.1) * 100) / 100);
+    return sz;
+  };
+  if (n) {
+    // the widest name takes another line while the names would not fit at 7 pt, or would print
+    // under LINE_FLOOR of their size and the extra line lets them print larger (fitText's rule)
     const words = list.map((s) => String(s).trim().split(/\s+/).filter(Boolean).length);
-    while (sum(MIN_SIZE) > w) {
-      // the widest name that can still take another line
+    for (;;) {
+      const sz = sizeOf(names);
+      const fits = sumOf(names, MIN_SIZE) <= w;
+      if (fits && sz >= size * LINE_FLOOR) break;
       let pick = -1;
       names.forEach((ls, i) => {
-        if (ls.length < Math.min(MAX_LINES, words[i]) && (pick < 0 || needOf(ls, MIN_SIZE) > needOf(names[pick], MIN_SIZE))) pick = i;
+        if (ls.length < Math.min(MAX_LINES, words[i]) && (pick < 0 || needOf(ls, sz) > needOf(names[pick], sz))) pick = i;
       });
       if (pick < 0) break;
-      const more = balance(String(list[pick]).trim(), names[pick].length + 1);
-      names = names.map((ls, i) => (i === pick ? more : ls));
+      const more = names.map((ls, i) => (i === pick ? balance(String(list[pick]).trim(), ls.length + 1) : ls));
+      if (fits && sizeOf(more) <= sz) break;
+      names = more;
     }
   }
-  let sz = size;
-  while (sz > MIN_SIZE && sum(sz) > w) sz = Math.max(MIN_SIZE, Math.round((sz - 0.1) * 100) / 100);
+  let sz = sizeOf(names);
   let small = false;
   if (n && sum(sz) > w) {
     // still too wide at 7 pt: one size that fits, under 7 pt

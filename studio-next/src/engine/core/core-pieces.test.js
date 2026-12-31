@@ -1005,3 +1005,23 @@ describe("photo prints", () => {
     expect(out.warnings.join(" ")).toMatch(/No pre-wedding photos/);
   });
 });
+
+describe("tick boxes: wrap a name rather than shrink it", async () => {
+  const { planTicks } = await import("./pieces/writing.js");
+  const { makeFace } = await import("./layout.js");
+  const face = makeFace({ tokens: sunflowerTokens, art: sunflowerArt }, { w: 150, h: 100, warnings: [] });
+  const list = ["Putri Nabella Ramadhani", "Muhammad Yoga Adha Pratama Wicaksono", "Both"];
+  const st = styleOf(sunflowerTokens, "small");
+  const one = (sz) => list.reduce((a, s) => a + 3.2 + 1.6 + textWidth(s, { size: sz, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: sunflowerTokens.metrics, italic: !!st.italic, weight: st.weight, nums: st.nums }), 0) + 6;
+  it("keeps names on one line when they fit at 95 % of their size", () => {
+    const p = planTicks(face, list, one(3.5 * 0.98));
+    expect(p.lines).toBe(1);
+    expect(p.size).toBeGreaterThan(3.5 * 0.95);
+  });
+  it("wraps the longest name when one line would print it smaller than that", () => {
+    const w = one(3.5 * 0.8);
+    const p = planTicks(face, list, w);
+    expect(p.lines).toBeGreaterThan(1);
+    expect(p.size).toBeGreaterThan(3.5 * 0.8);
+  });
+});
