@@ -42,7 +42,7 @@ Dates are typed day, month, then year. A date is saved once it is complete: whil
 ## 5. Tick the pieces
 
 1. Open the **Pieces** tab.
-2. Click a piece in the list to see it on the right.
+2. Click a piece in the list. Its preview shows on the right, with its options below.
 3. Change its options, such as paper, card colour or photo.
 4. Tick **Order** beside every piece the couple bought.
 

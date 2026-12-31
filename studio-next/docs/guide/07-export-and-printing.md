@@ -13,7 +13,7 @@ The export prints what is saved, so it first saves any change still waiting. If 
 
 ![The Export tab](img/export.png)
 
-The files are listed under **PDFs**: **Open**, **Download**, or **Open folder** (on the studio's own computer). They are saved in the couple's `exports` folder. The name shows the piece, the paper and the date and time, so a new export never replaces an old one. The CMYK copy ends in `-cmyk`.
+The files are listed under **PDFs**, newest first, by piece and paper (for example "Brochure, A4 landscape"): **Open**, **Download**, or **Open folder** (on the studio's own computer; **Settings** says whether it works). Point at a file to see its full name. They are saved in the couple's `exports` folder. The file name holds the piece, the paper and the date and time, so a new export never replaces an old one. The CMYK copy ends in `-cmyk`.
 
 ## Print at "Actual size"
 
