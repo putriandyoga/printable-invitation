@@ -234,6 +234,11 @@ export function makeFace(env, o) {
   //   { t: "draw", h, w?, draw(cx, top, h, availW) }            ornaments, photos, a calendar...
   //   { t: "cols", cols: [rows[]], gap?, w?, rule? }            side-by-side columns (akad | resepsi)
   let tight = false;
+  // snug: the stack prints each role at its lhTight (when the theme sets one) in place of its lh.
+  // A theme's looser leading is for a stack with room to spare: one that is short of room or
+  // pinched is laid out again with the snug leading, so the extra room never makes a row smaller.
+  let snug = false;
+  const lhOf = (st) => (snug && st.lhTight != null ? st.lhTight : st.lh);
   // the share of their size the couple's names print at (kn): the couple rows' names, and the rows
   // in the names role (the banner sets them one by one). A stack short of room takes it down to
   // NAMES_FLOOR before its k shrinks the other rows. Their "&" is not in it: like a date or a
@@ -256,7 +261,7 @@ export function makeFace(env, o) {
       const s = namesAt(fit.size);
       if (s < fit.size) fit = fitLines(text, maxW, { ...metricsOf(st, s), ...lineOpts, min: s });
     }
-    const lh = fit.size * (st.lh || 1.25);
+    const lh = fit.size * (lhOf(st) || 1.25);
     // tail: room below the last line, in em (a script whose descenders run deep); 0 by default
     return { st, lines: fit.lines, size: fit.size, lh, h: fit.lines.length * lh + (st.tail || 0) * fit.size, maxW, small: fit.small };
   };
@@ -274,7 +279,7 @@ export function makeFace(env, o) {
     const s1 = namesAt(size);
     const one = textWidth(b + "  " + g, metricsOf(st, s1)) + textWidth(amp, metricsOf(ast, asize));
     if (!row.stacked && b && g && one <= maxW) {
-      return { kind: "one", st, ast, size: s1, asize, maxW, lh: Math.max(s1 * st.lh, asize * ast.lh), h: Math.max(s1 * st.lh, asize * ast.lh), b, g, amp, est: one };
+      return { kind: "one", st, ast, size: s1, asize, maxW, lh: Math.max(s1 * lhOf(st), asize * lhOf(ast)), h: Math.max(s1 * lhOf(st), asize * lhOf(ast)), b, g, amp, est: one };
     }
     // stacked: bride, "&", groom; a long name wraps onto two lines
     const nl = row.nameLines || 2;
@@ -284,8 +289,8 @@ export function makeFace(env, o) {
     const s = namesAt(Math.min(nb.size, ng.size));
     const nb2 = nb.size === s ? nb : fitLines(b, maxW, { ...metricsOf(st, s), maxLines: nl, min: s, shrink });
     const ng2 = ng.size === s ? ng : fitLines(g, maxW, { ...metricsOf(st, s), maxLines: nl, min: s, shrink });
-    const lh = s * st.lh;
-    const alh = asize * ast.lh * (row.ampGap || 1);
+    const lh = s * lhOf(st);
+    const alh = asize * lhOf(ast) * (row.ampGap || 1);
     const lines = [...nb2.lines.map((l) => ["n", l]), ...(b && g ? [["a", amp]] : []), ...ng2.lines.map((l) => ["n", l])];
     const h = lines.reduce((acc, [t]) => acc + (t === "a" ? alh : lh), 0);
     return { kind: "stack", st, ast, size: s, asize, lh, alh, maxW, lines, h, small: nb.small || ng.small };
@@ -373,6 +378,39 @@ export function makeFace(env, o) {
    * Returns { top, bottom, h, fits }.
    */
   face.stack = (rowsIn, so = {}) => {
+    snug = false;
+    let run = stackOnce(rowsIn, so);
+    // with a role that sets lhTight, the stack is laid out at the snug leading too, and keeps the
+    // looser one only if no row prints smaller with it (it had to give, or a row moved into a
+    // narrower band of the frame or a corner)
+    if (run.rows.some((row) => hasTight(row))) {
+      snug = true;
+      const tightRun = stackOnce(rowsIn, so);
+      snug = false;
+      if (run.gave || smallerThan(run.ms, tightRun.ms)) run = tightRun;
+    }
+    const { rows, ms, ys, total, cx } = run;
+    const fits = total <= run.room + 0.01;
+    if (!fits) notes.push("Some text doesn't fit on the card and prints smaller");
+    const start = ys.length ? ys[0][0] : run.top;
+    parts.push(emit(rows, ms, start, cx, so.id || "r"));
+    return { top: start, bottom: start + total, h: total, fits };
+  };
+  // whether any text in measured rows a prints smaller than in b (the same rows)
+  const smallerThan = (a, b) => a.some((x, i) => {
+    const y = b[i];
+    if (!x || !y) return false;
+    if (x.cols && y.cols) return x.cols.some((c, j) => smallerThan(c.ms, y.cols[j].ms));
+    return x.size != null && y.size != null && (x.size < y.size - 0.005 || (x.asize != null && x.asize < y.asize - 0.005));
+  });
+  // a row whose role (or its "&") sets lhTight
+  const hasTight = (row) => {
+    if (row.t === "text") return styleOf(tokens, row.style, row.over).lhTight != null;
+    if (row.t === "couple") return styleOf(tokens, row.style || "names", row.over).lhTight != null || styleOf(tokens, row.ampStyle || "amp", row.ampOver).lhTight != null;
+    if (row.t === "cols") return row.cols.some((c) => c.some(hasTight));
+    return false;
+  };
+  const stackOnce = (rowsIn, so) => {
     const rows = rowsIn.filter((row) => row && !(row.t === "text" && !String(row.text || "").trim()) &&
       !(row.t === "couple" && !String(row.bride || "").trim() && !String(row.groom || "").trim()));
     // drop spaces at the ends and doubled spaces left by rows that had nothing to print
@@ -564,11 +602,9 @@ export function makeFace(env, o) {
     if (total > room + 0.01 && fitAt) ({ ms, ys, total } = fitAt);
     // a shrink that freed no pinched row: back to the best placement found
     if (best && best.ms !== ms) ({ ms, ys, total } = best);
-    const fits = total <= room + 0.01;
-    if (!fits) notes.push("Some text doesn't fit on the card and prints smaller");
-    const start = ys.length ? ys[0][0] : top;
-    parts.push(emit(rows, ms, start, cx, so.id || "r"));
-    return { top: start, bottom: start + total, h: total, fits };
+    // gave: any step was taken (lines kept tight, spaces, the names or every row shrank)
+    const gave = tight || gk < 1 || kn < 1 || k < 1;
+    return { rows, ms, ys, total, cx, top, room, gave };
   };
 
   /* ---------- accents ---------- */

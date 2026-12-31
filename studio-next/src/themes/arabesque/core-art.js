@@ -60,10 +60,12 @@ export const tokens = {
     kicker: { weight: 500, track: 0.24 },
     label: { weight: 600, track: 0.18 },
     // Cinzel Decorative's swash capitals and its tall "&" reach past the usual line: wrapped names
-    // and the "&" between them get more room, or the "&" touches the name above it
-    names: { weight: 400, track: 0.04, lh: 1.2 },
+    // and the "&" between them get more room, or the "&" touches the name above it. A stack that
+    // has to give falls back to the usual leading (lhTight) first, so the room never costs a row
+    // any of its size.
+    names: { weight: 400, track: 0.04, lh: 1.2, lhTight: 1.12 },
     fullname: { weight: 400, track: 0.02 },
-    amp: { font: "display", weight: 400, lh: 1.32 },
+    amp: { font: "display", weight: 400, lh: 1.32, lhTight: 1.05 },
     title: { weight: 400 },
     script: { weight: 400 },
     body: { weight: 400 },

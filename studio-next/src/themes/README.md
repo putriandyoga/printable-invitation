@@ -127,6 +127,14 @@ when a script's descenders run deep and a wrapped title's last line would touch 
 sets `title: { lh: 1.15, tail: 0.15 }`, so the two lines of "Selamat Datang" stay together and the
 "g" clears the line below.
 
+### Looser leading only with room to spare
+
+A role can set `lhTight` beside `lh`: the line pitch it keeps to when its stack has to give (it is
+short of room, or a corner pinches a row). Such a stack is laid out again with every role at its
+`lhTight`, so a looser `lh` is used only where it costs no row any of its size. Arabesque sets
+`names: { lh: 1.2, lhTight: 1.12 }` and `amp: { lh: 1.32, lhTight: 1.05 }`: its tall "&" gets air
+between wrapped names when the card has room, and the usual leading when it does not.
+
 ### Optical size
 
 A variable font with an optical size axis (`opsz`) takes it, in Chromium, from the size in the
