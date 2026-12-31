@@ -286,6 +286,7 @@ export function useSaveProject(id: string) {
       dirty.current = true; // keep the edits so a retry sends them
       if (err instanceof ApiError && err.isConflict) {
         blocked.current = true;
+        sentCopy.current = null; // the server refused this copy, so it was never saved
         setStatus("conflict");
         try {
           setServerProject(await projectsService.get(id));
@@ -372,6 +373,7 @@ export function useSaveProject(id: string) {
     removeKey(draftKey(id));
     setOffer(null);
     removed.current = [];
+    sentCopy.current = null;
     dirty.current = false;
     blocked.current = false;
     failed.current = false;
