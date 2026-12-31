@@ -133,11 +133,23 @@ describe("photoPath", () => {
 });
 
 describe("files no longer used", () => {
-  const exists = (f: string) => fs.access(path.join(photosDir(), f)).then(() => true, () => false);
+  const at = (f: string, folder = "photos") => path.join(dir, "projects", id, folder, f);
+  const exists = (f: string, folder = "photos") => fs.access(at(f, folder)).then(() => true, () => false);
+  // a file uploaded long enough ago that it can't be an upload still on its way to the project
+  const aged = async (f: string, folder = "photos", ms = 60 * 60 * 1000) => {
+    const t = new Date(Date.now() - ms);
+    await fs.utimes(at(f, folder), t, t);
+  };
   const withImages = async (images: { qr?: string; map?: string }[], extra: Record<string, unknown> = {}) => {
     const p = await store.get(id);
     return store.save({ ...p, events: p.events.map((e: Record<string, unknown>, i: number) => ({ ...e, qr: "", map: "", ...(images[i] || {}) })), ...extra });
   };
+  const qr = async (name: string) => {
+    const f = (await store.addPhoto(id, name, await makeImage(20, 20, "png"), { for: "qr" })).file;
+    await aged(f);
+    return f;
+  };
+  const touch = async () => store.save({ ...(await store.get(id)), rsvpBy: String(Math.random()) });
 
   test("a photo whose record can't be saved leaves no file behind", async () => {
     const broken = createStore(dir, { fs: { ...fs, open: () => Promise.reject(Object.assign(new Error("disk full"), { code: "ENOSPC" })) } as typeof fs });
@@ -146,41 +158,108 @@ describe("files no longer used", () => {
     expect(await exists(".preview/a.jpg")).toBe(false);
   });
 
-  test("replacing or clearing an event's QR or map deletes the old file", async () => {
-    const png = await makeImage(20, 20, "png");
-    const q1 = (await store.addPhoto(id, "qr.png", png, { for: "qr" })).file;
-    const m1 = (await store.addPhoto(id, "map.png", png, { for: "map" })).file;
-    await withImages([{ qr: q1, map: m1 }]);
-    const q2 = (await store.addPhoto(id, "qr.png", png, { for: "qr" })).file;
-    expect(q2).not.toBe(q1);
-    await withImages([{ qr: q2, map: m1 }]);
-    expect(await exists(q1)).toBe(false);
-    expect(await exists(q2)).toBe(true);
+  test("a replaced QR goes to the couple's trash/ once project.json.bak no longer names it, never off the disk", async () => {
+    const q1 = await qr("qr.png");
+    await withImages([{ qr: q1 }]);
+    const q2 = await qr("qr.png");
     await withImages([{ qr: q2 }]);
-    expect(await exists(m1)).toBe(false);
+    // project.json.bak still has q1, so restoring it must find the file
+    expect(JSON.parse(await fs.readFile(path.join(dir, "projects", id, "project.json.bak"), "utf8")).events[0].qr).toBe(q1);
+    expect(await exists(q1)).toBe(true);
+    await touch();
+    expect(await exists(q1)).toBe(false);
+    expect(await exists(q1, "trash")).toBe(true);
+    expect(await exists(q2)).toBe(true);
   });
 
-  test("keeps an image another event, a hidden event or the couple's photos still use", async () => {
-    const png = await makeImage(20, 20, "png");
-    const shared = (await store.addPhoto(id, "shared.png", png, { for: "qr" })).file;
-    const hidden = (await store.addPhoto(id, "hidden.png", png, { for: "qr" })).file;
-    await store.addPhoto(id, "a.jpg", await makeImage());
-    await withImages([{ qr: shared, map: "a.jpg" }, { qr: shared }], { hiddenEvents: [{ id: "akad", type: "akad", qr: hidden }] });
-    await withImages([{}, { qr: shared }], { hiddenEvents: [{ id: "akad", type: "akad", qr: hidden }] });
-    expect(await exists(shared)).toBe(true);
-    expect(await exists(hidden)).toBe(true);
-    // an old project kept its QR among the photos: clearing the QR keeps the photo
-    expect(await exists("a.jpg")).toBe(true);
+  test("a photo removed from Photos and then cleared as a QR is never moved", async () => {
+    await store.addPhoto(id, "p.png", await makeImage(20, 20, "png"));
+    await aged("p.png");
+    await withImages([{ qr: "p.png" }]);
+    await store.save({ ...(await store.get(id)), photos: [] }, { removedPhotos: ["p.png"] });
+    await withImages([{}]);
+    await touch();
+    await touch();
+    expect(await exists("p.png")).toBe(true);
+    expect(await exists("p.png", "trash")).toBe(false);
   });
 
-  test("a save that fails deletes nothing", async () => {
-    const png = await makeImage(20, 20, "png");
-    const q1 = (await store.addPhoto(id, "qr.png", png, { for: "qr" })).file;
+  test("a QR uploaded moments ago and not yet in the project is left alone", async () => {
+    const fresh = (await store.addPhoto(id, "new.png", await makeImage(20, 20, "png"), { for: "qr" })).file;
+    await touch();
+    await touch();
+    expect(await exists(fresh)).toBe(true);
+  });
+
+  test("keeps an image another event, a hidden event or a piece option still uses", async () => {
+    const shared = await qr("shared.png");
+    const hidden = await qr("hidden.png");
+    const inPiece = await qr("piece.png");
+    const p = await store.get(id);
+    const pieces = { ...p.pieces, "welcome-banner": { ...(p.pieces["welcome-banner"] || {}), options: { photo: inPiece } } };
+    await withImages([{ qr: shared }, { qr: shared }], { hiddenEvents: [{ id: "akad", type: "akad", qr: hidden }], pieces });
+    await withImages([{}, { qr: shared }], { hiddenEvents: [{ id: "akad", type: "akad", qr: hidden }], pieces });
+    await touch();
+    await touch();
+    for (const f of [shared, hidden, inPiece]) expect(await exists(f)).toBe(true);
+  });
+
+  test("a save that fails moves nothing", async () => {
+    const q1 = await qr("qr.png");
     await withImages([{ qr: q1 }]);
     const stale = await store.get(id);
     await store.save({ ...stale, rsvpBy: "2027-01-01" });
     await expect(store.save({ ...stale, events: stale.events.map((e: Record<string, unknown>) => ({ ...e, qr: "" })) })).rejects.toMatchObject({ code: "conflict" });
     expect(await exists(q1)).toBe(true);
+  });
+
+  test("a save that sends no events moves nothing", async () => {
+    const q1 = await qr("qr.png");
+    await withImages([{ qr: q1 }]);
+    for (let i = 0; i < 2; i++) {
+      const p = await store.get(id);
+      delete p.events;
+      await store.save(p);
+    }
+    expect(await exists(q1)).toBe(true);
+  });
+
+  test("a file the project names again is brought back from trash/ when the project is read", async () => {
+    const q1 = await qr("qr.png");
+    await withImages([{ qr: q1 }]);
+    await withImages([{}]);
+    await touch();
+    expect(await exists(q1, "trash")).toBe(true);
+    // e.g. project.json.bak put back by hand
+    const file = path.join(dir, "projects", id, "project.json");
+    const p = JSON.parse(await fs.readFile(file, "utf8"));
+    p.events[0].qr = q1;
+    await fs.writeFile(file, JSON.stringify(p));
+    expect((await store.get(id)).events[0].qr).toBe(q1);
+    expect(await exists(q1)).toBe(true);
+    expect(await exists(q1, "trash")).toBe(false);
+  });
+
+  test("trash/ is emptied of files unused for 30 days, and only of those", async () => {
+    const old = await qr("old.png");
+    const recent = await qr("recent.png");
+    await withImages([{ qr: old, map: recent }]);
+    await withImages([{}]);
+    await touch();
+    expect(await exists(old, "trash")).toBe(true);
+    await aged(old, "trash", 31 * 24 * 3600 * 1000);
+    await aged(recent, "trash", 29 * 24 * 3600 * 1000);
+    await touch();
+    expect(await exists(old, "trash")).toBe(false);
+    expect(await exists(recent, "trash")).toBe(true);
+  });
+
+  test("the couple's files list and download leave trash/ out", async () => {
+    const q1 = await qr("qr.png");
+    await withImages([{ qr: q1 }]);
+    await withImages([{}]);
+    await touch();
+    expect(await store.photoFiles(id)).not.toContain(q1);
   });
 });
 

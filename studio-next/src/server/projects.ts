@@ -7,6 +7,7 @@ import { config } from "./config";
 import { isSafeId, safeFileName, projectsDir, projectDir } from "./paths";
 import { EXT_KIND, MAX_PHOTO, assertDecodable, makePreview, sniffImage } from "./photos";
 import { isUnrenamedCopy } from "../utils/copy";
+import { recordEventImage, referencedFiles, restore, sweep } from "./trash";
 
 // The JS engine's inferred parameter type leaves out themeId; spell the real one.
 const defaultProject = defaultProjectJs as (o?: { themeId?: string; lang?: string; bride?: string; groom?: string }) => Project;
@@ -134,7 +135,13 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
       throw unreadable(id, e as Error, "project.json can't be read");
     }
   }
-  const get = async (id: string) => (await readStored(id)).project;
+  // Reading a project brings back from trash/ any file it names that photos/ lacks (a .bak put
+  // back by hand, say).
+  async function get(id: string) {
+    const { project } = await readStored(id);
+    await restore(projectDir(dataDir, id), referencedFiles(project)).catch(() => []);
+    return project;
+  }
 
   // Writes to one project land in order, one at a time.
   const queues = new Map<string, Promise<unknown>>();
@@ -188,19 +195,18 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
       p.photoMeta = meta;
       p.updatedAt = nextStamp(stored.updatedAt);
       const saved = await writeNow(p);
-      // a QR or map image replaced or cleared, and used nowhere else, is deleted
-      const used = new Set([...eventImages(saved), ...(saved.photos as string[])]);
-      for (const f of eventImages(stored)) if (!used.has(f)) await removeFile(p.id, f);
+      // QR and map images neither project.json nor project.json.bak names any more go to trash/.
+      // A save without events (normalizeProject filled in the defaults) moves nothing.
+      if (Array.isArray(project.events)) {
+        const bak = await fs.readFile(`${file(p.id)}.bak`, "utf8").then(JSON.parse, () => null);
+        await sweep(projectDir(dataDir, p.id), referencedFiles(saved, stored, bak)).catch(() => []);
+      }
       return saved;
     });
   }
 
-  // The QR and map images of a project's events, the hidden ones too.
-  function eventImages(p: Project): string[] {
-    const events = [...(Array.isArray(p.events) ? p.events : []), ...(Array.isArray(p.hiddenEvents) ? p.hiddenEvents : [])];
-    return [...new Set(events.flatMap((e) => [e?.qr, e?.map]).filter((f): f is string => typeof f === "string" && !!f && safeFileName(f) === f))];
-  }
-  // Deletes one stored image and its preview (best effort: a file already gone is fine).
+  // Deletes one stored image and its preview (best effort: a file already gone is fine). Only for
+  // a file just written that no project can name yet.
   async function removeFile(id: string, name: string) {
     const dir = path.join(projectDir(dataDir, id), "photos");
     await Promise.all([fs.rm(path.join(dir, name), { force: true }), fs.rm(path.join(dir, ".preview", name), { force: true })]).catch(() => {});
@@ -327,6 +333,8 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
       try {
         if (preview) await fs.writeFile(path.join(dir, ".preview", candidate), preview);
         if (!purpose) await recordPhoto(id, candidate, "prewedding");
+        // only files uploaded as a QR or map image are ever moved to trash/ (see trash.ts)
+        else await enqueue(id, () => recordEventImage(projectDir(dataDir, id), candidate));
       } catch (e) {
         // not recorded: take the file away again, so no stray photo is left in the folder
         await removeFile(id, candidate);
@@ -360,7 +368,7 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
       const kind = sniffImage(f.bytes);
       if (!kind) throw new ProjectError(`${f.name} must be a JPEG, PNG or WebP image`, "unsupported");
       if (EXT_KIND[f.name.slice(f.name.lastIndexOf(".")).toLowerCase()] !== kind) throw new ProjectError(`${f.name} is not the image type its name says`, "unsupported");
-      await assertDecodable(f.bytes);
+      await assertDecodable(f.bytes, Infinity);
       checked.push({ ...f, preview: await makePreview(f.bytes, kind) });
     }
     const here = new Set(checked.map((f) => f.name));

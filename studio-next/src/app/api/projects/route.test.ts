@@ -152,9 +152,9 @@ describe("photos", () => {
     expect(sent).toBeLessThan(30 * chunk.length);
   });
 
-  test("refuses an image of more than 100 megapixels, even a QR", async () => {
+  test("refuses an image of more than 200 megapixels, even a QR, and takes a 120 megapixel one", async () => {
     const { project } = await create();
-    // a PNG that says it is 12000 x 10000 (only its header is read)
+    // PNGs that say they are 12000 x 10000 and 20000 x 10001 (only the header is read)
     const crc = (b: Buffer) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return (~c >>> 0); };
     const chunkOf = (type: string, data: Buffer) => {
       const t = Buffer.concat([Buffer.from(type, "latin1"), data]);
@@ -162,12 +162,16 @@ describe("photos", () => {
       const sum = Buffer.alloc(4); sum.writeUInt32BE(crc(t));
       return Buffer.concat([len, t, sum]);
     };
-    const ihdr = Buffer.alloc(13);
-    ihdr.writeUInt32BE(12000, 0); ihdr.writeUInt32BE(10000, 4); ihdr[8] = 8; ihdr[9] = 0;
-    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunkOf("IHDR", ihdr), chunkOf("IDAT", zlib.deflateSync(Buffer.alloc(16))), chunkOf("IEND", Buffer.alloc(0))]);
-    const r = await upload(project.id, "huge.png", png, "&for=qr");
+    const pngOf = (w: number, h: number) => {
+      const ihdr = Buffer.alloc(13);
+      ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 0;
+      return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunkOf("IHDR", ihdr), chunkOf("IDAT", zlib.deflateSync(Buffer.alloc(16))), chunkOf("IEND", Buffer.alloc(0))]);
+    };
+    // a 108 megapixel phone photo is fine
+    expect((await upload(project.id, "phone.png", pngOf(12000, 10000), "&for=qr")).status).toBe(201);
+    const r = await upload(project.id, "huge.png", pngOf(20000, 10001), "&for=qr");
     expect(r.status).toBe(413);
-    expect(await r.json()).toMatchObject({ code: "too_large", error: "That image is larger than 100 megapixels" });
+    expect(await r.json()).toMatchObject({ code: "too_large", error: "That image is larger than 200 megapixels" });
   });
 
   test("refuses a JSON body over 5 MB with 413", async () => {

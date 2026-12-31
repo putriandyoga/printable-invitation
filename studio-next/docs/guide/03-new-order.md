@@ -30,7 +30,7 @@ The couple opens on the **Details** tab. The row of buttons at its top (Couple, 
 2. **Parents**: father, mother and relation for each. Leave blank what you do not want printed. Empty lines are left out.
 3. **Events**: choose **Akad and Resepsi** or **Resepsi only**. For each event fill in the date, start and end time, venue, address and, if you have them, the map link, a location QR image and a venue map image. **Add an event** adds another.
    - For the location QR you can also **Pick a picture** the couple already has: one of its photos (older couples kept their QR there) or another event's QR, when both events are at the same place.
-   - When you replace or clear a QR or map image, the old file is deleted from the couple's folder, unless a photo or another event still uses it. Photos you remove stay in the folder.
+   - When you replace or clear a QR or map image, the old file is not deleted. Once nothing uses it, it moves to the couple's `trash` folder (see [Backups](08-backup-import.md)). Photos you remove stay in the photos folder.
 4. **Reply by** (optional): the date guests should answer by.
 5. **Families**: one family per line.
 6. **Religious and language**: "Bismillah" and "Islamic greetings and verse" are off until you switch them on. With them off, every piece prints neutral wording.

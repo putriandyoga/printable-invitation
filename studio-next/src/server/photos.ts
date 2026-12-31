@@ -3,7 +3,7 @@ import { ProjectError } from "../engine/project.js";
 
 export const MAX_PHOTO = 25 * 1024 * 1024;
 /** The most pixels an image may have (decoding more would take gigabytes of memory). */
-export const MAX_PIXELS = 100_000_000;
+export const MAX_PIXELS = 200_000_000;
 export const PREVIEW_WIDTH = 1600;
 
 export type ImageKind = "jpg" | "png" | "webp";
@@ -21,8 +21,9 @@ export function sniffImage(b: Buffer): ImageKind | null {
 export const mimeFor = (file: string) => KIND_MIME[EXT_KIND[file.slice(file.lastIndexOf(".")).toLowerCase()]] || "application/octet-stream";
 
 // Checks the bytes really decode as an image; throws "unsupported" otherwise, and "too_large"
-// for an image of more than MAX_PIXELS.
-export async function assertDecodable(bytes: Buffer) {
+// for an image of more than `max` pixels (an import passes Infinity: a backup brings back what
+// the studio once took, and sharp keeps its own limit).
+export async function assertDecodable(bytes: Buffer, max = MAX_PIXELS) {
   let pixels: number;
   try {
     const m = await sharp(bytes).metadata();
@@ -31,7 +32,7 @@ export async function assertDecodable(bytes: Buffer) {
   } catch {
     throw new ProjectError("That file isn't a readable JPEG, PNG or WebP image", "unsupported");
   }
-  if (pixels > MAX_PIXELS) throw new ProjectError(`That image is larger than ${MAX_PIXELS / 1e6} megapixels`, "too_large");
+  if (pixels > max) throw new ProjectError(`That image is larger than ${MAX_PIXELS / 1e6} megapixels`, "too_large");
 }
 
 // A screen-size copy: upright (EXIF rotation applied), at most 1600 px wide, never enlarged.
