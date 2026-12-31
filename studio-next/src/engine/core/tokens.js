@@ -16,7 +16,7 @@
 //   stocks:  [{ id, label, color, ink?, names?, accent?, accent2?, muted?, line?, labelColor?, scriptColor?, dayColor? }],
 //            // dayColor: the disc behind the wedding day on the save-the-date calendar; defaults to
 //            // the accent2 mixed into the paper
-//   type?:   { [role]: { font?, size?, weight?, italic?, caps?, track?, color?, lh?, heading? } },  // see layout.js TYPE
+//   type?:   { [role]: { font?, size?, weight?, italic?, caps?, track?, color?, lh?, heading?, opsz? } },  // see layout.js TYPE
 //   metrics?: { [fontRole]: { em?, caps?, tnum?, max?, glyphs?, left?, right?, italic?, bold?, boldItalic? } },  // per font
 //            // role (title included), see fitText.js EM; a theme measures its own (fontWidths.js);
 //            // glyphs: { [char]: em }, the widths of single glyphs (emFor); tnum: a tabular figure's;

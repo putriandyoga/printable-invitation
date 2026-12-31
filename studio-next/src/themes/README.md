@@ -127,6 +127,15 @@ when a script's descenders run deep and a wrapped title's last line would touch 
 sets `title: { lh: 1.15, tail: 0.15 }`, so the two lines of "Selamat Datang" stay together and the
 "g" clears the line below.
 
+### Optical size
+
+A variable font with an optical size axis (`opsz`) takes it, in Chromium, from the size in the
+SVG's units, which are millimetres: a 12 mm name gets the shapes made for 12 pt text, not for the
+34 pt it prints at. A role that sets `opsz: true` prints with the optical size of its real size in
+points. Ivory sets it on `names`, `amp`, `bigdate` and `number`, so Bodoni Moda's large text gets
+its display shapes (finer hairlines). The widths script measures such a role at that optical size;
+rerun it for the theme after turning it on.
+
 ### Title font and metrics
 
 `fonts.title` is the font of the `title` role (the large script titles). Leave it out and the titles

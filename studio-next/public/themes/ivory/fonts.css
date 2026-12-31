@@ -1,6 +1,9 @@
 /* Ivory Script: Bodoni Moda, Libre Caslon Text, Inter and Pinyon Script, SIL Open Font License 1.1 (fonts/OFL-<Family>.txt).
  * From github.com/google/fonts (ofl/<family>); Bodoni Moda, Libre Caslon Text and Inter variable, subset to latin and latin-ext, woff2.
- * Local copies: no network at run time. */
+ * Local copies: no network at run time.
+ * libre-caslon-text-italic-latin.woff2 is changed: its standard ligatures (liga) no longer join "st" and
+ * "sp" into the historical swash forms, which read as a mistake in "Lestari", "Istri" or "happiest";
+ * they stay under discretionary ligatures (dlig), which nothing turns on. Its licence reserves no name. */
 /* latin-ext */
 @font-face {
   font-family: "Bodoni Moda";

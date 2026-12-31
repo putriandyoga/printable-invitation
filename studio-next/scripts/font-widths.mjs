@@ -176,7 +176,7 @@ async function printedStyles(theme) {
   return out;
 }
 
-// Runs jobs ({ family, weight, italic, nums, size, ls, text }) in the page: for each, its advance
+// Runs jobs ({ family, weight, italic, nums, opsz, size, ls, text }) in the page: for each, its advance
 // (getComputedTextLength), its box's width (getBBox, which takes in ink that reaches past the
 // advance: an italic's or a swash's overhang) and how far that ink reaches left of the start and
 // right of the advance, all in mm.
@@ -200,7 +200,9 @@ function measureInPage(jobs) {
     t.setAttribute("font-weight", String(j.weight));
     if (j.italic) t.setAttribute("font-style", "italic");
     if (j.ls) t.setAttribute("letter-spacing", String(j.ls));
-    if (j.nums) t.setAttribute("style", `font-variant-numeric:${j.nums}`);
+    // the optical size as layout.js opszOf sets it (the points of the size in mm)
+    const css = [j.nums && `font-variant-numeric:${j.nums}`, j.opsz && `font-variation-settings:'opsz' ${Math.round((j.size * 72) / 25.4 * 10) / 10}`].filter(Boolean);
+    if (css.length) t.setAttribute("style", css.join(";"));
     t.setAttribute("xml:space", "preserve");
     t.textContent = j.text;
     svg.appendChild(t);

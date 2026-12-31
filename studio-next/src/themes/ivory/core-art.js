@@ -9,7 +9,7 @@
 //             thin strokes (the emblem holds a small ring and diamond, the badge the initials).
 // Every drawing is an original path built here.
 import { withArtDefaults } from "../../engine/core/makeCorePieces.js";
-import { marginsFor } from "../../engine/core/layout.js";
+import { marginsFor, opszOf } from "../../engine/core/layout.js";
 import { fittedMetrics } from "../../engine/core/fontWidths.js";
 import widths from "./widths.js";
 
@@ -43,13 +43,16 @@ export const tokens = {
       accent: "#B8A88A", accent2: "#7A6E5C", muted: "#D8CFBE", line: "#B8A88A", labelColor: "#C9B89A", scriptColor: "#C9B89A" },
   ],
   // Pinyon Script has one weight, so its roles are never set bold. Bodoni Moda carries the names
-  // and dates at its regular weights, where its contrast is highest.
+  // and dates at its regular weights, where its contrast is highest. The large Bodoni roles (the
+  // names, their "&", the big date and the table number) take the optical size of the points they
+  // print at (opsz), so they get the font's display shapes, finer hairlines and tighter fit; the
+  // small ones keep the sturdier text shapes Chromium picks.
   type: {
     kicker: { weight: 500, track: 0.32 },
     label: { weight: 600, track: 0.24 },
-    names: { weight: 400, track: 0.06 },
+    names: { weight: 400, track: 0.06, opsz: true },
     fullname: { weight: 500, track: 0.01 },
-    amp: { font: "display", italic: true, weight: 400, size: 9 },
+    amp: { font: "display", italic: true, weight: 400, size: 9, opsz: true },
     title: { weight: 400, lh: 1.3 },
     script: { weight: 400 },
     body: { weight: 400 },
@@ -58,8 +61,8 @@ export const tokens = {
     detail: { weight: 500 },
     small: { weight: 400 },
     date: { weight: 500, track: 0.03 },
-    bigdate: { weight: 400, track: 0.08 },
-    number: { weight: 400 },
+    bigdate: { weight: 400, track: 0.08, opsz: true },
+    number: { weight: 400, opsz: true },
     // the calendar's numbers at the regular weight, the day itself a step bolder: an airy theme
     calDay: { weight: 400 },
     calMark: { weight: 600 },
@@ -245,7 +248,8 @@ const art = {
     s += laurel(cx, cy, S * 0.36, o, { n: 8, gap: 110, len: 0.3, sw: sw * 0.9 });
     const fs = r(S * 0.2);
     const base = r(cy + S * 0.07);
-    const t = (x, ch) => `<text x="${r(x)}" y="${base}" text-anchor="middle" font-family="${DISPLAY}" font-size="${fs}" fill="${o.names}">${ch}</text>`;
+    // the display shapes of the initials' size in points, as the names (opszOf)
+    const t = (x, ch) => `<text x="${r(x)}" y="${base}" text-anchor="middle" font-family="${DISPLAY}" font-size="${fs}" style="font-variation-settings:'opsz' ${opszOf(fs)}" fill="${o.names}">${ch}</text>`;
     s += t(cx - S * 0.11, initials[0]) + t(cx + S * 0.11, initials[1]);
     s += diamond(cx, cy, S * 0.03, o.accent);
     return s;

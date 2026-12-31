@@ -110,11 +110,13 @@ describe("measured width tables (fontWidths.js)", () => {
 
   it("reads the text styles an svg prints", () => {
     const svg = '<text x="1" font-family="Poiret One, Futura, sans-serif" font-size="11.4" letter-spacing="1.03" fill="#1">PUTRI &amp; YOGA</text>' +
-      '<text font-family="&quot;Josefin Sans&quot;, sans-serif" font-size="3" font-weight="600" font-style="italic" style="font-variant-numeric:lining-nums">A <tspan font-family="Italianno, cursive" font-size="9">&amp;</tspan> B</text>';
+      '<text font-family="&quot;Josefin Sans&quot;, sans-serif" font-size="3" font-weight="600" font-style="italic" style="font-variant-numeric:lining-nums">A <tspan font-family="Italianno, cursive" font-size="9">&amp;</tspan> B</text>' +
+      `<text font-family="Bodoni Moda, serif" font-size="12" style="font-variant-numeric:lining-nums;font-variation-settings:'opsz' 34">AYU</text>`;
     expect(textStyles(svg)).toEqual([
       { family: "Poiret One", weight: 400, italic: false, nums: "", size: 11.4, ls: 1.03, text: "PUTRI & YOGA" },
       { family: "Josefin Sans", weight: 600, italic: true, nums: "lining-nums", size: 3, ls: 0, text: "" },
       { family: "Italianno", weight: 400, italic: false, nums: "", size: 9, ls: 0, text: "&" },
+      { family: "Bodoni Moda", weight: 400, italic: false, nums: "lining-nums", opsz: true, size: 12, ls: 0, text: "AYU" },
     ]);
   });
   it("finds a theme's font roles by family", () => {

@@ -23,6 +23,9 @@ const attr = (s) => escHtml(String(s));
 // On a crowded card the stack first shrinks every row, titles included: the 75 % is then of the
 // reduced size (see "How titles fit" in src/themes/README.md).
 // A theme can change any role in tokens.type (a row can mark itself with over: { heading: true }).
+// The optical size (in points) of text printed size mm tall: what a role with opsz: true asks for.
+export const opszOf = (size) => Math.round((size * 72) / 25.4 * 10) / 10;
+
 export const TYPE = {
   kicker: { font: "sans", size: 3, weight: 700, caps: true, track: 0.2, color: "muted", lh: 1.3 },
   label: { font: "sans", size: 2.7, weight: 700, caps: true, track: 0.16, color: "muted", lh: 1.3 },
@@ -173,8 +176,15 @@ export function makeFace(env, o) {
     (st.weight && st.weight !== 400 ? ` font-weight="${st.weight}"` : "") +
     (st.italic ? ' font-style="italic"' : "") +
     (st.track ? ` letter-spacing="${r2(st.track * size)}"` : "") +
-    // lining figures for numbers that line up (calendars, dates, table numbers); serif fonts default to old-style
-    (st.nums ? ` style="font-variant-numeric:${attr(st.nums)}"` : "");
+    styleAttr(st, size);
+  // lining figures for numbers that line up (calendars, dates, table numbers); serif fonts default to
+  // old-style. opsz: the font's optical size set to the printed size in points. Chromium's automatic
+  // optical size follows the svg's units (millimetres), so a 12 mm name (34 pt) would print with
+  // the shapes of 12 pt text; a font with no optical size axis ignores it.
+  const styleAttr = (st, size) => {
+    const css = [st.nums && `font-variant-numeric:${attr(st.nums)}`, st.opsz && `font-variation-settings:'opsz' ${opszOf(size)}`].filter(Boolean);
+    return css.length ? ` style="${css.join(";")}"` : "";
+  };
   const colorOf = (st) => tone[st.color] || tone.ink;
   // the letter spacing a line prints after its last letter (fontAttrs' letter-spacing)
   const trail = (st, size) => (st.track ? r2(st.track * size) : 0);

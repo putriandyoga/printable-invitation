@@ -82,8 +82,9 @@ const attrOf = (a, k) => {
 
 /**
  * The text styles an svg prints: one entry per <text> or <tspan> with a font-family, as
- * { family, weight, italic, nums, size, ls, text } (text: the element's own words when it has no
- * child elements, else ""). nums: its font-variant-numeric, or "".
+ * { family, weight, italic, nums, opsz, size, ls, text } (text: the element's own words when it has no
+ * child elements, else ""). nums: its font-variant-numeric, or "". opsz: true when its optical size
+ * is set to its size in points.
  */
 export function textStyles(svg) {
   const out = [];
@@ -103,6 +104,8 @@ function styleOfAttrs(a) {
     weight: Number(attrOf(a, "font-weight") || 400),
     italic: attrOf(a, "font-style") === "italic",
     nums: nums ? nums[1].trim() : "",
+    // set to the printed size in points (layout.js opszOf), not left to the browser
+    ...(/font-variation-settings:\s*'opsz'/.test(a) ? { opsz: true } : {}),
     size: Number(attrOf(a, "font-size") || 0),
     ls: Number(attrOf(a, "letter-spacing") || 0),
   };
