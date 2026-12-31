@@ -109,13 +109,16 @@ test("new couple to three exported PDFs, and every value survives a reload", { t
     const all = page.getByRole("button", { name: "Export all ticked (3)" });
     await all.click();
     await page.getByRole("status").filter({ hasText: "Export finished" }).waitFor({ timeout: 240000 });
-    const pdfs = page.getByRole("listitem", { name: /\.pdf$/ });
+    // each PDF is named by its piece and paper; its file name is the row's title
+    const pdfs = page.locator('li:has([title$=".pdf"])');
     await pdfs.nth(2).waitFor(WAIT);
     assert.equal(await pdfs.count(), 3);
-    const names = await pdfs.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+    const names = await pdfs.evaluateAll((els) => els.map((e) => e.querySelector("[title]").getAttribute("title")));
     for (const prefix of ["invitation-", "brochure-", "photo-prints-"]) {
       assert.ok(names.some((n) => n.startsWith(prefix)), `${prefix}… in ${names.join(", ")}`);
     }
+    const plain = await pdfs.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+    for (const name of PIECES) assert.ok(plain.some((n) => n.startsWith(`${name}, `)), `${name}, … in ${plain.join("; ")}`);
     for (const name of PIECES) {
       await page.getByRole("button", { name: `Export ${name}` }).filter({ hasText: "Exported" }).waitFor(WAIT);
     }
@@ -125,8 +128,8 @@ test("new couple to three exported PDFs, and every value survives a reload", { t
     // ---- reload: everything is still there ------------------------------------------------
     await page.reload();
     await page.getByRole("tab", { name: "Export", selected: true }).waitFor(WAIT);
-    await page.getByRole("listitem", { name: /\.pdf$/ }).nth(2).waitFor(WAIT);
-    assert.equal(await page.getByRole("listitem", { name: /\.pdf$/ }).count(), 3);
+    await page.locator('li:has([title$=".pdf"])').nth(2).waitFor(WAIT);
+    assert.equal(await page.locator('li:has([title$=".pdf"])').count(), 3);
 
     await openTab(page, "Details");
     assert.equal(await page.getByRole("group", { name: "Bride", exact: true }).getByLabel("Short name").inputValue(), "Nadia");
