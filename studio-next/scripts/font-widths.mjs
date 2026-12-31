@@ -15,7 +15,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { listThemes } from "../src/themes/registry.ts";
-import { sampleProject } from "../src/engine/fixtures.js";
+import { LONGER_BRIDE, sampleProject } from "../src/engine/fixtures.js";
 import { resolveTexts } from "../src/engine/project.js";
 import { optionsWithDefaults } from "../src/engine/options.js";
 import { textWidth } from "../src/engine/core/fitText.js";
@@ -43,7 +43,10 @@ function fixtures() {
   long.couple.bride.short = "Putri Nabella Ramadhani";
   long.events = long.events.map((e) => ({ ...e, venue: LONG_VENUE, address: e.address + ", Kelurahan Sukmajaya, Kecamatan Sukmajaya, Kota Depok, Jawa Barat 16412" }));
   const longEn = { ...structuredClone(long), lang: "en" };
-  return [sampleProject({ lang: "id" }), photos(sampleProject({ lang: "en", map: "map.png", qr: "qr.png" })), photos(long), photos(longEn)];
+  // a bride's name longer still (src/engine/fixtures.js LONGER_BRIDE)
+  const longer = structuredClone(long);
+  longer.couple.bride.short = LONGER_BRIDE;
+  return [sampleProject({ lang: "id" }), photos(sampleProject({ lang: "en", map: "map.png", qr: "qr.png" })), photos(long), photos(longEn), photos(longer)];
 }
 function variants(piece) {
   const list = [{}];

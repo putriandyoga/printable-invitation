@@ -71,9 +71,11 @@ export function styleOf(tokens, role, over, seen = []) {
 const PINCH = 0.85;
 const PINCH_K = 0.75;
 const PINCH_GAIN = 0.05;
-// face.stack short of room: long names (sized by their width) shrink to this share of that size
-// before the stack's k shrinks every row, so a title, an "&" or a date does not get smaller for them.
-const NAMES_GIVE = 0.9;
+// face.stack short of room (or pinched by a corner): the couple's names (and their "&") give first.
+// They shrink, only as far as the stack needs, down to this share of the size they would print at,
+// before the stack's k shrinks any other row: a date or a title keeps its size until the names are
+// at this floor.
+export const NAMES_FLOOR = 0.75;
 
 // Frame margin and inner padding of a card: the frame sits m mm in from the trim, text p mm inside it.
 export function marginsFor(w, h) {
@@ -217,9 +219,13 @@ export function makeFace(env, o) {
   //   { t: "draw", h, w?, draw(cx, top, h, availW) }            ornaments, photos, a calendar...
   //   { t: "cols", cols: [rows[]], gap?, w?, rule? }            side-by-side columns (akad | resepsi)
   let tight = false;
-  // the share of their fitted size long names keep (nk): names that fill their width are sized by
-  // it, not by k, so in a stack short of room they give back down to NAMES_GIVE first
-  let nk = 1;
+  // the share of their size the couple's names and their "&" print at (kn): the couple rows, and
+  // the rows in the names and amp roles (the banner sets them one by one). A stack short of room
+  // takes it down to NAMES_FLOOR before its k shrinks the other rows.
+  let kn = 1;
+  const isNames = (row) => row.t === "couple" || (row.t === "text" && (row.style === "names" || row.style === "amp" || row.names === true));
+  // a fitted name size at kn (never under 7 pt for it, nor over what the width allows)
+  const namesAt = (fitted) => (kn < 1 ? r2(Math.max(Math.min(fitted, MIN_SIZE), fitted * kn)) : fitted);
   const measureText = (row, availW, k) => {
     const st = styleOf(tokens, row.style, row.over);
     const base = (row.size || st.size) * k;
@@ -228,7 +234,12 @@ export function makeFace(env, o) {
     const text = show(row.text, st);
     // in a stack short of room, a line that would wrap keeps to one line further down (tight)
     const shrink = row.shrink != null ? row.shrink : tight && !st.heading ? TIGHT_LINE_FLOOR : undefined;
-    const fit = fitLines(text, maxW, { ...metricsOf(st, size), min: row.min || st.min || MIN_SIZE, maxLines: row.maxLines || 1, shrink, title: !!st.heading });
+    const lineOpts = { min: row.min || st.min || MIN_SIZE, maxLines: row.maxLines || 1, shrink, title: !!st.heading };
+    let fit = fitLines(text, maxW, { ...metricsOf(st, size), ...lineOpts });
+    if (isNames(row) && kn < 1) {
+      const s = namesAt(fit.size);
+      if (s < fit.size) fit = fitLines(text, maxW, { ...metricsOf(st, s), ...lineOpts, min: s });
+    }
     const lh = fit.size * (st.lh || 1.25);
     // tail: room below the last line, in em (a script whose descenders run deep); 0 by default
     return { st, lines: fit.lines, size: fit.size, lh, h: fit.lines.length * lh + (st.tail || 0) * fit.size, maxW, small: fit.small };
@@ -237,32 +248,31 @@ export function makeFace(env, o) {
     const st = styleOf(tokens, row.style || "names", row.over);
     const ast = styleOf(tokens, row.ampStyle || "amp", row.ampOver);
     const size = Math.max(MIN_SIZE, (row.size || st.size) * k);
-    const asize = Math.max(MIN_SIZE, (row.ampSize || ast.size) * k);
+    const asize = namesAt(Math.max(MIN_SIZE, (row.ampSize || ast.size) * k));
     const maxW = Math.min(availW, row.w || availW);
     const amp = row.amp || "&";
     const b = show(row.bride, st);
     const g = show(row.groom, st);
     const mt = metricsOf(st, size);
-    const one = textWidth(b + "  " + g, mt) + textWidth(amp, metricsOf(ast, asize));
+    // on one row the names print at kn of their size, as the "&" does
+    const s1 = namesAt(size);
+    const one = textWidth(b + "  " + g, metricsOf(st, s1)) + textWidth(amp, metricsOf(ast, asize));
     if (!row.stacked && b && g && one <= maxW) {
-      return { kind: "one", st, ast, size, asize, maxW, lh: Math.max(size * st.lh, asize * ast.lh), h: Math.max(size * st.lh, asize * ast.lh), b, g, amp, est: one };
+      return { kind: "one", st, ast, size: s1, asize, maxW, lh: Math.max(s1 * st.lh, asize * ast.lh), h: Math.max(s1 * st.lh, asize * ast.lh), b, g, amp, est: one };
     }
     // stacked: bride, "&", groom; a long name wraps onto two lines
     const nl = row.nameLines || 2;
     const shrink = tight ? TIGHT_LINE_FLOOR : undefined;
     const nb = fitLines(b, maxW, { ...mt, maxLines: nl, min: Math.max(MIN_SIZE, size * 0.45), shrink });
     const ng = fitLines(g, maxW, { ...mt, maxLines: nl, min: Math.max(MIN_SIZE, size * 0.45), shrink });
-    const fitted = Math.min(nb.size, ng.size);
-    // names the width holds under their size give back to nk of it (not under 7 pt)
-    const bound = fitted < size - 0.01;
-    const s = bound && nk < 1 ? r2(Math.max(Math.min(fitted, MIN_SIZE), fitted * nk)) : fitted;
+    const s = namesAt(Math.min(nb.size, ng.size));
     const nb2 = nb.size === s ? nb : fitLines(b, maxW, { ...metricsOf(st, s), maxLines: nl, min: s, shrink });
     const ng2 = ng.size === s ? ng : fitLines(g, maxW, { ...metricsOf(st, s), maxLines: nl, min: s, shrink });
     const lh = s * st.lh;
     const alh = asize * ast.lh * (row.ampGap || 1);
     const lines = [...nb2.lines.map((l) => ["n", l]), ...(b && g ? [["a", amp]] : []), ...ng2.lines.map((l) => ["n", l])];
     const h = lines.reduce((acc, [t]) => acc + (t === "a" ? alh : lh), 0);
-    return { kind: "stack", st, ast, size: s, asize, lh, alh, maxW, lines, h, small: nb.small || ng.small, bound };
+    return { kind: "stack", st, ast, size: s, asize, lh, alh, maxW, lines, h, small: nb.small || ng.small };
   };
 
   function measure(rows, avail, k, gk) {
@@ -339,8 +349,10 @@ export function makeFace(env, o) {
 
   /**
    * Lays rows out between top and bottom (default the safe area), centred (align "center"), from
-   * the top ("top") or to the bottom ("bottom"). When they don't fit, spaces shrink to 45 %, then
-   * every text shrinks step by step (never under 7 pt unless a line can't fit otherwise).
+   * the top ("top") or to the bottom ("bottom"). When they don't fit, lines keep to one line a
+   * little further, spaces shrink to 45 %, the couple's names and their "&" give what is still
+   * short (down to NAMES_FLOOR), then every text shrinks step by step (never under 7 pt unless a
+   * line can't fit otherwise). Dates and titles keep their size until the names are at that floor.
    * Returns { top, bottom, h, fits }.
    */
   face.stack = (rowsIn, so = {}) => {
@@ -360,7 +372,7 @@ export function makeFace(env, o) {
     let ys = null;
     let ms = null;
     tight = false;
-    nk = 1;
+    kn = 1;
     const place = (list) => {
       const total = list.reduce((a, x) => a + x.h, 0);
       const start = so.align === "top" ? top : so.align === "bottom" ? bottom - total : top + (room - total) / 2;
@@ -385,6 +397,37 @@ export function makeFace(env, o) {
     // script line in a corner's band) does not shrink the rest for it.
     const textRows = rows.map((row, i) => (row.t === "text" || row.t === "couple" ? i : -1)).filter((i) => i >= 0);
     const measureRow = (row, a, kk) => (row.t === "text" ? measureText(row, a, kk) : measureCouple(row, a, kk));
+    // the height of the names that can still give (above 7 pt), and the step that takes kn down by
+    // the share of it the stack is short (short: mm; none, for a pinched stack: 0.05), never under NAMES_FLOOR
+    const namesH = () => textRows.reduce((a, i) => {
+      if (!isNames(rows[i]) || ms[i].size <= MIN_SIZE + 0.01) return a;
+      return a + (ms[i].kind === "stack" ? ms[i].lines.filter(([t]) => t === "n").length * ms[i].lh : ms[i].h);
+    }, 0);
+    // the names' lowest share: NAMES_FLOOR, and never so low that a name prints smaller than a line
+    // the piece sets smaller than the names (a date or a kicker does not outgrow the names)
+    // (the names measured at their full share in the open middle of the area, as a corner's band
+    // can pinch them smaller than they would print once they give)
+    const namesFloor = () => {
+      const at = widthFor(null);
+      const was = kn;
+      kn = 1;
+      const names = textRows.filter((i) => isNames(rows[i]) && rows[i].style !== "amp").map((i) => measureRow(rows[i], at(i), k).size);
+      kn = was;
+      // the lines set smaller than the names (a date, a kicker; not a title or a table's number)
+      const own = (i) => rows[i].size || ms[i].st.size;
+      const nameSize = Math.min(...textRows.filter((i) => isNames(rows[i])).map((i) => (rows[i].t === "couple" ? rows[i].size || styleOf(tokens, rows[i].style || "names").size : own(i))));
+      const other = Math.max(0, ...textRows.filter((i) => !isNames(rows[i]) && !ms[i].st.heading && own(i) < nameSize).map((i) => ms[i].size));
+      return names.length && other ? Math.max(NAMES_FLOOR, other / Math.min(...names)) : NAMES_FLOOR;
+    };
+    const giveNames = (short) => {
+      const hn = namesH();
+      const floor = namesFloor();
+      // pinched names can sit at 7 pt in a corner's band and still gain in the open: they give too
+      if (kn <= floor + 0.001 || (short == null ? !textRows.some((i) => isNames(rows[i])) : hn < 0.01)) return false;
+      const want = short == null ? kn - 0.05 : Math.floor(kn * (1 - short / hn) * 200) / 200;
+      kn = Math.round(Math.max(floor, Math.min(kn - 0.005, want)) * 1000) / 1000;
+      return true;
+    };
     let open = null;
     let full = null;
     const pinched = (prev) => {
@@ -403,6 +446,9 @@ export function makeFace(env, o) {
     const same = (a, b) => a && b && a.length === b.length && a.every((v, i) => Math.abs(v[0] - b[i][0]) < 0.05 && Math.abs(v[1] - b[i][1]) < 0.05);
     let total = 0;
     let best = null;
+    // the names' shares known to fit (knOk, while it looks for a bigger one) and not to fit (knBad)
+    let knOk = null;
+    let knBad = 0;
     // the placements since k or gk last changed, and, once one comes round again, the band each
     // row has covered in any of them
     let seen = [];
@@ -430,29 +476,56 @@ export function makeFace(env, o) {
       seen.push(ys);
       if (total > room + 0.01) {
         // short of room: first its lines keep to one line down to TIGHT_LINE_FLOOR, then its spaces
-        // shrink, then long names give back some of their size, then all of it shrinks
+        // shrink, then the names give what the stack is short (down to NAMES_FLOOR), then all of it shrinks
         if (!tight) tight = true;
         else if (gk > 0.46) gk = r2(gk - 0.11);
-        else if (nk > NAMES_GIVE + 0.001 && ms.some((m) => m && m.bound)) nk = r2(Math.max(NAMES_GIVE, nk - 0.05));
-        else if (k > 0.35) k = r2(k * 0.95);
+        else if (knOk != null) {
+          // a share between one that fits and one that did not: too big, so back to the one that fits
+          knBad = kn;
+          kn = knOk;
+        } else if (kn > namesFloor() + 0.001 && namesH() > 0.01) {
+          knBad = kn;
+          giveNames(total - room);
+        } else if (k > 0.35) {
+          // every row a step smaller: the names may then take back the room that step leaves
+          k = r2(k * 0.95);
+          knBad = 1;
+        }
         else break;
         seen = [];
         cycle = null;
         continue;
       }
       if (!stable) continue;
+      // the names gave and the stack fits: names that dropped a line can leave room, so they take
+      // back what the stack does not need (halving the gap between a share that fits and one that does not)
+      if (knBad - kn > 0.01) {
+        knOk = kn;
+        kn = Math.round(((kn + knBad) / 2) * 1000) / 1000;
+        seen = [];
+        cycle = null;
+        continue;
+      }
+      knOk = null;
       if (!open) {
         open = widthFor(null);
+        const was = kn;
+        kn = 1;
         full = rows.map((row, i) => (textRows.includes(i) ? measureRow(row, open(i), 1).size : 1));
+        kn = was;
       }
       const sh = shares();
       // a smaller stack wins only if the best one's smallest row gains PINCH_GAIN of its size, more
-      // than the stack shrank, and no row ends up smaller than that one was
+      // than the stack shrank and than any other row lost, and no row ends up smaller than that one was
       const gain = best ? sh[best.worst] - best.sh[best.worst] : 0;
-      if (!best || (gain > PINCH_GAIN && gain > best.k - k && sh[worstOf(sh)] >= best.sh[best.worst])) best = { sh, worst: worstOf(sh), k, ms, ys, total };
+      const cost = best ? Math.max(best.k - k, ...sh.map((v, i) => (i === best.worst ? 0 : best.sh[i] - v))) : 0;
+      if (!best || (gain > PINCH_GAIN && gain > cost && sh[worstOf(sh)] >= best.sh[best.worst])) best = { sh, worst: worstOf(sh), k, ms, ys, total };
       if (!pinched(prev)) break;
+      // pinched: the same order as when short of room (spaces, the names, then every row); the
+      // names do not then take back what they gave (that is for a stack short of room)
+      knBad = 0;
       if (gk > 0.46) gk = r2(gk - 0.11);
-      else k = r2(k * 0.95);
+      else if (!giveNames()) k = r2(k * 0.95);
       seen = [];
       cycle = null;
     }

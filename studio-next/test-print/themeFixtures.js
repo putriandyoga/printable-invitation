@@ -2,24 +2,16 @@
 // Used by themes.test.js and scripts/theme-sheet.mjs.
 import assert from "node:assert/strict";
 import sharp from "sharp";
-import { sampleProject } from "../src/engine/fixtures.js";
+import { longProject, sampleProject } from "../src/engine/fixtures.js";
 import { J, baseOf } from "./helpers.js";
-
-const LONG_GROOM = "Muhammad Yoga Adha Pratama Wicaksono";
-const LONG_VENUE = "Gedung Serbaguna Masjid Agung Al-Ikhlas Kecamatan Sukmajaya";
 
 // Putri & Yoga as they are.
 export const putriFixture = (lang = "id") => sampleProject({ lang });
 
-// The long-name fixture (as in core-pieces.test.js), with the religious wording on.
-export function longFixture(lang = "id") {
-  const p = sampleProject({ lang, longNames: true, islamic: true, bismillah: true });
-  p.couple.groom.full = LONG_GROOM;
-  p.couple.groom.short = LONG_GROOM;
-  p.couple.bride.short = "Putri Nabella Ramadhani";
-  p.events = p.events.map((e) => ({ ...e, venue: LONG_VENUE }));
-  return p;
-}
+// The long-name fixture (src/engine/fixtures.js longProject), with the religious wording on, and
+// the same with a longer bride's name.
+export const longFixture = (lang = "id") => longProject({ lang });
+export const longerFixture = (lang = "id") => longProject({ lang, longer: true });
 
 // A drawn stand-in for a pre-wedding photo (two soft figures against a warm sky).
 export function samplePhoto() {

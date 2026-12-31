@@ -40,3 +40,19 @@ export function sampleProject({ lang = "id", nickname = "", islamic = false, bis
   p.religious = { bismillah, islamic };
   return project ? merge(p, project) : p;
 }
+
+// The long-name fixture: the full names used as the names on the card, a long venue and the
+// religious wording on. longer: the bride's name longer still ("Putri Nabella Ramadhani
+// Kusumawardhani"), for the stacks where long names squeeze the date and the title.
+export const LONG_GROOM = "Muhammad Yoga Adha Pratama Wicaksono";
+export const LONG_VENUE = "Gedung Serbaguna Masjid Agung Al-Ikhlas Kecamatan Sukmajaya";
+export const LONG_BRIDE = "Putri Nabella Ramadhani";
+export const LONGER_BRIDE = "Putri Nabella Ramadhani Kusumawardhani";
+export function longProject({ lang = "id", longer = false, ...rest } = {}) {
+  const p = sampleProject({ lang, longNames: true, islamic: true, bismillah: true, ...rest });
+  p.couple.groom.full = LONG_GROOM;
+  p.couple.groom.short = LONG_GROOM;
+  p.couple.bride.short = longer ? LONGER_BRIDE : LONG_BRIDE;
+  p.events = p.events.map((e) => ({ ...e, venue: LONG_VENUE }));
+  return p;
+}

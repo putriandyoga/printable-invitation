@@ -10,7 +10,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { baseOf, startStudio } from "./helpers.js";
-import { createCouple, longFixture, putriFixture } from "./themeFixtures.js";
+import { createCouple, longFixture, longerFixture, putriFixture } from "./themeFixtures.js";
 
 const ROLES = ["display", "serif", "sans", "script"];
 const OPTIONAL_ROLES = ["title"];
@@ -143,7 +143,7 @@ test("every theme's core pieces print cleanly", { timeout: 1200000 }, async (t) 
       const all = (options) => Object.fromEntries(pieces.map((p) => [p.id, { inOrder: true, options: options(p) }]));
       // Putri with a pre-wedding photo on the default stock; the long names without a photo on the
       // last stock; Putri on each stock between; then each other layout or style, long names, with
-      // a photo, in English and in Indonesian.
+      // a photo, in English and in Indonesian (and with the longer bride's name in Indonesian).
       const runs = [
         { name: "putri", fixture: putriFixture("id"), photo: true, pieces: all(() => ({})), list: pieces },
         { name: "long names", fixture: longFixture("id"), photo: false, pieces: all(() => ({ stock: darkest, guestLabel: true })), list: pieces },
@@ -157,6 +157,7 @@ test("every theme's core pieces print cleanly", { timeout: 1200000 }, async (t) 
         for (const lang of ["en", "id"]) {
           runs.push({ name: `long names, ${lang}, variant ${i + 1}`, fixture: longFixture(lang), photo: true, pieces: all((p) => variants(p)[i] || {}), list });
         }
+        runs.push({ name: `longer bride's name, variant ${i + 1}`, fixture: longerFixture("id"), photo: true, pieces: all((p) => variants(p)[i] || {}), list });
       }
       const problems = [];
       let texts = 0;

@@ -191,14 +191,25 @@ onto lines that print larger than the one line would. The couple's names go one 
 when they don't fit on one row; a long name then follows the same rule, and so do the names beside
 tick boxes (the guest book's and wish cards' "who" prompts).
 
-A stack short of room first lets its lines keep to one line down to 86 % again
-(`TIGHT_LINE_FLOOR`), since wrapping makes it taller; then its spaces shrink; then long names give
-back up to 10 % of their size (`NAMES_GIVE` in `layout.js`); then all of its text shrinks. Long names
-fill their width at a size of their own, which the stack's overall shrink doesn't reach, so without
-that step a title, an "&" or a date would shrink to make room for them.
+A stack short of room has one order of priority:
+
+1. Its lines keep to one line down to 86 % again (`TIGHT_LINE_FLOOR`), since wrapping makes it taller.
+2. Its spaces shrink, down to 45 %.
+3. The couple's names and their "&" give what is still short, and only that much (`NAMES_FLOOR` in
+   `layout.js`). They give down to 75 % of the size they would print at, and never below a line the
+   piece sets smaller than them (the date or the kicker), nor under 7 pt. When a name drops a line
+   as it shrinks and leaves room, the names take that room back.
+4. Only then does every row shrink, step by step, the date and the title included. After each step
+   the names take back what the step left free.
+
+So the date, the title and the other lines keep their size until the names are at their floor,
+whether the names are held by their width (long names) or not. The welcome banner sets its names one
+row at a time in the `names` and `amp` roles; those rows count as the names too.
+
 A row that a corner squeezes under 85 % of the size it has in the open middle of the card makes the
 stack shrink a little, so the rows move clear of the corner, but only when that row gains more than
-the rest lose (the no-photo welcome banner's names beside its large corners).
+the stack and any other row lose. It tries the same order: its spaces, then the names, then every
+row (the thank-you card's long names beside its corners are freed by giving, not by a smaller title).
 
 ## 3. Art
 

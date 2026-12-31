@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeFace, styleOf } from "./layout.js";
+import { makeFace, styleOf, NAMES_FLOOR } from "./layout.js";
 import { textWidth } from "./fitText.js";
 import sunflowerArt, { tokens as sunflowerTokens } from "@/themes/sunflower/core-art.js";
 
@@ -59,8 +59,8 @@ describe("a stack short of room", () => {
 });
 
 // Long names fill their width at a size of their own, so the stack's k barely shrinks them: when
-// it is short of room they give back some of that size first, before the title, the "&" and the
-// date get smaller for them.
+// it is short of room they give back some of that size first (with their "&"), before the title
+// and the date get smaller for them.
 describe("a stack whose long names fill their width", () => {
   const env = { tokens: sunflowerTokens, art: sunflowerArt };
   const rows = () => [
@@ -81,7 +81,51 @@ describe("a stack whose long names fill their width", () => {
     const b = stackIn(height(free) * 0.96);
     expect(b.find((x) => x.text === "Terima Kasih").size).toBe(13);
     expect(b.find((x) => x.text === "17 · 01 · 2027").size).toBe(2.8);
-    expect(b.find((x) => x.id === "r1.amp").size).toBe(free.find((x) => x.id === "r1.amp").size);
+    expect(b.find((x) => x.id === "r1.amp").size).toBeLessThanOrEqual(free.find((x) => x.id === "r1.amp").size);
     expect(name(b).size).toBeLessThan(name(free).size);
+  });
+});
+
+// The stack's priority when it is short of room: lines keep to one line, spaces shrink, then the
+// couple's names and their "&" give, only as much as the stack is short, down to NAMES_FLOOR of
+// their size; only then does every row shrink. A date or a title keeps its size until then, whether
+// the names are held by their width or not.
+describe("a stack short of room gives from the names first", () => {
+  const env = { tokens: sunflowerTokens, art: sunflowerArt };
+  // short names, held by k and not by their width (an invitation with a photo above them)
+  const rows = () => [
+    { t: "text", text: "UNDANGAN PERNIKAHAN", style: "kicker" },
+    { t: "couple", bride: "Putri", groom: "Yoga", style: "names", size: 10, ampSize: 9, stacked: true, w: 110 },
+    { t: "text", text: "Minggu, 17 Januari 2027", style: "date", size: 4.6 },
+    { t: "text", text: "Kediaman Keluarga Mempelai Wanita", style: "body" },
+  ];
+  const stackIn = (h) => {
+    const f = makeFace(env, { w: 140, h: h + 40, warnings: [] });
+    const r = f.stack(rows(), { top: 20, bottom: 20 + h });
+    return { b: f.boxes, used: r.h, fits: r.fits };
+  };
+  const free = stackIn(200);
+  const height = free.used;
+  const size = (b, re) => b.find((x) => re.test(x.text)).size;
+  const NAME = /^PUTRI$/;
+  const DATE = /2027/;
+  it("keeps the date and the kicker at their size while the names give", () => {
+    const { b, fits } = stackIn(height * 0.92);
+    expect(fits).toBe(true);
+    expect(size(b, DATE)).toBe(size(free.b, DATE));
+    expect(size(b, /UNDANGAN/)).toBe(size(free.b, /UNDANGAN/));
+    expect(size(b, NAME)).toBeLessThan(size(free.b, NAME));
+    expect(size(b, NAME)).toBeGreaterThanOrEqual(NAMES_FLOOR * size(free.b, NAME) - 0.01);
+  });
+  it("gives only as much as the stack is short, and fills its room", () => {
+    const { b, used } = stackIn(height * 0.98);
+    expect(size(b, NAME)).toBeGreaterThan(0.96 * size(free.b, NAME));
+    expect(used).toBeGreaterThan(height * 0.98 - 0.6);
+    expect(size(b, DATE)).toBe(size(free.b, DATE));
+  });
+  it("shrinks the other rows only once the names are at their floor", () => {
+    const { b } = stackIn(height * 0.6);
+    expect(size(b, DATE)).toBeLessThan(size(free.b, DATE));
+    expect(size(b, NAME)).toBeLessThanOrEqual(NAMES_FLOOR * size(free.b, NAME) + 0.01);
   });
 });
