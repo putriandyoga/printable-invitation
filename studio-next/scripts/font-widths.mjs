@@ -40,55 +40,70 @@ const NAMES = ["Ömer Çelik", "Ève Ángel Ñúñez", "Łukasz Żółć", "Şü
 
 // Random names from the characters MEASURED holds, for the check: words of 2 to 12 letters, a
 // capital first, now and then an accented letter, an apostrophe or a hyphen, or a full stop after
-// it (fixed seed).
+// it; one name in eight typed all in capitals, and one in five with degrees after it ("Ayu, S.Pd.,
+// M.Kom."), capitals and small letters each followed by a full stop (fixed seed).
 const LETTERS = Array.from(MEASURED).filter((c) => /\p{L}/u.test(c));
 const BASIC = Array.from("abcdefghijklmnopqrstuvwxyz");
 function randomNames(count, seed = 7) {
   let x = seed;
   const rnd = () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648);
   const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const upper = (c) => c.toLocaleUpperCase("id").slice(0, 1);
   const out = [];
   for (let i = 0; i < count; i++) {
     const words = [];
     for (let w = 0, n = 1 + Math.floor(rnd() * 3); w < n; w++) {
-      let word = pick(LETTERS).toLocaleUpperCase("id").slice(0, 1);
+      let word = upper(pick(LETTERS));
       for (let k = 1, len = 2 + Math.floor(rnd() * 11); k < len; k++) {
         const r = rnd();
         word += r < 0.2 ? pick(LETTERS).toLocaleLowerCase("id") : r < 0.23 ? pick(["'", "-"]) : pick(BASIC);
       }
       words.push(rnd() < 0.1 ? word + "." : word);
     }
-    out.push(words.join(" "));
+    let name = words.join(" ");
+    if (rnd() < 0.125) name = name.toLocaleUpperCase("id");
+    if (rnd() < 0.2) {
+      const degrees = [];
+      for (let d = 0, n = 1 + Math.floor(rnd() * 3); d < n; d++) {
+        let deg = "";
+        for (let k = 0, len = 1 + Math.floor(rnd() * 3); k < len; k++) {
+          deg += upper(pick(BASIC));
+          for (let l = 0, m = Math.floor(rnd() * 3); l < m; l++) deg += pick(BASIC);
+          deg += ".";
+        }
+        degrees.push(deg);
+      }
+      name += ", " + degrees.join(", ");
+    }
+    out.push(name);
   }
   return out;
 }
 
-// The pairs a couple's names and texts can hold, measured at these sizes (mm): a small letter
-// after a letter or a figure ("17th"); a capital after a capital only in a style that prints capitals text;
-// figures together; a letter or figure, then a closing mark (. , ' ’ - ) : ; ! ? ” " … / &); an
-// opening mark (( ‘ “ " ' - / &), then a letter or figure; a figure and a mark either way. Not a
-// small letter before a capital, nor two marks together. The worst line is sought up to JOIN_LEN
-// characters.
+// The pairs a couple's names and texts can hold, measured at these sizes (mm), in every style: a
+// small letter after a letter or a figure ("17th"); a capital after a capital (a name typed in
+// capitals, "S.Pd."); figures together; a letter or figure, then a closing mark (. , ' ’ - ) : ; ! ?
+// ” " … / &); a full stop, then a comma ("S.Pd., M.T."); an opening mark (( ‘ “ " ' - / &), then a
+// letter or figure; a figure and a mark either way. Not a small letter before a capital, nor other
+// marks together. The worst line is sought up to JOIN_LEN characters.
 const JOIN_CHARS = Array.from(MEASURED).filter((c) => c !== " ");
 const JOIN_SIZES = [4, 18];
 const CLOSE = new Set(".,'’-):;!?”\"…/&");
 const OPEN = new Set("(‘“\"'-/&");
 const kindOf = (c) => (/\p{Lu}/u.test(c) ? "U" : /\p{Ll}/u.test(c) ? "L" : /[0-9]/.test(c) ? "D" : "P");
-function canFollow(a, b, caps) {
+function canFollow(a, b) {
   const ka = kindOf(a), kb = kindOf(b);
   if (kb === "L") return ka === "L" || ka === "U" || ka === "D" || OPEN.has(a);
-  if (kb === "U") return (caps && ka === "U") || OPEN.has(a);
+  if (kb === "U") return ka === "U" || OPEN.has(a);
   if (kb === "D") return ka === "D" || ka === "P";
+  if (a === "." && b === ",") return true;
   return ka !== "P" && CLOSE.has(b);
 }
 // for each character (by index), the indexes of the characters it can follow
-const JOIN_BEFORE = (caps) => JOIN_CHARS.map((b) => JOIN_CHARS.flatMap((a, i) => (canFollow(a, b, caps) ? [i] : [])));
+const JOIN_BEFORE = JOIN_CHARS.map((b) => JOIN_CHARS.flatMap((a, i) => (canFollow(a, b) ? [i] : [])));
 // the pair texts measured: [i, j] and "ab"
 const joinPairs = (before) => before.flatMap((is, j) => is.map((i) => [i, j]));
 const JOIN_LEN = 48;
-
-// a line set in capitals
-const isCaps = (t) => t === t.toLocaleUpperCase("id") && /\p{Lu}{2}/u.test(t);
 
 const LONG_GROOM = "Muhammad Yoga Adha Pratama Wicaksono";
 const LONG_VENUE = "Gedung Serbaguna Masjid Agung Al-Ikhlas Kecamatan Sukmajaya";
@@ -214,14 +229,13 @@ async function joinLines(page, used, metrics) {
   const styles = new Map();
   for (const u of used) {
     const k = [u.role, u.family, u.weight, u.italic].join("|");
-    const s = styles.get(k) || styles.set(k, { u, caps: false }).get(k);
-    if (isCaps(u.text)) s.caps = true;
+    if (!styles.has(k)) styles.set(k, u);
   }
   const chars = JOIN_CHARS;
   const n = chars.length;
   const rows = [];
-  for (const { u, caps } of styles.values()) {
-    const before = JOIN_BEFORE(caps);
+  for (const u of styles.values()) {
+    const before = JOIN_BEFORE;
     const pairs = joinPairs(before);
     // the estimate's width of each character alone, in em
     const est = chars.map((c) => emFor(c, u.role, false, metrics, { italic: u.italic, weight: u.weight }));
@@ -350,7 +364,7 @@ async function measureTheme(page, theme, used, extra = {}) {
       // one of its two characters, the rarer, so the common letters stay lean: a swash capital
       // takes its join with the small letter after it, a letter wider in any line takes it
       // itself. A line is then never wider than its letters' widths, pair by pair.
-      const before = JOIN_BEFORE(mine.some((u) => u.cls === cls && isCaps(u.text)));
+      const before = JOIN_BEFORE;
       const pairs = joinPairs(before);
       for (const f of faces) {
         for (const size of JOIN_SIZES) {
@@ -432,18 +446,17 @@ async function check(page, theme, used, widths) {
     const key = [u.role, u.family, u.weight, u.italic, u.nums, u.size, u.ls, u.text].join("|");
     if (!seen.has(key)) seen.set(key, u);
   }
-  // names from elsewhere, accents and all, in every style the pieces print: in mixed case, and in
-  // capitals where the style prints capitals text
+  // names from elsewhere, accents, capitals and degrees and all, in every style the pieces print:
+  // as typed and in capitals (a name typed in capitals, or a style that prints capitals)
   const styles = new Map();
   for (const u of used) {
     const key = [u.role, u.family, u.weight, u.italic].join("|");
-    const s = styles.get(key) || styles.set(key, { u, caps: false }).get(key);
-    if (isCaps(u.text)) s.caps = true;
+    if (!styles.has(key)) styles.set(key, u);
   }
   const random = randomNames(150);
-  for (const { u, caps } of styles.values()) {
+  for (const u of styles.values()) {
     for (const t of [...NAMES, ...random]) {
-      for (const text of caps ? [t, t.toLocaleUpperCase("id")] : [t]) seen.set([u.role, u.family, u.weight, u.italic, "names", text].join("|"), { ...u, nums: "", text });
+      for (const text of new Set([t, t.toLocaleUpperCase("id")])) seen.set([u.role, u.family, u.weight, u.italic, "names", text].join("|"), { ...u, nums: "", text });
     }
   }
   const lines = [...seen.values()];
