@@ -757,6 +757,10 @@ describe("per-glyph widths (optional metrics.<role>.glyphs)", () => {
     expect(checkTokens({ ...sunflowerTokens, metrics: { script: { glyphs: { M: 0.96 } } } })).toEqual([]);
     expect(checkTokens({ ...sunflowerTokens, metrics: { script: { glyphs: { M: "wide" } } } })).toContain("metrics.script.glyphs.M must be a width in em");
     expect(checkTokens({ ...sunflowerTokens, metrics: { script: { glyphs: { MM: 0.9 } } } })).toContain("metrics.script.glyphs keys must be single characters");
+    // capitals text's own widths and the join two capitals add in mixed case
+    expect(checkTokens({ ...sunflowerTokens, metrics: { script: { glyphs: { M: 0.96 }, capsGlyphs: { M: 0.9 }, capsJoin: 0.05 } } })).toEqual([]);
+    expect(checkTokens({ ...sunflowerTokens, metrics: { script: { capsGlyphs: { M: "wide" } } } })).toContain("metrics.script.capsGlyphs.glyphs.M must be a width in em");
+    expect(checkTokens({ ...sunflowerTokens, metrics: { script: { capsJoin: -1 } } })).toContain("metrics.script.capsJoin must be a width in em");
   });
 });
 

@@ -67,6 +67,9 @@ export function emOf(font = "serif", caps = false, metrics, style) {
 // keep the average. Characters not listed take the role's max when it has one (a measured role:
 // the widest it has, so an accent nobody measured is never underestimated), else its em, or its
 // caps em in capitals text.
+// Capitals text (caps, or a text with capitals and no small letter) takes capsGlyphs over glyphs
+// where the role has them: a capital beside a capital joins or kerns otherwise than beside a small
+// letter. In mixed case, each two capitals side by side ("IJsselmeer", "Ayu, MBA") add capsJoin.
 // A role without glyphs gives emOf exactly.
 export function emFor(text, font = "serif", caps = false, metrics, style) {
   const m = metricOf(font, metrics, style);
@@ -77,24 +80,70 @@ export function emFor(text, font = "serif", caps = false, metrics, style) {
   // tabular figures (font-variant-numeric: tabular-nums) are all one width, m.tnum when measured
   const tnum = style && /tabular/.test(String(style.nums || "")) && typeof m.tnum === "number" ? m.tnum : 0;
   const other = typeof m.max === "number" ? Math.max(m.max, em) : em;
+  const capsText = caps || isCapsText(chars);
+  const own = capsText && m.capsGlyphs ? m.capsGlyphs : null;
   let sum = 0;
-  for (const ch of chars) sum += tnum && ch >= "0" && ch <= "9" ? tnum : typeof m.glyphs[ch] === "number" ? m.glyphs[ch] : other;
+  for (const ch of chars) {
+    if (tnum && ch >= "0" && ch <= "9") sum += tnum;
+    else if (own && typeof own[ch] === "number") sum += own[ch];
+    else sum += typeof m.glyphs[ch] === "number" ? m.glyphs[ch] : other;
+  }
+  if (!capsText && m.capsJoin) {
+    for (let i = 1; i < chars.length; i++) if (UPPER.test(chars[i - 1]) && UPPER.test(chars[i])) sum += m.capsJoin;
+  }
   return sum / chars.length;
 }
 
+const UPPER = /\p{Lu}/u;
+const LOWER = /\p{Ll}/u;
+/** A text with capitals and no small letter: set in capitals. */
+export function isCapsText(text) {
+  const chars = Array.isArray(text) ? text : Array.from(String(text == null ? "" : text));
+  return chars.some((c) => UPPER.test(c)) && !chars.some((c) => LOWER.test(c));
+}
+
+// The marks that close a word or a line (scripts/font-widths.mjs measures them after a letter).
+export const CLOSING = new Set(".,'’-):;!?”\"…/&");
+
 const len = (s) => Array.from(String(s == null ? "" : s)).length;
 
-// How far a line's ink reaches past its advance, in em: the first character's left overhang and
-// the last one's right (a role's measured metrics.<role>.left and .right; an italic's or a swash's
-// stroke can reach out of its cell). 0 for a role without them.
+// How far a line's ink reaches past its advance, in em, at each end: a role's measured
+// metrics.<role>.left and .right list how far a character's ink reaches out of its cell (an
+// italic's or a swash's stroke). At the end, the last character's right overhang, or one before it
+// less the widths after it, if that reaches further: a K's leg past the full stop of "Siti K.", a
+// swash Ź past the i of "Źi". The start likewise, with left overhangs. 0 for a role without them.
 export function overhangOf(text, font = "serif", metrics, style) {
   const m = metricOf(font, metrics, style);
   if (!m.left && !m.right) return 0;
   const chars = Array.from(String(text == null ? "" : text));
   if (!chars.length) return 0;
-  const l = (m.left && m.left[chars[0]]) || 0;
-  const r = (m.right && m.right[chars[chars.length - 1]]) || 0;
-  return l + r;
+  const other = typeof m.max === "number" ? Math.max(m.max, m.em) : m.em;
+  const width = (c) => (m.glyphs && typeof m.glyphs[c] === "number" ? m.glyphs[c] : other);
+  const reach = (side, order) => {
+    const table = m[side];
+    if (!table) return 0;
+    const most = widest(table);
+    let r = 0;
+    let between = 0;
+    for (const c of order) {
+      if (between >= most) break;
+      r = Math.max(r, (table[c] || 0) - between);
+      between += width(c);
+    }
+    return r;
+  };
+  return reach("left", chars) + reach("right", chars.slice().reverse());
+}
+
+const widestOf = new WeakMap();
+// the largest overhang a table lists
+function widest(table) {
+  let w = widestOf.get(table);
+  if (w === undefined) {
+    w = Math.max(0, ...Object.values(table));
+    widestOf.set(table, w);
+  }
+  return w;
 }
 
 // The style a width estimate is for (metricOf): o.italic, o.weight and o.nums (font-variant-numeric).

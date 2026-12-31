@@ -93,10 +93,12 @@ export function checkTokens(tokens) {
         else if (typeof v !== "number" || !(v > 0 && v < 3)) out.push(`metrics.${name}.glyphs.${ch} must be a width in em`);
       }
     };
-    // glyphs, and the ink past the advance (left, right), are { char: em }
+    // glyphs, capitals text's own (capsGlyphs) and the ink past the advance (left, right) are
+    // { char: em }; capsJoin is what two capitals side by side add in mixed case (em)
     const tables = (name, m) => {
       glyphsOf(name, m && m.glyphs);
-      for (const k of ["left", "right"]) if (m && m[k] != null) glyphsOf(`${name}.${k}`, m[k]);
+      for (const k of ["left", "right", "capsGlyphs"]) if (m && m[k] != null) glyphsOf(`${name}.${k}`, m[k]);
+      if (m && m.capsJoin != null && !(typeof m.capsJoin === "number" && m.capsJoin >= 0 && m.capsJoin < 1)) out.push(`metrics.${name}.capsJoin must be a width in em`);
       if (m && m.max != null && !(typeof m.max === "number" && m.max > 0 && m.max < 3)) out.push(`metrics.${name}.max must be a width in em`);
     };
     for (const [role, m] of Object.entries(met)) {

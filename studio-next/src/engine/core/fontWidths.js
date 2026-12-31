@@ -13,9 +13,11 @@
 // em: the width a character not listed takes in mixed-case text (the widest lower-case letter but
 // m and w); caps: the same for capitals text (the widest capital but M and W); tnum: the width of
 // a tabular figure (font-variant-numeric: tabular-nums), which can be wider than the others;
-// left and right: the characters whose ink reaches past the start or the end of their advance
-// (an italic B, a swashed M), by how far, rounded up to 0.01 em. A line's estimate adds its first
-// character's left and its last one's right (fitText.js overhangOf).
+// capsWidths: capitals text's own widths where they differ, and capsJoin: what two capitals side
+// by side add in mixed case (fitText.js emFor); left and right: the characters whose ink reaches
+// past the start or the end of their advance (an italic B, a swashed M), by how far, rounded up to
+// 0.01 em. A line's estimate adds the most ink any character near each end reaches past it
+// (fitText.js overhangOf).
 
 // The characters measured: printable ASCII, every Latin-1 Supplement and Latin Extended-A letter
 // (Indonesian, Dutch, Turkish, Polish, French, Spanish and transliterated Arabic names), the
@@ -47,7 +49,9 @@ export function byWidth(classes) {
 
 const metricOfStyle = (s) => ({
   em: s.em, caps: s.caps, ...(s.tnum ? { tnum: s.tnum } : {}), glyphs: byWidth(s.widths),
-  max: Math.max(s.em, s.caps, ...Object.keys(s.widths || {}).map(Number)),
+  // always set when the file has them, so an italic or a bold never takes its roman's
+  ...(s.capsWidths ? { capsGlyphs: byWidth(s.capsWidths), capsJoin: s.capsJoin || 0 } : {}),
+  max: Math.max(s.em, s.caps, ...Object.keys(s.widths || {}).map(Number), ...Object.keys(s.capsWidths || {}).map(Number)),
   ...(s.left && Object.keys(s.left).length ? { left: byWidth(s.left) } : {}),
   ...(s.right && Object.keys(s.right).length ? { right: byWidth(s.right) } : {}),
 });

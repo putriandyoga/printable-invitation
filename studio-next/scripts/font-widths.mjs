@@ -8,7 +8,9 @@
 // characters a name or text can hold (canFollow, from MEASURED) is measured too: what a pair adds
 // to its two letters (a script's join, a kerning pair) goes into the width of the rarer of them
 // (shareJoins). The check then takes, besides the pieces' own lines, names with accents, random
-// names, and the worst line those pairs can make (joinLines).
+// names (some in capitals or with degrees), and the worst line those pairs can make (joinLines).
+// It also fails when ordinary names come out more than MAX_MEDIAN_OVER too wide (the median) in a
+// style: widths that clear every odd line must not shrink every couple's names.
 //   bun scripts/font-widths.mjs [<id> ...]        (no id: every theme)
 //   bun scripts/font-widths.mjs <id> --check      (only check the widths.js there is)
 // The styles come from rendering every core piece with the Putri and long-name fixtures, each
@@ -23,7 +25,7 @@ import { listThemes } from "../src/themes/registry.ts";
 import { LONGER_BRIDE, sampleProject } from "../src/engine/fixtures.js";
 import { resolveTexts } from "../src/engine/project.js";
 import { optionsWithDefaults } from "../src/engine/options.js";
-import { emFor, textWidth } from "../src/engine/core/fitText.js";
+import { CLOSING, emFor, textWidth } from "../src/engine/core/fitText.js";
 import { MEASURED, STEP, STYLE_CLASSES, familyOf, fittedMetrics, rolesByFamily, styleClass, textRuns, textStyles } from "../src/engine/core/fontWidths.js";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -36,12 +38,20 @@ const SIZES = [2.4, 3, 4, 5.5, 8, 12, 18, 28, 44];
 const NUMS = ["", "lining-nums"];
 const TNUM = "lining-nums tabular-nums";
 // names the fixtures do not have, for the check: the accents a couple's names can bring
-const NAMES = ["Ömer Çelik", "Ève Ángel Ñúñez", "Łukasz Żółć", "Şükrü Gündoğan", "Ðorđe Šimić", "Søren Ærø", "Ţuţu Ştefan", "Mḥammad ʿAlī", "Đặng Thị Hằng", "Zoë van Dijk-IJsselmeer"];
+const NAMES = ["Ömer Çelik", "Ève Ángel Ñúñez", "Łukasz Żółć", "Şükrü Gündoğan", "Ðorđe Šimić", "Søren Ærø", "Ţuţu Ştefan", "Mḥammad ʿAlī", "Đặng Thị Hằng", "Zoë van Dijk-IJsselmeer", "Siti K.", "Dewi R., S.Pd.", "Ayu, MBA"];
+
+// Ordinary names, typed in mixed case: in any style their estimate's median may be at most
+// MAX_MEDIAN_OVER wider than Chromium draws them, at the size the style mostly prints (the median
+// of its lines' sizes: a font with an optical size axis is measured at its widest, the smallest
+// size), so that widths that clear every odd line do not shrink every couple's names.
+const ORDINARY = ["Dewi Lestari", "Gita", "Tiara", "Siti Nurhaliza", "Putri Ayu", "Rizky Pratama", "Budi Santoso", "Ayu Ningtyas", "Kevin Wijaya", "Nadia", "Yoga", "Andi Saputra", "Maria Kristina", "Rahmat Hidayat", "Fitri Handayani", "Bayu Aditya", "Indah Permata", "Michael", "Sarah Johnson", "Anisa Rahma", "Dimas Anggara", "Lestari", "Wulan Sari", "Hendra Gunawan", "Citra Kirana"];
+const MAX_MEDIAN_OVER = 0.08;
 
 // Random names from the characters MEASURED holds, for the check: words of 2 to 12 letters, a
 // capital first, now and then an accented letter, an apostrophe or a hyphen, or a full stop after
 // it; one name in eight typed all in capitals, and one in five with degrees after it ("Ayu, S.Pd.,
-// M.Kom."), capitals and small letters each followed by a full stop (fixed seed).
+// M.Kom.", "Ayu, MBA"): capitals and small letters each followed by a full stop, or a few capitals
+// (fixed seed).
 const LETTERS = Array.from(MEASURED).filter((c) => /\p{L}/u.test(c));
 const BASIC = Array.from("abcdefghijklmnopqrstuvwxyz");
 function randomNames(count, seed = 7) {
@@ -66,10 +76,15 @@ function randomNames(count, seed = 7) {
       const degrees = [];
       for (let d = 0, n = 1 + Math.floor(rnd() * 3); d < n; d++) {
         let deg = "";
-        for (let k = 0, len = 1 + Math.floor(rnd() * 3); k < len; k++) {
-          deg += upper(pick(BASIC));
-          for (let l = 0, m = Math.floor(rnd() * 3); l < m; l++) deg += pick(BASIC);
-          deg += ".";
+        if (rnd() < 0.25) {
+          // capitals with no full stops ("MBA", "SH")
+          for (let k = 0, len = 2 + Math.floor(rnd() * 2); k < len; k++) deg += upper(pick(BASIC));
+        } else {
+          for (let k = 0, len = 1 + Math.floor(rnd() * 3); k < len; k++) {
+            deg += upper(pick(BASIC));
+            for (let l = 0, m = Math.floor(rnd() * 3); l < m; l++) deg += pick(BASIC);
+            deg += ".";
+          }
         }
         degrees.push(deg);
       }
@@ -80,27 +95,32 @@ function randomNames(count, seed = 7) {
   return out;
 }
 
-// The pairs a couple's names and texts can hold, measured at these sizes (mm), in every style: a
-// small letter after a letter or a figure ("17th"); a capital after a capital (a name typed in
-// capitals, "S.Pd."); figures together; a letter or figure, then a closing mark (. , ' ’ - ) : ; ! ?
-// ” " … / &); a full stop, then a comma ("S.Pd., M.T."); an opening mark (( ‘ “ " ' - / &), then a
-// letter or figure; a figure and a mark either way. Not a small letter before a capital, nor other
-// marks together. The worst line is sought up to JOIN_LEN characters.
+// The pairs a couple's names and texts can hold, measured at these sizes (mm), in every style. In
+// mixed case: a small letter after a letter or a figure ("17th"); figures together; a letter or
+// figure, then a closing mark (. , ' ’ - ) : ; ! ? ” " … / &); a full stop, then a comma ("S.Pd.,
+// M.T."); an opening mark (( ‘ “ " ' - / &), then a letter or figure; a figure and a mark either
+// way. Not a small letter before a capital, nor other marks together, nor two capitals: those go
+// in capitals text's own widths (capsWidths), with the same pairs but no small letter and a capital
+// after a capital, and a mixed-case line pays capsJoin for each two capitals side by side. The
+// worst line is sought up to JOIN_LEN characters.
 const JOIN_CHARS = Array.from(MEASURED).filter((c) => c !== " ");
 const JOIN_SIZES = [4, 18];
-const CLOSE = new Set(".,'’-):;!?”\"…/&");
+const CLOSE = CLOSING;
 const OPEN = new Set("(‘“\"'-/&");
 const kindOf = (c) => (/\p{Lu}/u.test(c) ? "U" : /\p{Ll}/u.test(c) ? "L" : /[0-9]/.test(c) ? "D" : "P");
-function canFollow(a, b) {
+function canFollow(a, b, caps) {
   const ka = kindOf(a), kb = kindOf(b);
+  if (caps && (ka === "L" || kb === "L")) return false;
   if (kb === "L") return ka === "L" || ka === "U" || ka === "D" || OPEN.has(a);
-  if (kb === "U") return ka === "U" || OPEN.has(a);
+  if (kb === "U") return (caps && ka === "U") || OPEN.has(a);
   if (kb === "D") return ka === "D" || ka === "P";
   if (a === "." && b === ",") return true;
   return ka !== "P" && CLOSE.has(b);
 }
-// for each character (by index), the indexes of the characters it can follow
-const JOIN_BEFORE = JOIN_CHARS.map((b) => JOIN_CHARS.flatMap((a, i) => (canFollow(a, b) ? [i] : [])));
+const isCapsPair = (a, b) => kindOf(a) === "U" && kindOf(b) === "U";
+// for each character (by index), the indexes of the characters it can follow, in mixed case and in
+// capitals text
+const JOIN_BEFORE = { mixed: JOIN_CHARS.map((b) => JOIN_CHARS.flatMap((a, i) => (canFollow(a, b, false) ? [i] : []))), caps: JOIN_CHARS.map((b) => JOIN_CHARS.flatMap((a, i) => (canFollow(a, b, true) ? [i] : []))) };
 // the pair texts measured: [i, j] and "ab"
 const joinPairs = (before) => before.flatMap((is, j) => is.map((i) => [i, j]));
 const JOIN_LEN = 48;
@@ -234,44 +254,48 @@ async function joinLines(page, used, metrics) {
   const chars = JOIN_CHARS;
   const n = chars.length;
   const rows = [];
+  const mixedOnly = JSON.parse(JSON.stringify(metrics, (k, v) => (k === "capsGlyphs" || k === "capsJoin" ? undefined : v)));
   for (const u of styles.values()) {
-    const before = JOIN_BEFORE;
-    const pairs = joinPairs(before);
-    // the estimate's width of each character alone, in em
-    const est = chars.map((c) => emFor(c, u.role, false, metrics, { italic: u.italic, weight: u.weight }));
-    for (const size of JOIN_SIZES) {
-      const job = { family: u.family, weight: u.weight, italic: u.italic, size };
-      const one = await page.evaluate(advancesInPage, { ...job, texts: chars });
-      const two = await page.evaluate(advancesInPage, { ...job, texts: pairs.map(([i, j]) => chars[i] + chars[j]) });
-      // per character: how far its own advance is past its estimate; per pair: what it adds
-      const own = one.map((w, i) => w / size - est[i]);
-      const join = new Map(pairs.map(([i, j], k) => [i * n + j, (two[k] - one[i] - one[j]) / size]));
-      let best = own.slice();
-      const from = [];
-      let worst = { over: -Infinity };
-      for (let k = 1; k <= JOIN_LEN; k++) {
-        for (let j = 0; j < n; j++) if (best[j] / k > worst.over) worst = { over: best[j] / k, k, j };
-        if (k === JOIN_LEN) break;
-        const next = new Array(n).fill(-Infinity);
-        const back = new Int32Array(n);
-        for (let j = 0; j < n; j++) {
-          for (const i of before[j]) {
-            const v = best[i] + join.get(i * n + j) + own[j];
-            if (v > next[j]) { next[j] = v; back[j] = i; }
+    for (const mode of ["mixed", "caps"]) {
+      const before = JOIN_BEFORE[mode];
+      const pairs = joinPairs(before);
+      // the estimate's width of each character in such a line, in em: in mixed case its glyphs
+      // (a lone capital would count as capitals text), in capitals text its own widths
+      const est = chars.map((c) => emFor(c, u.role, mode === "caps", mode === "caps" ? metrics : mixedOnly, { italic: u.italic, weight: u.weight }));
+      for (const size of JOIN_SIZES) {
+        const job = { family: u.family, weight: u.weight, italic: u.italic, size };
+        const one = await page.evaluate(advancesInPage, { ...job, texts: chars });
+        const two = await page.evaluate(advancesInPage, { ...job, texts: pairs.map(([i, j]) => chars[i] + chars[j]) });
+        // per character: how far its own advance is past its estimate; per pair: what it adds
+        const own = one.map((w, i) => w / size - est[i]);
+        const join = new Map(pairs.map(([i, j], k) => [i * n + j, (two[k] - one[i] - one[j]) / size]));
+        let best = own.slice();
+        const from = [];
+        let worst = { over: -Infinity };
+        for (let k = 1; k <= JOIN_LEN; k++) {
+          for (let j = 0; j < n; j++) if (best[j] / k > worst.over) worst = { over: best[j] / k, k, j };
+          if (k === JOIN_LEN) break;
+          const next = new Array(n).fill(-Infinity);
+          const back = new Int32Array(n);
+          for (let j = 0; j < n; j++) {
+            for (const i of before[j]) {
+              const v = best[i] + join.get(i * n + j) + own[j];
+              if (v > next[j]) { next[j] = v; back[j] = i; }
+            }
           }
+          from.push(back);
+          best = next;
         }
-        from.push(back);
-        best = next;
+        // the worst line, spelled back from its last character
+        let j = worst.j;
+        let text = chars[j];
+        for (let k = worst.k - 1; k >= 1; k--) {
+          j = from[k - 1][j];
+          text = chars[j] + text;
+        }
+        const e = Array.from(text).reduce((a, c) => a + est[chars.indexOf(c)], 0);
+        rows.push({ ...u, size, ls: 0, nums: "", text, est: e * size, real: (e + worst.over * worst.k) * size, pairs: mode });
       }
-      // the worst line, spelled back from its last character
-      let j = worst.j;
-      let text = chars[j];
-      for (let k = worst.k - 1; k >= 1; k--) {
-        j = from[k - 1][j];
-        text = chars[j] + text;
-      }
-      const e = Array.from(text).reduce((a, c) => a + est[chars.indexOf(c)], 0);
-      rows.push({ ...u, size, ls: 0, nums: "", text, est: e * size, real: (e + worst.over * worst.k) * size, pairs: true });
     }
   }
   return rows;
@@ -364,22 +388,39 @@ async function measureTheme(page, theme, used, extra = {}) {
       // one of its two characters, the rarer, so the common letters stay lean: a swash capital
       // takes its join with the small letter after it, a letter wider in any line takes it
       // itself. A line is then never wider than its letters' widths, pair by pair.
-      const before = JOIN_BEFORE;
-      const pairs = joinPairs(before);
+      // Mixed case and capitals text each get their pairs' joins (capitals text its own widths,
+      // capsWidths); two capitals side by side in mixed case add capsJoin, the most such a pair adds.
+      const mixed = joinPairs(JOIN_BEFORE.mixed);
+      const capsOnly = joinPairs(JOIN_BEFORE.caps);
+      const ofPair = new Map();
+      [...mixed, ...capsOnly].forEach(([i, j]) => ofPair.set(i * JOIN_CHARS.length + j, [i, j]));
+      const pairs = [...ofPair.values()];
+      const advCaps = { ...adv };
+      let capsJoin = 0;
       for (const f of faces) {
         for (const size of JOIN_SIZES) {
           const job = { family, ...f, size };
           const one = await page.evaluate(advancesInPage, { ...job, texts: JOIN_CHARS });
           const two = await page.evaluate(advancesInPage, { ...job, texts: pairs.map(([i, j]) => JOIN_CHARS[i] + JOIN_CHARS[j]) });
-          const { right, left } = shareJoins(pairs.map(([i, j], k) => [i, j, (two[k] - one[i] - one[j]) / size]));
-          JOIN_CHARS.forEach((c, i) => { adv[c] = Math.max(adv[c], one[i] / size + right[i] + left[i]); });
+          const add = new Map(pairs.map(([i, j], k) => [i * JOIN_CHARS.length + j, (two[k] - one[i] - one[j]) / size]));
+          const joins = (list) => list.map(([i, j]) => [i, j, add.get(i * JOIN_CHARS.length + j)]);
+          for (const [table, list] of [[adv, mixed], [advCaps, capsOnly]]) {
+            const { right, left } = shareJoins(joins(list));
+            JOIN_CHARS.forEach((c, i) => { table[c] = Math.max(table[c], one[i] / size + right[i] + left[i]); });
+          }
+          for (const [i, j, v] of joins(capsOnly)) if (isCapsPair(JOIN_CHARS[i], JOIN_CHARS[j])) capsJoin = Math.max(capsJoin, v);
         }
       }
       const more = extra[key(role, cls)] || 0;
       for (const c of Object.keys(adv)) adv[c] += more;
+      for (const c of Object.keys(advCaps)) advCaps[c] += more;
       const classes = {};
       for (const c of MEASURED) (classes[fmt(up(adv[c]))] ||= []).push(c);
       const sorted = Object.fromEntries(Object.entries(classes).sort((a, b) => Number(a[0]) - Number(b[0])).map(([k, v]) => [k, v.join("")]));
+      // capitals text: only the characters whose width there differs
+      const capsClasses = {};
+      for (const c of MEASURED) if (fmt(up(advCaps[c])) !== fmt(up(adv[c]))) (capsClasses[fmt(up(advCaps[c]))] ||= []).push(c);
+      const capsSorted = Object.fromEntries(Object.entries(capsClasses).sort((a, b) => Number(a[0]) - Number(b[0])).map(([k, v]) => [k, v.join("")]));
       // the ink past the advance, rounded up to the next 0.01 em (past 0.002 em: the zoomed box's
       // own pixel grid)
       const overhang = (side) => {
@@ -395,6 +436,8 @@ async function measureTheme(page, theme, used, extra = {}) {
         caps: Number(fmt(widest("ABCDEFGHIJKLNOPQRSTUVXYZ"))),
         tnum: Number(fmt(up(adv.tnum))),
         widths: sorted,
+        capsWidths: capsSorted,
+        capsJoin: capsJoin > 0 ? Number(fmt(up(capsJoin))) : 0,
         left: overhang("left"),
         right: overhang("right"),
       };
@@ -411,8 +454,9 @@ function source(id, widths) {
     "// again when a font or a weight the pieces print changes. For each font role and style, every",
     "// character listed under a width (em) is at most that wide, measured in Chromium at the weights",
     "// given, from 2.4 to 44 mm, with the font's own and lining figures, alone and after any other",
-    "// character listed (what it adds to the line: a join, a kerning pair); tnum is a tabular figure's",
-    "// width; left and right list the characters whose ink reaches past the start or the advance,",
+    "// character listed (what it adds to the line: a join, a kerning pair); capsWidths are capitals",
+    "// text's own where they differ, capsJoin what two capitals side by side add in mixed case; tnum",
+    "// is a tabular figure's width; left and right list the characters whose ink reaches past the start or the advance,",
     "// by how far (see src/engine/core/fontWidths.js).",
     "export default {",
   ];
@@ -424,6 +468,9 @@ function source(id, widths) {
       lines.push(`    ${cls}: {`, `      weights: ${JSON.stringify(s.weights)},`, `      em: ${s.em},`, `      caps: ${s.caps},`, `      tnum: ${s.tnum},`, "      widths: {");
       for (const [k, v] of Object.entries(s.widths)) lines.push(`        "${k}": ${JSON.stringify(v)},`);
       lines.push("      },");
+      lines.push("      capsWidths: {");
+      for (const [k, v] of Object.entries(s.capsWidths || {})) lines.push(`        "${k}": ${JSON.stringify(v)},`);
+      lines.push("      },", `      capsJoin: ${s.capsJoin || 0},`);
       for (const side of ["left", "right"]) {
         lines.push(`      ${side}: {`);
         for (const [k, v] of Object.entries(s[side] || {})) lines.push(`        "${k}": ${JSON.stringify(v)},`);
@@ -485,6 +532,22 @@ async function check(page, theme, used, widths) {
     const w = Math.max(real[i].len, real[i].box);
     return { ...u, est, real: w, r: est / w };
   });
+  // ordinary names: the median over in each style
+  const sameStyle = (a, b) => a.role === b.role && a.family === b.family && a.weight === b.weight && a.italic === b.italic;
+  const sizeOf = (u) => {
+    const sizes = used.filter((x) => sameStyle(x, u) && x.text.trim()).map((x) => x.size).sort((a, b) => a - b);
+    return sizes.length ? sizes[Math.floor((sizes.length - 1) / 2)] : 10;
+  };
+  const plain = [...styles.values()].flatMap((u) => ORDINARY.map((text) => ({ ...u, size: sizeOf(u), ls: 0, nums: "", text })));
+  const plainReal = await page.evaluate(measureInPage, plain);
+  const wide = [];
+  const medians = [];
+  for (const u of styles.values()) {
+    const over = plain.flatMap((x, i) => (sameStyle(x, u) ? [est1(x.text, x, x.role) / Math.max(plainReal[i].len, plainReal[i].box) - 1] : [])).sort((a, b) => a - b);
+    const mid = over.length % 2 ? over[(over.length - 1) / 2] : (over[over.length / 2 - 1] + over[over.length / 2]) / 2;
+    medians.push(`${u.role} ${u.weight}${u.italic ? "i" : ""} ${(mid * 100).toFixed(1)} % at ${sizeOf(u)} mm`);
+    if (mid > MAX_MEDIAN_OVER) wide.push({ ...u, median: mid });
+  }
   const pairs = (await joinLines(page, used, metrics)).map((x) => ({ ...x, r: x.est / x.real }));
   const under = [...rows, ...pairs].filter((x) => x.est < x.real - 1e-3);
   const long = rows.filter((x) => x.text.length >= 24);
@@ -496,8 +559,10 @@ async function check(page, theme, used, widths) {
   console.log(`${theme.id}: ${rows.length} lines (${rows.filter((x) => x.markup).length} in more than one style); tightest ${pct(worst.r)} over ("${worst.text.slice(0, 30)}", ${worst.role} ${worst.weight}${worst.italic ? "i" : ""})` +
     (long.length ? `; long lines ${pct(Math.min(...long.map((x) => x.r)))} to ${pct(Math.max(...long.map((x) => x.r)))} over` : "") +
     (worstPair ? `; any line the pairs make: at most ${perChar(worstPair).toFixed(4)} em a character past its estimate (${worstPair.role} ${worstPair.weight}${worstPair.italic ? "i" : ""}, "${worstPair.text.slice(0, 12)}")` : ""));
-  for (const x of under) console.log(`  UNDER ${x.pairs ? "pairs " : ""}${x.role} ${x.weight}${x.italic ? "i" : ""} ${x.size} "${x.text.slice(0, 40)}": est ${x.est.toFixed(3)} < real ${x.real.toFixed(3)}`);
-  return under;
+  console.log(`  ordinary names, median over: ${medians.join(", ")}`);
+  for (const x of wide) console.log(`  TOO WIDE ${x.role} ${x.weight}${x.italic ? "i" : ""}: ordinary names ${(x.median * 100).toFixed(1)} % over (median), more than ${MAX_MEDIAN_OVER * 100} %`);
+  for (const x of under) console.log(`  UNDER ${x.pairs ? `pairs (${x.pairs}) ` : ""}${x.role} ${x.weight}${x.italic ? "i" : ""} ${x.size} "${x.text.slice(0, 40)}": est ${x.est.toFixed(3)} < real ${x.real.toFixed(3)}`);
+  return { under, wide };
 }
 
 const themes = listThemes().filter((t) => !ids.length || ids.includes(t.id));
@@ -508,6 +573,7 @@ if (!themes.length) {
 const dir = await fs.mkdtemp(path.join(os.tmpdir(), "font-widths-"));
 const browser = await chromium.launch();
 let bad = 0;
+let tooWide = 0;
 try {
   for (const theme of themes) {
     const css = pathToFileURL(path.join(root, "public", "themes", theme.id, "fonts.css")).href;
@@ -525,12 +591,13 @@ try {
     const used = await printedStyles(theme);
     const file = path.join(root, "src", "themes", theme.id, "widths.js");
     let under;
-    if (checkOnly) under = await check(page, theme, used, (await import(pathToFileURL(file).href)).default);
+    let wide;
+    if (checkOnly) ({ under, wide } = await check(page, theme, used, (await import(pathToFileURL(file).href)).default));
     else {
       const extra = {};
       for (let round = 0; ; round++) {
         const widths = await measureTheme(page, theme, used, extra);
-        under = await check(page, theme, used, widths);
+        ({ under, wide } = await check(page, theme, used, widths));
         if (!under.length || round === 3) {
           await fs.writeFile(file, source(theme.id, widths));
           console.log(`wrote ${path.relative(root, file)}`);
@@ -548,13 +615,13 @@ try {
       }
     }
     bad += under.length;
+    tooWide += wide.length;
     await page.close();
   }
 } finally {
   await browser.close();
   await fs.rm(dir, { recursive: true, force: true });
 }
-if (bad) {
-  console.error(`${bad} lines are estimated narrower than they print`);
-  process.exit(1);
-}
+if (bad) console.error(`${bad} lines are estimated narrower than they print`);
+if (tooWide) console.error(`${tooWide} styles estimate ordinary names more than ${MAX_MEDIAN_OVER * 100} % too wide (median)`);
+if (bad || tooWide) process.exit(1);

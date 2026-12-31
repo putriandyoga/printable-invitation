@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MEASURED, STEP, byWidth, familyOf, fittedMetrics, rolesByFamily, styleClass, textStyles } from "./fontWidths.js";
-import { textWidth } from "./fitText.js";
+import { isCapsText, overhangOf, textWidth } from "./fitText.js";
 
 describe("measured width tables (fontWidths.js)", () => {
   it("tells bold italic, bold, italic and roman apart as the estimates do", () => {
@@ -43,6 +43,52 @@ describe("measured width tables (fontWidths.js)", () => {
     expect(textWidth("an a", { size: 10, font: "serif", italic: true, weight: 600, metrics: m })).toBeCloseTo((0.58 * 3 + 0.3) * 10, 6);
     expect(byWidth({ "0.5": "ab" })).toEqual({ a: 0.5, b: 0.5 });
   });
+  it("estimates capitals text by its own widths, and two capitals side by side in mixed case with capsJoin", () => {
+    const widths = {
+      script: {
+        family: "X",
+        roman: { weights: [400], em: 0.5, caps: 0.8, widths: { "0.3": " ", "0.5": "ay", "0.9": "AY" }, capsWidths: { "0.7": "AY" }, capsJoin: 0.1 },
+        // no capitals of its own: it must not take the roman's
+        italic: { weights: [400], em: 0.5, caps: 0.8, widths: { "0.3": " ", "0.5": "ay", "0.9": "AY" }, capsWidths: {}, capsJoin: 0 },
+      },
+    };
+    const m = fittedMetrics(widths);
+    expect(m.script.capsGlyphs).toEqual({ A: 0.7, Y: 0.7 });
+    expect(isCapsText("AYA")).toBe(true);
+    expect(isCapsText("Aya")).toBe(false);
+    expect(isCapsText("A.")).toBe(true);
+    expect(isCapsText("12.")).toBe(false);
+    // mixed case: its own widths, the caps join only where two capitals meet
+    expect(textWidth("Aya", { size: 10, font: "script", metrics: m })).toBeCloseTo((0.9 + 0.5 + 0.5) * 10, 6);
+    expect(textWidth("AYa", { size: 10, font: "script", metrics: m })).toBeCloseTo((0.9 + 0.9 + 0.5 + 0.1) * 10, 6);
+    // capitals text, typed so or set in capitals: the capitals widths, no join added
+    expect(textWidth("AYA", { size: 10, font: "script", metrics: m })).toBeCloseTo(0.7 * 3 * 10, 6);
+    expect(textWidth("AYA", { size: 10, font: "script", caps: true, metrics: m })).toBeCloseTo(0.7 * 3 * 10, 6);
+    expect(textWidth("AYA", { size: 10, font: "script", italic: true, metrics: m })).toBeCloseTo(0.9 * 3 * 10, 6);
+    expect(textWidth("AYa", { size: 10, font: "script", italic: true, metrics: m })).toBeCloseTo((0.9 + 0.9 + 0.5) * 10, 6);
+  });
+
+  it("counts ink that reaches past the marks or narrow letters at a line's end", () => {
+    const widths = {
+      serif: {
+        family: "X",
+        roman: { weights: [400], em: 0.5, caps: 0.7, widths: { "0.2": " .i", "0.5": "St", "0.7": "K" }, left: { "0.3": "J" }, right: { "0.05": ".", "0.4": "K", "0.1": "t" } },
+      },
+    };
+    const m = fittedMetrics(widths);
+    // the last character's own overhang
+    expect(overhangOf("Siti K", "serif", m)).toBeCloseTo(0.4, 6);
+    expect(overhangOf("Siti", "serif", m)).toBe(0);
+    // "Siti K.": the K's leg reaches 0.4 - 0.2 past the full stop, more than the stop's own 0.05
+    expect(overhangOf("Siti K.", "serif", m)).toBeCloseTo(0.2, 6);
+    expect(overhangOf("K..", "serif", m)).toBeCloseTo(0.05, 6);
+    // and past a narrow letter as well
+    expect(overhangOf("Ki", "serif", m)).toBeCloseTo(0.2, 6);
+    // the start likewise: J's ink reaches back past a narrow i before it
+    expect(overhangOf("iJ", "serif", m)).toBeCloseTo(0.1, 6);
+    expect(textWidth("Siti K.", { size: 10, font: "serif", metrics: m })).toBeCloseTo((0.5 + 0.2 + 0.5 + 0.2 + 0.2 + 0.7 + 0.2 + 0.2) * 10, 6);
+  });
+
   it("reads the text styles an svg prints", () => {
     const svg = '<text x="1" font-family="Poiret One, Futura, sans-serif" font-size="11.4" letter-spacing="1.03" fill="#1">PUTRI &amp; YOGA</text>' +
       '<text font-family="&quot;Josefin Sans&quot;, sans-serif" font-size="3" font-weight="600" font-style="italic" style="font-variant-numeric:lining-nums">A <tspan font-family="Italianno, cursive" font-size="9">&amp;</tspan> B</text>';
