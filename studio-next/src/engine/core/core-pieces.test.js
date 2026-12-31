@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeCorePieces, CORE_KINDS, ART_METHODS, withArtDefaults } from "./makeCorePieces.js";
 import { coreTexts, withCoreTexts, relationEn, parentsLine, textReader } from "./texts.js";
-import { fitText, fitLines, textWidth, balance, wrap, emOf, EM } from "./fitText.js";
+import { fitText, fitLines, textWidth, balance, wrap, emOf, EM, MIN_SIZE } from "./fitText.js";
 import { checkTokens, toneFor, shapePath, CARD_SHAPES, fontOf, contrast } from "./tokens.js";
 import { styleOf } from "./layout.js";
 import { photoSlot, choosePhoto } from "./photoSlot.js";
@@ -1023,5 +1023,33 @@ describe("tick boxes: wrap a name rather than shrink it", async () => {
     const p = planTicks(face, list, w);
     expect(p.lines).toBeGreaterThan(1);
     expect(p.size).toBeGreaterThan(3.5 * 0.8);
+    expect(p.split).toBeNull();
+  });
+  // two long names and "both" can't share one row at 7 pt even on three lines each: the last box
+  // goes on a row of its own below, the names keep the width, and the row above rises by extra
+  it("puts the last box on a row below when the names would print under 7 pt", async () => {
+    const { tickRow } = await import("./pieces/writing.js");
+    const longer = ["Putri Nabella Ramadhani Kusumawardhani", "Muhammad Yoga Adha Pratama Wicaksono", "Dua-duanya"];
+    const p = planTicks(face, longer, 56);
+    expect(p.small).toBe(false);
+    expect(p.size).toBeGreaterThanOrEqual(MIN_SIZE);
+    expect(p.split).toBe(2);
+    expect(p.names[2]).toEqual(["Dua-duanya"]);
+    const f = makeFace({ tokens: sunflowerTokens, art: sunflowerArt }, { w: 150, h: 100, warnings: [] });
+    const svg = tickRow(f, "who", longer, 10, 56, 50, 6.4);
+    expect(f.notes.join(" ")).not.toMatch(/smaller than 7 pt/);
+    const ys = (re) => [...svg.matchAll(re)].map((m) => Number(m[1]));
+    const both = ys(/<text x="[\d.]+" y="([\d.]+)"[^>]*>Dua-duanya</g)[0];
+    const names = ys(/<text x="[\d.]+" y="([\d.]+)"[^>]*>(?:Kusumawardhani|Wicaksono)</g);
+    // the names' last lines sit a row above "both", within the room the caller left (extra)
+    for (const y of names) expect(y).toBeLessThan(both - p.lh);
+    const top = Math.min(...ys(/<text x="[\d.]+" y="([\d.]+)"/g));
+    expect(both - top).toBeLessThanOrEqual(p.extra + 0.01);
+    // every box sits inside the width, left of its name
+    for (const x of ys(/<rect x="([\d.]+)"/g)) expect(x).toBeGreaterThanOrEqual(10);
+  });
+  it("keeps one row when splitting would not print larger", () => {
+    const p = planTicks(face, ["A", "B", "Both"], 40);
+    expect(p.split).toBeNull();
   });
 });
