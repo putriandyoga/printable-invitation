@@ -10,7 +10,7 @@
 // Everything a text row prints is recorded in face.boxes ({ id, text, x, y, w, h, size, est }):
 // est is the estimated width of the line, w the width it was allowed. Tests check est <= w.
 import { escHtml } from "../text.js";
-import { fitLines, fitText, textWidth, MIN_SIZE } from "./fitText.js";
+import { fitLines, fitText, textWidth, MIN_SIZE, TIGHT_LINE_FLOOR } from "./fitText.js";
 import { fontOf, shapePath, toneFor } from "./tokens.js";
 import { hashId } from "./photoSlot.js";
 
@@ -213,13 +213,16 @@ export function makeFace(env, o) {
   //   { t: "space", h }                                         shrinks first when room is short
   //   { t: "draw", h, w?, draw(cx, top, h, availW) }            ornaments, photos, a calendar...
   //   { t: "cols", cols: [rows[]], gap?, w?, rule? }            side-by-side columns (akad | resepsi)
+  let tight = false;
   const measureText = (row, availW, k) => {
     const st = styleOf(tokens, row.style, row.over);
     const base = (row.size || st.size) * k;
     const size = Math.max(Math.min(row.size || st.size, row.min || st.min || MIN_SIZE), base);
     const maxW = Math.min(availW, row.w || availW);
     const text = show(row.text, st);
-    const fit = fitLines(text, maxW, { ...metricsOf(st, size), min: row.min || st.min || MIN_SIZE, maxLines: row.maxLines || 1, shrink: row.shrink, title: !!st.heading });
+    // in a stack short of room, a line that would wrap keeps to one line further down (tight)
+    const shrink = row.shrink != null ? row.shrink : tight && !st.heading ? TIGHT_LINE_FLOOR : undefined;
+    const fit = fitLines(text, maxW, { ...metricsOf(st, size), min: row.min || st.min || MIN_SIZE, maxLines: row.maxLines || 1, shrink, title: !!st.heading });
     const lh = fit.size * (st.lh || 1.25);
     // tail: room below the last line, in em (a script whose descenders run deep); 0 by default
     return { st, lines: fit.lines, size: fit.size, lh, h: fit.lines.length * lh + (st.tail || 0) * fit.size, maxW, small: fit.small };
@@ -240,11 +243,12 @@ export function makeFace(env, o) {
     }
     // stacked: bride, "&", groom; a long name wraps onto two lines
     const nl = row.nameLines || 2;
-    const nb = fitLines(b, maxW, { ...mt, maxLines: nl, min: Math.max(MIN_SIZE, size * 0.45) });
-    const ng = fitLines(g, maxW, { ...mt, maxLines: nl, min: Math.max(MIN_SIZE, size * 0.45) });
+    const shrink = tight ? TIGHT_LINE_FLOOR : undefined;
+    const nb = fitLines(b, maxW, { ...mt, maxLines: nl, min: Math.max(MIN_SIZE, size * 0.45), shrink });
+    const ng = fitLines(g, maxW, { ...mt, maxLines: nl, min: Math.max(MIN_SIZE, size * 0.45), shrink });
     const s = Math.min(nb.size, ng.size);
-    const nb2 = nb.size === s ? nb : fitLines(b, maxW, { ...metricsOf(st, s), maxLines: nl, min: s });
-    const ng2 = ng.size === s ? ng : fitLines(g, maxW, { ...metricsOf(st, s), maxLines: nl, min: s });
+    const nb2 = nb.size === s ? nb : fitLines(b, maxW, { ...metricsOf(st, s), maxLines: nl, min: s, shrink });
+    const ng2 = ng.size === s ? ng : fitLines(g, maxW, { ...metricsOf(st, s), maxLines: nl, min: s, shrink });
     const lh = s * st.lh;
     const alh = asize * ast.lh * (row.ampGap || 1);
     const lines = [...nb2.lines.map((l) => ["n", l]), ...(b && g ? [["a", amp]] : []), ...ng2.lines.map((l) => ["n", l])];
@@ -346,6 +350,7 @@ export function makeFace(env, o) {
     let gk = 1;
     let ys = null;
     let ms = null;
+    tight = false;
     const place = (list) => {
       const total = list.reduce((a, x) => a + x.h, 0);
       const start = so.align === "top" ? top : so.align === "bottom" ? bottom - total : top + (room - total) / 2;
@@ -412,7 +417,10 @@ export function makeFace(env, o) {
       ys = pl.out;
       seen.push(ys);
       if (total > room + 0.01) {
-        if (gk > 0.46) gk = r2(gk - 0.11);
+        // short of room: first its lines keep to one line down to TIGHT_LINE_FLOOR, then its spaces
+        // shrink, then all of it
+        if (!tight) tight = true;
+        else if (gk > 0.46) gk = r2(gk - 0.11);
         else if (k > 0.35) k = r2(k * 0.95);
         else break;
         seen = [];

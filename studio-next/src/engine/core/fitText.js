@@ -20,6 +20,10 @@ export const MIN_SIZE = 2.5;
 // A title (o.title in fitLines: the title role, or any role marked heading) shrinks to as little as
 // this share of its size, never under MIN_SIZE, to stay on one line before it wraps.
 export const TITLE_FLOOR = 0.75;
+// Other text that may wrap stays on one line down to this share of its size (fitLines), and in a
+// stack short of room down to TIGHT_LINE_FLOOR (layout.js face.stack): wrapping makes it taller.
+export const LINE_FLOOR = 0.95;
+export const TIGHT_LINE_FLOOR = 0.86;
 
 // Copied from keepsake-props.js: the size (<= base) at which text fits maxW, with letter spacing ls.
 export function fitSize(text, base, maxW, ls = 0, em = 0.62) {
@@ -214,17 +218,20 @@ export function balance(text, n) {
  * size), then wrapped onto up to maxLines lines, smaller step by step down to `min`. When it still
  * won't fit it is balanced over maxLines and shrunk below min, and `small` is set (the piece warns).
  * o.title: a title, which stays on one line down to TITLE_FLOOR of its size (never under 7 pt)
- * and wraps only when it needs less than that; other text wraps below 86 % (o.shrink overrides both).
+ * and wraps only when it needs less than that; other text wraps below LINE_FLOOR (o.shrink
+ * overrides both). Either wraps only onto lines that print larger than the one line would: else
+ * the one line stays, at its smaller size.
  * @returns {{ lines: string[], size: number, small: boolean }}
  */
 export function fitLines(text, maxW, o) {
   const size = o.size || 3.5;
+  const full = size;
   const min = Math.min(size, o.min == null ? MIN_SIZE : o.min);
   const maxLines = Math.max(1, o.maxLines || 1);
   const t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
   if (!t) return { lines: [], size, small: false };
   const title = !!o.title && maxLines > 1;
-  const shrink = o.shrink == null ? (title ? TITLE_FLOOR : maxLines > 1 ? 0.86 : 0) : o.shrink;
+  const shrink = o.shrink == null ? (title ? TITLE_FLOOR : maxLines > 1 ? LINE_FLOOR : 0) : o.shrink;
   // a title never goes under 7 pt to stay on one line
   const floor = title ? Math.max(size * shrink, Math.min(size, MIN_SIZE)) : size * shrink;
   const one = fitText(t, maxW, { ...o, size, force: true });
@@ -235,6 +242,8 @@ export function fitLines(text, maxW, o) {
       const lines = wrap(t, maxW, { ...o, size: s });
       if (lines.length <= maxLines && lines.every((l) => textWidth(l, { ...o, size: s }) <= maxW)) {
         const size = Math.floor(s * 100) / 100;
+        // wrapped smaller than the one line: the one line reads better
+        if (size < one && one >= min && (!title || one >= Math.min(full, MIN_SIZE))) return { lines: [t], size: Math.min(full, one), small: false };
         // the same number of lines of even length reads better than a greedy wrap with a short last line
         const even = lines.length > 1 ? balance(t, lines.length) : lines;
         const ok = even.length === lines.length && even.every((l) => textWidth(l, { ...o, size }) <= maxW);

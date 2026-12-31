@@ -567,6 +567,35 @@ describe("label colour (optional token)", () => {
   });
 });
 
+describe("short lines: wrap rather than shrink", () => {
+  const o = { font: "serif", maxLines: 2 };
+  const at = (t, s) => textWidth(t, { ...o, size: s });
+  const P = "Putri Sulung dari Bapak Samsi & Ibu Rusinah";
+  it("keeps body text on one line down to 95 % of its size", () => {
+    const f = fitLines(P, at(P, 3.6 * 0.96), { ...o, size: 3.6 });
+    expect(f.lines).toEqual([P]);
+    expect(f.size).toBeGreaterThan(3.6 * 0.95);
+  });
+  it("wraps it below that when two lines print larger", () => {
+    // at 90 % it used to stay on one line (the floor was 86 %)
+    const f = fitLines(P, at(P, 3.6 * 0.9), { ...o, size: 3.6 });
+    expect(f.lines).toHaveLength(2);
+    expect(f.size).toBe(3.6);
+  });
+  it("stays on one line when wrapping would print it smaller still", () => {
+    // a short word, then one so long it needs nearly the whole width alone: at 94 %, wrapped
+    // lines fit only at the step below 95 %, smaller than the one line
+    const T = "i " + "n".repeat(200);
+    const one = 3.6 * 0.94;
+    const f = fitLines(T, at(T, one), { ...o, size: 3.6 });
+    expect(f.lines).toEqual([T]);
+    expect(f.size).toBeGreaterThan(3.6 * 0.93);
+    const g = fitLines(T, at(T, 3.6 * 0.72), { ...o, size: 3.6, title: true });
+    expect(g.lines).toEqual([T]);
+    expect(g.size).toBeGreaterThan(3.6 * 0.71);
+  });
+});
+
 describe("titles: one line first", () => {
   const T = "Selamat Datang";
   // the width the title needs at size s

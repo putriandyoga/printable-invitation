@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { makeFace } from "./layout.js";
+import { makeFace, styleOf } from "./layout.js";
+import { textWidth } from "./fitText.js";
 import sunflowerArt, { tokens as sunflowerTokens } from "@/themes/sunflower/core-art.js";
 
 // face.stack beside large corners (the welcome banner without a photo has 52 mm squares at the
@@ -27,5 +28,32 @@ describe("a stack beside large corners", () => {
     f.stack(rows(6, 12), {});
     const open = f.boxes.filter((b) => b.w >= 100 && b.id !== "r0");
     for (const b of open) expect(b.size, b.text).toBe(12);
+  });
+});
+
+// Lines wrap below 95 % of their size (fitText LINE_FLOOR); a stack short of room first lets them
+// keep to one line down to 86 % again, before it shrinks its spaces and all its text.
+describe("a stack short of room", () => {
+  const env = { tokens: sunflowerTokens, art: sunflowerArt };
+  const st = styleOf(sunflowerTokens, "body");
+  const T = "Putri Sulung dari Bapak Samsi & Ibu Rusinah";
+  const w = textWidth(T, { size: 3.6 * 0.9, font: st.font, metrics: sunflowerTokens.metrics, italic: !!st.italic, weight: st.weight });
+  const rows = Array.from({ length: 8 }, () => ({ t: "text", text: T, style: "body", size: 3.6, maxLines: 2, w }));
+  const stackIn = (h) => {
+    const f = makeFace(env, { w: 150, h, warnings: [] });
+    f.stack([{ t: "text", text: "Judul", style: "body", size: 3.6 }, ...rows], { top: 10, bottom: h - 10 });
+    return f.boxes;
+  };
+  it("wraps its lines when there is room", () => {
+    const b = stackIn(160);
+    expect(b.filter((x) => x.text === T)).toHaveLength(0);
+    expect(b.find((x) => x.text === "Judul").size).toBe(3.6);
+  });
+  it("keeps them to one line, a little smaller, before it shrinks the rest", () => {
+    const b = stackIn(60);
+    const lines = b.filter((x) => x.text === T);
+    expect(lines).toHaveLength(8);
+    for (const x of lines) expect(x.size).toBeGreaterThan(3.6 * 0.88);
+    expect(b.find((x) => x.text === "Judul").size).toBe(3.6);
   });
 });
