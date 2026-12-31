@@ -224,11 +224,12 @@ export function makeFace(env, o) {
   //   { t: "draw", h, w?, draw(cx, top, h, availW) }            ornaments, photos, a calendar...
   //   { t: "cols", cols: [rows[]], gap?, w?, rule? }            side-by-side columns (akad | resepsi)
   let tight = false;
-  // the share of their size the couple's names and their "&" print at (kn): the couple rows, and
-  // the rows in the names and amp roles (the banner sets them one by one). A stack short of room
-  // takes it down to NAMES_FLOOR before its k shrinks the other rows.
+  // the share of their size the couple's names print at (kn): the couple rows' names, and the rows
+  // in the names role (the banner sets them one by one). A stack short of room takes it down to
+  // NAMES_FLOOR before its k shrinks the other rows. Their "&" is not in it: like a date or a
+  // title, it shrinks only with the stack.
   let kn = 1;
-  const isNames = (row) => row.t === "couple" || (row.t === "text" && (row.style === "names" || row.style === "amp" || row.names === true));
+  const isNames = (row) => row.t === "couple" || (row.t === "text" && (row.style === "names" || row.names === true));
   // a fitted name size at kn (never under 7 pt for it, nor over what the width allows)
   const namesAt = (fitted) => (kn < 1 ? r2(Math.max(Math.min(fitted, MIN_SIZE), fitted * kn)) : fitted);
   const measureText = (row, availW, k) => {
@@ -253,7 +254,7 @@ export function makeFace(env, o) {
     const st = styleOf(tokens, row.style || "names", row.over);
     const ast = styleOf(tokens, row.ampStyle || "amp", row.ampOver);
     const size = Math.max(MIN_SIZE, (row.size || st.size) * k);
-    const asize = namesAt(Math.max(MIN_SIZE, (row.ampSize || ast.size) * k));
+    const asize = Math.max(MIN_SIZE, (row.ampSize || ast.size) * k);
     const maxW = Math.min(availW, row.w || availW);
     const amp = row.amp || "&";
     const b = show(row.bride, st);
@@ -417,7 +418,7 @@ export function makeFace(env, o) {
       const at = widthFor(null);
       const was = kn;
       kn = 1;
-      const names = textRows.filter((i) => isNames(rows[i]) && rows[i].style !== "amp").map((i) => measureRow(rows[i], at(i), k).size);
+      const names = textRows.filter((i) => isNames(rows[i])).map((i) => measureRow(rows[i], at(i), k).size);
       kn = was;
       // the lines set smaller than the names (a date, a kicker; not a title or a table's number)
       const own = (i) => rows[i].size || ms[i].st.size;

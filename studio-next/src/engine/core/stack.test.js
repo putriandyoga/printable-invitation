@@ -59,8 +59,8 @@ describe("a stack short of room", () => {
 });
 
 // Long names fill their width at a size of their own, so the stack's k barely shrinks them: when
-// it is short of room they give back some of that size first (with their "&"), before the title
-// and the date get smaller for them.
+// it is short of room they give back some of that size first, before the title, the "&" and the
+// date get smaller for them.
 describe("a stack whose long names fill their width", () => {
   const env = { tokens: sunflowerTokens, art: sunflowerArt };
   const rows = () => [
@@ -81,14 +81,14 @@ describe("a stack whose long names fill their width", () => {
     const b = stackIn(height(free) * 0.96);
     expect(b.find((x) => x.text === "Terima Kasih").size).toBe(13);
     expect(b.find((x) => x.text === "17 · 01 · 2027").size).toBe(2.8);
-    expect(b.find((x) => x.id === "r1.amp").size).toBeLessThanOrEqual(free.find((x) => x.id === "r1.amp").size);
+    expect(b.find((x) => x.id === "r1.amp").size).toBe(free.find((x) => x.id === "r1.amp").size);
     expect(name(b).size).toBeLessThan(name(free).size);
   });
 });
 
 // The stack's priority when it is short of room: lines keep to one line, spaces shrink, then the
-// couple's names and their "&" give, only as much as the stack is short, down to NAMES_FLOOR of
-// their size; only then does every row shrink. A date or a title keeps its size until then, whether
+// couple's names give, only as much as the stack is short, down to NAMES_FLOOR of their size;
+// only then does every row shrink. A date, a title or the "&" keeps its size until then, whether
 // the names are held by their width or not.
 describe("a stack short of room gives from the names first", () => {
   const env = { tokens: sunflowerTokens, art: sunflowerArt };
@@ -119,9 +119,12 @@ describe("a stack short of room gives from the names first", () => {
   });
   it("gives only as much as the stack is short, and fills its room", () => {
     const { b, used } = stackIn(height * 0.98);
-    expect(size(b, NAME)).toBeGreaterThan(0.96 * size(free.b, NAME));
+    // the names' two lines give the 2 % the whole stack is short: about 5 % of their size
+    expect(size(b, NAME)).toBeGreaterThan(0.94 * size(free.b, NAME));
     expect(used).toBeGreaterThan(height * 0.98 - 0.6);
     expect(size(b, DATE)).toBe(size(free.b, DATE));
+    // the "&" is not the names': it keeps its size, as the date does
+    expect(size(b, /^&$/)).toBe(size(free.b, /^&$/));
   });
   it("shrinks the other rows only once the names are at their floor", () => {
     const { b } = stackIn(height * 0.6);

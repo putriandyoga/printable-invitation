@@ -197,16 +197,16 @@ A stack short of room has one order of priority:
 
 1. Its lines keep to one line down to 86 % again (`TIGHT_LINE_FLOOR`), since wrapping makes it taller.
 2. Its spaces shrink, down to 45 %.
-3. The couple's names and their "&" give what is still short, and only that much (`NAMES_FLOOR` in
-   `layout.js`). They give down to 75 % of the size they would print at, and never below a line the
+3. The couple's names give what is still short, and only that much (`NAMES_FLOOR` in `layout.js`).
+   Their "&" does not: like the date and the title, it keeps its size until step 4. They give down to 75 % of the size they would print at, and never below a line the
    piece sets smaller than them (the date or the kicker), nor under 7 pt. When a name drops a line
    as it shrinks and leaves room, the names take that room back.
 4. Only then does every row shrink, step by step, the date and the title included. After each step
    the names take back what the step left free.
 
-So the date, the title and the other lines keep their size until the names are at their floor,
+So the date, the title, the "&" and the other lines keep their size until the names are at their floor,
 whether the names are held by their width (long names) or not. The welcome banner sets its names one
-row at a time in the `names` and `amp` roles; those rows count as the names too.
+row at a time in the `names` role; those rows count as the names too (its `amp` row does not).
 
 A row that a corner squeezes under 85 % of the size it has in the open middle of the card makes the
 stack shrink a little, so the rows move clear of the corner, but only when that row gains more than
