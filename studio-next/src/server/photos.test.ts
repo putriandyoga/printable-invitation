@@ -57,6 +57,22 @@ describe("addPhoto", () => {
     expect((await store.get(id)).photos).toEqual([]);
   });
 
+  test("a long name is shortened so every stored file, photo or event image, can be served", async () => {
+    const long = `${"a".repeat(116)}.png`;
+    const png = await makeImage(20, 20, "png");
+    for (const opts of [{}, {}, { for: "qr" as const }, { for: "qr" as const }]) {
+      const { file } = await store.addPhoto(id, long, png, opts);
+      expect(file.length).toBeLessThanOrEqual(120);
+      expect(file.endsWith(".png")).toBe(true);
+      // photoPath is what the serving route resolves; it refuses a name it can't serve
+      expect((await fs.readFile(store.photoPath(id, file))).equals(png)).toBe(true);
+    }
+    const names = await store.photoFiles(id);
+    expect(names).toHaveLength(4);
+    expect(names.filter((f) => f.startsWith("event-"))).toHaveLength(2);
+    expect(names.filter((f) => /-2\.png$/.test(f))).toHaveLength(2);
+  });
+
   test("for qr or map is stored, named event-..., but not added to photos", async () => {
     const { file } = await store.addPhoto(id, "map.png", await makeImage(50, 50, "png"), { for: "map" });
     expect(file).toBe("event-map.png");

@@ -4,7 +4,7 @@ import { ProjectError, defaultProject as defaultProjectJs, normalizeProject, slu
 import { firstDate } from "../engine/events.js";
 import type { Project } from "../themes/types";
 import { config } from "./config";
-import { isSafeId, safeFileName, projectsDir, projectDir } from "./paths";
+import { MAX_NAME, isSafeId, safeFileName, projectsDir, projectDir } from "./paths";
 import { EXT_KIND, MAX_PHOTO, assertDecodable, makePreview, sniffImage } from "./photos";
 import { isUnrenamedCopy } from "../utils/copy";
 import { EVENT_PREFIX, forgetEventImage, recordEventImage, referencedFiles, restore, sweep, trashedNames } from "./trash";
@@ -324,7 +324,9 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
     const given = dot > 0 ? clean.slice(dot) : "";
     const ext = EXT_KIND[given.toLowerCase()] === kind ? given : `.${kind}`;
     for (let n = 1; ; n++) {
-      const candidate = n === 1 ? `${stem}${ext}` : `${stem}-${n}${ext}`;
+      // the stem is shortened, never the prefix, suffix or extension, so the name stays servable
+      const suffix = n === 1 ? "" : `-${n}`;
+      const candidate = `${stem.slice(0, MAX_NAME - suffix.length - ext.length)}${suffix}${ext}`;
       if (taken.has(candidate.toLowerCase())) continue;
       try {
         await fs.writeFile(path.join(dir, candidate), bytes, { flag: "wx" });
