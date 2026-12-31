@@ -6,9 +6,9 @@ import { useCouple } from "@/components/couple/CoupleProvider";
 import { projectsService } from "@/services/api/projects";
 import { saveBlob } from "@/utils/download";
 
-/** The couple page's Back up menu: the couple's file, with or without its photos (a backup, or to move it to another computer). */
 const BACKUP_NOTE = "Keep a copy safe, or move the couple to another computer with Import a couple on the Couples page. PDFs are not included.";
 
+/** The couple page's Back up menu: the couple's file, with or without its photos (a backup, or to move it to another computer). */
 export default function DataMenu() {
   const { id, flush } = useCouple();
   const [open, setOpen] = useState(false);
