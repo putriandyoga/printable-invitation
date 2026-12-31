@@ -14,11 +14,16 @@ export const COUPLE_FIELDS: PersonField[] = [
   { key: "instagram", label: "Instagram", placeholder: "@name" },
 ];
 
-export const PARENT_FIELDS: PersonField[] = [
-  { key: "father", label: "Father", placeholder: "Mr. …" },
-  { key: "mother", label: "Mother", placeholder: "Mrs. …" },
-  { key: "relation", label: "Relation", placeholder: "First daughter of" },
-];
+/** The parents' fields, with examples in the couple's language for the bride's side or the groom's. */
+export function parentFields(lang: string, who: "bride" | "groom"): PersonField[] {
+  const id = lang === "id";
+  const child = who === "bride" ? (id ? "Putri pertama dari" : "First daughter of") : (id ? "Putra pertama dari" : "First son of");
+  return [
+    { key: "father", label: "Father", placeholder: id ? "Bapak …" : "Mr. …" },
+    { key: "mother", label: "Mother", placeholder: id ? "Ibu …" : "Mrs. …" },
+    { key: "relation", label: "Relation", placeholder: child },
+  ];
+}
 
 type Props = {
   legend: string;

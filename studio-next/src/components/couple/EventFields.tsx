@@ -164,6 +164,7 @@ function EventCard({ projectId, ev, index, count, lang, qrChoices, onPatch, onMo
         <span className="flex-1" />
         <ConfirmButton
           label="Remove event"
+          ariaLabel={`Remove ${title}`}
           question={`Remove ${title}? Its date, times and venue go with it.`}
           confirmLabel="Remove"
           icon={<Trash2 className="size-4" />}

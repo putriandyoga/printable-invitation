@@ -54,6 +54,30 @@ beforeEach(() => {
 });
 
 describe("DetailsForm", () => {
+  it("gives the parents' examples in the couple's language, a daughter's and a son's", () => {
+    view();
+    const bride = within(screen.getByRole("group", { name: "Bride's parents" }));
+    const groom = within(screen.getByRole("group", { name: "Groom's parents" }));
+    expect(bride.getByLabelText("Father")).toHaveAttribute("placeholder", "Bapak …");
+    expect(bride.getByLabelText("Mother")).toHaveAttribute("placeholder", "Ibu …");
+    expect(bride.getByLabelText("Relation")).toHaveAttribute("placeholder", "Putri pertama dari");
+    expect(groom.getByLabelText("Relation")).toHaveAttribute("placeholder", "Putra pertama dari");
+  });
+
+  it("gives English examples for an English couple", () => {
+    qc.setQueryData(queryKeys.project("x"), { ...base(), lang: "en" });
+    view();
+    const groom = within(screen.getByRole("group", { name: "Groom's parents" }));
+    expect(groom.getByLabelText("Father")).toHaveAttribute("placeholder", "Mr. …");
+    expect(groom.getByLabelText("Relation")).toHaveAttribute("placeholder", "First son of");
+  });
+
+  it("names the event on each Remove button", () => {
+    view();
+    expect(screen.getByRole("button", { name: "Remove Akad nikah" })).toHaveTextContent("Remove event");
+    expect(screen.getByRole("button", { name: "Remove Resepsi" })).toBeInTheDocument();
+  });
+
   it("autosaves the bride's full name and shows Saving then Saved", async () => {
     let finish!: (p: unknown) => void;
     update.mockImplementationOnce((p) => new Promise((res) => { finish = () => res({ ...p, updatedAt: "t2" }); }));
