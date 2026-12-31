@@ -19,9 +19,9 @@ vi.mock("@/services/api/projects", () => ({
 }));
 
 import { queryKeys } from "@/hooks/queryKeys";
-import { draftKey } from "@/hooks/useSaveProject";
+import { draftKey, heldKey } from "@/hooks/useSaveProject";
 import ConflictBanner from "./ConflictBanner";
-import RestoreBanner from "./RestoreBanner";
+import RestoreBanner, { RestoredNote } from "./RestoreBanner";
 import { CoupleProvider, useCouple } from "./CoupleProvider";
 import DetailsForm from "./DetailsForm";
 import SaveStatus from "./SaveStatus";
@@ -200,12 +200,12 @@ describe("Details section nav", () => {
 
 describe("restoring unsaved edits", () => {
   function Restore() {
-    const { draft, restoreDraft, discardDraft } = useCouple();
-    return draft ? <RestoreBanner draft={draft} onRestore={restoreDraft} onDiscard={discardDraft} /> : null;
+    const { draft, restoreDraft, discardDraft, restored, dismissRestored } = useCouple();
+    return <>{draft && <RestoreBanner draft={draft} onRestore={restoreDraft} onDiscard={discardDraft} />}{restored && <RestoredNote result={restored} onClose={dismissRestored} />}</>;
   }
-  const leave = () => {
-    const p = base();
-    localStorage.setItem(draftKey("x"), JSON.stringify({ project: { ...p, couple: { ...p.couple, bride: { ...p.couple.bride, full: "Nadia Putri" } } }, removed: [], at: Date.now() }));
+  // another tab's edits, on the copy it last saw
+  const leave = (from = base(), edit = (p: ReturnType<typeof base>) => ({ ...p, couple: { ...p.couple, bride: { ...p.couple.bride, full: "Nadia Putri" } } })) => {
+    localStorage.setItem(draftKey("x", "closed"), JSON.stringify({ tab: "closed", at: Date.now(), base: from, project: edit(from), removed: [] }));
   };
   const open = () => render(<QueryClientProvider client={qc}><CoupleProvider id="x"><Restore /><DetailsForm /></CoupleProvider></QueryClientProvider>);
   const fullName = () => within(screen.getByRole("group", { name: "Bride" })).getByLabelText("Full name");
@@ -219,11 +219,26 @@ describe("restoring unsaved edits", () => {
     expect(fullName()).toHaveValue("");
     await userEvent.click(screen.getByRole("button", { name: "Restore" }));
     expect(screen.queryByText("Restore unsaved edits?")).not.toBeInTheDocument();
+    expect(screen.getByText("Restored 1 change")).toBeInTheDocument();
     expect(fullName()).toHaveValue("Nadia Putri");
     await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
     expect(lastSaved().couple.bride.full).toBe("Nadia Putri");
     expect(lastSaved().updatedAt).toBe("t1");
-    await waitFor(() => expect(localStorage.getItem(draftKey("x"))).toBeNull());
+    await waitFor(() => expect(Object.keys(localStorage)).toEqual([]));
+  });
+
+  it("says how many changes it kept from a newer saved copy", async () => {
+    qc.setQueryData(queryKeys.project("x"), { ...base(), updatedAt: "t4", rsvpBy: "2027-02-02", couple: { ...base().couple, bride: { ...base().couple.bride, full: "Nadia Ayu" } } });
+    leave(base(), (p) => ({ ...p, rsvpBy: "2027-01-01", couple: { ...p.couple, bride: { ...p.couple.bride, full: "Nadia Putri", title: "S.T." } } }));
+    open();
+    expect(screen.getByText(/Restore puts back 1 change, and keeps the newer version of 2/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Restore" }));
+    expect(screen.getByText("Restored 1 change")).toBeInTheDocument();
+    expect(screen.getByText(/2 changes were left out/)).toBeInTheDocument();
+    expect(fullName()).toHaveValue("Nadia Ayu");
+    await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
+    expect(lastSaved()).toMatchObject({ updatedAt: "t4", rsvpBy: "2027-02-02" });
+    expect(lastSaved().couple.bride).toMatchObject({ full: "Nadia Ayu", title: "S.T." });
   });
 
   it("Discard keeps the saved copy", async () => {
@@ -232,7 +247,7 @@ describe("restoring unsaved edits", () => {
     await userEvent.click(screen.getByRole("button", { name: "Discard" }));
     expect(screen.queryByText("Restore unsaved edits?")).not.toBeInTheDocument();
     expect(fullName()).toHaveValue("");
-    expect(localStorage.getItem(draftKey("x"))).toBeNull();
+    expect(localStorage.getItem(heldKey("x", "closed"))).toBeNull();
     expect(update).not.toHaveBeenCalled();
   });
 
@@ -241,4 +256,3 @@ describe("restoring unsaved edits", () => {
     expect(screen.queryByText("Restore unsaved edits?")).not.toBeInTheDocument();
   });
 });
-

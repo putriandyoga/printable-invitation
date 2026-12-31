@@ -41,9 +41,11 @@ If you close the tab, or switch to another one, while a change is waiting, the s
 Until a change is saved, this browser also keeps a copy of it. If a tab closed before its change was saved (the black window was closed, or the computer shut down), the next time you open that couple in this browser the page shows **Restore unsaved edits?**:
 
 - **Restore** puts those edits back and saves them.
-- **Discard** keeps the saved copy and forgets them.
+- **Discard** forgets them and keeps the saved copy.
 
-If the couple was saved again since (in another tab, for example), the banner says so: restoring then puts the old edits over the newer copy, so check the page afterwards. Photos added since stay. The copy is kept only in the browser where you made the edits.
+Restore only puts back what you changed in that tab. If the couple was saved again since (in another tab, for example), everything saved there stays, and where both changed the same thing, the newer version is kept. The banner says how many changes it will put back and how many it keeps from the newer copy, and after Restore a note says what it did: check the page before you print. Photos added since stay.
+
+You can go on editing while the banner shows; your new edits save as usual. Once one of them is saved, the banner goes, and it comes back the next time you open the couple. With more than one tab's unsaved edits, the newest is offered first, then the next. The copy is kept only in the browser where you made the edits.
 
 ## Inside a couple
 

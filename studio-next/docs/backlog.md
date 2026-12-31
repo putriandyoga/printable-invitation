@@ -43,9 +43,9 @@ Nothing open.
 `scripts/start.mjs:72` (S, Med)
 `start.bat`, `setup.bat` and the Explorer call (`src/server/reveal.ts:34`) were tested on Linux only, and stopping the server there is forceful. Run through them once on your PC.
 
-### 2. A second tab on the same couple offers the first tab's unsaved edits
-`src/hooks/useSaveProject.ts:238` (S, Low)
-Unsaved edits are kept in this browser until saved, and a couple opened with such a draft offers "Restore unsaved edits?". A second tab opened on the same couple while the first still has an edit waiting (under a second, or while the studio is down) offers it too. Restoring there only applies edits the first tab is saving anyway, and Discard is harmless, but the question is confusing. A fix would mark the draft with the tab that wrote it (in `sessionStorage`) and skip drafts of tabs still open (`BroadcastChannel`).
+### 2. A second tab on the same couple offers the first tab's waiting edits
+`src/hooks/useSaveProject.ts:359` (S, Low)
+Each tab keeps its own draft and clears only its own, or the one it was offered. A second tab opened on the same couple while the first still has an edit waiting (under a second, or while the studio is down) offers that edit, and moves it out of the first tab's reach. Restore merges it field by field, so it never undoes a newer saved value, and the first tab writes its draft again with its next edit, and when it is hidden or closed. What is left: the first tab killed outright (the browser crashes) after the second tab's Discard loses those edits, and the second tab's question is confusing while the first is still open. A fix would let each open tab announce itself (`BroadcastChannel`) and skip the drafts of tabs still open.
 
 ## Tests
 

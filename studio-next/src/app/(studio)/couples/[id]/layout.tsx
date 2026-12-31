@@ -5,7 +5,7 @@ import PageLayout from "@/components/PageLayout";
 import { IndicatorError } from "@/components/IndicatorError";
 import { IndicatorLoading } from "@/components/IndicatorLoading";
 import ConflictBanner from "@/components/couple/ConflictBanner";
-import RestoreBanner from "@/components/couple/RestoreBanner";
+import RestoreBanner, { RestoredNote } from "@/components/couple/RestoreBanner";
 import { CoupleProvider, useCouple } from "@/components/couple/CoupleProvider";
 import ChangeThemeButton from "@/components/couple/ChangeThemeButton";
 import DataMenu from "@/components/couple/DataMenu";
@@ -15,7 +15,7 @@ import { useThemes } from "@/hooks/useThemes";
 import { isUnrenamedCopy } from "@/utils/copy";
 
 function Header({ children }: { children: ReactNode }) {
-  const { id, status, error, reload, retry, draft, restoreDraft, discardDraft } = useCouple();
+  const { id, status, error, reload, retry, draft, restoreDraft, discardDraft, restored, dismissRestored } = useCouple();
   const project = useProject(id);
   const themes = useThemes();
 
@@ -39,6 +39,7 @@ function Header({ children }: { children: ReactNode }) {
       <div className="flex flex-col gap-6">
         {status === "conflict" && <ConflictBanner onReload={reload} />}
         {draft && status !== "conflict" && <RestoreBanner draft={draft} onRestore={restoreDraft} onDiscard={discardDraft} />}
+        {restored && <RestoredNote result={restored} onClose={dismissRestored} />}
         {children}
       </div>
     </PageLayout>

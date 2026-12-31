@@ -45,7 +45,7 @@ There is no login. See "Later: putting the studio online" in the guide before ho
 
 ## Saving
 
-The couple's page saves as you type (`src/hooks/useSaveProject.ts`): 800 ms after the last edit, at once (as a keepalive request) when the tab is hidden, and before a link to another page. Until a save lands, the edit is also kept in the browser's `localStorage` under `studio:draft:<id>`. If a tab closes first, opening the couple again in that browser shows "Restore unsaved edits?". A draft the saved copy already holds (the keepalive save landed) is dropped without asking.
+The couple's page saves as you type (`src/hooks/useSaveProject.ts`): 800 ms after the last edit, at once (as a keepalive request) when the tab is hidden, and before a link to another page. Until a save lands, the edit is also kept in the browser's `localStorage`, one draft per tab (`studio:draft:<id>:<tab>`), with the saved copy the edits started from and the couple's `createdAt`. A tab clears only its own draft. Opening the couple shows "Restore unsaved edits?" for the newest draft another tab left, moved to `studio:held:<id>:<tab>` while it is offered. Restore merges it field by field (`mergeDraft`): only what the draft changed against its base, and not where the current copy changed the same field since; the PUT is the current copy plus those changes, with its own `updatedAt`. A draft the saved copy already holds (the keepalive save landed), or one for an earlier couple with the same folder, is dropped without asking.
 
 ## Checks
 

@@ -5,6 +5,7 @@ import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { projectsService } from "@/services/api/projects";
 import { ApiError, normalizeApiError } from "@/services/api/apiError";
 import type { Project } from "@/services/types/project";
+import { normalizeProject } from "@/engine/project.js";
 import { queryKeys } from "./queryKeys";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "conflict" | "error";
@@ -26,38 +27,140 @@ const unsavedOf = (qc: QueryClient) => {
   if (!map) unsavedCopies.set(qc, (map = new Map()));
   return map;
 };
-
-// The last unsaved edits of each couple, kept in this browser (localStorage) from the edit until
-// a save lands: closing the tab can beat the keepalive save, or the studio may be down. Opening
-// the couple again in a new tab offers them back ("Restore unsaved edits?").
-export const draftKey = (id: string) => `studio:draft:${id}`;
-type Draft = { project: Project; removed: string[]; at: number };
-/** A draft left by an earlier tab: when it was made, and whether the saved copy changed since. */
-export type DraftOffer = { at: number; moved: boolean };
-const writeDraft = (id: string, project: Project | undefined, removed: string[]) => {
-  if (!project) return;
-  try {
-    localStorage.setItem(draftKey(id), JSON.stringify({ project, removed, at: Date.now() } satisfies Draft));
-  } catch { /* storage full or off: the tab-close question still covers it */ }
+// The last copy the server confirmed for each couple: the base a draft's edits started from.
+const baseCopies = new WeakMap<QueryClient, Map<string, Project>>();
+const basesOf = (qc: QueryClient) => {
+  let map = baseCopies.get(qc);
+  if (!map) baseCopies.set(qc, (map = new Map()));
+  return map;
 };
-const readDraft = (id: string): Draft | null => {
+
+// The unsaved edits of each couple, kept in this browser (localStorage) from the edit until a
+// save lands: closing the tab can beat the keepalive save, or the studio may be down. Each tab
+// writes its own draft (draftKey with its TAB id): the edited copy, the saved copy the edits
+// started from (base), when, and the couple's createdAt. A tab clears only its own draft, or the
+// one it was offered. Opening the couple offers the newest draft another tab left ("Restore
+// unsaved edits?"), moved under heldKey so the tab that wrote it can no longer change it; the
+// others wait until that one is restored or discarded.
+const TAB = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+export const draftKey = (id: string, tab: string = TAB) => `studio:draft:${id}:${tab}`;
+export const heldKey = (id: string, tab: string) => `studio:held:${id}:${tab}`;
+export type Draft = { tab: string; at: number; createdAt?: string; base: Project; project: Project; removed: string[] };
+/** The draft offered: when it was made, whether the couple was saved since, and how many of its
+ *  changes the newer saved copy changed too (those keep the newer value). */
+export type DraftOffer = { at: number; moved: boolean; changes: number; kept: number };
+/** What Restore did: the changes put back, and those kept from the newer copy. */
+export type RestoreResult = { restored: number; kept: number };
+
+const storage = () => {
+  try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; }
+};
+const writeDraft = (id: string, d: Omit<Draft, "tab" | "at">) => {
+  const ls = storage();
+  if (!ls) return;
   try {
-    const d = JSON.parse(localStorage.getItem(draftKey(id)) ?? "null") as Draft | null;
-    return d && typeof d === "object" && d.project && typeof d.project === "object" ? { ...d, removed: Array.isArray(d.removed) ? d.removed : [] } : null;
+    ls.setItem(draftKey(id), JSON.stringify({ ...d, tab: TAB, at: Date.now() } satisfies Draft));
+  } catch {
+    // storage full: an older draft of this tab must not stand in for these edits
+    try { ls.removeItem(draftKey(id)); } catch { /* nothing more to do */ }
+  }
+};
+const removeKey = (k: string) => {
+  try { storage()?.removeItem(k); } catch { /* nothing to clear */ }
+};
+const parseDraft = (id: string, text: string | null): Draft | null => {
+  try {
+    const d = JSON.parse(text ?? "null") as Draft | null;
+    if (!d || typeof d !== "object" || typeof d.at !== "number" || typeof d.tab !== "string") return null;
+    if (!d.project || typeof d.project !== "object" || d.project.id !== id) return null;
+    if (!d.base || typeof d.base !== "object" || d.base.id !== id) return null;
+    return { ...d, removed: Array.isArray(d.removed) ? d.removed.filter((f) => typeof f === "string") : [] };
   } catch {
     return null;
   }
 };
-const clearDraft = (id: string) => {
-  try { localStorage.removeItem(draftKey(id)); } catch { /* nothing to clear */ }
+// the drafts other tabs left for this couple, and the ones held for an offer: [storage key, draft]
+const otherDrafts = (id: string): [string, Draft][] => {
+  const ls = storage();
+  if (!ls) return [];
+  const out: [string, Draft][] = [];
+  try {
+    const all: string[] = [];
+    for (let i = 0; i < ls.length; i++) all.push(ls.key(i) ?? "");
+    for (const k of all) {
+      if (!k || k === draftKey(id)) continue;
+      if (!k.startsWith(`studio:draft:${id}:`) && !k.startsWith(`studio:held:${id}:`)) continue;
+      const d = parseDraft(id, ls.getItem(k));
+      if (d) out.push([k, d]);
+      else removeKey(k);
+    }
+  } catch { /* storage unavailable */ }
+  return out;
 };
-// the same content whatever the key order, leaving out updatedAt
-const sameContent = (a: Project, b: Project) => {
-  const canon = (v: unknown): unknown => Array.isArray(v) ? v.map(canon)
-    : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().filter((k) => k !== "updatedAt").map((k) => [k, canon((v as Record<string, unknown>)[k])]))
-    : v;
-  return JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+
+// The project as the server stores it (its defaults filled in, every photo with a role), so a
+// draft compares with a saved copy field by field.
+const normal = (p: Project): Project => {
+  let n: Project;
+  try { n = normalizeProject(p) as Project; } catch { n = { ...p }; }
+  const meta = n.photoMeta && typeof n.photoMeta === "object" ? n.photoMeta : {};
+  const photos: string[] = Array.isArray(n.photos) ? n.photos : [];
+  return { ...n, photoMeta: Object.fromEntries(photos.map((f) => [f, meta[f]?.role === "other" ? { role: "other" } : { role: "prewedding" }])) };
 };
+const canon = (v: unknown): unknown => Array.isArray(v) ? v.map(canon)
+  : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => [k, canon((v as Record<string, unknown>)[k])]))
+  : v;
+const same = (a: unknown, b: unknown) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+// fields the server owns: never taken from a draft
+const OWN = new Set(["id", "updatedAt", "createdAt", "schema"]);
+
+/**
+ * A three-way merge of a draft into the current copy, field by field: a field the draft changed
+ * (against the saved copy it started from) takes the draft's value, unless the current copy
+ * changed it too since then, which keeps the current value (kept). Objects merge key by key;
+ * lists (events, families) are one field each; the photos and their roles are one field together.
+ */
+export function mergeDraft(base: Project, mine: Project, theirs: Project): { project: Project; restored: number; kept: number; photos: boolean } {
+  const b = normal(base), m = normal(mine), t = normal(theirs);
+  let restored = 0, kept = 0;
+  const merge = (bv: unknown, mv: unknown, tv: unknown): unknown => {
+    if (same(mv, bv)) return tv;
+    if (same(mv, tv)) return tv;
+    if (same(tv, bv)) { restored++; return mv; }
+    if (isObj(bv) && isObj(mv) && isObj(tv)) {
+      const out: Record<string, unknown> = {};
+      for (const k of new Set([...Object.keys(bv), ...Object.keys(mv), ...Object.keys(tv)])) {
+        const v = merge(bv[k], mv[k], tv[k]);
+        if (v !== undefined) out[k] = v;
+      }
+      return out;
+    }
+    kept++;
+    return tv;
+  };
+  const out: Record<string, unknown> = { ...theirs };
+  for (const k of new Set([...Object.keys(b), ...Object.keys(m)])) {
+    if (OWN.has(k) || k === "photos" || k === "photoMeta") continue;
+    // a field the draft did not change, or changed as the current copy has it, stays as it is
+    if (same(m[k], b[k]) || same(m[k], t[k])) continue;
+    const v = merge(b[k], m[k], t[k]);
+    if (v === undefined) delete out[k];
+    else out[k] = v;
+  }
+  // the photos and their roles together
+  const pick = (p: Project) => ({ photos: p.photos, photoMeta: p.photoMeta });
+  let photos = false;
+  if (!same(pick(m), pick(b)) && !same(pick(m), pick(t))) {
+    if (same(pick(t), pick(b))) {
+      out.photos = m.photos;
+      out.photoMeta = m.photoMeta;
+      restored++;
+      photos = true;
+    } else kept++;
+  }
+  return { project: out as Project, restored, kept, photos };
+}
 
 // Debounced autosave. `save(patch)` merges the patch into the cached project at once (the UI
 // stays live) and sends the whole project, with the updatedAt it last loaded, after 800 ms of
@@ -74,8 +177,8 @@ const sameContent = (a: Project, b: Project) => {
 // a cached copy from the server if it holds nothing unsaved and has not changed meanwhile; a
 // cached copy with unsaved edits is saved again instead, or shown as a conflict if the server's
 // copy moved on. Each edit is also kept in localStorage until it is saved (see draftKey);
-// `draft` offers one left by a closed tab, `restoreDraft()` puts it back (and saves it), and
-// `discardDraft()` drops it.
+// `draft` offers one another tab left, `restoreDraft()` merges it into the current copy (mergeDraft)
+// and saves it, `restored` says what that did, and `discardDraft()` drops it.
 export function useSaveProject(id: string) {
   const qc = useQueryClient();
   const key = useMemo(() => queryKeys.project(id), [id]);
@@ -86,7 +189,9 @@ export function useSaveProject(id: string) {
   // A request is on its way. Status "saving" also covers an edit still waiting for the autosave;
   // "Save now" stays usable then and is disabled only while this is true.
   const [sending, setSending] = useState(false);
-  const [offer, setOffer] = useState<Draft | null>(null);
+  // the draft offered, under its held key, and what Restore did
+  const [offer, setOffer] = useState<{ key: string; d: Draft } | null>(null);
+  const [restored, setRestored] = useState<RestoreResult | null>(null);
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dirty = useRef(false);
@@ -94,6 +199,13 @@ export function useSaveProject(id: string) {
   const blocked = useRef(false); // set on conflict
   const failed = useRef(false); // last save errored; wait for the next edit or retry
   const removed = useRef<string[]>([]);
+  // this tab's draft of the edits not yet saved, on the copy they started from (see draftKey)
+  const keepDraft = useCallback(() => {
+    const project = qc.getQueryData<Project>(key);
+    const base = basesOf(qc).get(id);
+    if (!project || !base) return;
+    writeDraft(id, { createdAt: base.createdAt, base, project, removed: [...removed.current] });
+  }, [id, key, qc]);
 
   const flushRef = useRef<(opts?: SendOptions) => Promise<boolean>>(async () => true);
   const current = useRef<Promise<boolean> | null>(null); // the save on its way, if any
@@ -130,11 +242,14 @@ export function useSaveProject(id: string) {
       removed.current = removed.current.filter((f) => !sentRemoved.includes(f));
       // Edits made while saving stay: adopt only the new updatedAt, send them next.
       qc.setQueryData<Project>(key, (cur) => (dirty.current && cur ? { ...cur, updatedAt: saved.updatedAt } : saved));
+      basesOf(qc).set(id, saved);
+      // a newer edit is saved: the offer of an older draft goes (it stays stored, for later)
+      setOffer(null);
       if (!dirty.current && !removed.current.length) {
         unsavedOf(qc).delete(id);
-        clearDraft(id);
+        removeKey(draftKey(id));
       } else {
-        writeDraft(id, qc.getQueryData<Project>(key), removed.current);
+        keepDraft();
       }
       setStatus(dirty.current ? "saving" : "saved");
       return true;
@@ -159,7 +274,7 @@ export function useSaveProject(id: string) {
       setSending(false);
       if (dirty.current && !blocked.current && !failed.current) schedule();
     }
-  }, [id, key, qc, schedule]);
+  }, [id, key, qc, schedule, keepDraft]);
 
   // Send what is waiting now. True once nothing is left unsaved; false on a conflict or error.
   // A save already on its way is awaited first, then anything edited meanwhile is sent too.
@@ -191,9 +306,11 @@ export function useSaveProject(id: string) {
       const cur = qc.getQueryData<Project>(key);
       if (!cur || blocked.current) return;
       const next = typeof patch === "function" ? patch(cur) : patch;
+      // nothing unsaved yet: the cached copy is the server's, the base these edits start from
+      if (!basesOf(qc).has(id) || (!dirty.current && !inFlight.current && !unsavedOf(qc).has(id))) basesOf(qc).set(id, cur);
       qc.setQueryData<Project>(key, { ...cur, ...next });
       unsavedOf(qc).set(id, removed.current);
-      writeDraft(id, qc.getQueryData<Project>(key), removed.current);
+      keepDraft();
       dirty.current = true;
       failed.current = false;
       // an edit waiting for the autosave is not "Saved" yet
@@ -201,7 +318,7 @@ export function useSaveProject(id: string) {
       schedule();
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [id, qc, schedule],
+    [id, qc, schedule, keepDraft],
   );
 
   // Drop a photo from the project and remember to tell the server on the next save.
@@ -221,8 +338,10 @@ export function useSaveProject(id: string) {
   const reload = useCallback(async () => {
     const latest = serverProject ?? (await projectsService.get(id));
     qc.setQueryData(key, latest);
+    basesOf(qc).set(id, latest);
     unsavedOf(qc).delete(id);
-    clearDraft(id);
+    removeKey(draftKey(id));
+    setOffer(null);
     removed.current = [];
     dirty.current = false;
     blocked.current = false;
@@ -232,49 +351,71 @@ export function useSaveProject(id: string) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, qc, serverProject]);
 
-  // A draft left by a tab closed before its save landed. Checked once, when the couple is loaded;
-  // not when this tab's cache still holds the edits (they are being saved again, see below), and
-  // dropped quietly if the saved copy already has them (the keepalive save landed after all).
+  // A draft another tab left (closed before its save landed, or still open with an edit waiting).
+  // Checked once the couple is loaded, and again after an offer is restored or discarded. Drafts of
+  // another couple that had this folder (createdAt differs) and drafts with nothing the loaded copy
+  // already holds (the keepalive save landed after all) go quietly; the newest of the rest is
+  // offered, even when the newer copy changed all it touches (the banner then says so).
+  const offerNext = useCallback(() => {
+    const loaded = qc.getQueryData<Project>(key);
+    if (!loaded) return false;
+    if (!basesOf(qc).has(id) && !unsavedOf(qc).has(id)) basesOf(qc).set(id, loaded);
+    const fresh: [string, Draft][] = [];
+    for (const [k, d] of otherDrafts(id)) {
+      const other = d.createdAt && loaded.createdAt && d.createdAt !== loaded.createdAt;
+      const m = other ? null : mergeDraft(d.base, d.project, loaded);
+      // nothing it would put back and nothing changed since: the saved copy holds it already
+      if (!m || (m.restored === 0 && m.kept === 0)) removeKey(k);
+      else fresh.push([k, d]);
+    }
+    if (!fresh.length) {
+      setOffer(null);
+      return true;
+    }
+    const [k, d] = fresh.reduce((a, b) => (b[1].at > a[1].at ? b : a));
+    // held under its own key: the tab that wrote it (if still open) can't change or clear it now
+    let held = k;
+    if (k.startsWith("studio:draft:")) {
+      held = heldKey(id, d.tab);
+      try {
+        storage()?.setItem(held, JSON.stringify(d));
+        removeKey(k);
+      } catch { held = k; }
+    }
+    setOffer({ key: held, d });
+    return true;
+  }, [id, key, qc]);
   const checked = useRef(false);
   useEffect(() => {
     const check = () => {
-      if (checked.current) return;
-      const loaded = qc.getQueryData<Project>(key);
-      if (!loaded) return;
-      checked.current = true;
-      if (unsavedOf(qc).has(id)) return;
-      const d = readDraft(id);
-      if (!d) return;
-      if (!d.removed.length && sameContent(d.project, loaded)) clearDraft(id);
-      else setOffer(d);
+      if (!checked.current && offerNext()) checked.current = true;
     };
     check();
     return qc.getQueryCache().subscribe((e) => {
       if (e.query.queryHash === JSON.stringify(key)) check();
     });
-  }, [id, key, qc]);
+  }, [key, qc, offerNext]);
 
-  // Put the draft's edits back over the loaded copy and save them. Photos uploaded since stay
-  // (after the draft's own, in its order); a photo the draft removed is removed with the save.
+  // Merge the offered draft into the current copy (mergeDraft) and save it: only what the draft
+  // changed, and not what the newer copy changed too. A photo the draft removed goes with the save.
   const restoreDraft = useCallback(() => {
-    const d = offer;
+    const o = offer;
+    const cur = qc.getQueryData<Project>(key);
+    if (!o || !cur || blocked.current) return;
+    const m = mergeDraft(o.d.base, o.d.project, cur);
+    if (m.photos) for (const f of o.d.removed) if ((cur.photos ?? []).includes(f) && !removed.current.includes(f)) removed.current.push(f);
+    if (m.restored) save(() => ({ ...m.project, id: cur.id, updatedAt: cur.updatedAt }));
+    removeKey(o.key);
+    setRestored({ restored: m.restored, kept: m.kept });
     setOffer(null);
-    if (!d) return;
-    for (const f of d.removed) if (!removed.current.includes(f)) removed.current.push(f);
-    save((cur) => {
-      const have: string[] = cur.photos ?? [];
-      const mine: string[] = d.project.photos ?? [];
-      const photos = [...mine.filter((f) => have.includes(f)), ...have.filter((f) => !mine.includes(f) && !d.removed.includes(f))];
-      const meta = { ...(cur.photoMeta ?? {}), ...(d.project.photoMeta ?? {}) };
-      const photoMeta = Object.fromEntries(Object.entries(meta).filter(([f]) => photos.includes(f)));
-      return { ...d.project, id: cur.id, updatedAt: cur.updatedAt, photos, photoMeta };
-    });
-  }, [offer, save]);
+    offerNext();
+  }, [offer, qc, key, save, offerNext]);
 
   const discardDraft = useCallback(() => {
+    if (offer) removeKey(offer.key);
     setOffer(null);
-    clearDraft(id);
-  }, [id]);
+    offerNext();
+  }, [offer, offerNext]);
 
   const retry = useCallback(() => {
     if (failed.current) void flush();
@@ -314,7 +455,10 @@ export function useSaveProject(id: string) {
           }
           return;
         }
-        if (cached === before && !dirty.current && !inFlight.current && !blocked.current && !current.current) qc.setQueryData(key, fresh);
+        if (cached === before && !dirty.current && !inFlight.current && !blocked.current && !current.current) {
+          qc.setQueryData(key, fresh);
+          basesOf(qc).set(id, fresh);
+        }
       },
       (e) => {
         // keep the cached copy; a save still checks updatedAt
@@ -343,6 +487,8 @@ export function useSaveProject(id: string) {
   useEffect(() => {
     const hidden = (e: Event) => {
       if (e.type === "visibilitychange" && document.visibilityState !== "hidden") return;
+      // the draft written again: another tab may have taken it to offer, and dropped it
+      if (dirty.current || removed.current.length) keepDraft();
       if (!dirty.current || blocked.current) return;
       if (inFlight.current) hiddenWhileSaving.current = true;
       void flushRef.current({ keepalive: true });
@@ -353,7 +499,7 @@ export function useSaveProject(id: string) {
       document.removeEventListener("visibilitychange", hidden);
       window.removeEventListener("pagehide", hidden);
     };
-  }, []);
+  }, [keepDraft]);
 
   // Closing or reloading the tab would drop an edit still waiting, a save on its way, or edits
   // whose save failed (for example the studio window was closed), so the browser asks first.
@@ -394,11 +540,14 @@ export function useSaveProject(id: string) {
     };
   }, [unsaved]);
 
+  // what Restore would do with the copy as it is now
+  const loaded = qc.getQueryData<Project>(key);
   const draft = useMemo<DraftOffer | null>(() => {
-    if (!offer) return null;
-    const loaded = qc.getQueryData<Project>(key);
-    return { at: offer.at, moved: !!loaded && loaded.updatedAt !== offer.project.updatedAt };
-  }, [offer, qc, key]);
+    if (!offer || !loaded) return null;
+    const m = mergeDraft(offer.d.base, offer.d.project, loaded);
+    return { at: offer.d.at, moved: loaded.updatedAt !== offer.d.base.updatedAt, changes: m.restored, kept: m.kept };
+  }, [offer, loaded]);
+  const dismissRestored = useCallback(() => setRestored(null), []);
 
-  return { status, sending, error, save, flush, removePhoto, reload, retry, serverProject, pendingRemovedPhotos: removed, draft, restoreDraft, discardDraft };
+  return { status, sending, error, save, flush, removePhoto, reload, retry, serverProject, pendingRemovedPhotos: removed, draft, restoreDraft, discardDraft, restored, dismissRestored };
 }
