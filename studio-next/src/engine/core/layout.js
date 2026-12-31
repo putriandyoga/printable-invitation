@@ -176,6 +176,8 @@ export function makeFace(env, o) {
     // lining figures for numbers that line up (calendars, dates, table numbers); serif fonts default to old-style
     (st.nums ? ` style="font-variant-numeric:${attr(st.nums)}"` : "");
   const colorOf = (st) => tone[st.color] || tone.ink;
+  // the letter spacing a line prints after its last letter (fontAttrs' letter-spacing)
+  const trail = (st, size) => (st.track ? r2(st.track * size) : 0);
   const metricsOf = (st, size) => ({ size, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: tokens.metrics, italic: !!st.italic, weight: st.weight, nums: st.nums });
   const show = (s, st) => (st.caps ? String(s).toLocaleUpperCase("id") : String(s));
   // baseline of a line whose box starts at top, lh tall
@@ -186,7 +188,10 @@ export function makeFace(env, o) {
     const est = textWidth(s, metricsOf(st, size));
     const x = anchor === "start" ? cx : anchor === "end" ? cx - maxW : cx - maxW / 2;
     boxes.push({ id, text: s, x: r2(x), y: r2(top), w: r2(maxW), h: r2(lh), size: r2(size), est: r2(est) });
-    const ax = anchor === "middle" ? cx : cx;
+    // Chromium adds the letter spacing after the last letter too and lines the text up with it: the
+    // anchor moves right by half of it (all of it for "end"), so the letters sit where they should
+    const ls = trail(st, size);
+    const ax = anchor === "middle" ? cx + ls / 2 : anchor === "end" ? cx + ls : cx;
     return `<text x="${r2(ax)}" y="${r2(baseline(top, lh, size, st))}" text-anchor="${anchor}" ${fontAttrs(st, size)} fill="${colorOf(st)}" data-maxw="${r2(maxW)}">${escHtml(s)}</text>`;
   };
 
@@ -312,7 +317,8 @@ export function makeFace(env, o) {
           const amp = `<tspan ${fontAttrs(mz.ast, mz.asize)} fill="${colorOf(mz.ast)}">${escHtml(mz.amp)}</tspan>`;
           const bl = baseline(y, mz.lh, mz.size, mz.st);
           boxes.push({ id, text: `${mz.b} ${mz.amp} ${mz.g}`, x: r2(cx - mz.maxW / 2), y: r2(y), w: r2(mz.maxW), h: r2(mz.lh), size: r2(mz.size), est: r2(mz.est) });
-          s += `<text x="${r2(cx)}" y="${r2(bl)}" text-anchor="middle" ${fontAttrs(mz.st, mz.size)} fill="${colorOf(mz.st)}" data-maxw="${r2(mz.maxW)}">${escHtml(mz.b)} ${amp} ${escHtml(mz.g)}</text>`;
+          // centred on its letters: the groom's name ends the line, with its spacing after it
+          s += `<text x="${r2(cx + trail(mz.st, mz.size) / 2)}" y="${r2(bl)}" text-anchor="middle" ${fontAttrs(mz.st, mz.size)} fill="${colorOf(mz.st)}" data-maxw="${r2(mz.maxW)}">${escHtml(mz.b)} ${amp} ${escHtml(mz.g)}</text>`;
         } else {
           let yy = y;
           mz.lines.forEach(([t, l], j) => {

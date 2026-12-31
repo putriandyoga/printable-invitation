@@ -129,3 +129,29 @@ describe("a stack short of room gives from the names first", () => {
     expect(size(b, NAME)).toBeLessThanOrEqual(NAMES_FLOOR * size(free.b, NAME) + 0.01);
   });
 });
+
+// Chromium draws letter spacing after the last letter too, and centres the line with it: a tracked
+// line's anchor moves right by half its spacing (by all of it when the line ends at x), so the
+// letters themselves sit on the centre.
+describe("a letter-spaced line", () => {
+  const env = { tokens: sunflowerTokens, art: sunflowerArt };
+  const xOf = (svg, text) => Number(new RegExp(`<text x="([\\d.]+)"[^>]*>${text}<`).exec(svg)[1]);
+  it("moves its anchor by the spacing after its last letter", () => {
+    const f = makeFace(env, { w: 100, h: 60, warnings: [] });
+    const st = styleOf(sunflowerTokens, "kicker");
+    const ls = Math.round(st.track * 3 * 100) / 100;
+    expect(ls).toBeGreaterThan(0);
+    expect(xOf(f.line("a", "TO THE WEDDING OF", 50, 10, 80, st, 3, 4), "TO THE WEDDING OF")).toBeCloseTo(50 + ls / 2, 2);
+    expect(xOf(f.line("b", "MEJA", 90, 10, 80, st, 3, 4, "end"), "MEJA")).toBeCloseTo(90 + ls, 2);
+    expect(xOf(f.line("c", "MEJA", 10, 10, 80, st, 3, 4, "start"), "MEJA")).toBe(10);
+    const body = styleOf(sunflowerTokens, "body");
+    expect(xOf(f.line("d", "untracked", 50, 20, 80, body, 3, 4), "untracked")).toBe(50);
+  });
+  it("centres the couple's one-row line on its letters", () => {
+    const f = makeFace(env, { w: 140, h: 60, warnings: [] });
+    f.stack([{ t: "couple", bride: "Putri", groom: "Yoga", size: 6, ampSize: 6, w: 120 }], {});
+    const st = styleOf(sunflowerTokens, "names");
+    const x = Number(/<text x="([\d.]+)"[^>]*>PUTRI /.exec(f.svg())[1]);
+    expect(x).toBeCloseTo(70 + Math.round(st.track * 6 * 100) / 200, 2);
+  });
+});

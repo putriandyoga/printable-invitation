@@ -168,7 +168,9 @@ check for every theme after the print suite, so a font file replaced under the s
 wider than its letters (Kawung's Great Vibes, Eucalyptus's Allura, Ivory's Pinyon Script) gets the smallest even allowance per character
 that clears its lines, plus 0.01 em. Long lines come out 1 to 8 % wider than they print. Run it
 again when you change a font or a weight, or when the fonts test says a printed weight was never
-measured. Letter spacing counts after every letter, the last one too, as Chromium draws it.
+measured. Letter spacing counts after every letter, the last one too, as Chromium draws it. Chromium
+also centres a line with that last spacing, so `face.line` moves a tracked line's anchor right by half
+of it (all of it for a line set to end at x): the letters, not the spacing, sit on the centre.
 
 A theme can still set `metrics` by hand, `{ em, caps, glyphs? }` per role in em, as a new theme does
 before its first measurement. The defaults were measured on Playfair Display, Cormorant Garamond,
