@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Upload } from "lucide-react";
+import { useDialog } from "@/hooks/useDialog";
 import { projectsService } from "@/services/api/projects";
 import type { ImportResult } from "@/services/types/project";
 
@@ -65,9 +66,11 @@ function ImportSummary({ project, missingPhotos, missingImages, fromJson, onOpen
   const names = [project.couple?.bride?.short, project.couple?.groom?.short].filter(Boolean).join(" & ") || "a couple";
   const missing = missingPhotos.length;
   const lost = missingImages.length;
+  // Tab stays in the summary; Escape closes it wherever the focus is
+  const box = useDialog(onClose);
   return (
-    <div className="modal modal-open text-left" role="dialog" aria-modal="true" aria-labelledby="import-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
-      <div className="modal-box">
+    <div className="modal modal-open text-left" role="dialog" aria-modal="true" aria-labelledby="import-title">
+      <div ref={box} className="modal-box">
         <h2 id="import-title" className="text-lg font-medium">{`Imported ${names}`}</h2>
         <div className="flex flex-col gap-2 py-3 text-body">
           <p>{`${count(project.photos?.length ?? 0)} imported.`}</p>

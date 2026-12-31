@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { switchTheme } from "@/engine/switchTheme.js";
+import { useDialog } from "@/hooks/useDialog";
 import type { Project } from "@/services/types/project";
 import type { PublicTheme } from "@/services/types/theme";
 
@@ -22,15 +23,12 @@ export default function ThemeSwitchDialog({ project, current, themes, onApply, o
   const result = target ? switchTheme(project, current, target) : null;
   const pieceName = (theme: PublicTheme, id: string) => theme.pieces.find((p) => p.id === id)?.name ?? id;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  // Tab stays in the window; Escape closes it
+  const box = useDialog(onClose);
 
   return (
     <div className="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="switch-title">
-      <div className="modal-box flex max-h-[90vh] w-11/12 max-w-3xl flex-col gap-4 overflow-y-auto">
+      <div ref={box} className="modal-box flex max-h-[90vh] w-11/12 max-w-3xl flex-col gap-4 overflow-y-auto">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="switch-title" className="text-lg font-semibold">Change theme</h2>
@@ -52,16 +50,21 @@ export default function ThemeSwitchDialog({ project, current, themes, onApply, o
                     type="button"
                     autoFocus={i === 0}
                     aria-pressed={t.id === targetId}
+                    aria-labelledby={`switch-${t.id}-name`}
+                    aria-describedby={`switch-${t.id}-about`}
+                    title={t.description || undefined}
                     onClick={() => setTargetId(t.id)}
                     className={`flex flex-col overflow-hidden rounded-lg border-2 text-left ${t.id === targetId ? "border-neutral" : "border-base-300 hover:border-base-content/40"}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={t.preview} alt="" loading="lazy" className="aspect-3/2 w-full bg-base-200 object-cover" />
-                    <span className="p-2 text-sm font-medium">{t.name}</span>
+                    <span className="flex flex-col gap-0.5 p-2">
+                      <span id={`switch-${t.id}-name`} className="text-sm font-medium">{t.name}</span>
+                      <span id={`switch-${t.id}-about`} className="line-clamp-2 text-xs text-base-content/70">{t.description}</span>
+                    </span>
                   </button>
                 ))}
               </div>
-              {target && <p className="mt-2 text-sm text-base-content/70">{target.description}</p>}
             </fieldset>
 
             {target && result && (
@@ -123,7 +126,7 @@ export default function ThemeSwitchDialog({ project, current, themes, onApply, o
           </button>
         </div>
       </div>
-      <button type="button" className="modal-backdrop" aria-label="Close" onClick={onClose} />
+      <button type="button" tabIndex={-1} className="modal-backdrop" aria-label="Close" onClick={onClose} />
     </div>
   );
 }

@@ -55,4 +55,20 @@ describe("ImportButton", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
   });
+
+  it("keeps Tab inside the summary and closes on Escape wherever the focus is", async () => {
+    const dialog = await importFile("putri-yoga.zip", { project: project(["a.jpg"]), missingPhotos: [], missingImages: [] });
+    const open = within(dialog).getByRole("button", { name: "Open couple" });
+    const close = within(dialog).getByRole("button", { name: "Close" });
+    expect(open).toHaveFocus();
+    await userEvent.tab();
+    expect(close).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(open).toHaveFocus();
+    // focus outside the dialog: Escape still closes it
+    (document.activeElement as HTMLElement).blur();
+    expect(document.body).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });

@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Copy, Archive, ArchiveRestore, MoreVertical, FolderOpen, CalendarDays } from "lucide-react";
+import { useDialog } from "@/hooks/useDialog";
 import { useEscape } from "@/hooks/useEscape";
 import { fontStack } from "@/hooks/useThemeFonts";
 import { projectsService } from "@/services/api/projects";
@@ -22,8 +23,8 @@ type Props = {
 export default function CoupleCard({ couple, theme, onDuplicate, onArchive, onRestore, busy }: Props) {
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  // Escape closes the menu or the archive question
-  useEscape(useCallback(() => { setMenu(false); setConfirm(false); }, []), menu || confirm);
+  // Escape closes the menu (the archive question closes itself)
+  useEscape(useCallback(() => setMenu(false), []), menu);
   const names = `${couple.bride} & ${couple.groom}${couple.copy ? " (copy)" : ""}`;
   const thumb = couple.cover ? projectsService.photoUrl(couple.id, couple.cover, "preview") : theme?.preview;
   const date = formatDate(couple.date);
@@ -101,20 +102,32 @@ export default function CoupleCard({ couple, theme, onDuplicate, onArchive, onRe
       </div>
 
       {confirm && (
-        <div className="modal modal-open" role="dialog" aria-modal="true" aria-label={`Archive ${names}`}>
-          <div className="modal-box">
-            <h3 className="text-lg font-medium">Archive {names}?</h3>
-            <p className="py-3 text-body text-base-content/70">
-              The couple leaves your list. Nothing is deleted: the files stay in the data folder.
-            </p>
-            <div className="modal-action">
-              <button type="button" className="btn btn-ghost" onClick={() => setConfirm(false)}>Cancel</button>
-              <button type="button" className="btn btn-error" autoFocus onClick={() => { setConfirm(false); onArchive(couple.id); }}>Archive</button>
-            </div>
-          </div>
-          <div className="modal-backdrop" onClick={() => setConfirm(false)} />
-        </div>
+        <ArchiveQuestion
+          names={names}
+          onCancel={() => setConfirm(false)}
+          onArchive={() => { setConfirm(false); onArchive(couple.id); }}
+        />
       )}
     </article>
+  );
+}
+
+/** "Archive …?": Tab stays on its two buttons, and Escape (anywhere) is Cancel. */
+function ArchiveQuestion({ names, onCancel, onArchive }: { names: string; onCancel: () => void; onArchive: () => void }) {
+  const box = useDialog(onCancel);
+  return (
+    <div className="modal modal-open" role="dialog" aria-modal="true" aria-label={`Archive ${names}`}>
+      <div ref={box} className="modal-box">
+        <h3 className="text-lg font-medium">Archive {names}?</h3>
+        <p className="py-3 text-body text-base-content/70">
+          The couple leaves your list. Nothing is deleted: the files stay in the data folder.
+        </p>
+        <div className="modal-action">
+          <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>
+          <button type="button" className="btn btn-error" autoFocus onClick={onArchive}>Archive</button>
+        </div>
+      </div>
+      <div className="modal-backdrop" onClick={onCancel} />
+    </div>
   );
 }

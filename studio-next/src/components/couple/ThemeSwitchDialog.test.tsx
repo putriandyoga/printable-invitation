@@ -37,4 +37,32 @@ describe("ThemeSwitchDialog", () => {
     expect(screen.getByText(/no other theme/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Change theme" })).toBeDisabled();
   });
+
+  test("keeps Tab inside the window and closes on Escape wherever the focus is", async () => {
+    const onClose = vi.fn();
+    render(
+      <>
+        <button type="button">Behind</button>
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        <ThemeSwitchDialog project={project as any} current={from as any} themes={[from, to] as any} onApply={() => {}} onClose={onClose} />
+      </>,
+    );
+    const dialog = screen.getByRole("dialog");
+    const apply = within(dialog).getByRole("button", { name: "Change theme" });
+    apply.focus();
+    await userEvent.tab();
+    // round to the first button, the Close (x) at the top
+    expect(within(dialog).getAllByRole("button", { name: "Close" })[0]).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(apply).toHaveFocus();
+    screen.getByRole("button", { name: "Behind" }).focus();
+    await userEvent.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  test("shows each theme's description on its own card", () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    render(<ThemeSwitchDialog project={project as any} current={from as any} themes={[from, to] as any} onApply={() => {}} onClose={() => {}} />);
+    expect(screen.getByRole("button", { name: "Kawung" })).toHaveAccessibleDescription("Batik lines");
+  });
 });
