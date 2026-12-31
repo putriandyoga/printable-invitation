@@ -55,6 +55,9 @@ describe("ExportPanel", () => {
     const items = within(order()).getAllByRole("listitem");
     expect(items.map((li) => li.getAttribute("aria-label"))).toEqual(["Wish cards", "Voting poster"]);
     expect(within(items[1]).getByText(/A2, 420 × 594 mm/)).toBeInTheDocument();
+    // the kind shows only when the name doesn't already say it
+    expect(within(items[0]).queryByText("Wish cards", { selector: ".badge" })).not.toBeInTheDocument();
+    expect(within(items[1]).getByText("Extra", { selector: ".badge" })).toBeInTheDocument();
     expect(screen.queryByRole("listitem", { name: "Date night cards" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Export all ticked (2)" })).toBeEnabled();
   });
@@ -247,7 +250,11 @@ describe("ExportPanel", () => {
     files.mockResolvedValue([{ name: "voting-poster-a2-20270117-0800-bleed-cmyk.pdf", size: 2_400_000, modified: "2027-01-17T08:00:00.000Z", cmyk: true, bleed: true }]);
     reveal.mockResolvedValue({ ok: true });
     view();
-    const row = await screen.findByRole("listitem", { name: "voting-poster-a2-20270117-0800-bleed-cmyk.pdf" });
+    // named in plain words; the file name shows on hover and is read after them
+    const row = await screen.findByRole("listitem", { name: "Voting poster, A2" });
+    expect(within(row).getByText("Voting poster, A2")).toBeInTheDocument();
+    expect(within(row).getByText(". File name: voting-poster-a2-20270117-0800-bleed-cmyk.pdf")).toHaveClass("sr-only");
+    expect(within(row).getByTitle("voting-poster-a2-20270117-0800-bleed-cmyk.pdf")).toBeInTheDocument();
     expect(within(row).getByRole("link", { name: "Open" })).toHaveAttribute("href", "/api/projects/x/files/voting-poster-a2-20270117-0800-bleed-cmyk.pdf");
     expect(within(row).getByRole("link", { name: "Download" })).toHaveAttribute("href", "/api/projects/x/files/voting-poster-a2-20270117-0800-bleed-cmyk.pdf?download=1");
     expect(within(row).getByText("2.3 MB")).toBeInTheDocument();
