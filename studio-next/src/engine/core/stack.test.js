@@ -57,3 +57,31 @@ describe("a stack short of room", () => {
     expect(b.find((x) => x.text === "Judul").size).toBe(3.6);
   });
 });
+
+// Long names fill their width at a size of their own, so the stack's k barely shrinks them: when
+// it is short of room they give back some of that size first, before the title, the "&" and the
+// date get smaller for them.
+describe("a stack whose long names fill their width", () => {
+  const env = { tokens: sunflowerTokens, art: sunflowerArt };
+  const rows = () => [
+    { t: "text", text: "Terima Kasih", style: "title", size: 13 },
+    { t: "couple", bride: "Putri Nabella Ramadhani", groom: "Muhammad Yoga Adha Pratama Wicaksono", style: "names", size: 9, stacked: true, w: 60 },
+    { t: "text", text: "17 · 01 · 2027", style: "body", size: 2.8 },
+  ];
+  const stackIn = (h) => {
+    const f = makeFace(env, { w: 100, h, warnings: [] });
+    f.stack(rows(), { top: 0, bottom: h });
+    return f.boxes;
+  };
+  const height = (b) => Math.max(...b.map((x) => x.y + x.h)) - Math.min(...b.map((x) => x.y));
+  it("shrinks the names before the rest", () => {
+    const free = stackIn(200);
+    const name = (b) => b.find((x) => x.id.startsWith("r1.") && x.id !== "r1.amp");
+    expect(name(free).size).toBeLessThan(9 * 0.9);
+    const b = stackIn(height(free) * 0.96);
+    expect(b.find((x) => x.text === "Terima Kasih").size).toBe(13);
+    expect(b.find((x) => x.text === "17 · 01 · 2027").size).toBe(2.8);
+    expect(b.find((x) => x.id === "r1.amp").size).toBe(free.find((x) => x.id === "r1.amp").size);
+    expect(name(b).size).toBeLessThan(name(free).size);
+  });
+});

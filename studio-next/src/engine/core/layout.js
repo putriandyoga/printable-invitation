@@ -71,6 +71,9 @@ export function styleOf(tokens, role, over, seen = []) {
 const PINCH = 0.85;
 const PINCH_K = 0.75;
 const PINCH_GAIN = 0.05;
+// face.stack short of room: long names (sized by their width) shrink to this share of that size
+// before the stack's k shrinks every row, so a title, an "&" or a date does not get smaller for them.
+const NAMES_GIVE = 0.9;
 
 // Frame margin and inner padding of a card: the frame sits m mm in from the trim, text p mm inside it.
 export function marginsFor(w, h) {
@@ -214,6 +217,9 @@ export function makeFace(env, o) {
   //   { t: "draw", h, w?, draw(cx, top, h, availW) }            ornaments, photos, a calendar...
   //   { t: "cols", cols: [rows[]], gap?, w?, rule? }            side-by-side columns (akad | resepsi)
   let tight = false;
+  // the share of their fitted size long names keep (nk): names that fill their width are sized by
+  // it, not by k, so in a stack short of room they give back down to NAMES_GIVE first
+  let nk = 1;
   const measureText = (row, availW, k) => {
     const st = styleOf(tokens, row.style, row.over);
     const base = (row.size || st.size) * k;
@@ -246,14 +252,17 @@ export function makeFace(env, o) {
     const shrink = tight ? TIGHT_LINE_FLOOR : undefined;
     const nb = fitLines(b, maxW, { ...mt, maxLines: nl, min: Math.max(MIN_SIZE, size * 0.45), shrink });
     const ng = fitLines(g, maxW, { ...mt, maxLines: nl, min: Math.max(MIN_SIZE, size * 0.45), shrink });
-    const s = Math.min(nb.size, ng.size);
+    const fitted = Math.min(nb.size, ng.size);
+    // names the width holds under their size give back to nk of it (not under 7 pt)
+    const bound = fitted < size - 0.01;
+    const s = bound && nk < 1 ? r2(Math.max(Math.min(fitted, MIN_SIZE), fitted * nk)) : fitted;
     const nb2 = nb.size === s ? nb : fitLines(b, maxW, { ...metricsOf(st, s), maxLines: nl, min: s, shrink });
     const ng2 = ng.size === s ? ng : fitLines(g, maxW, { ...metricsOf(st, s), maxLines: nl, min: s, shrink });
     const lh = s * st.lh;
     const alh = asize * ast.lh * (row.ampGap || 1);
     const lines = [...nb2.lines.map((l) => ["n", l]), ...(b && g ? [["a", amp]] : []), ...ng2.lines.map((l) => ["n", l])];
     const h = lines.reduce((acc, [t]) => acc + (t === "a" ? alh : lh), 0);
-    return { kind: "stack", st, ast, size: s, asize, lh, alh, maxW, lines, h, small: nb.small || ng.small };
+    return { kind: "stack", st, ast, size: s, asize, lh, alh, maxW, lines, h, small: nb.small || ng.small, bound };
   };
 
   function measure(rows, avail, k, gk) {
@@ -351,6 +360,7 @@ export function makeFace(env, o) {
     let ys = null;
     let ms = null;
     tight = false;
+    nk = 1;
     const place = (list) => {
       const total = list.reduce((a, x) => a + x.h, 0);
       const start = so.align === "top" ? top : so.align === "bottom" ? bottom - total : top + (room - total) / 2;
@@ -398,7 +408,9 @@ export function makeFace(env, o) {
     let seen = [];
     let cycle = null;
     const union = (a, b) => a.map((v, i) => [Math.min(v[0], b[i][0]), Math.max(v[1], b[i][1])]);
-    for (let iter = 0; iter < 40; iter++) {
+    // at most 60 passes: the deepest stacks seen (a thank-you with very long names and no photo)
+    // settle within about 45
+    for (let iter = 0; iter < 60; iter++) {
       // widths from the previous placement (the first pass assumes the middle of the area); when
       // placements take turns (a row that wraps in one and not in the next), from the bands of all
       // of them, so the stack settles on the narrower widths
@@ -418,9 +430,10 @@ export function makeFace(env, o) {
       seen.push(ys);
       if (total > room + 0.01) {
         // short of room: first its lines keep to one line down to TIGHT_LINE_FLOOR, then its spaces
-        // shrink, then all of it
+        // shrink, then long names give back some of their size, then all of it shrinks
         if (!tight) tight = true;
         else if (gk > 0.46) gk = r2(gk - 0.11);
+        else if (nk > NAMES_GIVE + 0.001 && ms.some((m) => m && m.bound)) nk = r2(Math.max(NAMES_GIVE, nk - 0.05));
         else if (k > 0.35) k = r2(k * 0.95);
         else break;
         seen = [];
