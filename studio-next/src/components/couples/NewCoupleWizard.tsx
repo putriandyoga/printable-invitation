@@ -116,7 +116,10 @@ export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: 
             <h2 id="step-title" className="heading-h3">Who is getting married?</h2>
             <p className="text-body text-base-content/70">Just the basics for now.</p>
           </div>
-          <CoupleBasicsForm value={basics} onChange={setBasics} showErrors={showErrors} islamicHint={!!theme?.suggestsIslamic} />
+          {/* Enter in a name box goes on, as Next does */}
+          <div onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); next(); } }}>
+            <CoupleBasicsForm value={basics} onChange={setBasics} showErrors={showErrors} islamicHint={!!theme?.suggestsIslamic} />
+          </div>
         </section>
       )}
 
@@ -187,12 +190,21 @@ export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: 
         </section>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 pt-4">
-        <div>
+      {/* stays at the foot of the screen, so Next is in reach under the long list of themes */}
+      <div
+        data-testid="wizard-actions"
+        className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-base-300 bg-base-200/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+      >
+        <div className="flex min-w-0 items-center gap-3">
           {step > 0 && !createdId && (
             <button type="button" className="btn btn-ghost gap-2" disabled={busy} onClick={() => setStep((s) => s - 1)}>
               <ArrowLeft className="size-4" /> Back
             </button>
+          )}
+          {step === 0 && (
+            <p role="status" className="truncate text-sm text-base-content/70">
+              {theme ? <>Chosen: <span className="font-medium text-base-content">{theme.name}</span></> : "Click a theme to choose it."}
+            </p>
           )}
         </div>
         {step < 2 ? (

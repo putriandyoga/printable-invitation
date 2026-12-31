@@ -46,6 +46,28 @@ describe("NewCoupleWizard", () => {
     expect(next()).toBeEnabled();
   });
 
+  it("keeps Next in a bar at the foot of the screen that names the chosen theme", async () => {
+    view();
+    const bar = await screen.findByTestId("wizard-actions");
+    expect(bar).toHaveClass("sticky", "bottom-0");
+    expect(bar).toHaveTextContent("Click a theme to choose it.");
+    await userEvent.click(await screen.findByRole("radio", { name: "Emerald Arabesque" }));
+    expect(bar).toHaveTextContent("Chosen: Emerald Arabesque");
+    expect(bar).toContainElement(next());
+  });
+
+  it("Enter in a name box goes on to the photos once the basics are filled", async () => {
+    view();
+    await toDetails();
+    await userEvent.type(screen.getByLabelText(/bride's short name/i), "Nadia{Enter}");
+    expect(screen.getByText("Enter the groom's short name.")).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/groom's short name/i), "Yoga");
+    await userEvent.click(screen.getByRole("button", { name: /language/i }));
+    await userEvent.click(screen.getByRole("option", { name: "English" }));
+    await userEvent.type(screen.getByLabelText(/groom's short name/i), "{Enter}");
+    expect(screen.getByText("Pre-wedding photos")).toBeInTheDocument();
+  });
+
   it("step 2 needs both names and a language", async () => {
     view();
     await toDetails();
