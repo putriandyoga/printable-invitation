@@ -8,6 +8,7 @@ import { fill, textVars, escHtml } from "../../../engine/text.js";
 import { firstDate } from "../../../engine/events.js";
 import { SYMBOLS, corners, frame, divider, names, seal } from "../flora.js";
 import { shuffle, seedOf } from "./wish-cards.js";
+import { fitCheckRows } from "../checkRows.js";
 import inside, { HEADERS, perPage, css as insideCss } from "./guest-book/inside.js";
 
 const W = 297;
@@ -151,4 +152,7 @@ export default {
   ],
   css,
   render,
+  // the "Prompts" cards' tick row: as on the wish cards, but the card has no room under its rows,
+  // so a wrapped row takes its height from the blank writing lines
+  fit: (root) => fitCheckRows(root, { keep: true }),
 };

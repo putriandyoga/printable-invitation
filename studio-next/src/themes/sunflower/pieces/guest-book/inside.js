@@ -6,6 +6,7 @@
 // class on the page root) and a header kind: "wide" (new) or "tight" (the others), as in the sources.
 // Ported from the six guest-book-*.html pages.
 import { escHtml } from "../../../../engine/text.js";
+import { checkRowCss } from "../../checkRows.js";
 
 // the card grid: --cols, --rows and --gap are set inline, the cards share the 265 x 158 mm area
 function gridVars(opt) {
@@ -147,7 +148,7 @@ const PROMPTS = `
 .gb-page .row.chk b { flex: none; width: 3.6mm; height: 3.6mm; margin-bottom: 0.8mm; border: 0.3mm solid var(--sage); border-radius: 0.8mm; }
 .gb-page .row.chk em { font-family: var(--f-serif); font-style: italic; font-weight: 600; font-size: 4.6mm; line-height: 1; color: var(--brown);
   margin-right: 3.4mm; padding-bottom: 0.4mm; }
-`;
+${checkRowCss(".gb-page")}`;
 
 const TABLES = `
 .gb-page .tbl > div { min-width: 0; border-bottom: 0.25mm solid rgba(168, 181, 138, 0.9); }

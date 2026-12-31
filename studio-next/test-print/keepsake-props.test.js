@@ -56,7 +56,7 @@ test("the Arabic bismillah renders with Amiri", { timeout: 120000 }, async () =>
   }
 });
 
-// [page, y of the text (or a [from, to] band), left, right]: the box (inside the card's frame, clear of its flower) each text must stay in
+// [page, y of the text (or a [from, to] band), left, right, lines (a wrapped text: one or more)]: the box (inside the card's frame, clear of its flower) each text must stay in
 const BOXES = [
   [0, 73, 18.5, 125.5], [0, 101, 18.5, 125.5], // main card names
   [0, 105, 140.5, 201.5], // calendar couple line
@@ -65,7 +65,7 @@ const BOXES = [
   [2, 118, 17, 99], // quote card couple
   [2, [172, 188], 20, 190], // couple and date ribbon (its baseline follows the fitted size)
   [3, 60, 16, 98], [3, 70, 16, 98], [3, 60, 112, 194], [3, 70, 112, 194], // profiles: short and full names
-  [3, 288, 142.5, 197.5], // thank-you couple
+  [3, [283, 294], 142.5, 197.5, true], // thank-you couple (wrapped, its lines go down from under "you")
   [4, 109, 14, 100], [4, 109, 110, 196], // photo captions
   [4, 220.5, 35, 98], [4, 220.5, 131, 194], // mini tags
 ];
@@ -97,9 +97,9 @@ test("long names stay inside their cards and tags", { timeout: 120000 }, async (
       });
     }, BOXES);
     found.forEach((list, i) => {
-      assert.equal(list.length, 1, `one text at box ${JSON.stringify(BOXES[i])}`);
-      const b = list[0];
-      assert.ok(b.x0 >= b.left && b.x1 <= b.right, `page ${b.p + 1} "${b.text}" spans ${b.x0.toFixed(1)}..${b.x1.toFixed(1)}, box ${b.left}..${b.right}`);
+      if (BOXES[i][4]) assert.ok(list.length >= 1, `a text at box ${JSON.stringify(BOXES[i])}`);
+      else assert.equal(list.length, 1, `one text at box ${JSON.stringify(BOXES[i])}`);
+      for (const b of list) assert.ok(b.x0 >= b.left && b.x1 <= b.right, `page ${b.p + 1} "${b.text}" spans ${b.x0.toFixed(1)}..${b.x1.toFixed(1)}, box ${b.left}..${b.right}`);
     });
   } finally {
     await browser.close();

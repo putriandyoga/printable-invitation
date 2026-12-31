@@ -106,8 +106,9 @@ export function sizeAttr(text, base, maxW, ls = 0, em = 0.62, first = 0) {
 const plainLen = (s) => Array.from(String(s).replace(/&[a-z#0-9]+;/gi, "&")).length;
 // A centred text at (x, y) with attributes a; with sizeAttr's data-wrap, its lines (see wrap.js),
 // 1.2 em apart, going up from y (the last line on y's baseline): what such a line sits over (a
-// title, the card's frame) keeps its room.
-export function textAt(x, y, txt, a) {
+// title, the card's frame) keeps its room. down: wrapped lines go down from this baseline instead
+// (for a text under a title with room below it).
+export function textAt(x, y, txt, a, { down } = {}) {
   const one = (yy, t, attrs) => '<text x="' + f(x) + '" y="' + f(yy) + '" text-anchor="middle" ' + attrs + ">" + t + "</text>";
   const m = / data-wrap="([^"]+)"/.exec(a);
   if (!m) return one(y, txt, a);
@@ -116,6 +117,7 @@ export function textAt(x, y, txt, a) {
   const lay = layLines(txt, base, room, (str, size) => plainLen(str) * (size * em + ls));
   const attrs = a.replace(m[0], "").replace(/font-size="[^"]*"/, 'font-size="' + lay.size + '"');
   const n = lay.lines.length;
+  if (down != null && n > 1) return lay.lines.map((l, i) => one(down + i * lay.size * 1.2, l, attrs)).join("");
   return lay.lines.map((l, i) => one(y - (n - 1 - i) * lay.size * 1.2, l, attrs)).join("");
 }
 const sz = (text, base, maxW, ls) => sizeAttr(text, base, maxW, ls);
@@ -408,7 +410,8 @@ function makePieces(d) {
     s += sf(cx, y + 12, 9);
     s += opt(t.thanks[0], T(cx, y + 29, e(t.thanks[0] || ""), DS + ' font-size="10" fill="' + CREAM + '"'));
     s += opt(t.thanks[1], T(cx, y + 40, e(t.thanks[1] || ""), DS + ' font-size="10" fill="' + CREAM + '"'));
-    s += T(cx, y + 50, e(d.couple), PF + sz(d.couple, 3.2, 50, 0.4) + ' letter-spacing=".4" fill="' + CREAM + '"');
+    // wrapped names go down from under "you" (its descender reaches about y + 43) toward the frame
+    s += textAt(cx, y + 50, e(d.couple), PF + sz(d.couple, 3.2, 50, 0.4) + ' letter-spacing=".4" fill="' + CREAM + '"', { down: y + 46.6 });
     return s;
   }
 

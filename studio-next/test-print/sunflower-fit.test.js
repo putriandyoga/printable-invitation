@@ -4,7 +4,7 @@
 // to the paper counts at its printed size). And where round 9 fitted the names: the jar labels'
 // names stay inside the round label, the voting poster's two column headers stay over their own
 // columns, clear of each other, the divider and the boxes, and the wish cards' answer names stay
-// clear of the question above them.
+// clear of the question above them, as do the guest book's "Prompts" cards'.
 //   node test-print/run.mjs test-print/sunflower-fit.test.js
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -116,31 +116,43 @@ test("voting poster: the column headers stay over their own columns", { timeout:
   }
 });
 
-test("wish cards: the answer names never print over the question", { timeout: 240000 }, async () => {
-  for (const couple of ["standard", "long", "longer"]) {
-    for (const lang of ["id", "en"]) {
-      const page = await open("wish-cards", couple, lang, { options: { sheets: 1, sign: false } });
-      const hits = await page.evaluate(() => {
-        const root = document.querySelector("#out .page").shadowRoot || document.querySelector("#out .page");
-        const out = [];
-        for (const card of root.querySelectorAll(".wc")) {
-          const q = card.querySelector(".row.q span");
-          if (!q) continue;
-          const qb = q.getBoundingClientRect();
-          for (const em of card.querySelectorAll(".row.chk em")) {
-            for (const r of em.getClientRects()) {
-              if (r.top < qb.bottom - 0.5 && r.right > qb.left && r.left < qb.right) out.push(`${em.textContent} over "${q.textContent}"`);
+// the wish cards and the guest book's "Prompts" cards share the answer row ("[] bride [] groom [] both")
+const ANSWERS = [
+  ["wish-cards", { sheets: 1, sign: false }, ".wc"],
+  ["guest-book", { style: "prompts", pages: 1 }, ".pcard"],
+];
+test("wish cards and guest-book prompts: the answer names never print over the question", { timeout: 360000 }, async () => {
+  for (const [piece, options, cardSel] of ANSWERS) {
+    for (const couple of ["standard", "long", "longer"]) {
+      for (const lang of ["id", "en"]) {
+        const page = await open(piece, couple, lang, { options });
+        const hits = await page.evaluate((cardSel) => {
+          const out = [];
+          let cards = 0;
+          for (const pg of document.querySelectorAll("#out .page")) {
+            const root = pg.shadowRoot || pg;
+            for (const card of root.querySelectorAll(cardSel)) {
+              const q = card.querySelector(".row.q span");
+              if (!q) continue;
+              cards += 1;
+              const qb = q.getBoundingClientRect();
+              for (const em of card.querySelectorAll(".row.chk em")) {
+                for (const r of em.getClientRects()) {
+                  if (r.top < qb.bottom - 0.5 && r.right > qb.left && r.left < qb.right) out.push(`${em.textContent} over "${q.textContent}"`);
+                }
+              }
+              // the row stays inside the card
+              const cb = card.getBoundingClientRect();
+              const rb = card.querySelector(".row.chk").getBoundingClientRect();
+              if (rb.bottom > cb.bottom || rb.right > cb.right + 1) out.push(`the answer row leaves its card`);
             }
           }
-          // the row stays inside the card
-          const cb = card.getBoundingClientRect();
-          const rb = card.querySelector(".row.chk").getBoundingClientRect();
-          if (rb.bottom > cb.bottom || rb.right > cb.right + 1) out.push(`the answer row leaves its card`);
-        }
-        return out;
-      });
-      assert.deepEqual(hits, [], `${couple} ${lang}`);
-      await page.close();
+          if (!cards) out.push("no card with a question found");
+          return out;
+        }, cardSel);
+        assert.deepEqual(hits, [], `${piece} ${couple} ${lang}`);
+        await page.close();
+      }
     }
   }
 });

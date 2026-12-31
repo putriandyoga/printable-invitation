@@ -89,23 +89,26 @@ function label(cx, cy, t, v) {
   const ys = lay.lines.length === 1 ? [23] : lay.lines.map((_, i) => f(LABEL_TOP + i * lay.size * LABEL_LH));
   s += lay.lines.length === 1 ? namesSvg(cx, cy + 23, lay) : namesSvg(cx, f(cy + ys[0]), lay, { at: "top", lh: LABEL_LH });
   if (v.dots)
-    s += `<text x="${f(cx + 0.4)}" y="${f(cy + ys[ys.length - 1] + 6)}" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="600" font-size="2.8" letter-spacing=".9" fill="#68794D">${escHtml(v.dots)}</text>`;
+    s += `<text x="${f(cx + 0.4)}" y="${f(cy + Math.min(ys[ys.length - 1] + 6, DOTS_MAX))}" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="600" font-size="2.8" letter-spacing=".9" fill="#68794D">${escHtml(v.dots)}</text>`;
   return s;
 }
 
 // The jar label's names: one line, as the source has it, while they fit 60 mm at 7 pt or more;
-// else two or three lines stacked down from below the gold rule, each as wide as the circle allows
+// else two to four lines stacked down from below the gold rule, each as wide as the circle allows
 // at its depth (the chord of a circle LABEL_R from the centre, 1.8 mm inside the dotted ring).
 export const LABEL_R = 44 - 6;
 export const LABEL_TOP = 20.5; // the first line's baseline below the centre
 export const LABEL_LH = 1.25;
+// the date's lowest baseline: 6 under the names, but no lower than this (four lines of names),
+// so its corners stay inside the dotted ring
+const DOTS_MAX = 35;
 const chord = (d) => 2 * Math.sqrt(Math.max(0, LABEL_R * LABEL_R - d * d));
 export function labelNames(v) {
   const at = (size) => (i, n) => (n === 1 ? 60 : chord(LABEL_TOP + i * size * LABEL_LH + 0.35 * size));
-  let lay = namesLayout(5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: at(MIN_MM) });
+  let lay = namesLayout(5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: at(MIN_MM), maxLines: 4, more: true });
   // the room depends on the size the lines get: settle it (a larger size moves the lines down)
   for (let i = 0; i < 3 && lay.lines.length > 1; i++) {
-    const next = namesLayout(5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: at(lay.size) });
+    const next = namesLayout(5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: at(lay.size), maxLines: 4, more: true });
     if (next.size === lay.size && next.lines.join() === lay.lines.join()) break;
     lay = next;
   }

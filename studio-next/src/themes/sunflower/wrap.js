@@ -41,9 +41,10 @@ function* splits(words, n) {
  * they fit largest, at the largest size they all fit (<= base, and at least min: past maxLines at
  * 7 pt the lines are as balanced as they can be, and the caller's test reports what still overflows).
  * weight(lines) (default 1) ranks a split below the size it allows: 0.8 makes a split win only
- * when it prints a quarter larger than the others.
+ * when it prints a quarter larger than the others. With `more`, a split that weight ranks down
+ * (one that breaks inside a name) may give way to one more line that ranks higher.
  */
-export function layLines(text, base, maxW, width, { min = MIN_MM, maxLines = 3, weight = () => 1 } = {}) {
+export function layLines(text, base, maxW, width, { min = MIN_MM, maxLines = 3, weight = () => 1, more = false } = {}) {
   const room = typeof maxW === "function" ? maxW : () => maxW;
   const t = String(text == null ? "" : text).trim();
   const one = sizeFor(t, base, room(0, 1), width);
@@ -51,6 +52,8 @@ export function layLines(text, base, maxW, width, { min = MIN_MM, maxLines = 3, 
   if (one >= floor) return { size: one >= base ? base : r2(one), lines: [t] };
   const words = t.split(/\s+/);
   let best = null;
+  let kept = null; // with `more`: the best split so far that reaches min
+  const done = (b) => ({ size: b.size >= base ? base : r2(b.size), lines: b.lines });
   for (let n = 2; n <= Math.min(maxLines, words.length); n++) {
     best = null;
     for (const lines of splits(words, n)) {
@@ -59,8 +62,13 @@ export function layLines(text, base, maxW, width, { min = MIN_MM, maxLines = 3, 
       const rank = s * weight(lines) + (s >= floor ? 1000 : 0);
       if (!best || rank > best.rank) best = { size: s, rank, lines };
     }
-    if (best && best.size >= floor) return { size: best.size >= base ? base : r2(best.size), lines: best.lines };
+    if (best && best.size >= floor) {
+      if (!more) return done(best);
+      if (!kept || best.rank > kept.rank) kept = best;
+      if (weight(kept.lines) >= 1) return done(kept);
+    }
   }
+  if (kept) return done(kept);
   return best ? { size: floor, lines: best.lines } : { size: floor, lines: [t] };
 }
 

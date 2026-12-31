@@ -438,7 +438,8 @@ function cardsFor(cf) {
     var w = 99, h = 210, cx = w / 2, die = rr(0, 0, w, h, 2), s = paper(die, K.mah) + frame(w, h, true);
     s += bouquets(w, h, [["tl", 30], ["tr", 30], ["bl", 24], ["br", 24]]);
     s += tx(cx, 43, T.promiseTitle, { f: "s", s: 11, c: K.honey });
-    s += txFit(cx, 51, fillT(T.promiseSub, { names: NAMES }), 72, { it: 1, w: 600, s: 3.8, c: K.cream });
+    // wrapped, the line under the title goes down from its place (the title's "J" hangs over it)
+    s += txFit(cx, 51, fillT(T.promiseSub, { names: NAMES }), 72, { it: 1, w: 600, s: 3.8, c: K.cream, down: 1 });
     var y = 64;
     cf.promises.slice(0, 6).forEach(function (p, i) {
       if (i) s += i % 2 ? star(cx, y - 8.6, 2.4) : heart(cx, y - 8.6, 2.6);

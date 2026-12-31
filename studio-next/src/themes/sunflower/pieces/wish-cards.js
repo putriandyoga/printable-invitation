@@ -9,6 +9,7 @@ import { SYMBOLS, bouquet, corners, frame, divider, names, namesLayout, namesSvg
 import { HOME_MARGIN, homeMarginOption, sheetLayout, sheetPaper, turnedNote } from "../../../engine/core/common.js";
 import { cutMarks as marginMarks } from "../../../engine/core/layout.js";
 import { MIN_MM } from "../wrap.js";
+import { checkRowCss, fitCheckRows } from "../checkRows.js";
 
 const W = 297;
 const H = 210;
@@ -81,10 +82,7 @@ export const css = `
 .wc-page .row.chk b { flex: none; width: 3.6mm; height: 3.6mm; margin-bottom: 0.8mm; border: 0.3mm solid var(--sage); border-radius: 0.8mm; }
 .wc-page .row.chk em { font-family: var(--f-serif); font-style: italic; font-weight: 600; font-size: 4.6mm; line-height: 1;
   color: var(--brown); margin-right: 3.4mm; padding-bottom: 0.4mm; }
-.wc-page .row.chk.wrap { height: auto; min-height: 7mm; align-items: flex-start; padding-top: 2.2mm; }
-.wc-page .row.chk.wrap b { margin-bottom: 0; }
-.wc-page .row.chk.wrap em { white-space: normal; line-height: 1.1; }
-.wc-page .cut { position: absolute; inset: 0; width: 297mm; height: 210mm; z-index: 3; pointer-events: none; }
+${checkRowCss(".wc-page")}.wc-page .cut { position: absolute; inset: 0; width: 297mm; height: 210mm; z-index: 3; pointer-events: none; }
 `;
 
 const svgWrap = (inner) =>
@@ -190,28 +188,6 @@ function render(ctx) {
 }
 
 // Not in the source, which let long names wrap up into the question above them: the answer row's
-// names ("bride", "groom", "both") share one size, from 4.6 mm down to 7 pt while the row is too
-// wide for them on one line each; if they are still too wide, they wrap, and the row grows down
-// from its place (into the room under the card's lines), never up over the question.
-export function fit(root) {
-  for (const row of root.querySelectorAll(".row.chk")) {
-    const ems = [...row.querySelectorAll("em")];
-    row.classList.remove("wrap");
-    ems.forEach((e) => { e.style.fontSize = ""; e.style.whiteSpace = "nowrap"; });
-    const over = () => row.scrollWidth > row.clientWidth + 1;
-    let size = 4.6;
-    while (over() && size > MIN_MM + 0.001) {
-      size = Math.max(MIN_MM, Math.round((size - 0.1) * 100) / 100);
-      ems.forEach((e) => (e.style.fontSize = size + "mm"));
-    }
-    if (over()) {
-      row.classList.add("wrap");
-      // names wrap at their spaces; one word ("Dua-duanya") is not broken at its hyphen
-      ems.forEach((e) => (e.style.whiteSpace = /\s/.test(e.textContent.trim()) ? "" : "nowrap"));
-    }
-  }
-}
-
 export default {
   id: "wish-cards",
   kind: "wish-cards",
@@ -226,5 +202,7 @@ export default {
   textKeys: ["wishCards.signTitle", "wishCards.signText", "wishCards.signText2", "wishCards.questions", "wishCards.rows", "wishCards.who"],
   css,
   render,
-  fit,
+  // the tick row's names ("bride", "groom", "both") shrink together to 7 pt, then wrap down into
+  // the room under the card's lines, never up over the question
+  fit: (root) => fitCheckRows(root),
 };

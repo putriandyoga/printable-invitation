@@ -152,7 +152,7 @@ function namesLine(x, y, size, amp, ls, text) {
  * ones shrink, the "&" and spacing with them, while one line stays at min or more, and then break
  * onto two or three lines (bride, "&", groom; a long name split at a space).
  */
-export function namesLayout(size, bride, groom, { amp, ls, maxW, min = MIN_MM, maxLines = 3 } = {}) {
+export function namesLayout(size, bride, groom, { amp, ls, maxW, min = MIN_MM, maxLines = 3, more = false } = {}) {
   const text = `${bride} ${AND} ${groom}`;
   if (!maxW) return { size, amp, ls, lines: [text] };
   const ka = amp / size, kl = ls / size;
@@ -167,7 +167,7 @@ export function namesLayout(size, bride, groom, { amp, ls, maxW, min = MIN_MM, m
   };
   // a line that holds part of each name (around its "&") only when that prints much larger
   const weight = (lines) => (lines.some((l) => l.includes(` ${AND} `)) ? 0.8 : 1);
-  const lay = layLines(text, size, maxW, width, { min, maxLines, weight });
+  const lay = layLines(text, size, maxW, width, { min, maxLines, weight, more });
   const k = lay.size / size;
   return k === 1 ? { size, amp, ls, lines: lay.lines } : { size: f(lay.size), amp: f(amp * k), ls: f(ls * k), lines: lay.lines };
 }

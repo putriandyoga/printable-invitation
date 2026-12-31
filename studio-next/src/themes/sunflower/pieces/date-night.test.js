@@ -98,3 +98,21 @@ test("no date: no date text and a warning", () => {
   assert.ok(out.warnings.some((w) => /date/i.test(w)));
   assert.ok(!out.pages[0].html.includes("JANUARI") && !out.pages[1].html.includes("2027"));
 });
+
+// Round 9: the longest couple's names on the jar label break at the "&" (a fourth line), not
+// inside a name; names that break well on three lines keep them.
+test("jar label: long names break at the &, on up to four lines", async () => {
+  const { labelNames } = await import("./date-night.js");
+  const { LONG_GROOM, LONG_BRIDE, LONGER_BRIDE } = await import("@/engine/fixtures.js");
+  const AND = "\uE000";
+  const up = (s) => s.toUpperCase();
+  for (const bride of [LONG_BRIDE, LONGER_BRIDE]) {
+    const lay = labelNames({ BRIDE: up(bride), GROOM: up(LONG_GROOM) });
+    const at = lay.lines.findIndex((l) => l.includes(AND));
+    assert.ok(at > 0, JSON.stringify(lay.lines));
+    assert.ok(lay.lines[at].trim().startsWith(AND), `the line with the & starts with it: ${JSON.stringify(lay.lines)}`);
+    assert.ok(lay.lines.length <= 4 && lay.size >= (7 * 25.4) / 72 - 1e-9, JSON.stringify(lay));
+  }
+  assert.equal(labelNames({ BRIDE: up(LONG_BRIDE), GROOM: up(LONG_GROOM) }).lines.length, 3);
+  assert.equal(labelNames({ BRIDE: up(LONGER_BRIDE), GROOM: up(LONG_GROOM) }).lines.length, 4);
+});
