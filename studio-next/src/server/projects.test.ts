@@ -65,6 +65,23 @@ describe("create and get", () => {
     expect((await store.get(p.id)).themeId).toBe("sunflower");
     expect(((await store.list()) as { themeId: string }[])[0].themeId).toBe("sunflower");
   });
+
+  // the editor keeps unsaved edits per couple and checks createdAt, so a couple folder reused by
+  // another couple is not offered the old one's edits: a file without it must read the same each time
+  test("a stored project with no createdAt reads with the same one every time, and a save keeps it", async () => {
+    const p = await mk();
+    const { createdAt: _c, updatedAt: _u, ...legacy } = await readFile(p.id); // eslint-disable-line @typescript-eslint/no-unused-vars
+    await fs.writeFile(projectFile(p.id), JSON.stringify(legacy));
+    const first = (await store.get(p.id)).createdAt;
+    await new Promise((r) => setTimeout(r, 15));
+    expect((await store.get(p.id)).createdAt).toBe(first);
+    const withStamp = { ...legacy, updatedAt: "2026-05-01T10:00:00.000Z" };
+    await fs.writeFile(projectFile(p.id), JSON.stringify(withStamp));
+    expect((await store.get(p.id)).createdAt).toBe("2026-05-01T10:00:00.000Z");
+    const saved = await store.save(await store.get(p.id));
+    expect(saved.createdAt).toBe("2026-05-01T10:00:00.000Z");
+    expect((await readFile(p.id)).createdAt).toBe("2026-05-01T10:00:00.000Z");
+  });
 });
 
 describe("save", () => {

@@ -130,6 +130,11 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
       const withTheme = raw.themeId ? raw : { ...raw, themeId: LEGACY_THEME_ID };
       const project = { ...normalizeProject(withTheme), id } as Project;
       if (!project.photoMeta || typeof project.photoMeta !== "object") project.photoMeta = {};
+      // a file written before createdAt existed: a stable one (its updatedAt, else the file's last
+      // change), not the time of this read, so the editor's unsaved edits stay tied to the couple
+      if (typeof raw.createdAt !== "string" || Number.isNaN(Date.parse(raw.createdAt))) {
+        project.createdAt = typeof raw.updatedAt === "string" && !Number.isNaN(Date.parse(raw.updatedAt)) ? raw.updatedAt : (await fs.stat(file(id))).mtime.toISOString();
+      }
       return { project, stamped: typeof raw.updatedAt === "string" && !Number.isNaN(Date.parse(raw.updatedAt)) };
     } catch (e) {
       throw unreadable(id, e as Error, "project.json can't be read");
