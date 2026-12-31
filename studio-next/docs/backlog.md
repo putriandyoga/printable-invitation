@@ -43,15 +43,7 @@ Found in the round 8 work and not fixed yet. The round 7 findings are fixed; see
 `src/components/export/ExportPanel.tsx:227` (S, Low)
 Once a piece is exported, its row says "Saved as guest-book-a4-landscape-20261231-1319.pdf", broken across lines. The PDFs list below now names files by piece and paper, so this line could say "Saved. It is listed under PDFs." instead.
 
-### 2. After the Archive question closes, the focus is lost
-`src/components/couples/CoupleCard.tsx` (S, Low)
-The question opens from the card's menu, and the menu is gone when it closes, so the focus falls back to the page instead of the card's Actions button. Cancel or Escape then leaves a keyboard user at the top of the page.
-
-### 3. Change theme cuts each theme's description to two lines
-`src/components/couple/ThemeSwitchDialog.tsx` (S, Low)
-The description now sits on its card, as on the New couple page, so it is cut to two lines; the whole text shows on hover and is read by screen readers. If the full wording matters when choosing, show it for the chosen card only.
-
-### 4. Card stocks wrap at 1024 wide
+### 2. Card stocks wrap at 1024 wide
 `src/components/pieces/OptionControl.tsx` (S, Low)
 At 1440 every theme's card stocks fit on one row (checked for all ten). At 1024 the options column is about 330 px wide, and Eucalyptus (4 stocks), Ivory and Deco wrap to two rows. It still reads well.
 
