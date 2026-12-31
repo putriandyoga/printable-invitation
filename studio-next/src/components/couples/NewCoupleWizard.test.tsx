@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -66,6 +66,29 @@ describe("NewCoupleWizard", () => {
     await userEvent.click(screen.getByRole("option", { name: "English" }));
     await userEvent.type(screen.getByLabelText(/groom's short name/i), "{Enter}");
     expect(screen.getByText("Pre-wedding photos")).toBeInTheDocument();
+  });
+
+  it("the Enter that ends an IME composition stays on the step", async () => {
+    view();
+    await toDetails();
+    await fillDetails();
+    const groom = screen.getByLabelText(/groom's short name/i);
+    fireEvent.keyDown(groom, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(groom, { key: "Enter", keyCode: 229 });
+    expect(screen.getByText("Who is getting married?")).toBeInTheDocument();
+    fireEvent.keyDown(groom, { key: "Enter" });
+    expect(screen.getByText("Pre-wedding photos")).toBeInTheDocument();
+  });
+
+  it("a control focused under the sticky bar scrolls up past it, the bar's own buttons not", async () => {
+    view();
+    const card = await screen.findByRole("radio", { name: "Sunflower Romance" });
+    const section = card.closest("section")!;
+    expect(section.className).toMatch(/\[&_\[role=radio\]\]:scroll-mb-24/);
+    expect(section.className).toMatch(/\[&_button\]:scroll-mb-24/);
+    expect(screen.getByTestId("wizard-actions")).not.toContainElement(section);
+    await toDetails();
+    expect(screen.getByLabelText(/bride's short name/i).closest("section")!.className).toMatch(/\[&_input\]:scroll-mb-24/);
   });
 
   it("step 2 needs both names and a language", async () => {

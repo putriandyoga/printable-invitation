@@ -16,6 +16,9 @@ type Picked = { key: string; file: File; url: string };
 let keySeq = 0;
 const makeUrl = (f: File) => (typeof URL.createObjectURL === "function" ? URL.createObjectURL(f) : "");
 
+// The sticky bar covers the bottom of the window: a control focused under it scrolls up past it.
+const PAST_BAR = "[&_a]:scroll-mb-24 [&_button]:scroll-mb-24 [&_input]:scroll-mb-24 [&_[role=radio]]:scroll-mb-24";
+
 export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: string }) {
   const router = useRouter();
   const { create } = useProjectActions();
@@ -101,7 +104,7 @@ export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: 
       </ol>
 
       {step === 0 && (
-        <section aria-labelledby="step-title" className="flex flex-col gap-4">
+        <section aria-labelledby="step-title" className={`flex flex-col gap-4 ${PAST_BAR}`}>
           <div>
             <h2 id="step-title" className="heading-h3">Pick a theme</h2>
             <p className="text-body text-base-content/70">Every piece of the set follows it. You can change the theme later.</p>
@@ -111,20 +114,27 @@ export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: 
       )}
 
       {step === 1 && (
-        <section aria-labelledby="step-title" className="flex flex-col gap-4">
+        <section aria-labelledby="step-title" className={`flex flex-col gap-4 ${PAST_BAR}`}>
           <div>
             <h2 id="step-title" className="heading-h3">Who is getting married?</h2>
             <p className="text-body text-base-content/70">Just the basics for now.</p>
           </div>
-          {/* Enter in a name box goes on, as Next does */}
-          <div onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); next(); } }}>
+          {/* Enter in a name box goes on, as Next does; not the Enter that ends an IME composition */}
+          <div
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.nativeEvent.isComposing || e.keyCode === 229) return;
+              if ((e.target as HTMLElement).tagName !== "INPUT") return;
+              e.preventDefault();
+              next();
+            }}
+          >
             <CoupleBasicsForm value={basics} onChange={setBasics} showErrors={showErrors} islamicHint={!!theme?.suggestsIslamic} />
           </div>
         </section>
       )}
 
       {step === 2 && (
-        <section aria-labelledby="step-title" className="flex flex-col gap-4">
+        <section aria-labelledby="step-title" className={`flex flex-col gap-4 ${PAST_BAR}`}>
           <div>
             <h2 id="step-title" className="heading-h3">Pre-wedding photos</h2>
             <p className="text-body text-base-content/70">Optional. You can add or change them any time.</p>
