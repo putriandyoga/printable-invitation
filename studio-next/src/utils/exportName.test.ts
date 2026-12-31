@@ -18,8 +18,8 @@ describe("describeExport", () => {
     expect(describeExport("keepsake-props-a4-20270117-0800.pdf", sunflower)).toBe("Keepsake props, A4");
   });
 
-  it("says when the size comes from the piece's options, and numbers a second file in the same minute", () => {
-    expect(describeExport("welcome-banner-banner-20270117-0800.pdf", sunflower)).toBe("Welcome banner, its own size");
+  it("names only the piece when its size comes from its options, and numbers a second file in the same minute", () => {
+    expect(describeExport("welcome-banner-banner-20270117-0800.pdf", sunflower)).toBe("Welcome banner");
     expect(describeExport("menu-a4-landscape-20270117-0800-2-cmyk.pdf", all)).toBe("Menu cards, A4 landscape (2)");
   });
 

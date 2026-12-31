@@ -251,15 +251,16 @@ describe("ExportPanel", () => {
     reveal.mockResolvedValue({ ok: true });
     view();
     // named in plain words; the file name shows on hover and is read after them
-    const row = await screen.findByRole("listitem", { name: "Voting poster, A2" });
+    const row = await screen.findByRole("listitem", { name: /^Voting poster, A2, CMYK, bleed, \d\d:\d\d$/ });
     expect(within(row).getByText("Voting poster, A2")).toBeInTheDocument();
     expect(within(row).getByText(". File name: voting-poster-a2-20270117-0800-bleed-cmyk.pdf")).toHaveClass("sr-only");
     expect(within(row).getByTitle("voting-poster-a2-20270117-0800-bleed-cmyk.pdf")).toBeInTheDocument();
-    expect(within(row).getByRole("link", { name: "Open" })).toHaveAttribute("href", "/api/projects/x/files/voting-poster-a2-20270117-0800-bleed-cmyk.pdf");
-    expect(within(row).getByRole("link", { name: "Download" })).toHaveAttribute("href", "/api/projects/x/files/voting-poster-a2-20270117-0800-bleed-cmyk.pdf?download=1");
+    // each button names the file it acts on, its visible word first
+    expect(within(row).getByRole("link", { name: /^Open Voting poster, A2, CMYK, bleed, \d\d:\d\d$/ })).toHaveAttribute("href", "/api/projects/x/files/voting-poster-a2-20270117-0800-bleed-cmyk.pdf");
+    expect(within(row).getByRole("link", { name: /^Download Voting poster, A2, CMYK, bleed, / })).toHaveAttribute("href", "/api/projects/x/files/voting-poster-a2-20270117-0800-bleed-cmyk.pdf?download=1");
     expect(within(row).getByText("2.3 MB")).toBeInTheDocument();
     expect(within(row).getByText("CMYK")).toBeInTheDocument();
-    await userEvent.click(within(row).getByRole("button", { name: "Open folder" }));
+    await userEvent.click(within(row).getByRole("button", { name: /^Open folder for Voting poster, A2, / }));
     expect(reveal).toHaveBeenCalledWith("x", "voting-poster-a2-20270117-0800-bleed-cmyk.pdf");
   });
 
@@ -270,7 +271,7 @@ describe("ExportPanel", () => {
     view();
     const row = await screen.findByRole("listitem", { name: "a.pdf" });
     await waitFor(() => expect(qc.getQueryData(queryKeys.settings)).toBeDefined());
-    expect(within(row).getByRole("link", { name: "Download" })).toBeInTheDocument();
-    expect(within(row).queryByRole("button", { name: "Open folder" })).not.toBeInTheDocument();
+    expect(within(row).getByRole("link", { name: "Download a.pdf" })).toBeInTheDocument();
+    expect(within(row).queryByRole("button", { name: /^Open folder/ })).not.toBeInTheDocument();
   });
 });

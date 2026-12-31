@@ -14,6 +14,7 @@ import { fileSize } from "@/utils/fileSize";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 /**
  * The couple's exported PDFs, newest first: open in a new tab, download, or (on the studio's
@@ -39,8 +40,11 @@ export default function FileList({ id, canOpenFolder }: { id: string; canOpenFol
       <ul className="flex flex-col divide-y divide-base-300 rounded-lg border border-base-300 bg-base-100">
         {files.data.map((f) => {
           const plain = describeExport(f.name, pieces);
+          // what tells this file from the others, for the row and its buttons:
+          // "Brochure, A4 landscape, CMYK, 13:01"
+          const which = plain ? [plain, f.cmyk && "CMYK", f.bleed && "bleed", clock(f.modified)].filter(Boolean).join(", ") : f.name;
           return (
-            <li key={f.name} aria-label={plain ?? f.name} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
+            <li key={f.name} aria-label={which} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
               <FileText aria-hidden className="size-5 shrink-0 text-base-content/60" />
               <div className="min-w-0 flex-1" title={f.name}>
                 <p className="truncate text-sm font-medium">
@@ -56,14 +60,14 @@ export default function FileList({ id, canOpenFolder }: { id: string; canOpenFol
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <a className="btn btn-ghost btn-sm" href={exportsService.fileUrl(id, f.name)} target="_blank" rel="noreferrer">
+                <a className="btn btn-ghost btn-sm" href={exportsService.fileUrl(id, f.name)} target="_blank" rel="noreferrer" aria-label={`Open ${which}`}>
                   <ExternalLink aria-hidden className="size-4" /> Open
                 </a>
-                <a className="btn btn-ghost btn-sm" href={exportsService.fileUrl(id, f.name, { download: true })} download={f.name}>
+                <a className="btn btn-ghost btn-sm" href={exportsService.fileUrl(id, f.name, { download: true })} download={f.name} aria-label={`Download ${which}`}>
                   <Download aria-hidden className="size-4" /> Download
                 </a>
                 {canOpenFolder && (
-                  <button type="button" className="btn btn-ghost btn-sm" disabled={reveal.isPending} onClick={() => reveal.mutate(f.name)}>
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={reveal.isPending} aria-label={`Open folder for ${which}`} onClick={() => reveal.mutate(f.name)}>
                     <FolderOpen aria-hidden className="size-4" /> Open folder
                   </button>
                 )}
