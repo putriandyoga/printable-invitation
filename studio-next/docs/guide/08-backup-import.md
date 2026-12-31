@@ -26,14 +26,14 @@ When you replace or clear a QR or map image, the old file moves to the couple's 
 
 If the couple needs a file from `trash` again, for example after you put `project.json.bak` back, the studio moves it back to `photos` when the couple is opened. Files that have been in `trash` for 30 days are deleted.
 
-You can delete the `trash` folder by hand at any time; the couple loses nothing it still uses (only an older `project.json.bak` you put back could then miss a QR or map image). It is not part of **Download data and photos**.
+You can delete the `trash` folder by hand at any time; the couple loses nothing it still uses (only an older `project.json.bak` you put back could then miss a QR or map image). It is not part of **Download the file and photos (.zip)**.
 
-## Download one couple
+## Back up one couple
 
-1. Open the couple and click **Download** at the top.
+1. Open the couple and click **Back up** at the top.
 2. Choose:
-   - **Download data**: one small `.json` file with details, texts and options, but no pictures;
-   - **Download data and photos**: a `.zip` with the same and every file in the couple's photos folder, including QR and map images.
+   - **Download the couple file (.json)**: one small file with details, texts and options, but no pictures;
+   - **Download the file and photos (.zip)**: the same and every file in the couple's photos folder, including QR and map images.
 
 The download saves your latest changes first. If they cannot be saved, nothing is downloaded; see [Troubleshooting](10-troubleshooting.md).
 
@@ -41,7 +41,7 @@ PDFs are not included. Export them again, or copy the `exports` folder.
 
 ## Import
 
-1. On **Couples**, click **Import**.
+1. On **Couples**, click **Import a couple**.
 2. Choose a `.json` or `.zip` file made by the studio.
 
 Import always makes a new couple and never replaces one you have. A window then says how many photos came in, and names any photos, location QR codes or venue maps that were missing from the file. Click **Open couple** to go to it, or **Close** to stay on the list.

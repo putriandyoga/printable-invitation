@@ -6,7 +6,7 @@ import { useCouple } from "@/components/couple/CoupleProvider";
 import { projectsService } from "@/services/api/projects";
 import { saveBlob } from "@/utils/download";
 
-/** The couple page's Download menu: the couple's data, with or without its photos (a backup, or to move it). */
+/** The couple page's Back up menu: the couple's file, with or without its photos (a backup, or to move it to another computer). */
 export default function DataMenu() {
   const { id, flush } = useCouple();
   const [open, setOpen] = useState(false);
@@ -30,7 +30,7 @@ export default function DataMenu() {
   const download = async (withPhotos: boolean) => {
     setOpen(false);
     setError("");
-    setBusy(withPhotos ? "Preparing data and photos" : "Preparing data");
+    setBusy(withPhotos ? "Preparing the file and photos" : "Preparing the file");
     setProgress(null);
     try {
       // The file holds the saved couple. If the latest edits can't be saved, it would hold an
@@ -55,13 +55,14 @@ export default function DataMenu() {
     <div ref={root} className="relative flex flex-col items-end gap-1">
       <button type="button" className="btn btn-sm btn-outline gap-2" aria-haspopup="menu" aria-expanded={open} disabled={!!busy} onClick={() => setOpen((o) => !o)}>
         {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Download aria-hidden className="size-4" />}
-        Download
+        Back up
         <ChevronDown aria-hidden className="size-3.5" />
       </button>
       {open && (
-        <ul role="menu" className="absolute right-0 top-full z-30 mt-1 w-64 rounded-lg border border-base-300 bg-base-100 p-1 shadow-lg">
-          <li role="none"><button role="menuitem" type="button" className={item} onClick={() => void download(false)}><FileJson aria-hidden className="size-4" />Download data</button></li>
-          <li role="none"><button role="menuitem" type="button" className={item} onClick={() => void download(true)}><Archive aria-hidden className="size-4" />Download data and photos</button></li>
+        <ul role="menu" aria-label="Back up this couple" className="absolute right-0 top-full z-30 mt-1 w-80 rounded-lg border border-base-300 bg-base-100 p-1 shadow-lg">
+          <li role="none" className="px-3 pt-2 pb-1 text-xs text-base-content/70">Keep a copy safe, or move the couple to another computer with Import. PDFs are not included.</li>
+          <li role="none"><button role="menuitem" type="button" className={item} onClick={() => void download(false)}><FileJson aria-hidden className="size-4" />Download the couple file (.json)</button></li>
+          <li role="none"><button role="menuitem" type="button" className={item} onClick={() => void download(true)}><Archive aria-hidden className="size-4" />Download the file and photos (.zip)</button></li>
         </ul>
       )}
       {busy && (

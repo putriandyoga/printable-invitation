@@ -24,7 +24,7 @@ The Export tab saves your changes before it makes a PDF. That save failed, so no
 
 ## "Not downloaded: the latest changes aren't saved"
 
-**Download data** and **Download data and photos** save your changes first, so the file matches the screen. That save failed, so nothing was downloaded. Fix it as for **Not saved** or the "changed in another tab" message above, then download again.
+The two downloads under **Back up** save your changes first, so the file matches the screen. That save failed, so nothing was downloaded. Fix it as for **Not saved** or the "changed in another tab" message above, then download again.
 
 ## The browser asks "Leave site?" or "Reload site?"
 

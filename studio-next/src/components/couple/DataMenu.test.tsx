@@ -18,11 +18,19 @@ beforeEach(() => {
 });
 
 describe("DataMenu", () => {
+  it("is a Back up menu that says what the files are for", async () => {
+    render(<DataMenu />);
+    await userEvent.click(screen.getByRole("button", { name: /back up/i }));
+    const menu = screen.getByRole("menu", { name: "Back up this couple" });
+    expect(menu).toHaveTextContent("Keep a copy safe, or move the couple to another computer with Import. PDFs are not included.");
+    expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Download the couple file (.json)", "Download the file and photos (.zip)"]);
+  });
+
   it("downloads once the latest edits are saved", async () => {
     flush.mockResolvedValue(true);
     render(<DataMenu />);
-    await userEvent.click(screen.getByRole("button", { name: /download/i }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Download data" }));
+    await userEvent.click(screen.getByRole("button", { name: /back up/i }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Download the couple file (.json)" }));
     expect(downloadData).toHaveBeenCalledWith("x", false, expect.any(Function));
     expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), "x.json");
   });
@@ -30,8 +38,8 @@ describe("DataMenu", () => {
   it("stops and says so when the latest edits could not be saved", async () => {
     flush.mockResolvedValue(false);
     render(<DataMenu />);
-    await userEvent.click(screen.getByRole("button", { name: /download/i }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Download data and photos" }));
+    await userEvent.click(screen.getByRole("button", { name: /back up/i }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Download the file and photos (.zip)" }));
     expect(downloadData).not.toHaveBeenCalled();
     expect(saveBlob).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent("Not downloaded: the latest changes aren't saved.");
@@ -39,7 +47,7 @@ describe("DataMenu", () => {
 
   it("opens and closes: Escape and a click outside close it", async () => {
     render(<><DataMenu /><p>elsewhere</p></>);
-    const button = screen.getByRole("button", { name: /download/i });
+    const button = screen.getByRole("button", { name: /back up/i });
     expect(button).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(button);
     expect(screen.getByRole("menu")).toBeInTheDocument();
@@ -57,10 +65,10 @@ describe("DataMenu", () => {
     let report!: (f: number) => void;
     downloadData.mockImplementation((_id, _photos, onProgress) => { report = onProgress; return new Promise((r) => { done = r; }); });
     render(<DataMenu />);
-    await userEvent.click(screen.getByRole("button", { name: /download/i }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Download data and photos" }));
-    expect(await screen.findByRole("status")).toHaveTextContent("Preparing data and photos…");
-    expect(screen.getByRole("button", { name: /download/i })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: /back up/i }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Download the file and photos (.zip)" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Preparing the file and photos…");
+    expect(screen.getByRole("button", { name: /back up/i })).toBeDisabled();
     await act(async () => { report(0.4); });
     expect(screen.getByRole("progressbar", { name: "Download progress" })).toHaveAttribute("value", "40");
     await act(async () => { done(new Blob(["zip"])); });
@@ -72,9 +80,9 @@ describe("DataMenu", () => {
     flush.mockResolvedValue(true);
     downloadData.mockRejectedValue(new Error("Can't reach the studio. Is it running?"));
     render(<DataMenu />);
-    await userEvent.click(screen.getByRole("button", { name: /download/i }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Download data" }));
+    await userEvent.click(screen.getByRole("button", { name: /back up/i }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Download the couple file (.json)" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Can't reach the studio. Is it running?");
-    expect(screen.getByRole("button", { name: /download/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /back up/i })).toBeEnabled();
   });
 });

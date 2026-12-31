@@ -46,7 +46,7 @@ describe("guide", () => {
   it("covers backups in chapter 08", async () => {
     const body = await text("08-backup-import");
     expect(body).toContain("project.json.bak");
-    expect(body).toContain("Download data and photos");
+    expect(body).toContain("Download the file and photos (.zip)");
   });
 
   it("has a table of contents, heading anchors, rewritten links and a next chapter", async () => {

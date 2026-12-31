@@ -7,7 +7,7 @@ import { Loader2, Upload } from "lucide-react";
 import { projectsService } from "@/services/api/projects";
 import type { ImportResult } from "@/services/types/project";
 
-/** Brings in a couple from a project .json or a .zip made by "Download data and photos". */
+/** Brings in a couple from a couple file (.json) or a .zip made by the couple page's Back up menu. */
 export default function ImportButton() {
   const router = useRouter();
   const qc = useQueryClient();
@@ -42,7 +42,7 @@ export default function ImportButton() {
       <input ref={input} type="file" accept=".json,.zip,application/json,application/zip" className="hidden" aria-label="Choose a couple file to import" onChange={(e) => void pick(e.target.files?.[0])} />
       <button type="button" className="btn btn-outline gap-2" disabled={busy} onClick={() => input.current?.click()}>
         {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Upload aria-hidden className="size-4" />}
-        Import
+        Import a couple
       </button>
       {busy && (
         <div role="status" className="flex items-center gap-2 text-xs text-base-content/70">
