@@ -144,11 +144,14 @@ bun scripts/font-widths.mjs kawung --check  # only checks the widths.js there is
 and its tokens take `metrics: fittedMetrics(widths)` (from `engine/core/fontWidths.js`). The script
 renders every core piece with the Putri & Yoga and long-name fixtures, in each layout and option,
 and collects every font role, style and weight they print. It loads the theme's own `fonts.css` in
-Chromium and measures each character (printable ASCII and the accents, quotes and dashes names and
-addresses use) at print sizes from 2.4 to 44 mm, so a font with an optical size axis is measured
+Chromium and measures each character (printable ASCII, every Latin-1 and Latin Extended-A letter,
+the Romanian comma letters, and the quotes, dashes and dots names and addresses use) at print sizes from 2.4 to 44 mm, so a font with an optical size axis is measured
 where it is widest. Advances are rounded up to 0.01 em and grouped by width, with:
 
-- `em` and `caps`: the width a character not listed takes in mixed case and in capitals;
+- `em` and `caps`: the average lower-case and capital widths (a theme's hand-set metrics use them
+  for characters they don't list);
+- `max`: the width a character not listed takes: the widest the style has, so a letter nobody
+  measured (a Greek name, a Vietnamese tone mark) is estimated too wide, never too narrow;
 - `tnum`: the width of a tabular figure (a role printed with `nums: "tabular-nums"`);
 - `left` and `right`: the characters whose ink reaches past the start or the end of their advance
   (an italic capital, a swash), by how far. A line counts its first character's left and its last
@@ -157,7 +160,11 @@ where it is widest. Advances are rounded up to 0.01 em and grouped by width, wit
   weights the pieces print it in.
 
 Then it estimates every line the pieces print and compares it with Chromium's width, ink included:
-it fails if any estimate comes out narrower. A script whose joins and contextual forms make a line
+it fails if any estimate comes out narrower. That includes each line in more than one style, whole
+(the couple's one-row "Putri & Yoga" with its script "&"), and a set of names from elsewhere
+("Ömer Çelik", "Łukasz Żółć", "Đặng Thị Hằng"...) in every printed style, in capitals where the
+style prints capitals. A font that fails to load stops the script. `bun run test:print` runs the
+check for every theme after the print suite, so a font file replaced under the same name fails there. A script whose joins and contextual forms make a line
 wider than its letters (Kawung's Great Vibes, Eucalyptus's Allura, Ivory's Pinyon Script) gets the smallest even allowance per character
 that clears its lines, plus 0.01 em. Long lines come out 1 to 8 % wider than they print. Run it
 again when you change a font or a weight, or when the fonts test says a printed weight was never
@@ -181,10 +188,14 @@ pushes the names into the corners, which reads worse than a slightly smaller tit
 Other text that may wrap stays on one line only down to 95 % of its size (`LINE_FLOOR` in
 `fitText.js`): two lines at full size read better than one squeezed line. Either kind wraps only
 onto lines that print larger than the one line would. The couple's names go one above the other
-when they don't fit on one row; a long name then follows the same rule.
+when they don't fit on one row; a long name then follows the same rule, and so do the names beside
+tick boxes (the guest book's and wish cards' "who" prompts).
 
 A stack short of room first lets its lines keep to one line down to 86 % again
-(`TIGHT_LINE_FLOOR`), since wrapping makes it taller; then its spaces shrink, then all of its text.
+(`TIGHT_LINE_FLOOR`), since wrapping makes it taller; then its spaces shrink; then long names give
+back up to 10 % of their size (`NAMES_GIVE` in `layout.js`); then all of its text shrinks. Long names
+fill their width at a size of their own, which the stack's overall shrink doesn't reach, so without
+that step a title, an "&" or a date would shrink to make room for them.
 A row that a corner squeezes under 85 % of the size it has in the open middle of the card makes the
 stack shrink a little, so the rows move clear of the corner, but only when that row gains more than
 the rest lose (the no-photo welcome banner's names beside its large corners).

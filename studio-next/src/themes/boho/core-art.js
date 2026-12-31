@@ -36,7 +36,7 @@ export const tokens = {
     display: "Cormorant Upright, Georgia, serif",
     serif: "Boho Serif, Georgia, serif",
     sans: "Karla, system-ui, sans-serif",
-    // also the titles' font: fonts.title defaults to the script, with its own estimate (metrics.title)
+    // also the titles' font: fonts.title defaults to the script, and so do its measured widths
     script: "Boho Script, cursive",
   },
   card: "arch",
