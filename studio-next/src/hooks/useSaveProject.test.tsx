@@ -424,6 +424,21 @@ describe("useSaveProject", () => {
       expect(update.mock.calls[0][1]).toMatchObject({ keepalive: true });
     });
 
+    it("an edit made while a save is on its way is sent with keepalive as soon as that save lands", async () => {
+      let finish!: () => void;
+      update.mockImplementationOnce((p) => new Promise((res) => { finish = () => res({ ...p, updatedAt: "t2" }); }));
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.save({ lang: "id" }); });
+      act(() => { void result.current.flush(); });
+      expect(update).toHaveBeenCalledTimes(1);
+      act(() => { result.current.save({ rsvpBy: "2027-01-01" }); });
+      await act(async () => { hide("hidden"); await vi.advanceTimersByTimeAsync(0); });
+      await act(async () => { finish(); await vi.advanceTimersByTimeAsync(0); });
+      expect(update).toHaveBeenCalledTimes(2);
+      expect(update.mock.calls[1][0]).toMatchObject({ rsvpBy: "2027-01-01", updatedAt: "t2" });
+      expect(update.mock.calls[1][1]).toMatchObject({ keepalive: true });
+    });
+
     it("sends a waiting edit when the page unmounts", async () => {
       const { result, unmount } = renderHook(() => useSaveProject("x"), { wrapper });
       act(() => { result.current.save({ lang: "id" }); });

@@ -6,7 +6,7 @@ import { assetUrl, renderPages } from "@/engine/renderPages.js";
 import { optionsWithDefaults, paperOf, pieceEntry } from "@/engine/options.js";
 import { pieceWarnings } from "@/engine/warnings.js";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
-import { enqueueDrawing } from "./drawQueue";
+import { QUEUED_CAP_MS, enqueueDrawing } from "./drawQueue";
 import PageView, { type DrawnPage, type Zoom } from "./PageView";
 import type { FontsStatus } from "./useThemeFonts";
 
@@ -108,7 +108,7 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
       const p = structuredClone(latest.current);
       try {
         const out = await renderPages(stage, {
-          piece, project: p, theme, bleed, maxPages: bare ? 1 : undefined,
+          piece, project: p, theme, bleed, maxPages: bare ? 1 : undefined, capMs: bare ? QUEUED_CAP_MS : undefined,
           assetUrl: (file: string) => assetUrl(p.id, file, { preview: true }),
         });
         if (my !== token.current) return;

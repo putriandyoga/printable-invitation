@@ -121,7 +121,7 @@ async function check(id, piece, fonts, tamper) {
 }
 
 // Known print problems, still to fix (docs/backlog.md, "Deco's guest book prompts overflow"): the
-// check reports them as known instead of failing. Remove an entry once it is fixed.
+// check reports them as known instead of failing, and fails on an entry that matches nothing.
 const KNOWN = [
   /^long names, en, variant 1 \/ guest-book \{"style":"prompts"\}: page \d+ "Both" is 6\.4 wide in a 6\.05 box$/,
   /^long names, id, variant 1 \/ guest-book \{"style":"prompts"\}: page \d+ "Muhammad Yoga" is 20\.5 wide in a 19\.67 box$/,
@@ -182,6 +182,9 @@ test("every theme's core pieces print cleanly", { timeout: 1200000 }, async (t) 
       const known = problems.filter((m) => KNOWN.some((k) => k.theme === theme.id && k.re.test(m)));
       if (known.length) console.log(`${theme.id}: ${known.length} known problems (see KNOWN): ${[...new Set(known.map((m) => m.replace(/page \d+ /, "")))].join("; ")}`);
       assert.deepEqual(problems.filter((m) => !known.includes(m)), []);
+      // a known problem that no longer shows up is fixed: its entry must go too
+      const gone = KNOWN.filter((k) => k.theme === theme.id && !problems.some((m) => k.re.test(m)));
+      assert.deepEqual(gone.map((k) => String(k.re)), [], "these KNOWN entries match nothing any more: remove them");
     });
   }
 });

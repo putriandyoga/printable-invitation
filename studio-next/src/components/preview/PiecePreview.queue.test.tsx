@@ -1,15 +1,16 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
 
 // renderPages answers only when the test says so
-const calls: { piece: string; finish: () => void }[] = [];
+const calls: { piece: string; capMs?: number; finish: () => void }[] = [];
 vi.mock("@/engine/renderPages.js", () => ({
   assetUrl: () => "",
-  renderPages: (stage: HTMLElement, { piece }: { piece: PieceModule }) =>
+  renderPages: (stage: HTMLElement, { piece, capMs }: { piece: PieceModule; capMs?: number }) =>
     new Promise((resolve) => {
       calls.push({
         piece: piece.id,
+        capMs,
         finish: () => {
           stage.appendChild(document.createElement("div"));
           resolve({ pages: [{ w: 100, h: 100 }], warnings: [] });
@@ -19,6 +20,7 @@ vi.mock("@/engine/renderPages.js", () => ({
 }));
 
 import PiecePreview, { PreviewSkeleton } from "./PiecePreview";
+import { QUEUED_CAP_MS } from "./drawQueue";
 
 const theme = { id: "t", name: "T", fontsHref: "", stocks: [], pieces: [] } as unknown as ThemeEntry;
 const project: Project = { id: "x", themeId: "t", lang: "en", events: [], photos: [], pieces: {}, texts: {} };
@@ -29,13 +31,20 @@ afterEach(() => { calls.length = 0; });
 describe("PiecePreview in the gallery (bare)", () => {
   it("draws one preview at a time, so a page of them doesn't stall scrolling", async () => {
     render(<>{["a", "b", "c"].map((id) => <PiecePreview key={id} project={project} theme={theme} piece={pieceOf(id)} bare />)}</>);
-    await act(async () => { await new Promise((r) => setTimeout(r, 10)); });
-    expect(calls.map((c) => c.piece)).toEqual(["a"]);
-    await act(async () => { calls[0].finish(); await new Promise((r) => setTimeout(r, 10)); });
-    expect(calls.map((c) => c.piece)).toEqual(["a", "b"]);
-    await act(async () => { calls[1].finish(); await new Promise((r) => setTimeout(r, 10)); });
-    await act(async () => { calls[2].finish(); await new Promise((r) => setTimeout(r, 10)); });
-    expect(screen.getAllByRole("img")).toHaveLength(3);
+    const drawn = () => calls.map((c) => c.piece);
+    await waitFor(() => expect(drawn()).toEqual(["a"]));
+    // nothing else starts while "a" is drawing
+    await act(async () => {});
+    expect(drawn()).toEqual(["a"]);
+    act(() => calls[0].finish());
+    await waitFor(() => expect(drawn()).toEqual(["a", "b"]));
+    act(() => calls[1].finish());
+    await waitFor(() => expect(drawn()).toEqual(["a", "b", "c"]));
+    act(() => calls[2].finish());
+    await waitFor(() => expect(screen.getAllByRole("img")).toHaveLength(3));
+    // a slow image or font holds up the queue no longer than a thumbnail's does
+    expect(QUEUED_CAP_MS).toBeLessThan(15000);
+    expect(calls.map((c) => c.capMs)).toEqual([QUEUED_CAP_MS, QUEUED_CAP_MS, QUEUED_CAP_MS]);
   });
 
   it("keeps the room of the page-count line before and after drawing, so the card keeps its height", async () => {
@@ -43,7 +52,8 @@ describe("PiecePreview in the gallery (bare)", () => {
     expect(skeleton.querySelectorAll("[data-caption]")).toHaveLength(1);
     const { container } = render(<PiecePreview project={project} theme={theme} piece={pieceOf("d")} bare />);
     expect(container.querySelectorAll("[data-caption]")).toHaveLength(1);
-    await act(async () => { await new Promise((r) => setTimeout(r, 10)); calls.at(-1)!.finish(); await new Promise((r) => setTimeout(r, 10)); });
+    await waitFor(() => expect(calls.at(-1)?.piece).toBe("d"));
+    act(() => calls.at(-1)!.finish());
     await screen.findByRole("img");
     // one page: the line stays, empty
     expect(container.querySelectorAll("[data-caption]")).toHaveLength(1);

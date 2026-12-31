@@ -43,6 +43,10 @@ Nothing open.
 `scripts/start.mjs:72` (S, Med)
 `start.bat`, `setup.bat` and the Explorer call (`src/server/reveal.ts:34`) were tested on Linux only, and stopping the server there is forceful. Run through them once on your PC.
 
+### 2. Closing the tab just after an edit can still lose it
+`src/hooks/useSaveProject.ts:258` (M, Low)
+Hiding the page sends a waiting edit as a keepalive request, which outlives the tab. Two cases still rely on the browser's "leave this page?" question: an edit made while another save is on its way (it is sent only once that one lands, so a closed tab never sends it), and a couple whose project is over 60 KB (browsers refuse bigger keepalive requests). A fix would send such an edit with `navigator.sendBeacon` or keep a copy in `localStorage` to offer on the next visit.
+
 ## Tests
 
 Nothing open.

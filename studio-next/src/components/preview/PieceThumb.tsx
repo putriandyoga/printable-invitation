@@ -4,11 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FileImage } from "lucide-react";
 import { assetUrl, renderPages } from "@/engine/renderPages.js";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
-import { enqueueDrawing } from "./drawQueue";
+import { QUEUED_CAP_MS, enqueueDrawing } from "./drawQueue";
 import PageView, { type DrawnPage } from "./PageView";
 
 const THUMB_DELAY = 1200;
-const THUMB_CAP_MS = 4000;
 
 
 /**
@@ -62,7 +61,7 @@ export default function PieceThumb({ piece, project, theme }: { piece: PieceModu
         const p = structuredClone(latest.current);
         try {
           const out = await renderPages(stage, {
-            piece, project: p, theme, maxPages: 1, capMs: THUMB_CAP_MS,
+            piece, project: p, theme, maxPages: 1, capMs: QUEUED_CAP_MS,
             assetUrl: (file: string) => assetUrl(p.id, file, { preview: true }),
           });
           const node = stage.firstElementChild as HTMLElement | null;

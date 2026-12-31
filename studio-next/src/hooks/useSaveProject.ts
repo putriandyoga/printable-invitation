@@ -64,14 +64,17 @@ export function useSaveProject(id: string) {
   const current = useRef<Promise<boolean> | null>(null); // the save on its way, if any
   const following = useRef(false); // a link click we let through ourselves
   const leaving = useRef(false); // a link click is waiting for its save
+  const hiddenWhileSaving = useRef(false); // the next save goes as keepalive (the page was hidden)
   const schedule = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => void flushRef.current(), AUTOSAVE_MS);
   }, []);
 
-  const send = useCallback(async ({ keepalive = false }: SendOptions = {}): Promise<boolean> => {
+  const send = useCallback(async (opts: SendOptions = {}): Promise<boolean> => {
     const snapshot = qc.getQueryData<Project>(key);
     if (!snapshot) return false;
+    const keepalive = !!opts.keepalive || hiddenWhileSaving.current;
+    hiddenWhileSaving.current = false;
     const sentRemoved = [...removed.current];
     dirty.current = false;
     inFlight.current = true;
@@ -248,11 +251,15 @@ export function useSaveProject(id: string) {
   useEffect(() => () => { void flushRef.current(); }, []);
 
   // Hiding the page (switching away, closing the tab or the window) sends a waiting edit at once,
-  // as a keepalive request that can finish after the page is gone.
+  // as a keepalive request that can finish after the page is gone. With a save already on its way,
+  // the edit follows (with keepalive) as soon as that one lands; the browser's leave question
+  // covers a tab closed before then.
   useEffect(() => {
     const hidden = (e: Event) => {
       if (e.type === "visibilitychange" && document.visibilityState !== "hidden") return;
-      if (dirty.current && !inFlight.current && !blocked.current) void flushRef.current({ keepalive: true });
+      if (!dirty.current || blocked.current) return;
+      if (inFlight.current) hiddenWhileSaving.current = true;
+      void flushRef.current({ keepalive: true });
     };
     document.addEventListener("visibilitychange", hidden);
     window.addEventListener("pagehide", hidden);
