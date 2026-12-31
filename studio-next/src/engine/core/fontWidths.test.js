@@ -89,6 +89,25 @@ describe("measured width tables (fontWidths.js)", () => {
     expect(textWidth("Siti K.", { size: 10, font: "serif", metrics: m })).toBeCloseTo((0.5 + 0.2 + 0.5 + 0.2 + 0.2 + 0.7 + 0.2 + 0.2) * 10, 6);
   });
 
+  it("subtracts capitals text's own widths from an overhang, as the sum adds them", () => {
+    const widths = {
+      script: {
+        family: "X",
+        roman: {
+          weights: [400], em: 0.5, caps: 0.7,
+          widths: { "0.31": ",", "0.7": "J" }, capsWidths: { "0.25": "," },
+          right: { "0.6": "J" },
+        },
+      },
+    };
+    const m = fittedMetrics(widths);
+    // "J,": the comma is 0.25 em in capitals text, so the J reaches 0.6 - 0.25 past it, not 0.6 - 0.31
+    expect(overhangOf("J,", "script", m)).toBeCloseTo(0.35, 6);
+    expect(textWidth("J,", { size: 10, font: "script", metrics: m })).toBeCloseTo((0.7 + 0.25 + 0.35) * 10, 6);
+    // in mixed case the comma keeps its own width
+    expect(overhangOf("Jo,", "script", m)).toBe(0);
+  });
+
   it("reads the text styles an svg prints", () => {
     const svg = '<text x="1" font-family="Poiret One, Futura, sans-serif" font-size="11.4" letter-spacing="1.03" fill="#1">PUTRI &amp; YOGA</text>' +
       '<text font-family="&quot;Josefin Sans&quot;, sans-serif" font-size="3" font-weight="600" font-style="italic" style="font-variant-numeric:lining-nums">A <tspan font-family="Italianno, cursive" font-size="9">&amp;</tspan> B</text>';

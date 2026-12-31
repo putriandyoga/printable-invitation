@@ -112,13 +112,16 @@ const len = (s) => Array.from(String(s == null ? "" : s)).length;
 // italic's or a swash's stroke). At the end, the last character's right overhang, or one before it
 // less the widths after it, if that reaches further: a K's leg past the full stop of "Siti K.", a
 // swash Ź past the i of "Źi". The start likewise, with left overhangs. 0 for a role without them.
-export function overhangOf(text, font = "serif", metrics, style) {
+// The widths subtracted are the ones emFor adds up: capsGlyphs first in capitals text.
+export function overhangOf(text, font = "serif", metrics, style, caps = false) {
   const m = metricOf(font, metrics, style);
   if (!m.left && !m.right) return 0;
   const chars = Array.from(String(text == null ? "" : text));
   if (!chars.length) return 0;
   const other = typeof m.max === "number" ? Math.max(m.max, m.em) : m.em;
-  const width = (c) => (m.glyphs && typeof m.glyphs[c] === "number" ? m.glyphs[c] : other);
+  const own = (caps || isCapsText(chars)) && m.capsGlyphs ? m.capsGlyphs : null;
+  const width = (c) =>
+    own && typeof own[c] === "number" ? own[c] : m.glyphs && typeof m.glyphs[c] === "number" ? m.glyphs[c] : other;
   const reach = (side, order) => {
     const table = m[side];
     if (!table) return 0;
@@ -159,7 +162,7 @@ export function textWidth(text, o = {}) {
   const size = o.size || 3.5;
   const em = o.em || emFor(text, o.font, o.caps, o.metrics, styleOfO(o));
   const ls = (o.ls || 0) + (o.track || 0) * size;
-  const oh = o.em ? 0 : overhangOf(text, o.font, o.metrics, styleOfO(o));
+  const oh = o.em ? 0 : overhangOf(text, o.font, o.metrics, styleOfO(o), o.caps);
   return n * size * em + n * ls + size * oh;
 }
 
@@ -176,7 +179,7 @@ export function fitText(text, maxW, o) {
   if (w <= maxW) return size;
   const n = len(text);
   const em = o.em || emFor(text, o.font, o.caps, o.metrics, styleOfO(o));
-  const oh = o.em ? 0 : overhangOf(text, o.font, o.metrics, styleOfO(o));
+  const oh = o.em ? 0 : overhangOf(text, o.font, o.metrics, styleOfO(o), o.caps);
   // n*s*em + n*(s*track + ls) + s*oh <= maxW
   const s = (maxW - n * (o.ls || 0)) / (n * em + n * (o.track || 0) + oh);
   const fit = Math.floor(Math.max(0.5, s) * 100) / 100;
