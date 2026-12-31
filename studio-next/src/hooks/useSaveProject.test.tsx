@@ -657,6 +657,98 @@ describe("useSaveProject", () => {
       expect(keys()).toEqual([]);
     });
 
+    // the re-review's N1: the cache was cleared, so only the draft holds the edits
+    it("offers this tab's own draft when the cache no longer holds its edits", async () => {
+      update.mockRejectedValue(new ApiError("down", { status: 500 }));
+      const first = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { first.result.current.save({ lang: "en" }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      first.unmount();
+      expect(mine()).not.toBeNull();
+      qc = new QueryClient();
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { qc.setQueryData(queryKeys.project("x"), base); });
+      expect(result.current.draft).toMatchObject({ changes: 1, kept: 0 });
+      expect(mine()).toBeNull();
+      expect(keys()).toHaveLength(1);
+      expect(keys()[0]).toMatch(/^studio:held:x:/);
+    });
+
+    // N2: the save of a restored draft is not a newer edit
+    it("still offers the next draft once the restored one is saved", async () => {
+      left({ ...base, lang: "en" }, { tab: "older", at: 1000 });
+      left({ ...base, rsvpBy: "2027-05-05" }, { tab: "newer", at: 2000 });
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.restoreDraft(); });
+      expect(result.current.draft?.at).toBe(1000);
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      expect(result.current.status).toBe("saved");
+      expect(sent()[0]).toMatchObject({ rsvpBy: "2027-05-05" });
+      expect(result.current.draft).toMatchObject({ at: 1000, changes: 1 });
+      // an edit of this tab's own, once saved, still ends it
+      act(() => { result.current.save({ archived: true }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      expect(result.current.draft).toBeNull();
+    });
+
+    // N3: the events and the hidden events go together
+    it("keeps the newer events when both changed them, and duplicates none", async () => {
+      const ev = (type: string, address = "") => ({ id: type, type, name: type, date: "", start: "", end: "", venue: "", address, mapUrl: "", qr: "", map: "" });
+      const withEvents = { ...base, events: [ev("akad"), ev("resepsi")], hiddenEvents: [] };
+      qc.setQueryData(queryKeys.project("x"), { ...withEvents, updatedAt: "t5", events: [ev("akad"), ev("resepsi", "Jl. Baru 1")] });
+      // "Resepsi only": the akad moved to the hidden events
+      left({ ...withEvents, events: [ev("resepsi")], hiddenEvents: [ev("akad")] }, { base: withEvents });
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      expect(result.current.draft).toMatchObject({ changes: 0, kept: 1 });
+      act(() => { result.current.restoreDraft(); });
+      expect(result.current.restored).toEqual({ restored: 0, kept: 1 });
+      const now = qc.getQueryData<{ events: { type: string }[]; hiddenEvents: unknown[] }>(queryKeys.project("x"))!;
+      expect(now.events.map((e) => e.type)).toEqual(["akad", "resepsi"]);
+      expect(now.hiddenEvents).toEqual([]);
+    });
+
+    it("puts the events and the hidden events back together when only the draft changed them", () => {
+      const ev = (type: string) => ({ id: type, type, name: type, date: "", start: "", end: "", venue: "", address: "", mapUrl: "", qr: "", map: "" });
+      const withEvents = { ...base, events: [ev("akad"), ev("resepsi")], hiddenEvents: [] };
+      qc.setQueryData(queryKeys.project("x"), withEvents);
+      left({ ...withEvents, events: [ev("resepsi")], hiddenEvents: [ev("akad")] }, { base: withEvents });
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      expect(result.current.draft).toMatchObject({ changes: 1, kept: 0 });
+      act(() => { result.current.restoreDraft(); });
+      expect(qc.getQueryData(queryKeys.project("x"))).toMatchObject({ events: [{ type: "resepsi" }], hiddenEvents: [{ type: "akad" }] });
+    });
+
+    // N4: the tab's own save landed, but the tab closed before the answer came
+    it("restores typing that followed a save which landed after the tab closed", async () => {
+      update.mockImplementation(() => new Promise(() => {}));
+      const first = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { first.result.current.save({ couple: { bride: { short: "Ann" } } }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+      expect(update).toHaveBeenCalledTimes(1);
+      act(() => { first.result.current.save({ couple: { bride: { short: "Anna" } } }); });
+      expect(mine()).toMatchObject({ sent: { couple: { bride: { short: "Ann" } } }, project: { couple: { bride: { short: "Anna" } } } });
+      first.unmount();
+      // the tab is gone; its draft is another tab's now, and the server holds the first save
+      const d = mine();
+      localStorage.clear();
+      localStorage.setItem(draftKey("x", "closed"), JSON.stringify({ ...d, tab: "closed" }));
+      qc = new QueryClient();
+      qc.setQueryData(queryKeys.project("x"), { ...base, updatedAt: "t2", couple: { bride: { short: "Ann" } } });
+      update.mockReset().mockImplementation(async (p) => ({ ...p, updatedAt: "t3" }));
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      expect(result.current.draft).toMatchObject({ changes: 1, kept: 0 });
+      act(() => { result.current.restoreDraft(); });
+      expect(result.current.restored).toEqual({ restored: 1, kept: 0 });
+      expect(qc.getQueryData(queryKeys.project("x"))).toMatchObject({ updatedAt: "t2", couple: { bride: { short: "Anna" } } });
+    });
+
+    it("still keeps a change made elsewhere that differs from what the tab sent", () => {
+      qc.setQueryData(queryKeys.project("x"), { ...base, updatedAt: "t4", couple: { bride: { short: "Bea" } } });
+      localStorage.setItem(draftKey("x", "closed"), JSON.stringify({ tab: "closed", at: 1, base, sent: { ...base, couple: { bride: { short: "Ann" } } }, project: { ...base, couple: { bride: { short: "Anna" } } }, removed: [] }));
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      expect(result.current.draft).toMatchObject({ changes: 0, kept: 1 });
+    });
+
     it("removes this tab's older draft when storage is full", () => {
       const { result } = renderHook(() => useSaveProject("x"), { wrapper });
       act(() => { result.current.save({ lang: "id" }); });
