@@ -4,7 +4,7 @@
 // page is HTML (the art is one inline SVG) so that fit(root) can shrink long questions like the
 // source's textLength code. All css is scoped under .vp-page.
 import { fill, textVars, escHtml } from "../../../engine/text.js";
-import { SYMBOLS, corners, frame, divider, names } from "../flora.js";
+import { SYMBOLS, corners, frame, divider, names, fitTo } from "../flora.js";
 
 const W = 297;
 const H = 420;
@@ -45,7 +45,7 @@ function posterSvg(t, v) {
   const rh = (bottom - top) / (q.length || 1);
   const bh = rh - 4;
   [[x1, t.col1], [x2, t.col2]].forEach(([x, label]) => {
-    s += `<text x="${x + bw / 2}" y="119" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="500" font-size="9" letter-spacing=".8" fill="#76543A">${escHtml(String(label).toUpperCase())}</text>`;
+    s += `<text x="${x + bw / 2}" y="119" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="500" font-size="${fitTo(String(label).toUpperCase(), 9, bw - 6, { ls: 0.8 })}" letter-spacing=".8" fill="#76543A">${escHtml(String(label).toUpperCase())}</text>`;
   });
   q.forEach((text, i) => {
     const y = top + i * rh;
@@ -59,7 +59,7 @@ function posterSvg(t, v) {
 
   // footer
   s += divider(CX, 364, 30);
-  s += names(CX, 381, 11, v.BRIDE, v.GROOM, { amp: 13, ls: 0.8 });
+  s += names(CX, 381, 11, v.BRIDE, v.GROOM, { amp: 13, ls: 0.8, maxW: W - 130 });
   if (v.DATE)
     s += `<text x="${CX + 0.6}" y="391" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="3.8" letter-spacing="1.2" fill="#76543A">${escHtml(v.DATE)}</text>`;
   return `<svg class="art" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;

@@ -119,25 +119,24 @@ function render(ctx) {
     artSvg() +
     `<p class="t wscript"><span>${escHtml(fill(texts["banner.greeting"], v))}</span></p>` +
     `<p class="t families"><span>${escHtml(fill(texts["banner.families"], v))}</span></p>` +
-    `<h1 class="t name n1"><span>${escHtml(v.BRIDE)}</span></h1>` +
+    `<h1 class="t name n1"><span data-name>${escHtml(v.BRIDE)}</span></h1>` +
     `<p class="t par b2"><span data-max="510">${lines(brideLines)}</span></p>` +
     `<p class="t amp"><span>&amp;</span></p>` +
-    `<h1 class="t name n2"><span>${escHtml(v.GROOM)}</span></h1>` +
+    `<h1 class="t name n2"><span data-name>${escHtml(v.GROOM)}</span></h1>` +
     `<p class="t par g2"><span data-max="510">${lines(groomLines)}</span></p>` +
     `<p class="t date"><span>${escHtml(v.DATE)}</span></p>` +
     `</div></div>`;
   return { pages: [{ w: paper.w, h: paper.h, html, label: "Welcome banner" }], warnings };
 }
 
-// Shrinks the two parent blocks together when either is wider than 510 mm (the source's fitText).
-export function fit(root) {
+// Shrinks the elements of a group together when any is wider than its max mm.
+function shrinkTogether(els, maxOf) {
   const MM = 96 / 25.4;
-  const els = [...root.querySelectorAll("[data-max]")];
   let ratio = 1;
   for (const el of els) {
     el.parentNode.style.fontSize = "";
     const w = el.offsetWidth;
-    const max = parseFloat(el.getAttribute("data-max")) * MM;
+    const max = maxOf(el) * MM;
     if (w > max) ratio = Math.min(ratio, max / w);
   }
   if (ratio < 1) {
@@ -146,6 +145,19 @@ export function fit(root) {
       p.style.fontSize = parseFloat(getComputedStyle(p).fontSize) * ratio + "px";
     }
   }
+}
+
+// Not in the source, which let a long name run off the banner: the two names share one size, and one
+// wider than 440 mm (clear of the butterfly at the bride's right) shrinks both. Names that fit keep
+// the source's 72 mm. (Two lines do not help: the groom's name is the longer one, and at the two
+// lines' height it needs three.)
+const fitNames = (root) => shrinkTogether([...root.querySelectorAll("[data-name]")], () => 440);
+
+// Shrinks the two parent blocks together when either is wider than 510 mm (the source's fitText),
+// then fits the names (fitNames).
+export function fit(root) {
+  shrinkTogether([...root.querySelectorAll("[data-max]")], (el) => parseFloat(el.getAttribute("data-max")));
+  fitNames(root);
 }
 
 export default {

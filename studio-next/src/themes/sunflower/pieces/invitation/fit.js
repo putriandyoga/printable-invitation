@@ -144,3 +144,25 @@ export function fitAnnouncement(root, { panel = ".panel.ann", minGap = 2, minK =
     }
   }
 }
+
+// Not in the source pages, which let long names run off the cover: the cover's two names (.cname)
+// share one size, from their css size down by 0.3 mm (not below min mm) while a line of either is
+// wider than its box or the two take more height than one line each at the css size (so the date,
+// the guest label and the apology below them keep their place). Names that fit are left as they are.
+export function fitCoverNames(root, { panel = ".panel.front", min = 6 } = {}) {
+  for (const p of all(root, panel)) {
+    const els = all(p, ".cname");
+    if (!els.length) continue;
+    els.forEach((e) => (e.style.fontSize = ""));
+    const cs = getComputedStyle(els[0]);
+    const css = parseFloat(cs.fontSize);
+    const line = cs.lineHeight.endsWith("px") ? parseFloat(cs.lineHeight) : css * 1.14;
+    const room = els.length * line + 1;
+    const over = () => els.some((e) => e.scrollWidth > e.clientWidth + 1) || els.reduce((a, e) => a + e.offsetHeight, 0) > room;
+    let size = css / MM;
+    while (over() && size > min) {
+      size = Math.round((size - 0.3) * 10) / 10;
+      els.forEach((e) => (e.style.fontSize = size + "mm"));
+    }
+  }
+}

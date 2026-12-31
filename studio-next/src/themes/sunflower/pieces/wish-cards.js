@@ -104,7 +104,7 @@ function signSvg(t, v) {
   s += `<text x="${cx}" y="78" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="27" fill="#68794D">${escHtml(t.signTitle)}</text>`;
   s += head(94, t.signText, 7.4) + head(103.5, t.signText2, 7.4);
   s += divider(cx, 115, 40);
-  s += names(cx, 137, 17, v.BRIDE, v.GROOM, { amp: 20, ls: 1 });
+  s += names(cx, 137, 17, v.BRIDE, v.GROOM, { amp: 20, ls: 1, maxW: W - 52 });
   // the source prints its English cover date here, whatever the language
   if (v.DATE_EN)
     s += `<text x="${cx + 0.8}" y="151" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="5" letter-spacing="1.6" fill="#76543A">${escHtml(v.DATE_EN)}</text>`;
@@ -121,7 +121,7 @@ function cardArt(v) {
     `<rect x="${m}" y="${m}" width="${CW - 2 * m}" height="${CH - 2 * m}" rx="2.5" fill="none" stroke="#A8B58A" stroke-width=".3"/>` +
     `<rect x="${n}" y="${n}" width="${f(CW - 2 * n)}" height="${f(CH - 2 * n)}" rx="1.8" fill="none" stroke="rgba(217,164,65,.8)" stroke-width=".2" stroke-dasharray=".9 .7"/>`;
   s += bouquet(a, a, S) + bouquet(CW - a, a, S, { sx: -1 }) + bouquet(a, CH - a, S, { sy: -1 }) + bouquet(CW - a, CH - a, S, { sx: -1, sy: -1 });
-  s += names(cx, 16.2, 5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5 });
+  s += names(cx, 16.2, 5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: CW - 46 });
   s += `<path d="M${cx - 36} 20.6H${cx - 19}M${cx + 19} 20.6H${cx + 36}" stroke="#D9A441" stroke-width=".3" stroke-linecap="round" opacity=".85"/>`;
   if (v.DATE)
     s += `<text x="${cx + 0.4}" y="21.7" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="2.8" letter-spacing=".8" fill="#76543A">${escHtml(v.DATE)}</text>`;

@@ -4,6 +4,25 @@
 // guest-book-new.html (monogram seal); bouquetHtml mirrors fillBouquets() / .bq in invitation-v1.html.
 // Keep the numbers identical: parity tests compare against those pages.
 import { escHtml } from "../../engine/text.js";
+import { fitText, textWidth } from "../../engine/core/fitText.js";
+import { fittedMetrics } from "../../engine/core/fontWidths.js";
+import widths from "./widths.js";
+
+// The Sunflower fonts' measured widths (the core pieces' widths.js), for fitting the pages' names.
+const METRICS = fittedMetrics(widths);
+// The estimate's margin: these pages print weights and spacings the widths were not checked at.
+const SAFE = 1.04;
+
+// The size (<= size) at which one line fits maxW mm, estimated from the Sunflower fonts' widths:
+// font "display" (Playfair Display), "serif" (Cormorant Garamond), "sans" (DM Sans) or "script"
+// (Dancing Script). Unchanged when it fits, so a name that fits prints as the source page does.
+export function fitTo(text, size, maxW, { font = "display", ls = 0, weight = 500, italic = false } = {}) {
+  const t = String(text == null ? "" : text);
+  const caps = t === t.toLocaleUpperCase("id") && /\p{Lu}/u.test(t);
+  const o = { size, font, caps, ls, metrics: METRICS, weight, italic };
+  if (textWidth(t, o) * SAFE <= maxW) return size;
+  return f(fitText(t, maxW / SAFE, { ...o, min: 2.5 }));
+}
 
 const f = (n) => Math.round(n * 100) / 100;
 
@@ -94,7 +113,21 @@ export function divider(cx, cy, half) {
 }
 
 // "BRIDE & GROOM" centred at x; amp = size of the gold script ampersand, ls = letter spacing.
-export function names(x, y, size, bride, groom, { amp, ls } = {}) {
+// maxW: the room the line has (mm). Names too long for it print smaller, the "&" and the letter
+// spacing with them, never under 7 pt; names that fit print as the source page has them.
+export function names(x, y, size, bride, groom, { amp, ls, maxW } = {}) {
+  if (maxW) {
+    const est = (k) =>
+      textWidth(`${bride} ${groom} `, { size: size * k, font: "display", caps: true, ls: ls * k, metrics: METRICS, weight: 500 }) +
+      textWidth("&", { size: amp * k, font: "script", metrics: METRICS, weight: 700 });
+    const full = est(1) * SAFE;
+    if (full > maxW) {
+      const k = Math.max(2.5 / size, maxW / full);
+      size = f(size * k);
+      amp = f(amp * k);
+      ls = f(ls * k);
+    }
+  }
   return (
     '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="500" font-size="' +
     size + '" letter-spacing="' + ls + '" fill="#76543A">' + escHtml(bride) +

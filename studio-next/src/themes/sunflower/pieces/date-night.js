@@ -5,7 +5,7 @@
 // scoped under .dn-page (the page shares a shadow root with the frame's crop-mark wrapper).
 import { fill, textVars, escHtml } from "../../../engine/text.js";
 import { firstDate } from "../../../engine/events.js";
-import { SYMBOLS, bouquet, corners, frame, divider, names, cutMarks } from "../flora.js";
+import { SYMBOLS, bouquet, corners, frame, divider, names, cutMarks, fitTo } from "../flora.js";
 
 const W = 297;
 const H = 210;
@@ -68,7 +68,7 @@ function signSvg(t, v) {
     s += `<text x="${cx}" y="${f(113 + i * 7.6)}" text-anchor="middle" ${SERIF} font-size="5.6" fill="#68794D">${escHtml(line)}</text>`;
   });
   s += divider(cx, 133, 40);
-  s += names(cx, 151, 15, v.BRIDE, v.GROOM, { amp: 18, ls: 1 });
+  s += names(cx, 151, 15, v.BRIDE, v.GROOM, { amp: 18, ls: 1, maxW: W - 66 });
   if (v.DATE)
     s += `<text x="${cx + 0.8}" y="162" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="4.6" letter-spacing="1.5" fill="#76543A">${escHtml(v.DATE)}</text>`;
   return svgWrap(s);
@@ -84,7 +84,7 @@ function label(cx, cy, t, v) {
   s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="10.5" fill="#68794D">${escHtml(t.labelTitle)}</text>`;
   s += `<text x="${cx}" y="${cy + 11}" text-anchor="middle" ${SERIF} font-size="4.6" fill="#76543A">${escHtml(t.labelSub)}</text>`;
   s += `<path d="M${cx - 18} ${cy + 15.5}H${cx + 18}" stroke="#D9A441" stroke-width=".3" stroke-linecap="round" opacity=".85"/>`;
-  s += names(cx, cy + 23, 5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5 });
+  s += names(cx, cy + 23, 5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: 60 });
   if (v.dots)
     s += `<text x="${f(cx + 0.4)}" y="${cy + 29}" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="600" font-size="2.8" letter-spacing=".9" fill="#68794D">${escHtml(v.dots)}</text>`;
   return s;
@@ -102,7 +102,7 @@ function cardArt(t, rows) {
     `<rect x="${m}" y="${m}" width="${CW - 2 * m}" height="${CH - 2 * m}" rx="2" fill="none" stroke="#A8B58A" stroke-width=".3"/>` +
     `<rect x="${n}" y="${n}" width="${f(CW - 2 * n)}" height="${f(CH - 2 * n)}" rx="1.5" fill="none" stroke="rgba(217,164,65,.8)" stroke-width=".2" stroke-dasharray=".9 .7"/>`;
   s += bouquet(2.5, 2.5, 13) + bouquet(CW - 2.5, 2.5, 13, { sx: -1 });
-  s += `<text x="${cx}" y="14.2" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="7" fill="#68794D">${escHtml(t.cardTitle)}</text>`;
+  s += `<text x="${cx}" y="14.2" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="${fitTo(t.cardTitle, 7, CW - 32, { font: "script", weight: 700 })}" fill="#68794D">${escHtml(t.cardTitle)}</text>`;
   if (rows[4])
     s += `<text x="${CW - 9}" y="${CH - 7.6}" text-anchor="end" ${SERIF} font-size="3" fill="#A8B58A">${escHtml(rows[4])}</text>`;
   return `<svg class="art" viewBox="0 0 ${CW} ${CH}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;

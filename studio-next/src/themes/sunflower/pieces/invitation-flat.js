@@ -7,7 +7,7 @@
 import { fill, textVars, escHtml } from "../../../engine/text.js";
 import { SYMBOLS, bouquetHtml } from "../flora.js";
 import { css as partsCss, PIN_SYMBOL, NICKNAME_STYLES, NICKNAME_OPTION, frontCover, people, families, times, location, greeting } from "./invitation/parts.js";
-import { fitText, placeNotes, fitFamilies, fitBack } from "./invitation/fit.js";
+import { fitText, placeNotes, fitFamilies, fitBack, fitCoverNames } from "./invitation/fit.js";
 import { HOME_MARGIN, homeMarginOption, sheetLayout, sheetPaper, turnedNote } from "../../../engine/core/common.js";
 import { cutMarks } from "../../../engine/core/layout.js";
 
@@ -180,8 +180,10 @@ function render(ctx) {
   return { pages, warnings };
 }
 
-// The page's fitText(), placeNotes(), fitFamilies() and fitBack(), in that order.
+// The page's fitText(), placeNotes(), fitFamilies() and fitBack(), in that order; first
+// fitCoverNames(), an addition that only acts when the cover's names would not fit (long names).
 export function fit(root) {
+  fitCoverNames(root);
   fitText(root);
   placeNotes(root);
   fitFamilies(root);

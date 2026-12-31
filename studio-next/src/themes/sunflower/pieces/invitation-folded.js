@@ -8,7 +8,7 @@
 import { fill, textVars, escHtml } from "../../../engine/text.js";
 import { SYMBOLS, bouquetHtml } from "../flora.js";
 import { css as partsCss, PIN_SYMBOL, NICKNAME_STYLES, NICKNAME_OPTION, frontCover, people, families, times, location, greeting } from "./invitation/parts.js";
-import { fitText, placeNotes, fitFamiliesFolded, fitQuote, fitAnnouncement } from "./invitation/fit.js";
+import { fitText, placeNotes, fitFamiliesFolded, fitQuote, fitAnnouncement, fitCoverNames } from "./invitation/fit.js";
 
 const PAPERS = [{ id: "a4", w: 297, h: 210 }];
 const BACK_COVERS = ["minimalist", "quote"];
@@ -241,8 +241,10 @@ function render(ctx) {
 
 // The page's fitText() (names keep their size and wrap; the times share one size; the quote
 // shrinks to its card), placeNotes() and fitFamilies(), in that order; then fitAnnouncement(), an
-// addition that only acts when the announcement would run off its panel (very long names).
+// addition that only acts when the announcement would run off its panel (very long names), and
+// first fitCoverNames(), which only acts when the cover's names would not fit.
 export function fit(root) {
+  fitCoverNames(root);
   fitText(root, { skip: ".bname" });
   fitQuote(root);
   placeNotes(root);

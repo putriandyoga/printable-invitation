@@ -68,7 +68,7 @@ function front(t, v, opt) {
   s += `<text x="${CX}" y="86" text-anchor="middle" font-family="Dancing Script,cursive" font-weight="700" font-size="30" fill="#68794D">${escHtml(t.title)}</text>`;
   s += serif(CX, 98, 6.6, opt.style === "signin" ? t.taglineSignin : t.tagline, ' letter-spacing=".5"');
   s += divider(CX, 108, 40);
-  s += names(CX, 132, 19, v.BRIDE, v.GROOM, { amp: 22, ls: 1 });
+  s += names(CX, 132, 19, v.BRIDE, v.GROOM, { amp: 22, ls: 1, maxW: W - 52 });
   // the sources print their English cover date whatever the language
   if (v.DATE_EN)
     s += `<text x="${CX + 0.8}" y="147" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="5" letter-spacing="1.6" fill="#76543A">${escHtml(v.DATE_EN)}</text>`;
@@ -82,7 +82,7 @@ const HEAD = { wide: { ny: 20, ry: 25.2, half: 58, dot: 61.5, ty: 26.4 }, tight:
 function insideArt(t, v, kind) {
   const h = HEAD[kind];
   let s = frame(W, H) + corners(W, H, 22, "tl tr bl br", 17);
-  s += names(CX, h.ny, 6.4, v.BRIDE, v.GROOM, { amp: 7.4, ls: 0.6 });
+  s += names(CX, h.ny, 6.4, v.BRIDE, v.GROOM, { amp: 7.4, ls: 0.6, maxW: W - 56 });
   s += `<path d="M${CX - h.half} ${h.ry}H${CX - 26}M${CX + 26} ${h.ry}H${CX + h.half}" stroke="#D9A441" stroke-width=".3" stroke-linecap="round" opacity=".85"/>` +
     `<circle cx="${CX - h.dot}" cy="${h.ry}" r=".6" fill="#A8B58A"/><circle cx="${CX + h.dot}" cy="${h.ry}" r=".6" fill="#A8B58A"/>`;
   if (v.DATE)
@@ -99,7 +99,7 @@ function back(t, v, initials) {
     s += `<text x="${CX + 0.6}" y="${cy + 18}" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="600" font-size="3.7" letter-spacing="1.2" fill="#68794D">${escHtml(v.dots)}</text>`;
   s += serif(CX, 141, 9, t.thanks);
   s += divider(CX, 152, 40);
-  s += names(CX, 168, 6.4, v.BRIDE, v.GROOM, { amp: 7.6, ls: 0.6 });
+  s += names(CX, 168, 6.4, v.BRIDE, v.GROOM, { amp: 7.6, ls: 0.6, maxW: W - 96 });
   return svgWrap(s);
 }
 
