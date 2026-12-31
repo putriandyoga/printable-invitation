@@ -57,10 +57,10 @@ describe("addPhoto", () => {
     expect((await store.get(id)).photos).toEqual([]);
   });
 
-  test("for qr or map is stored but not added to photos", async () => {
+  test("for qr or map is stored, named event-..., but not added to photos", async () => {
     const { file } = await store.addPhoto(id, "map.png", await makeImage(50, 50, "png"), { for: "map" });
-    expect(file).toBe("map.png");
-    await fs.access(path.join(photosDir(), "map.png"));
+    expect(file).toBe("event-map.png");
+    await fs.access(path.join(photosDir(), "event-map.png"));
     const p = await store.get(id);
     expect(p.photos).toEqual([]);
     expect(p.photoMeta).toEqual({});
@@ -182,6 +182,69 @@ describe("files no longer used", () => {
     await touch();
     expect(await exists("p.png")).toBe(true);
     expect(await exists("p.png", "trash")).toBe(false);
+  });
+
+  test("a couple photo never takes a QR's name, even one in trash/, and is never moved after its removal", async () => {
+    // the reproduced case: a QR q.png is used, cleared and trashed; a photo q.png comes later
+    const q = await qr("q.png");
+    await withImages([{ qr: q }]);
+    await withImages([{}]);
+    await touch();
+    expect(await exists(q, "trash")).toBe(true);
+    const photo = (await store.addPhoto(id, q, await makeImage(20, 20, "png"))).file;
+    expect(photo.toLowerCase()).not.toBe(q.toLowerCase());
+    expect(photo.startsWith("event-")).toBe(false);
+    await aged(photo);
+    await store.save({ ...(await store.get(id)), photos: [] }, { removedPhotos: [photo] });
+    await touch();
+    await touch();
+    expect(await exists(photo)).toBe(true);
+    expect(await exists(photo, "trash")).toBe(false);
+  });
+
+  test("storing a couple photo under a name drops that name from event-images.json", async () => {
+    const list = path.join(dir, "projects", id, "event-images.json");
+    // e.g. a list written before QR names had their own prefix
+    await fs.writeFile(list, JSON.stringify([{ name: "Q.png", at: Date.now() }, { name: "other.png", at: Date.now() }]));
+    expect((await store.addPhoto(id, "q.png", await makeImage(20, 20, "png"))).file).toBe("q.png");
+    expect(JSON.parse(await fs.readFile(list, "utf8")).map((e: { name: string }) => e.name)).toEqual(["other.png"]);
+    await aged("q.png");
+    await store.save({ ...(await store.get(id)), photos: [] }, { removedPhotos: ["q.png"] });
+    await touch();
+    await touch();
+    expect(await exists("q.png")).toBe(true);
+  });
+
+  test("a photo whose name differs from a listed QR only in letter case is never moved", async () => {
+    await store.addPhoto(id, "img.png", await makeImage(20, 20, "png"));
+    await aged("img.png");
+    // listed after the photo was written, as a case-blind disk (Windows, macOS) could leave it
+    await fs.writeFile(path.join(dir, "projects", id, "event-images.json"), JSON.stringify([{ name: "IMG.png", at: Date.now() }, { name: "img.png", at: Date.now() }]));
+    await touch();
+    await touch();
+    expect(await exists("img.png")).toBe(true);
+    expect(await fs.readdir(path.join(dir, "projects", id, "trash")).catch(() => [])).toEqual([]);
+  });
+
+  test("a file written after its event-images.json entry is never moved", async () => {
+    const q = await qr("qr.png");
+    await withImages([{ qr: q }]);
+    await withImages([{}]);
+    // another file now has the name (written later than the entry, older than 10 minutes)
+    const list = path.join(dir, "projects", id, "event-images.json");
+    await fs.writeFile(list, JSON.stringify([{ name: q, at: Date.now() - 2 * 3600 * 1000 }]));
+    await touch();
+    await touch();
+    expect(await exists(q)).toBe(true);
+  });
+
+  test("a damaged project.json.bak doesn't turn a save that was written into a failure", async () => {
+    const q = await qr("qr.png");
+    await withImages([{ qr: q }]);
+    const bak = path.join(dir, "projects", id, "project.json.bak");
+    const broken = createStore(dir, { fs: { ...fs, copyFile: async () => { await fs.writeFile(bak, "{not json"); } } as typeof fs });
+    await expect(broken.save({ ...(await broken.get(id)), rsvpBy: "2027-01-01" })).resolves.toMatchObject({ rsvpBy: "2027-01-01" });
+    expect(await exists(q)).toBe(true);
   });
 
   test("a QR uploaded moments ago and not yet in the project is left alone", async () => {

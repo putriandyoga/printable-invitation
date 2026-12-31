@@ -18,9 +18,11 @@ Inside it, each couple has a folder in `projects` with:
 - `trash`: old QR and map images (only if there are any);
 - `event-images.json`: which pictures were uploaded as a QR or map image.
 
+QR and map images you upload are stored with names that start with `event-`; couple photos never get such a name.
+
 ### The trash folder
 
-When you replace or clear a QR or map image, the old file moves to the couple's `trash` folder once nothing uses it any more. That includes `project.json.bak`, so the file stays in `photos` until the couple is saved once more. A picture uploaded in the last 10 minutes is never moved. Couple photos never go to `trash`, even after you remove them from **Photos**.
+When you replace or clear a QR or map image, the old file moves to the couple's `trash` folder once nothing uses it any more. That includes `project.json.bak`, so the file stays in `photos` until the couple is saved once more. A picture uploaded in the last 10 minutes is never moved. Only `event-` pictures can go to `trash`. Couple photos never do, even after you remove them from **Photos**.
 
 If the couple needs a file from `trash` again, for example after you put `project.json.bak` back, the studio moves it back to `photos` when the couple is opened. Files that have been in `trash` for 30 days are deleted.
 

@@ -7,7 +7,7 @@ import { config } from "./config";
 import { isSafeId, safeFileName, projectsDir, projectDir } from "./paths";
 import { EXT_KIND, MAX_PHOTO, assertDecodable, makePreview, sniffImage } from "./photos";
 import { isUnrenamedCopy } from "../utils/copy";
-import { recordEventImage, referencedFiles, restore, sweep } from "./trash";
+import { EVENT_PREFIX, forgetEventImage, recordEventImage, referencedFiles, restore, sweep, trashedNames } from "./trash";
 
 // The JS engine's inferred parameter type leaves out themeId; spell the real one.
 const defaultProject = defaultProjectJs as (o?: { themeId?: string; lang?: string; bride?: string; groom?: string }) => Project;
@@ -198,7 +198,7 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
       // QR and map images neither project.json nor project.json.bak names any more go to trash/.
       // A save without events (normalizeProject filled in the defaults) moves nothing.
       if (Array.isArray(project.events)) {
-        const bak = await fs.readFile(`${file(p.id)}.bak`, "utf8").then(JSON.parse, () => null);
+        const bak = await fs.readFile(`${file(p.id)}.bak`, "utf8").then(JSON.parse).catch(() => null);
         await sweep(projectDir(dataDir, p.id), referencedFiles(saved, stored, bak)).catch(() => []);
       }
       return saved;
@@ -314,9 +314,12 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
     const preview = purpose ? null : await makePreview(bytes, kind);
     const dir = path.join(projectDir(dataDir, id), "photos");
     await fs.mkdir(path.join(dir, ".preview"), { recursive: true });
-    const taken = new Set((await fs.readdir(dir)).map((n) => n.toLowerCase()));
+    // a name in trash/ is taken too, so a file put back never meets another of its name
+    const taken = new Set([...(await fs.readdir(dir)).map((n) => n.toLowerCase()), ...(await trashedNames(projectDir(dataDir, id)))]);
     const dot = clean.lastIndexOf(".");
-    const stem = dot > 0 ? clean.slice(0, dot) : clean;
+    // QR and map images are named event-..., and couple photos never are (see trash.ts)
+    const bare = dot > 0 ? clean.slice(0, dot) : clean;
+    const stem = purpose ? `${EVENT_PREFIX}${bare}` : bare.toLowerCase().startsWith(EVENT_PREFIX) ? `photo-${bare}` : bare;
     // The stored extension always matches the sniffed type, so it can only ever be served as that image.
     const given = dot > 0 ? clean.slice(dot) : "";
     const ext = EXT_KIND[given.toLowerCase()] === kind ? given : `.${kind}`;
@@ -332,9 +335,12 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
       }
       try {
         if (preview) await fs.writeFile(path.join(dir, ".preview", candidate), preview);
-        if (!purpose) await recordPhoto(id, candidate, "prewedding");
         // only files uploaded as a QR or map image are ever moved to trash/ (see trash.ts)
-        else await enqueue(id, () => recordEventImage(projectDir(dataDir, id), candidate));
+        if (purpose) await enqueue(id, () => recordEventImage(projectDir(dataDir, id), candidate));
+        else {
+          await enqueue(id, () => forgetEventImage(projectDir(dataDir, id), candidate));
+          await recordPhoto(id, candidate, "prewedding");
+        }
       } catch (e) {
         // not recorded: take the file away again, so no stray photo is left in the folder
         await removeFile(id, candidate);
