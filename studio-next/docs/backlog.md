@@ -17,11 +17,7 @@ Structural lines in Ivory, Deco and Hydrangea now print at least 0.12 mm, but no
 `src/themes/ivory/core-art.js:33` (M, Low)
 The optical size follows millimetres, so large names get less contrast than the font can give. A per-role `font-variation-settings` would need adding to every text writer, and the measured widths (`src/themes/ivory/widths.js`, written by `scripts/font-widths.mjs`) would need an optical size of their own per role, measured and checked as the others are. The widths script made the second half cheap, but not the first, so it was left.
 
-### 3. Script lines are fitted to the lines the fixtures print
-`scripts/font-widths.mjs:335` (S, Low)
-Great Vibes (Kawung), Allura (Eucalyptus) and Pinyon Script (Ivory) join their letters, so a line prints up to 2.5 % wider than its letters added up. The widths script adds the smallest even allowance per letter that clears every script line the Putri and long-name fixtures print, plus 0.01 em. A couple's own text in a script role (a custom welcome or menu title) could still come out a fraction wider than estimated. If one ever overflows in the browser check, add its text to the fixtures and run the script again.
-
-### 4. Long names give up to a quarter of their size, and a few rows are still a little smaller than before round 5
+### 3. Long names give up to a quarter of their size, and a few rows are still a little smaller than before round 5
 `src/engine/core/layout.js:78` (S, Low)
 A stack short of room now gives in one order: tight lines, spaces, then the couple's names (down to `NAMES_FLOOR`, 75 %, never below a line set smaller than them, never under 7 pt), then every row. Their "&" is not in the names' share: like the date and the title, it shrinks only with the whole stack. With the long and longer bride-name fixtures, names print up to 20 % smaller than at d8466c9 (Hydrangea welcome banner 20 %, Ivory invitation 17 %, Eucalyptus and Boho welcome banners 15 %). Most dates, titles and "&"s keep their size, but where the names alone can't free enough room the whole stack shrinks, and these rows come out smaller than at d8466c9 although they did not overflow there:
 
@@ -35,11 +31,44 @@ A stack short of room now gives in one order: tight lines, spaces, then the coup
 - Boho thank-you without a photo, long fixtures: the "&" 5.6 to 5.32 mm, with the stack's step that frees the names from the corners (round 5's pinch rule).
 - Ordinary names ("Siti Nur Aisyah Humaira & Ahmad Fauzan Alfarizi", "Anastasia Kirana & Bartholomeus Aryasatya"), all from round 5 and no smaller now than after it: the no-photo welcome banners' title, kicker and "&" (up to 18 %, Arabesque "Welcome" 19 to 15.58 mm, after round 5 14.06 mm), where round 5's pinch rule frees a groom's name that the corner squeezed to 4.2 mm; Arabesque menu "Menu" 15 to 13.13 mm; Boho invitation with the guest label, the venue line 3.9 to 3.48 mm.
 
+These sizes were measured before round 7, whose widths take in every pair of letters a name can hold (a script's joins, kerning, a swash capital's room), so some rows can now differ by a few percent either way; Arabesque's brochure, for one, now keeps its venue map at full size with the long fixtures, its spaces a little tighter.
+
 If a customer's long names look too small, raise `NAMES_FLOOR`; if the title or date matter more on a piece, lower it.
 
 ## App and UX
 
-Nothing open.
+Found in the round 7 walkthrough (a new couple from start to export, at 1440 × 900 and 1024 × 768) and not fixed yet. The fixed ones are in `.superpowers/sdd/improve/r7-report.md`.
+
+### 1. The guide's screenshots show the old screens
+`docs/guide/img/` (S, Med)
+`new-couple.png`, `pieces.png`, `export.png` and `details.png` were taken before round 7: they show Next under the themes, the preview under the options, a "Download" menu and English parents' examples. The words in the guide are up to date. Take them again with a sample couple.
+
+### 2. Ticking a piece lags a little
+`src/components/pieces/PieceList.tsx:77` (S, Low)
+Each tick saves the couple, and the new copy redraws all eleven thumbnails, so the box shows its tick about 0.1 s later. Redraw only the thumbnails whose piece changed.
+
+### 3. The kind badge repeats the piece's name
+`src/components/pieces/PieceList.tsx:66` (S, Low)
+"Invitation [Invitation]", "Brochure [Brochure]", "Menu cards [Menu]" in the Pieces list, the Pieces heading and the Export list. Hide the badge when it says the same as the name.
+
+### 4. PDF names are long and cut off
+`src/components/export/FileList.tsx` (S, Low)
+At 1440 wide the list shows "brochure-a4-landscape-20261231-10…" in a typewriter font; the date is shown again under it. Show the piece and paper in plain words, and the file name only on hover.
+
+### 5. Dialogs let the keyboard leave them
+`src/components/couples/CoupleCard.tsx:117`, `src/components/couples/ImportButton.tsx:66` (S, Low)
+The Archive question and the import summary don't keep Tab inside the dialog (Change theme does), and the import summary closes on Escape only while the focus is inside it.
+
+### 6. The calendar buttons of different events read the same
+`src/components/DateField.tsx:110` (S, Low)
+Each event's date has an "Open calendar for Date" button; a screen reader can't tell them apart. Name the event in it, as the Remove buttons now do.
+
+### 7. Smaller wording points
+(S, Low)
+- Change theme: the chosen theme's description shows under the whole grid, far from the card (`src/components/couple/ThemeSwitchDialog.tsx`).
+- Settings, About: "Open folder: Available on this computer" is unclear; say "Open folder works here" or drop the row.
+- Details: "Nickname intro" with the example "biasa disapa" says little to an English couple; give an English example when the couple is in English, as the parents' fields now do.
+- Pieces at 1440 wide: the options column is narrow, so a theme's four card stocks wrap to two rows.
 
 ## Data safety and robustness
 
