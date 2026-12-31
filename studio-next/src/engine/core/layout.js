@@ -65,6 +65,12 @@ export function styleOf(tokens, role, over, seen = []) {
   return { ...from, ...(given && ok ? {} : own), ...theme, ...extra };
 }
 
+// face.stack: a row that a corner squeezes under PINCH of its size shrinks the stack, down to
+// PINCH_K, and the smaller stack is kept when its smallest row gains PINCH_GAIN of its size.
+const PINCH = 0.85;
+const PINCH_K = 0.75;
+const PINCH_GAIN = 0.05;
+
 // Frame margin and inner padding of a card: the frame sits m mm in from the trim, text p mm inside it.
 export function marginsFor(w, h) {
   const m = r2(Math.max(3.2, Math.min(8, Math.min(w, h) * 0.056)));
@@ -354,23 +360,78 @@ export function makeFace(env, o) {
       const a = prev ? avail1(prev[i][0], prev[i][1], cx) : avail1(top + room * 0.35, top + room * 0.65, cx);
       return limit ? Math.min(limit, a) : a;
     };
+    // A row is pinched when a corner narrows its band so much that it prints under PINCH of the
+    // size it has in the open middle of the area. The stack then shrinks as when it is too tall
+    // (down to PINCH_K), which can pull the rows away from the corners, and keeps whichever of the
+    // placements it tried gives its smallest row the most of its open size (by PINCH_GAIN at least,
+    // else the first): a banner's names no longer collapse to a third of their size beside its
+    // large corners, and a row that no shrinking frees does not shrink the rest for nothing.
+    const textRows = rows.map((row, i) => (row.t === "text" || row.t === "couple" ? i : -1)).filter((i) => i >= 0);
+    const measureRow = (row, a, kk) => (row.t === "text" ? measureText(row, a, kk) : measureCouple(row, a, kk));
+    let open = null;
+    let full = null;
+    const pinched = (prev) => {
+      if (!prev || k <= PINCH_K) return false;
+      const at = widthFor(prev);
+      return textRows.some((i) => {
+        const row = rows[i];
+        const lim = (a) => Math.min(a, row.w || a);
+        if (lim(at(i)) >= lim(open(i)) - 0.5) return false;
+        return ms[i].size < PINCH * measureRow(row, open(i), k).size;
+      });
+    };
+    // the share of its open, full size the smallest row prints at
+    const score = () => Math.min(1, ...textRows.map((i) => ms[i].size / full[i]));
+    const same = (a, b) => a && b && a.length === b.length && a.every((v, i) => Math.abs(v[0] - b[i][0]) < 0.05 && Math.abs(v[1] - b[i][1]) < 0.05);
     let total = 0;
+    let best = null;
+    // the placements since k or gk last changed, and, once one comes round again, the band each
+    // row has covered in any of them
+    let seen = [];
+    let cycle = null;
+    const union = (a, b) => a.map((v, i) => [Math.min(v[0], b[i][0]), Math.max(v[1], b[i][1])]);
     for (let iter = 0; iter < 40; iter++) {
-      // widths from the previous placement (the first pass assumes the middle of the area)
-      const prev = ys;
+      // widths from the previous placement (the first pass assumes the middle of the area); when
+      // placements take turns (a row that wraps in one and not in the next), from the bands of all
+      // of them, so the stack settles on the narrower widths
+      const prev = cycle || ys;
       ms = measure(rows, widthFor(prev), k, gk);
       const pl = place(ms);
       total = pl.total;
-      const stable = prev && pl.out.every((v, i) => Math.abs(v[0] - prev[i][0]) < 0.05 && Math.abs(v[1] - prev[i][1]) < 0.05);
+      let stable = same(pl.out, ys);
+      if (!stable && !cycle && seen.some((v) => same(v, pl.out))) cycle = seen.reduce(union);
+      else if (cycle) {
+        // settled once the bands stop growing
+        const grown = union(cycle, pl.out);
+        stable = same(grown, cycle);
+        cycle = grown;
+      }
       ys = pl.out;
+      seen.push(ys);
       if (total > room + 0.01) {
         if (gk > 0.46) gk = r2(gk - 0.11);
         else if (k > 0.35) k = r2(k * 0.95);
         else break;
+        seen = [];
+        cycle = null;
         continue;
       }
-      if (stable) break;
+      if (!stable) continue;
+      if (!open) {
+        open = widthFor(null);
+        full = rows.map((row, i) => (textRows.includes(i) ? measureRow(row, open(i), 1).size : 1));
+      }
+      const sc = score();
+      // a smaller stack wins only if it gives its smallest row a real gain (PINCH_GAIN of its size)
+      if (!best || sc > best.sc + PINCH_GAIN) best = { sc, ms, ys, total };
+      if (!pinched(prev)) break;
+      if (gk > 0.46) gk = r2(gk - 0.11);
+      else k = r2(k * 0.95);
+      seen = [];
+      cycle = null;
     }
+    // a shrink that freed no pinched row: back to the best placement found
+    if (best && best.ms !== ms) ({ ms, ys, total } = best);
     const fits = total <= room + 0.01;
     if (!fits) notes.push("Some text doesn't fit on the card and prints smaller");
     const start = ys.length ? ys[0][0] : top;

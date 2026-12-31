@@ -160,7 +160,9 @@ describe("brochure venue panel", () => {
     return p;
   };
   const mapH = (out) => Number(/<image [^>]*height="([\d.]+)"[^>]*data-image="map"/.exec(out.pages[1].svg)[1]);
-  it("makes the map smaller before any text on it goes under 7 pt", async () => {
+  it("keeps two long venues and addresses at 7 pt or more, beside a full-size map", async () => {
+    // (the map gets smaller only when the text would otherwise not fit; these used to make the
+    // panel's stack swing between two placements and report that they didn't)
     const arabesque = await import("@/themes/arabesque/core-art.js");
     const list = makeCorePieces("arabesque", arabesque.tokens, arabesque.default);
     for (const stock of arabesque.tokens.stocks.map((s) => s.id)) {
@@ -168,7 +170,7 @@ describe("brochure venue panel", () => {
       const small = out.layout.boxes.filter((b) => b.side === "venue" && b.size < MIN_SIZE);
       expect(small.map((b) => b.text), stock).toEqual([]);
       expect(out.warnings.join(" "), stock).not.toMatch(/smaller than 7 pt|doesn't fit/);
-      expect(mapH(out)).toBeLessThan(46);
+      expect(mapH(out)).toBe(46);
     }
   });
   it("keeps the map at its size when a smaller one would not help", () => {
