@@ -23,10 +23,12 @@ export const MAX_JSON = 5 * 1024 * 1024;
 /**
  * A request's body, read as it arrives and given up as soon as it passes `max` bytes (a stated
  * Content-Length over it is refused before reading). Throws a "too_large" ProjectError with
- * `message`, which the routes answer with 413.
+ * `message`, which the routes answer with 413, and an "invalid" one (400) for a body shorter or
+ * longer than its Content-Length.
  */
 export async function readBody(req: Request, max: number, message: string): Promise<Buffer> {
-  if (Number(req.headers.get("content-length")) > max) throw new ProjectError(message, "too_large");
+  const declared = Number(req.headers.get("content-length"));
+  if (declared > max) throw new ProjectError(message, "too_large");
   if (!req.body) return Buffer.alloc(0);
   const reader = req.body.getReader();
   const parts: Uint8Array[] = [];
@@ -41,6 +43,8 @@ export async function readBody(req: Request, max: number, message: string): Prom
     }
     parts.push(value);
   }
+  // a body cut off on the way (the proxy's buffer, a dropped connection) is never taken as whole
+  if (declared > 0 && size !== declared) throw new ProjectError(`The upload arrived incomplete (${size} of ${declared} bytes). Try again.`, "invalid");
   return Buffer.concat(parts);
 }
 
