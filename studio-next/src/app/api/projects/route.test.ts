@@ -1,5 +1,6 @@
 // @vitest-environment node
 import fs from "node:fs/promises";
+import zlib from "node:zlib";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { makeImage, rmDir, tempDir } from "@/server/testing";
@@ -8,7 +9,7 @@ import { DELETE as archiveProject, GET as getProject, PUT as putProject } from "
 import { POST as duplicateProject } from "./[id]/duplicate/route";
 import { POST as restoreProject } from "./[id]/restore/route";
 import { POST as uploadPhoto } from "./[id]/photos/route";
-import { DELETE as deletePhoto, GET as getPhoto } from "./[id]/photos/[file]/route";
+import { GET as getPhoto } from "./[id]/photos/[file]/route";
 import { GET as getThemes } from "../themes/route";
 
 let dir: string;
@@ -104,7 +105,7 @@ describe("projects", () => {
 });
 
 describe("photos", () => {
-  test("upload, serve the original and the preview, remove", async () => {
+  test("upload, serve the original and the preview", async () => {
     const { project } = await create();
     const img = await makeImage(2400, 1600);
     const up = await upload(project.id, "a.jpg", img);
@@ -119,11 +120,6 @@ describe("photos", () => {
     expect(Buffer.from(await orig.arrayBuffer()).equals(img)).toBe(true);
     const prev = await getPhoto(new Request(url("/?size=preview")), pfile(project.id, "a.jpg"));
     expect(Buffer.from(await prev.arrayBuffer()).length).toBeLessThan(img.length);
-
-    const del = await deletePhoto(new Request(url("/"), { method: "DELETE" }), pfile(project.id, "a.jpg"));
-    expect(del.status).toBe(200);
-    expect((await del.json()).photos).toEqual([]);
-    await fs.access(path.join(dir, "projects", project.id, "photos", "a.jpg"));
   });
 
   test("413 for 26 MB (by header and by body), 415 for gif and pdf", async () => {
@@ -137,6 +133,48 @@ describe("photos", () => {
     expect((await upload(project.id, "a.gif", Buffer.from("GIF89a....."))).status).toBe(415);
     expect((await upload(project.id, "a.jpg", Buffer.from("%PDF-1.4"))).status).toBe(415);
     expect((await upload("nobody", "a.jpg", await makeImage())).status).toBe(404);
+  });
+
+  test("stops reading a photo body once it passes 25 MB, whatever its length header says", async () => {
+    const { project } = await create();
+    const chunk = new Uint8Array(1024 * 1024);
+    let sent = 0;
+    // 60 MB on offer, with no Content-Length
+    const stream = new ReadableStream<Uint8Array>({
+      pull(c) {
+        if (sent >= 60 * chunk.length) return c.close();
+        sent += chunk.length;
+        c.enqueue(chunk);
+      },
+    });
+    const r = await uploadPhoto(new Request(url(`/api/projects/${project.id}/photos?name=big.jpg`), { method: "POST", body: stream, duplex: "half" } as RequestInit), pid(project.id));
+    expect(r.status).toBe(413);
+    expect(sent).toBeLessThan(30 * chunk.length);
+  });
+
+  test("refuses an image of more than 100 megapixels, even a QR", async () => {
+    const { project } = await create();
+    // a PNG that says it is 12000 x 10000 (only its header is read)
+    const crc = (b: Buffer) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return (~c >>> 0); };
+    const chunkOf = (type: string, data: Buffer) => {
+      const t = Buffer.concat([Buffer.from(type, "latin1"), data]);
+      const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+      const sum = Buffer.alloc(4); sum.writeUInt32BE(crc(t));
+      return Buffer.concat([len, t, sum]);
+    };
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(12000, 0); ihdr.writeUInt32BE(10000, 4); ihdr[8] = 8; ihdr[9] = 0;
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunkOf("IHDR", ihdr), chunkOf("IDAT", zlib.deflateSync(Buffer.alloc(16))), chunkOf("IEND", Buffer.alloc(0))]);
+    const r = await upload(project.id, "huge.png", png, "&for=qr");
+    expect(r.status).toBe(413);
+    expect(await r.json()).toMatchObject({ code: "too_large", error: "That image is larger than 100 megapixels" });
+  });
+
+  test("refuses a JSON body over 5 MB with 413", async () => {
+    const { project } = await create();
+    const put = await putProject(new Request(url("/"), body({ ...project, texts: { pad: "x".repeat(6 * 1024 * 1024) } }, "PUT")), pid(project.id));
+    expect(put.status).toBe(413);
+    expect(await put.json()).toMatchObject({ code: "too_large" });
   });
 
   test("a missing name or a bad ?for is 400", async () => {
@@ -161,19 +199,18 @@ describe("photos", () => {
     const { project } = await create();
     for (const bad of ["../project.json", "..", ".preview", "a/b.jpg"]) {
       expect((await getPhoto(new Request(url("/")), pfile(project.id, bad))).status, bad).toBe(400);
-      expect((await deletePhoto(new Request(url("/")), pfile(project.id, bad))).status, bad).toBe(400);
     }
     expect((await getPhoto(new Request(url("/")), pfile(project.id, "gone.jpg"))).status).toBe(404);
     expect((await getPhoto(new Request(url("/")), pfile("nobody", "a.jpg"))).status).toBe(404);
   });
 
-  test("a stale save does not bring a removed photo back", async () => {
+  test("a save that still lists a removed photo does not bring it back, and leaves the file", async () => {
     const { project } = await create();
     await upload(project.id, "a.jpg", await makeImage());
     const withPhoto = await (await getProject(new Request(url("/")), pid(project.id))).json();
-    await deletePhoto(new Request(url("/")), pfile(project.id, "a.jpg"));
     const put = await putProject(new Request(url("/"), body({ ...withPhoto, removedPhotos: ["a.jpg"] }, "PUT")), pid(project.id));
     expect((await put.json()).photos).toEqual([]);
+    await fs.access(path.join(dir, "projects", project.id, "photos", "a.jpg"));
   });
 });
 

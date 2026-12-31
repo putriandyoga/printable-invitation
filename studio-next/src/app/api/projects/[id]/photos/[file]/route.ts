@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { getStore } from "@/server/projects";
 import { mimeFor } from "@/server/photos";
-import { errorResponse, fail, json } from "@/server/respond";
+import { errorResponse, fail } from "@/server/respond";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,18 +22,6 @@ export async function GET(req: Request, { params }: Ctx) {
     return new Response(new Uint8Array(bytes), {
       headers: { "Content-Type": mimeFor(file), "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" },
     });
-  } catch (e) {
-    return errorResponse(e);
-  }
-}
-
-// Takes the photo out of the project; the file stays on disk.
-export async function DELETE(_req: Request, { params }: Ctx) {
-  try {
-    const { id, file } = await params;
-    const store = getStore();
-    store.photoPath(id, file); // rejects unsafe names
-    return json(await store.removePhoto(id, file));
   } catch (e) {
     return errorResponse(e);
   }

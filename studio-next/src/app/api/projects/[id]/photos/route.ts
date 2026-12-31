@@ -1,7 +1,7 @@
 import { ProjectError } from "@/engine/project.js";
 import { MAX_PHOTO } from "@/server/photos";
 import { getStore } from "@/server/projects";
-import { errorResponse, fail, json } from "@/server/respond";
+import { errorResponse, json, readBody } from "@/server/respond";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,9 +16,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (purpose !== null && purpose !== "qr" && purpose !== "map") throw new ProjectError("`for` must be qr or map");
     const name = q.get("name");
     if (!name) throw new ProjectError("Photo needs a file name");
-    const declared = Number(req.headers.get("content-length"));
-    if (declared > MAX_PHOTO) return fail("Photo is larger than 25 MB", "too_large");
-    const bytes = Buffer.from(await req.arrayBuffer());
+    const bytes = await readBody(req, MAX_PHOTO, "Photo is larger than 25 MB");
     const { file } = await getStore().addPhoto(id, name, bytes, purpose ? { for: purpose } : {});
     return json({ file }, 201);
   } catch (e) {

@@ -8,6 +8,8 @@ import type { Project } from "@/services/types/project";
 import { queryKeys } from "./queryKeys";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "conflict" | "error";
+/** keepalive: the request may outlive the page (sent as it is hidden or closed). */
+type SendOptions = { keepalive?: boolean };
 export const AUTOSAVE_MS = 800;
 /** A save that has not answered after this long is stopped and shown as "Not saved". */
 export const SAVE_TIMEOUT_MS = 20_000;
@@ -34,7 +36,8 @@ const unsavedOf = (qc: QueryClient) => {
 // nothing is left unsaved (nothing waited, or the save landed) and false on a conflict or error,
 // so a caller that needs the saved copy (the export) can stop. A save with no answer after
 // SAVE_TIMEOUT_MS is stopped and ends as an error. While an edit waits, a save is on its way or
-// the last save failed, closing or reloading the tab asks first, and a link to another page of
+// the last save failed, closing or reloading the tab asks first (a waiting edit is also sent at
+// once, with keepalive, when the page is hidden), and a link to another page of
 // the studio saves first and asks only if that save fails. Opening the couple again refreshes
 // a cached copy from the server if it holds nothing unsaved and has not changed meanwhile; a
 // cached copy with unsaved edits is saved again instead, or shown as a conflict if the server's
@@ -57,7 +60,7 @@ export function useSaveProject(id: string) {
   const failed = useRef(false); // last save errored; wait for the next edit or retry
   const removed = useRef<string[]>([]);
 
-  const flushRef = useRef<() => Promise<boolean>>(async () => true);
+  const flushRef = useRef<(opts?: SendOptions) => Promise<boolean>>(async () => true);
   const current = useRef<Promise<boolean> | null>(null); // the save on its way, if any
   const following = useRef(false); // a link click we let through ourselves
   const leaving = useRef(false); // a link click is waiting for its save
@@ -66,7 +69,7 @@ export function useSaveProject(id: string) {
     timer.current = setTimeout(() => void flushRef.current(), AUTOSAVE_MS);
   }, []);
 
-  const send = useCallback(async (): Promise<boolean> => {
+  const send = useCallback(async ({ keepalive = false }: SendOptions = {}): Promise<boolean> => {
     const snapshot = qc.getQueryData<Project>(key);
     if (!snapshot) return false;
     const sentRemoved = [...removed.current];
@@ -85,7 +88,7 @@ export function useSaveProject(id: string) {
       }, SAVE_TIMEOUT_MS);
     });
     try {
-      const saved = await Promise.race([projectsService.update(snapshot, { removedPhotos: sentRemoved, signal: stop.signal }), late]);
+      const saved = await Promise.race([projectsService.update(snapshot, { removedPhotos: sentRemoved, signal: stop.signal, ...(keepalive ? { keepalive } : {}) }), late]);
       removed.current = removed.current.filter((f) => !sentRemoved.includes(f));
       // Edits made while saving stay: adopt only the new updatedAt, send them next.
       qc.setQueryData<Project>(key, (cur) => (dirty.current && cur ? { ...cur, updatedAt: saved.updatedAt } : saved));
@@ -117,16 +120,16 @@ export function useSaveProject(id: string) {
 
   // Send what is waiting now. True once nothing is left unsaved; false on a conflict or error.
   // A save already on its way is awaited first, then anything edited meanwhile is sent too.
-  const flush = useCallback(async (): Promise<boolean> => {
+  const flush = useCallback(async (opts: SendOptions = {}): Promise<boolean> => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     if (current.current) {
       if (!(await current.current)) return false;
-      return flushRef.current();
+      return flushRef.current(opts);
     }
     if (blocked.current) return false;
     if (!dirty.current) return true;
-    const sending = send();
+    const sending = send(opts);
     current.current = sending;
     let ok = false;
     try {
@@ -136,7 +139,7 @@ export function useSaveProject(id: string) {
       if (current.current === sending) current.current = null;
     }
     // an edit made while this save was on its way is not saved yet
-    return ok && dirty.current ? flushRef.current() : ok;
+    return ok && dirty.current ? flushRef.current(opts) : ok;
   }, [send]);
   useEffect(() => { flushRef.current = flush; }, [flush]);
 
@@ -243,6 +246,21 @@ export function useSaveProject(id: string) {
 
   // Leaving the page sends what is still waiting.
   useEffect(() => () => { void flushRef.current(); }, []);
+
+  // Hiding the page (switching away, closing the tab or the window) sends a waiting edit at once,
+  // as a keepalive request that can finish after the page is gone.
+  useEffect(() => {
+    const hidden = (e: Event) => {
+      if (e.type === "visibilitychange" && document.visibilityState !== "hidden") return;
+      if (dirty.current && !inFlight.current && !blocked.current) void flushRef.current({ keepalive: true });
+    };
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", hidden);
+    return () => {
+      document.removeEventListener("visibilitychange", hidden);
+      window.removeEventListener("pagehide", hidden);
+    };
+  }, []);
 
   // Closing or reloading the tab would drop an edit still waiting, a save on its way, or edits
   // whose save failed (for example the studio window was closed), so the browser asks first.

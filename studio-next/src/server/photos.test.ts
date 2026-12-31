@@ -93,11 +93,11 @@ describe("addPhoto", () => {
   });
 });
 
-describe("removePhoto", () => {
+describe("removing a photo (removedPhotos on save)", () => {
   test("takes the name out of photos and photoMeta but leaves the file on disk", async () => {
     await store.addPhoto(id, "a.jpg", await makeImage());
     await store.addPhoto(id, "b.jpg", await makeImage());
-    const p = await store.removePhoto(id, "a.jpg");
+    const p = await store.save({ ...(await store.get(id)), photos: ["b.jpg"] }, { removedPhotos: ["a.jpg"] });
     expect(p.photos).toEqual(["b.jpg"]);
     expect(Object.keys(p.photoMeta)).toEqual(["b.jpg"]);
     await fs.access(path.join(photosDir(), "a.jpg"));
@@ -108,7 +108,6 @@ describe("removePhoto", () => {
     await store.addPhoto(id, "a.jpg", await makeImage());
     await store.addPhoto(id, "b.jpg", await makeImage());
     const fresh = await store.get(id);
-    await store.removePhoto(id, "a.jpg");
     const s = await store.save({ ...fresh, photos: ["a.jpg", "b.jpg", "c.jpg"], photoMeta: { "c.jpg": { role: "other" } } }, { removedPhotos: ["a.jpg"] });
     expect(s.photos).toEqual(["b.jpg", "c.jpg"]);
     expect(s.photoMeta).toEqual({ "b.jpg": { role: "prewedding" }, "c.jpg": { role: "other" } });
@@ -132,3 +131,56 @@ describe("photoPath", () => {
     expect(store.photoPath(id, "a.jpg", { preview: true })).toBe(path.join(photosDir(), ".preview", "a.jpg"));
   });
 });
+
+describe("files no longer used", () => {
+  const exists = (f: string) => fs.access(path.join(photosDir(), f)).then(() => true, () => false);
+  const withImages = async (images: { qr?: string; map?: string }[], extra: Record<string, unknown> = {}) => {
+    const p = await store.get(id);
+    return store.save({ ...p, events: p.events.map((e: Record<string, unknown>, i: number) => ({ ...e, qr: "", map: "", ...(images[i] || {}) })), ...extra });
+  };
+
+  test("a photo whose record can't be saved leaves no file behind", async () => {
+    const broken = createStore(dir, { fs: { ...fs, open: () => Promise.reject(Object.assign(new Error("disk full"), { code: "ENOSPC" })) } as typeof fs });
+    await expect(broken.addPhoto(id, "a.jpg", await makeImage())).rejects.toMatchObject({ code: "ENOSPC" });
+    expect(await exists("a.jpg")).toBe(false);
+    expect(await exists(".preview/a.jpg")).toBe(false);
+  });
+
+  test("replacing or clearing an event's QR or map deletes the old file", async () => {
+    const png = await makeImage(20, 20, "png");
+    const q1 = (await store.addPhoto(id, "qr.png", png, { for: "qr" })).file;
+    const m1 = (await store.addPhoto(id, "map.png", png, { for: "map" })).file;
+    await withImages([{ qr: q1, map: m1 }]);
+    const q2 = (await store.addPhoto(id, "qr.png", png, { for: "qr" })).file;
+    expect(q2).not.toBe(q1);
+    await withImages([{ qr: q2, map: m1 }]);
+    expect(await exists(q1)).toBe(false);
+    expect(await exists(q2)).toBe(true);
+    await withImages([{ qr: q2 }]);
+    expect(await exists(m1)).toBe(false);
+  });
+
+  test("keeps an image another event, a hidden event or the couple's photos still use", async () => {
+    const png = await makeImage(20, 20, "png");
+    const shared = (await store.addPhoto(id, "shared.png", png, { for: "qr" })).file;
+    const hidden = (await store.addPhoto(id, "hidden.png", png, { for: "qr" })).file;
+    await store.addPhoto(id, "a.jpg", await makeImage());
+    await withImages([{ qr: shared, map: "a.jpg" }, { qr: shared }], { hiddenEvents: [{ id: "akad", type: "akad", qr: hidden }] });
+    await withImages([{}, { qr: shared }], { hiddenEvents: [{ id: "akad", type: "akad", qr: hidden }] });
+    expect(await exists(shared)).toBe(true);
+    expect(await exists(hidden)).toBe(true);
+    // an old project kept its QR among the photos: clearing the QR keeps the photo
+    expect(await exists("a.jpg")).toBe(true);
+  });
+
+  test("a save that fails deletes nothing", async () => {
+    const png = await makeImage(20, 20, "png");
+    const q1 = (await store.addPhoto(id, "qr.png", png, { for: "qr" })).file;
+    await withImages([{ qr: q1 }]);
+    const stale = await store.get(id);
+    await store.save({ ...stale, rsvpBy: "2027-01-01" });
+    await expect(store.save({ ...stale, events: stale.events.map((e: Record<string, unknown>) => ({ ...e, qr: "" })) })).rejects.toMatchObject({ code: "conflict" });
+    expect(await exists(q1)).toBe(true);
+  });
+});
+

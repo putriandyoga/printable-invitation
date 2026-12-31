@@ -2,6 +2,8 @@ import { createCrudService } from "@/services/core/createCrudService";
 import type { DuplicateInput, ImportResult, NewProjectInput, PhotoPurpose, Project, ProjectSummary } from "@/services/types/project";
 import { api } from "./apiClient";
 
+const KEEPALIVE_MAX = 60 * 1024;
+
 const crud = createCrudService<Project, ProjectSummary>("/projects", { api });
 
 export const projectsService = {
@@ -9,8 +11,14 @@ export const projectsService = {
   get: (id: string) => crud.getDetail(id),
   create: (input: NewProjectInput) => crud.create(input),
   // The body is the whole project (with the updatedAt the editor loaded) plus the photos it deleted.
-  update: (project: Project, { removedPhotos = [], signal }: { removedPhotos?: string[]; signal?: AbortSignal } = {}) =>
-    crud.update(project.id, { ...project, removedPhotos }, signal ? { signal } : undefined),
+  // keepalive lets the request finish after the page is closed; browsers allow it only for a body
+  // up to 64 KB, so a bigger project is sent as a normal request.
+  update: (project: Project, { removedPhotos = [], signal, keepalive = false }: { removedPhotos?: string[]; signal?: AbortSignal; keepalive?: boolean } = {}) => {
+    const body = { ...project, removedPhotos };
+    const outlive = keepalive && new Blob([JSON.stringify(body)]).size <= KEEPALIVE_MAX;
+    const config = { ...(signal ? { signal } : {}), ...(outlive ? { adapter: "fetch" as const, fetchOptions: { keepalive: true } } : {}) };
+    return crud.update(project.id, body, Object.keys(config).length ? config : undefined);
+  },
   duplicate: (id: string, input: DuplicateInput = {}) => api.apiRequest<Project>("POST", `/projects/${encodeURIComponent(id)}/duplicate`, input),
   archive: (id: string) => crud.delete(id) as Promise<Project>,
   restore: (id: string) => api.apiRequest<Project>("POST", `/projects/${encodeURIComponent(id)}/restore`),
@@ -19,8 +27,6 @@ export const projectsService = {
       params: { name: file.name, ...(purpose ? { for: purpose } : {}) },
       headers: { "Content-Type": file.type || "application/octet-stream" },
     }),
-  removePhoto: (id: string, file: string) =>
-    api.apiRequest<Project>("DELETE", `/projects/${encodeURIComponent(id)}/photos/${encodeURIComponent(file)}`),
   /** Brings a project .json or a .zip (with photos) in as a new couple. progress is 0 to 1. */
   importFile: (file: File, onProgress?: (fraction: number) => void) =>
     api.apiRequest<ImportResult>("POST", "/import", file, {

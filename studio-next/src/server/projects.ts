@@ -187,8 +187,23 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
       for (const f of p.photos as string[]) meta[f] = valid(incoming[f]) || valid(stored.photoMeta[f]) || { role: "prewedding" };
       p.photoMeta = meta;
       p.updatedAt = nextStamp(stored.updatedAt);
-      return writeNow(p);
+      const saved = await writeNow(p);
+      // a QR or map image replaced or cleared, and used nowhere else, is deleted
+      const used = new Set([...eventImages(saved), ...(saved.photos as string[])]);
+      for (const f of eventImages(stored)) if (!used.has(f)) await removeFile(p.id, f);
+      return saved;
     });
+  }
+
+  // The QR and map images of a project's events, the hidden ones too.
+  function eventImages(p: Project): string[] {
+    const events = [...(Array.isArray(p.events) ? p.events : []), ...(Array.isArray(p.hiddenEvents) ? p.hiddenEvents : [])];
+    return [...new Set(events.flatMap((e) => [e?.qr, e?.map]).filter((f): f is string => typeof f === "string" && !!f && safeFileName(f) === f))];
+  }
+  // Deletes one stored image and its preview (best effort: a file already gone is fine).
+  async function removeFile(id: string, name: string) {
+    const dir = path.join(projectDir(dataDir, id), "photos");
+    await Promise.all([fs.rm(path.join(dir, name), { force: true }), fs.rm(path.join(dir, ".preview", name), { force: true })]).catch(() => {});
   }
 
   // Claim a fresh project folder: mkdir without `recursive` fails with EEXIST if another
@@ -309,23 +324,16 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
         taken.add(candidate.toLowerCase());
         continue;
       }
-      if (preview) await fs.writeFile(path.join(dir, ".preview", candidate), preview);
-      if (!purpose) await recordPhoto(id, candidate, "prewedding");
+      try {
+        if (preview) await fs.writeFile(path.join(dir, ".preview", candidate), preview);
+        if (!purpose) await recordPhoto(id, candidate, "prewedding");
+      } catch (e) {
+        // not recorded: take the file away again, so no stray photo is left in the folder
+        await removeFile(id, candidate);
+        throw e;
+      }
       return { file: candidate };
     }
-  }
-
-  // Takes the photo out of the project (photos and photoMeta) but leaves the file on disk, so a
-  // printed export or an undo can still find it. updatedAt is left alone, like an upload.
-  function removePhoto(id: string, name: string) {
-    if (!isSafeId(id)) return Promise.reject(new ProjectError("Unknown project", "not_found"));
-    return enqueue(id, async () => {
-      const p = await get(id);
-      p.photos = p.photos.filter((f: string) => f !== name);
-      const { [name]: _gone, ...rest } = p.photoMeta; // eslint-disable-line @typescript-eslint/no-unused-vars
-      p.photoMeta = rest;
-      return writeNow(p);
-    });
   }
 
   // The files in a couple's photos folder (couple photos, QR and map images), not the previews.
@@ -394,7 +402,7 @@ export function createStore(dataDir: string, { fs: io = fs }: { fs?: Io } = {}) 
     return path.join(projectDir(dataDir, id), "photos", ...(preview ? [".preview"] : []), clean);
   }
 
-  return { list, create, get, save, duplicate, archive, addPhoto, removePhoto, photoPath, photoFiles, importProject };
+  return { list, create, get, save, duplicate, archive, addPhoto, photoPath, photoFiles, importProject };
 }
 
 export type Store = ReturnType<typeof createStore>;

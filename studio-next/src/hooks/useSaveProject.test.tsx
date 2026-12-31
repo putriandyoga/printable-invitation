@@ -396,4 +396,41 @@ describe("useSaveProject", () => {
       remove.mockRestore();
     });
   });
+
+  describe("leaving with an edit waiting", () => {
+    const hide = (state: "hidden" | "visible") => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+    afterEach(() => hide("visible"));
+
+    it("sends the waiting edit at once, with keepalive, when the page is hidden", async () => {
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.save({ lang: "id" }); });
+      await act(async () => { hide("hidden"); await vi.advanceTimersByTimeAsync(0); });
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(update.mock.calls[0][0]).toMatchObject({ lang: "id" });
+      expect(update.mock.calls[0][1]).toMatchObject({ keepalive: true });
+      expect(result.current.status).toBe("saved");
+    });
+
+    it("sends it on pagehide too, and sends nothing when nothing waits", async () => {
+      const { result } = renderHook(() => useSaveProject("x"), { wrapper });
+      await act(async () => { window.dispatchEvent(new Event("pagehide")); await vi.advanceTimersByTimeAsync(0); });
+      expect(update).not.toHaveBeenCalled();
+      act(() => { result.current.save({ lang: "id" }); });
+      await act(async () => { window.dispatchEvent(new Event("pagehide")); await vi.advanceTimersByTimeAsync(0); });
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(update.mock.calls[0][1]).toMatchObject({ keepalive: true });
+    });
+
+    it("sends a waiting edit when the page unmounts", async () => {
+      const { result, unmount } = renderHook(() => useSaveProject("x"), { wrapper });
+      act(() => { result.current.save({ lang: "id" }); });
+      expect(update).not.toHaveBeenCalled();
+      await act(async () => { unmount(); await vi.advanceTimersByTimeAsync(0); });
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(update.mock.calls[0][0]).toMatchObject({ lang: "id" });
+    });
+  });
 });
