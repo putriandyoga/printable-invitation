@@ -11,8 +11,11 @@ describe("measured width tables (fontWidths.js)", () => {
     expect(styleClass(false, 600)).toBe("bold");
     expect(styleClass(false, 700)).toBe("bold");
   });
-  it("measures printable ASCII and the common accents", () => {
+  it("measures printable ASCII and every Latin-1 and Latin Extended-A letter", () => {
     for (const c of "Aaz09 .,&'-éñ—") expect(MEASURED).toContain(c);
+    // names from Indonesia, the Netherlands, Turkey, Poland, Spain, France, Romania...
+    for (let c = 0xc0; c <= 0x17f; c++) if (c !== 0xd7 && c !== 0xf7) expect(MEASURED, `U+${c.toString(16)}`).toContain(String.fromCharCode(c));
+    for (const c of "ȘșȚț") expect(MEASURED).toContain(c);
     expect(STEP).toBe(0.01);
   });
   it("turns a widths file into metrics with glyphs per style", () => {
@@ -21,7 +24,7 @@ describe("measured width tables (fontWidths.js)", () => {
         family: "X",
         roman: { weights: [400], em: 0.6, caps: 0.75, widths: { "0.3": " i", "0.6": "an", "0.75": "AN", "1": "M" } },
         italic: { weights: [400], em: 0.55, caps: 0.7, widths: { "0.25": " ", "0.5": "an" } },
-        bold: { weights: [700], em: 0.65, caps: 0.8, widths: { "0.35": " ", "0.65": "an", "1.1": "M" } },
+        bold: { weights: [700], em: 0.65, caps: 0.8, widths: { "0.35": " ", "0.65": "an", "0.8": "AN", "1.1": "M" } },
         boldItalic: { weights: [600], em: 0.58, caps: 0.72, widths: { "0.3": " ", "0.58": "an" } },
       },
     };
@@ -32,6 +35,10 @@ describe("measured width tables (fontWidths.js)", () => {
     expect(textWidth("an a", { size: 10, font: "serif", metrics: m })).toBeCloseTo((0.6 * 3 + 0.3) * 10, 6);
     expect(textWidth("an a", { size: 10, font: "serif", italic: true, metrics: m })).toBeCloseTo((0.5 * 3 + 0.25) * 10, 6);
     expect(textWidth("MAN", { size: 10, font: "serif", weight: 700, caps: true, metrics: m })).toBeCloseTo((1.1 + 0.8 + 0.8) * 10, 6);
+    // a character nobody measured takes the widest the style has, never a narrow default
+    expect(m.serif.max).toBe(1);
+    expect(textWidth("Ω", { size: 10, font: "serif", metrics: m })).toBeCloseTo(10, 6);
+    expect(textWidth("Ω", { size: 10, font: "serif", weight: 700, metrics: m })).toBeCloseTo(11, 6);
     // a bold italic has its own widths, narrower than the upright bold's
     expect(textWidth("an a", { size: 10, font: "serif", italic: true, weight: 600, metrics: m })).toBeCloseTo((0.58 * 3 + 0.3) * 10, 6);
     expect(byWidth({ "0.5": "ab" })).toEqual({ a: 0.5, b: 0.5 });
@@ -49,5 +56,37 @@ describe("measured width tables (fontWidths.js)", () => {
     expect(familyOf('"Peony Display", Georgia, serif')).toBe("Peony Display");
     expect(rolesByFamily({ display: "A, serif", serif: "B", sans: "C", script: "D", title: "D, cursive" })).toEqual({ A: ["display"], B: ["serif"], C: ["sans"], D: ["script"] });
     expect(rolesByFamily({ display: "A", serif: "B", sans: "C", script: "D", title: "E" }).E).toEqual(["title"]);
+  });
+});
+
+describe("every theme's measured widths", async () => {
+  const { listThemes } = await import("@/themes/registry");
+  it("estimate a character they do not list at least as wide as any they do", () => {
+    for (const theme of listThemes()) {
+      const metrics = theme.tokens.metrics;
+      for (const [role, m] of Object.entries(metrics)) {
+        for (const [name, st] of [["roman", m], ...["italic", "bold", "boldItalic"].filter((k) => m[k]).map((k) => [k, { ...m, ...m[k] }])]) {
+          if (!st.glyphs) continue;
+          const widest = Math.max(...Object.values(st.glyphs));
+          const style = { italic: name === "italic" || name === "boldItalic", weight: name.startsWith("bold") ? 700 : 400 };
+          for (const c of "ΩẞǄ€ặ") {
+            for (const caps of [false, true]) {
+              const est = textWidth(c, { size: 10, font: role, caps, metrics, ...style });
+              expect(est, `${theme.id} ${role} ${name} ${c}`).toBeGreaterThanOrEqual(widest * 10 - 1e-9);
+            }
+          }
+        }
+      }
+    }
+  });
+});
+
+describe("lines in more than one style (textRuns)", () => {
+  it("splits a text with tspans into its runs, in order", async () => {
+    const { textRuns } = await import("./fontWidths.js");
+    const svg = '<text x="1" font-family="Cinzel, serif" font-size="8">Putri <tspan font-family="Great Vibes, cursive" font-size="9">&amp;</tspan> Yoga</text><text font-family="Cinzel" font-size="3">alone</text>';
+    const r = textRuns(svg);
+    expect(r).toHaveLength(1);
+    expect(r[0].runs.map((x) => [x.family, x.size, x.text, x.own])).toEqual([["Cinzel", 8, "Putri ", true], ["Great Vibes", 9, "&", false], ["Cinzel", 8, " Yoga", true]]);
   });
 });

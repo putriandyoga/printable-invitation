@@ -64,7 +64,9 @@ export function emOf(font = "serif", caps = false, metrics, style) {
 // The average em of a given text in a font role. A role may list the widths of single glyphs
 // (metrics.<role>.glyphs, e.g. { M: 0.96 } for a wide capital; a theme's measured widths list every
 // character, see fontWidths.js), so a short word like "Menu" is not underestimated while long lines
-// keep the average. Characters not listed take the role's em, or its caps em in capitals text.
+// keep the average. Characters not listed take the role's max when it has one (a measured role:
+// the widest it has, so an accent nobody measured is never underestimated), else its em, or its
+// caps em in capitals text.
 // A role without glyphs gives emOf exactly.
 export function emFor(text, font = "serif", caps = false, metrics, style) {
   const m = metricOf(font, metrics, style);
@@ -74,8 +76,9 @@ export function emFor(text, font = "serif", caps = false, metrics, style) {
   if (!chars.length) return em;
   // tabular figures (font-variant-numeric: tabular-nums) are all one width, m.tnum when measured
   const tnum = style && /tabular/.test(String(style.nums || "")) && typeof m.tnum === "number" ? m.tnum : 0;
+  const other = typeof m.max === "number" ? Math.max(m.max, em) : em;
   let sum = 0;
-  for (const ch of chars) sum += tnum && ch >= "0" && ch <= "9" ? tnum : typeof m.glyphs[ch] === "number" ? m.glyphs[ch] : em;
+  for (const ch of chars) sum += tnum && ch >= "0" && ch <= "9" ? tnum : typeof m.glyphs[ch] === "number" ? m.glyphs[ch] : other;
   return sum / chars.length;
 }
 

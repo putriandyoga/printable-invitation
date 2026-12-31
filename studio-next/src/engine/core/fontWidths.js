@@ -16,12 +16,15 @@
 // (an italic B, a swashed M), by how far, rounded up to 0.01 em. A line's estimate adds its first
 // character's left and its last one's right (fitText.js overhangOf).
 
-// The characters measured: printable ASCII, then the accents, quotes and dashes names and
-// addresses use. Anything else is estimated at the style's em or caps.
+// The characters measured: printable ASCII, every Latin-1 Supplement and Latin Extended-A letter
+// (Indonesian, Dutch, Turkish, Polish, French, Spanish and transliterated Arabic names), the
+// Romanian comma letters, then the quotes, dashes and dots. A character not measured is estimated
+// at the widest the style has (max), never at an average.
 export const MEASURED = (() => {
   let s = "";
   for (let c = 32; c < 127; c++) s += String.fromCharCode(c);
-  return s + "—–…‘’“”·•éèáàíóúñçüöäÉ";
+  for (let c = 0xc0; c <= 0x17f; c++) if (c !== 0xd7 && c !== 0xf7) s += String.fromCharCode(c);
+  return s + "ȘșȚț—–…‘’“”·•";
 })();
 
 // Widths are rounded up to this step (em).
@@ -43,6 +46,7 @@ export function byWidth(classes) {
 
 const metricOfStyle = (s) => ({
   em: s.em, caps: s.caps, ...(s.tnum ? { tnum: s.tnum } : {}), glyphs: byWidth(s.widths),
+  max: Math.max(s.em, s.caps, ...Object.keys(s.widths || {}).map(Number)),
   ...(s.left && Object.keys(s.left).length ? { left: byWidth(s.left) } : {}),
   ...(s.right && Object.keys(s.right).length ? { right: byWidth(s.right) } : {}),
 });
@@ -79,19 +83,47 @@ const attrOf = (a, k) => {
 export function textStyles(svg) {
   const out = [];
   for (const m of String(svg).matchAll(/<(text|tspan)\s([^>]*)>([^<]*)(<\/\1>)?/g)) {
-    const a = m[2];
-    const fam = attrOf(a, "font-family");
-    if (!fam) continue;
-    const nums = /font-variant-numeric:\s*([^";]+)/.exec(a);
-    out.push({
-      family: familyOf(unesc(fam)),
-      weight: Number(attrOf(a, "font-weight") || 400),
-      italic: attrOf(a, "font-style") === "italic",
-      nums: nums ? nums[1].trim() : "",
-      size: Number(attrOf(a, "font-size") || 0),
-      ls: Number(attrOf(a, "letter-spacing") || 0),
-      text: m[4] ? unesc(m[3]) : "",
-    });
+    const st = styleOfAttrs(m[2]);
+    if (st) out.push({ ...st, text: m[4] ? unesc(m[3]) : "" });
+  }
+  return out;
+}
+
+function styleOfAttrs(a) {
+  const fam = attrOf(a, "font-family");
+  if (!fam) return null;
+  const nums = /font-variant-numeric:\s*([^";]+)/.exec(a);
+  return {
+    family: familyOf(unesc(fam)),
+    weight: Number(attrOf(a, "font-weight") || 400),
+    italic: attrOf(a, "font-style") === "italic",
+    nums: nums ? nums[1].trim() : "",
+    size: Number(attrOf(a, "font-size") || 0),
+    ls: Number(attrOf(a, "letter-spacing") || 0),
+  };
+}
+
+/**
+ * The lines an svg prints in more than one style: each <text> with <tspan> children (the couple's
+ * one-row "Putri & Yoga", its "&" in the script), as { markup, runs: [{ ...style, text, own }] }:
+ * the runs in order, own when the text is the <text>'s own (not a tspan's). Whitespace collapses
+ * as the svg prints it.
+ */
+export function textRuns(svg) {
+  const out = [];
+  for (const m of String(svg).matchAll(/<text\s([^>]*)>((?:(?!<\/text>)[\s\S])*)<\/text>/g)) {
+    if (!m[2].includes("<tspan")) continue;
+    const outer = styleOfAttrs(m[1]);
+    if (!outer) continue;
+    const runs = [];
+    let last = 0;
+    for (const t of m[2].matchAll(/<tspan\s([^>]*)>([^<]*)<\/tspan>/g)) {
+      if (t.index > last) runs.push({ ...outer, text: unesc(m[2].slice(last, t.index)), own: true });
+      runs.push({ ...outer, ...(styleOfAttrs(t[1]) || {}), text: unesc(t[2]), own: false });
+      last = t.index + t[0].length;
+    }
+    if (last < m[2].length) runs.push({ ...outer, text: unesc(m[2].slice(last)), own: true });
+    out.push({ markup: m[0], runs });
   }
   return out;
 }

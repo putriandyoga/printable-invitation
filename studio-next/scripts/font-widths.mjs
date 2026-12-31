@@ -19,7 +19,7 @@ import { sampleProject } from "../src/engine/fixtures.js";
 import { resolveTexts } from "../src/engine/project.js";
 import { optionsWithDefaults } from "../src/engine/options.js";
 import { textWidth } from "../src/engine/core/fitText.js";
-import { MEASURED, STEP, STYLE_CLASSES, familyOf, fittedMetrics, rolesByFamily, styleClass, textStyles } from "../src/engine/core/fontWidths.js";
+import { MEASURED, STEP, STYLE_CLASSES, familyOf, fittedMetrics, rolesByFamily, styleClass, textRuns, textStyles } from "../src/engine/core/fontWidths.js";
 
 const root = path.resolve(import.meta.dirname, "..");
 const args = process.argv.slice(2);
@@ -30,6 +30,8 @@ const SIZES = [2.4, 3, 4, 5.5, 8, 12, 18, 28, 44];
 // the figures the widths cover; tabular figures get a width of their own (tnum)
 const NUMS = ["", "lining-nums"];
 const TNUM = "lining-nums tabular-nums";
+// names the fixtures do not have, for the check: the accents a couple's names can bring
+const NAMES = ["Ömer Çelik", "Ève Ángel Ñúñez", "Łukasz Żółć", "Şükrü Gündoğan", "Ðorđe Šimić", "Søren Ærø", "Ţuţu Ştefan", "Mḥammad ʿAlī", "Đặng Thị Hằng", "Zoë van Dijk-IJsselmeer"];
 
 const LONG_GROOM = "Muhammad Yoga Adha Pratama Wicaksono";
 const LONG_VENUE = "Gedung Serbaguna Masjid Agung Al-Ikhlas Kecamatan Sukmajaya";
@@ -53,10 +55,12 @@ function variants(piece) {
   return list;
 }
 
-// Every text style the theme's core pieces print: { role, cls, weight, italic, nums, size, ls, text }.
+// Every text style the theme's core pieces print: { role, cls, weight, italic, nums, size, ls, text },
+// and as out.runs the lines in more than one style (textRuns: the couple's one-row names).
 async function printedStyles(theme) {
   const roles = rolesByFamily(theme.tokens.fonts);
   const out = [];
+  out.runs = [];
   for (const piece of theme.pieces.filter((p) => p.core)) {
     for (const project of fixtures()) {
       for (const v of variants(piece)) {
@@ -66,6 +70,7 @@ async function printedStyles(theme) {
           paper, lang: project.lang, theme, assetUrl: (f) => `/files/x/${f}`,
         });
         for (const page of res.pages || []) {
+          out.runs.push(...textRuns(page.svg || ""));
           for (const st of textStyles(page.svg || "")) {
             for (const role of roles[st.family] || []) out.push({ ...st, role, cls: styleClass(st.italic, st.weight) });
           }
@@ -82,6 +87,16 @@ async function printedStyles(theme) {
 // right of the advance, all in mm.
 function measureInPage(jobs) {
   const make = (svg, j) => {
+    if (j.markup) {
+      // a whole printed <text>, its tspans included, set at the origin
+      const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${j.markup}</svg>`, "image/svg+xml");
+      const t = document.importNode(doc.documentElement.firstElementChild, true);
+      t.setAttribute("x", "0");
+      t.setAttribute("y", "10");
+      t.setAttribute("text-anchor", "start");
+      svg.appendChild(t);
+      return t;
+    }
     const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
     t.setAttribute("x", "0");
     t.setAttribute("y", "10");
@@ -231,11 +246,42 @@ async function check(page, theme, used, widths) {
     const key = [u.role, u.family, u.weight, u.italic, u.nums, u.size, u.ls, u.text].join("|");
     if (!seen.has(key)) seen.set(key, u);
   }
+  // names from elsewhere, accents and all, in every style the pieces print: in mixed case, and in
+  // capitals where the style prints capitals text
+  const styles = new Map();
+  const isCaps = (t) => t === t.toLocaleUpperCase("id") && /\p{Lu}{2}/u.test(t);
+  for (const u of used) {
+    const key = [u.role, u.family, u.weight, u.italic].join("|");
+    const s = styles.get(key) || styles.set(key, { u, caps: false }).get(key);
+    if (isCaps(u.text)) s.caps = true;
+  }
+  for (const { u, caps } of styles.values()) {
+    for (const t of NAMES) {
+      for (const text of caps ? [t, t.toLocaleUpperCase("id")] : [t]) seen.set([u.role, u.family, u.weight, u.italic, "names", text].join("|"), { ...u, nums: "", text });
+    }
+  }
   const lines = [...seen.values()];
+  // the lines in more than one style, whole: estimated as the layout does (the text's own runs as
+  // one line, each tspan apart), measured as Chromium draws the <text>
+  const roles = rolesByFamily(theme.tokens.fonts);
+  const multi = new Map();
+  for (const r of used.runs || []) {
+    if (!r.runs.every((x) => roles[x.family])) continue;
+    multi.set(r.markup, r);
+  }
+  for (const r of multi.values()) lines.push({ markup: r.markup, runs: r.runs, text: r.runs.map((x) => x.text).join(""), role: "line", weight: "", italic: false });
   const real = await page.evaluate(measureInPage, lines);
+  const est1 = (text, st, role) => {
+    const caps = text === text.toLocaleUpperCase("id") && /\p{Lu}/u.test(text);
+    return textWidth(text, { size: st.size, font: role, caps, ls: st.ls, metrics, italic: st.italic, weight: st.weight, nums: st.nums });
+  };
   const rows = lines.map((u, i) => {
-    const caps = u.text === u.text.toLocaleUpperCase("id") && /\p{Lu}/u.test(u.text);
-    const est = textWidth(u.text, { size: u.size, font: u.role, caps, ls: u.ls, metrics, italic: u.italic, weight: u.weight, nums: u.nums });
+    let est;
+    if (u.markup) {
+      const own = u.runs.filter((x) => x.own);
+      est = (own.length ? est1(own.map((x) => x.text).join("").trim(), own[0], roles[own[0].family][0]) : 0) +
+        u.runs.filter((x) => !x.own).reduce((a, x) => a + est1(x.text.trim(), x, roles[x.family][0]), 0);
+    } else est = est1(u.text, u, u.role);
     // the line's box, as the print check measures it: its ink past the advance included
     const w = Math.max(real[i].len, real[i].box);
     return { ...u, est, real: w, r: est / w };
@@ -244,7 +290,7 @@ async function check(page, theme, used, widths) {
   const long = rows.filter((x) => x.text.length >= 24);
   const pct = (v) => `${((v - 1) * 100).toFixed(1)} %`;
   const worst = [...rows].sort((a, b) => a.r - b.r)[0];
-  console.log(`${theme.id}: ${rows.length} lines; tightest ${pct(worst.r)} over ("${worst.text.slice(0, 30)}", ${worst.role} ${worst.weight}${worst.italic ? "i" : ""})` +
+  console.log(`${theme.id}: ${rows.length} lines (${rows.filter((x) => x.markup).length} in more than one style); tightest ${pct(worst.r)} over ("${worst.text.slice(0, 30)}", ${worst.role} ${worst.weight}${worst.italic ? "i" : ""})` +
     (long.length ? `; long lines ${pct(Math.min(...long.map((x) => x.r)))} to ${pct(Math.max(...long.map((x) => x.r)))} over` : ""));
   for (const x of under) console.log(`  UNDER ${x.role} ${x.weight}${x.italic ? "i" : ""} ${x.size} "${x.text}": est ${x.est.toFixed(3)} < real ${x.real.toFixed(3)}`);
   return under;
@@ -267,7 +313,9 @@ try {
     const page = await browser.newPage();
     await page.goto(pathToFileURL(html).href);
     await page.evaluate(async () => {
-      await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));
+      const bad = [];
+      await Promise.all([...document.fonts].map((f) => f.load().catch(() => bad.push(f.family))));
+      if (bad.length) throw new Error(`fonts that did not load: ${bad.join(", ")}`);
       await document.fonts.ready;
     });
     const used = await printedStyles(theme);

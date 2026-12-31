@@ -17,9 +17,10 @@
 //            // dayColor: the disc behind the wedding day on the save-the-date calendar; defaults to
 //            // the accent2 mixed into the paper
 //   type?:   { [role]: { font?, size?, weight?, italic?, caps?, track?, color?, lh?, heading? } },  // see layout.js TYPE
-//   metrics?: { [fontRole]: { em?, caps?, tnum?, glyphs?, left?, right?, italic?, bold?, boldItalic? } },  // per font
+//   metrics?: { [fontRole]: { em?, caps?, tnum?, max?, glyphs?, left?, right?, italic?, bold?, boldItalic? } },  // per font
 //            // role (title included), see fitText.js EM; a theme measures its own (fontWidths.js);
 //            // glyphs: { [char]: em }, the widths of single glyphs (emFor); tnum: a tabular figure's;
+//            // max: the width of a character glyphs does not list (the widest measured);
 //            // left, right: { [char]: em }, ink past the advance (overhangOf)
 //            // italic, bold (600 and up), boldItalic: { em?, caps?, glyphs?, ... } of that style
 //   texture?: { backs?, banner? },  // opacity (0-1) of art.pattern inside the frame on the backs of
@@ -96,6 +97,7 @@ export function checkTokens(tokens) {
     const tables = (name, m) => {
       glyphsOf(name, m && m.glyphs);
       for (const k of ["left", "right"]) if (m && m[k] != null) glyphsOf(`${name}.${k}`, m[k]);
+      if (m && m.max != null && !(typeof m.max === "number" && m.max > 0 && m.max < 3)) out.push(`metrics.${name}.max must be a width in em`);
     };
     for (const [role, m] of Object.entries(met)) {
       tables(role, m);
