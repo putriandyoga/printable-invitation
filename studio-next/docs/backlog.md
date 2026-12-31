@@ -37,38 +37,23 @@ If a customer's long names look too small, raise `NAMES_FLOOR`; if the title or 
 
 ## App and UX
 
-Found in the round 7 walkthrough (a new couple from start to export, at 1440 × 900 and 1024 × 768) and not fixed yet. The fixed ones are in `.superpowers/sdd/improve/r7-report.md`.
+Found in the round 8 work and not fixed yet. The round 7 findings are fixed; see `.superpowers/sdd/improve/r8-report.md`.
 
-### 1. The guide's screenshots show the old screens
-`docs/guide/img/` (S, Med)
-`new-couple.png`, `pieces.png`, `export.png` and `details.png` were taken before round 7: they show Next under the themes, the preview under the options, a "Download" menu and English parents' examples. The words in the guide are up to date. Take them again with a sample couple.
+### 1. The Export list still shows whole file names after an export
+`src/components/export/ExportPanel.tsx:224` (S, Low)
+Once a piece is exported, its row says "Saved as guest-book-a4-landscape-20261231-1319.pdf", broken across lines. The PDFs list below now names files by piece and paper, so this line could say "Saved. It is listed under PDFs." instead.
 
-### 2. Ticking a piece lags a little
-`src/components/pieces/PieceList.tsx:77` (S, Low)
-Each tick saves the couple, and the new copy redraws all eleven thumbnails, so the box shows its tick about 0.1 s later. Redraw only the thumbnails whose piece changed.
+### 2. After the Archive question closes, the focus is lost
+`src/components/couples/CoupleCard.tsx` (S, Low)
+The question opens from the card's menu, and the menu is gone when it closes, so the focus falls back to the page instead of the card's Actions button. Cancel or Escape then leaves a keyboard user at the top of the page.
 
-### 3. The kind badge repeats the piece's name
-`src/components/pieces/PieceList.tsx:66` (S, Low)
-"Invitation [Invitation]", "Brochure [Brochure]", "Menu cards [Menu]" in the Pieces list, the Pieces heading and the Export list. Hide the badge when it says the same as the name.
+### 3. Change theme cuts each theme's description to two lines
+`src/components/couple/ThemeSwitchDialog.tsx` (S, Low)
+The description now sits on its card, as on the New couple page, so it is cut to two lines; the whole text shows on hover and is read by screen readers. If the full wording matters when choosing, show it for the chosen card only.
 
-### 4. PDF names are long and cut off
-`src/components/export/FileList.tsx` (S, Low)
-At 1440 wide the list shows "brochure-a4-landscape-20261231-10…" in a typewriter font; the date is shown again under it. Show the piece and paper in plain words, and the file name only on hover.
-
-### 5. Dialogs let the keyboard leave them
-`src/components/couples/CoupleCard.tsx:117`, `src/components/couples/ImportButton.tsx:66` (S, Low)
-The Archive question and the import summary don't keep Tab inside the dialog (Change theme does), and the import summary closes on Escape only while the focus is inside it.
-
-### 6. The calendar buttons of different events read the same
-`src/components/DateField.tsx:110` (S, Low)
-Each event's date has an "Open calendar for Date" button; a screen reader can't tell them apart. Name the event in it, as the Remove buttons now do.
-
-### 7. Smaller wording points
-(S, Low)
-- Change theme: the chosen theme's description shows under the whole grid, far from the card (`src/components/couple/ThemeSwitchDialog.tsx`).
-- Settings, About: "Open folder: Available on this computer" is unclear; say "Open folder works here" or drop the row.
-- Details: "Nickname intro" with the example "biasa disapa" says little to an English couple; give an English example when the couple is in English, as the parents' fields now do.
-- Pieces at 1440 wide: the options column is narrow, so a theme's four card stocks wrap to two rows.
+### 4. Card stocks wrap at 1024 wide
+`src/components/pieces/OptionControl.tsx` (S, Low)
+At 1440 every theme's card stocks fit on one row (checked for all ten). At 1024 the options column is about 330 px wide, and Eucalyptus (4 stocks), Ivory and Deco wrap to two rows. It still reads well.
 
 ## Data safety and robustness
 
