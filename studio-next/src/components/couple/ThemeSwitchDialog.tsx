@@ -60,7 +60,8 @@ export default function ThemeSwitchDialog({ project, current, themes, onApply, o
                     <img src={t.preview} alt="" loading="lazy" className="aspect-3/2 w-full bg-base-200 object-cover" />
                     <span className="flex flex-col gap-0.5 p-2">
                       <span id={`switch-${t.id}-name`} className="text-sm font-medium">{t.name}</span>
-                      <span id={`switch-${t.id}-about`} className="line-clamp-2 text-xs text-base-content/70">{t.description}</span>
+                      {/* the chosen theme's description shows whole; the others are cut to two lines */}
+                      <span id={`switch-${t.id}-about`} className={`text-xs text-base-content/70 ${t.id === targetId ? "" : "line-clamp-2"}`}>{t.description}</span>
                     </span>
                   </button>
                 ))}

@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, test, vi } from "vitest";
 import ThemeSwitchDialog from "./ThemeSwitchDialog";
 
@@ -64,5 +65,25 @@ describe("ThemeSwitchDialog", () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     render(<ThemeSwitchDialog project={project as any} current={from as any} themes={[from, to] as any} onApply={() => {}} onClose={() => {}} />);
     expect(screen.getByRole("button", { name: "Kawung" })).toHaveAccessibleDescription("Batik lines");
+    // the chosen theme's shows whole
+    expect(screen.getByText("Batik lines")).not.toHaveClass("line-clamp-2");
+  });
+
+  test("gives the focus back to the button that opened it", async () => {
+    function Opener() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>Open it</button>
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+          {open && <ThemeSwitchDialog project={project as any} current={from as any} themes={[from, to] as any} onApply={() => {}} onClose={() => setOpen(false)} />}
+        </>
+      );
+    }
+    render(<Opener />);
+    await userEvent.click(screen.getByRole("button", { name: "Open it" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Open it" })).toHaveFocus();
   });
 });
