@@ -30,10 +30,10 @@ export const tokens = {
     label: "#8E5A62",
   },
   fonts: {
-    display: "Playfair Display, Georgia, serif",
+    display: "Peony Display, Georgia, serif",
     serif: "Cormorant Garamond, Georgia, serif",
-    sans: "Lato, system-ui, sans-serif",
-    script: "Parisienne, cursive",
+    sans: "Peony Sans, system-ui, sans-serif",
+    script: "Peony Script, cursive",
   },
   card: "scallop",
   stocks: [

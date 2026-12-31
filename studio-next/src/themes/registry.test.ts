@@ -115,14 +115,11 @@ describe("every theme", () => {
 
 // The SIL OFL forbids a Modified Version (a subset is one) to keep a Reserved Font Name as its
 // name. The fonts are Google Fonts' latin and latin-ext subsets, so a family named in fonts.css
-// must not use a name its licence reserves. Still to rename (docs/backlog.md, "Nine font
-// families keep a name their licence reserves"): these, kept under their names for now.
-const RESERVED_STILL_IN_USE = [
-  "boho: Lora", "boho: Sacramento", "deco: Josefin Sans", "peony: Lato", "peony: Parisienne",
-  "peony: Playfair Display", "tropical: Dancing Script", "tropical: Marcellus", "tropical: Raleway",
-];
+// must not use a name its licence reserves: such a family is declared under a name of the theme's
+// own (Arabesque's Cinzel Decorative as "Arabesque Display", Peony's Playfair Display as "Peony
+// Display"...). The font files keep their own name tables.
 describe("font licences", () => {
-  it("no theme names a font family with a name its licence reserves (apart from the listed ones)", () => {
+  it("no theme names a font family with a name its licence reserves", () => {
     const pub = path.join(import.meta.dirname, "..", "..", "public");
     const found: string[] = [];
     for (const t of listThemes()) {
@@ -136,6 +133,6 @@ describe("font licences", () => {
       const families = new Set([...css.matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]));
       for (const fam of families) if (reserved.some((r) => fam.toLowerCase().includes(r.toLowerCase()))) found.push(`${t.id}: ${fam}`);
     }
-    expect(found.sort()).toEqual([...RESERVED_STILL_IN_USE].sort());
+    expect(found.sort()).toEqual([]);
   });
 });

@@ -3,7 +3,7 @@
  * Local copies: no network at run time. */
 /* latin-ext */
 @font-face {
-  font-family: "Playfair Display";
+  font-family: "Peony Display";
   font-style: normal;
   font-weight: 400 900;
   font-display: swap;
@@ -12,7 +12,7 @@
 }
 /* latin */
 @font-face {
-  font-family: "Playfair Display";
+  font-family: "Peony Display";
   font-style: normal;
   font-weight: 400 900;
   font-display: swap;
@@ -21,7 +21,7 @@
 }
 /* latin-ext */
 @font-face {
-  font-family: "Playfair Display";
+  font-family: "Peony Display";
   font-style: italic;
   font-weight: 400 900;
   font-display: swap;
@@ -30,7 +30,7 @@
 }
 /* latin */
 @font-face {
-  font-family: "Playfair Display";
+  font-family: "Peony Display";
   font-style: italic;
   font-weight: 400 900;
   font-display: swap;
@@ -75,7 +75,7 @@
 }
 /* latin-ext */
 @font-face {
-  font-family: "Lato";
+  font-family: "Peony Sans";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -84,7 +84,7 @@
 }
 /* latin */
 @font-face {
-  font-family: "Lato";
+  font-family: "Peony Sans";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -93,7 +93,7 @@
 }
 /* latin-ext */
 @font-face {
-  font-family: "Lato";
+  font-family: "Peony Sans";
   font-style: normal;
   font-weight: 500;
   font-display: swap;
@@ -102,7 +102,7 @@
 }
 /* latin */
 @font-face {
-  font-family: "Lato";
+  font-family: "Peony Sans";
   font-style: normal;
   font-weight: 500;
   font-display: swap;
@@ -111,7 +111,7 @@
 }
 /* latin-ext */
 @font-face {
-  font-family: "Lato";
+  font-family: "Peony Sans";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
@@ -120,7 +120,7 @@
 }
 /* latin */
 @font-face {
-  font-family: "Lato";
+  font-family: "Peony Sans";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
@@ -129,7 +129,7 @@
 }
 /* latin-ext */
 @font-face {
-  font-family: "Parisienne";
+  font-family: "Peony Script";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -138,7 +138,7 @@
 }
 /* latin */
 @font-face {
-  font-family: "Parisienne";
+  font-family: "Peony Script";
   font-style: normal;
   font-weight: 400;
   font-display: swap;

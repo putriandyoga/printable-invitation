@@ -3,7 +3,7 @@
  * Local copies: no network at run time. */
 /* latin-ext */
 @font-face {
-  font-family: "Marcellus";
+  font-family: "Tropical Display";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -12,7 +12,7 @@
 }
 /* latin */
 @font-face {
-  font-family: "Marcellus";
+  font-family: "Tropical Display";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -57,7 +57,7 @@
 }
 /* latin-ext */
 @font-face {
-  font-family: "Raleway";
+  font-family: "Tropical Sans";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -66,7 +66,7 @@
 }
 /* latin */
 @font-face {
-  font-family: "Raleway";
+  font-family: "Tropical Sans";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -75,7 +75,7 @@
 }
 /* latin-ext */
 @font-face {
-  font-family: "Dancing Script";
+  font-family: "Tropical Script";
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
@@ -84,7 +84,7 @@
 }
 /* latin */
 @font-face {
-  font-family: "Dancing Script";
+  font-family: "Tropical Script";
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;

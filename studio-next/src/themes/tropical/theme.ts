@@ -11,7 +11,7 @@ export const theme: ThemeEntry = {
   stocks: tokens.stocks.map(({ id, label, color }) => ({ id, label, color })),
   fontsHref: "/themes/tropical/fonts.css",
   preview: "/themes/tropical/preview.png",
-  displayFont: "'Dancing Script', cursive",
+  displayFont: "'Tropical Script', cursive",
   texts: withCoreTexts(texts),
   tokens,
   pieces: makeCorePieces("tropical", tokens, art) as PieceModule[],

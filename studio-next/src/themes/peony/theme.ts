@@ -11,7 +11,7 @@ export const theme: ThemeEntry = {
   stocks: tokens.stocks.map(({ id, label, color }) => ({ id, label, color })),
   fontsHref: "/themes/peony/fonts.css",
   preview: "/themes/peony/preview.png",
-  displayFont: "'Parisienne', cursive",
+  displayFont: "'Peony Script', cursive",
   texts: withCoreTexts(texts),
   tokens,
   pieces: makeCorePieces("peony", tokens, art) as PieceModule[],

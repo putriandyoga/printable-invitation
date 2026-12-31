@@ -11,7 +11,7 @@ export const theme: ThemeEntry = {
   stocks: tokens.stocks.map(({ id, label, color }) => ({ id, label, color })),
   fontsHref: "/themes/boho/fonts.css",
   preview: "/themes/boho/preview.png",
-  displayFont: "'Sacramento', cursive",
+  displayFont: "'Boho Script', cursive",
   texts: withCoreTexts(texts),
   tokens,
   pieces: makeCorePieces("boho", tokens, art) as PieceModule[],

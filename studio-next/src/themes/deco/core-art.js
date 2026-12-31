@@ -32,7 +32,7 @@ export const tokens = {
   fonts: {
     display: "Poiret One, Futura, sans-serif",
     serif: "Cormorant SC, Georgia, serif",
-    sans: "Josefin Sans, system-ui, sans-serif",
+    sans: "Deco Sans, system-ui, sans-serif",
     script: "Italianno, cursive",
   },
   card: "deco",

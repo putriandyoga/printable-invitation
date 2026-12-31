@@ -32,10 +32,10 @@ export const tokens = {
   },
   fonts: {
     display: "Cormorant Upright, Georgia, serif",
-    serif: "Lora, Georgia, serif",
+    serif: "Boho Serif, Georgia, serif",
     sans: "Karla, system-ui, sans-serif",
     // also the titles' font: fonts.title defaults to the script, with its own estimate (metrics.title)
-    script: "Sacramento, cursive",
+    script: "Boho Script, cursive",
   },
   card: "arch",
   stocks: [

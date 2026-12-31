@@ -36,10 +36,10 @@ export const tokens = {
     script: "#2F6B4F",
   },
   fonts: {
-    display: "Marcellus, Georgia, serif",
+    display: "Tropical Display, Georgia, serif",
     serif: "Cormorant Garamond, Georgia, serif",
-    sans: "Raleway, system-ui, sans-serif",
-    script: "Dancing Script, cursive",
+    sans: "Tropical Sans, system-ui, sans-serif",
+    script: "Tropical Script, cursive",
   },
   card: "ticket",
   stocks: [
