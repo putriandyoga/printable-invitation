@@ -23,11 +23,13 @@ Great Vibes (Kawung), Allura (Eucalyptus) and Pinyon Script (Ivory) join their l
 
 ### 4. Long names give up to a quarter of their size, and a few rows are still a little smaller than before round 5
 `src/engine/core/layout.js:78` (S, Low)
-A stack short of room now gives in one order: tight lines, spaces, then the couple's names and their "&" (down to `NAMES_FLOOR`, 75 %, never below a line set smaller than them, never under 7 pt), then every row. With the long and longer bride-name fixtures, names print up to 20 % smaller than at d8466c9 (Hydrangea welcome banner 20 %, Ivory invitation 17 %, Eucalyptus and Boho welcome banners 15 %), while dates and titles keep their size. Three rows are still smaller than at d8466c9 without overflowing there:
+A stack short of room now gives in one order: tight lines, spaces, then the couple's names and their "&" (down to `NAMES_FLOOR`, 75 %, never below a line set smaller than them, never under 7 pt), then every row. With the long and longer bride-name fixtures, names print up to 20 % smaller than at d8466c9 (Hydrangea welcome banner 20 %, Ivory invitation 17 %, Eucalyptus and Boho welcome banners 15 %), while dates and titles keep their size. These rows are still smaller than at d8466c9 without overflowing there:
 
 - Kawung menu title "Menu": 15 to 14.75 mm (1.7 %). The estimate puts it 0.6 mm over its 36 mm corner band; Chromium measures 35.99 mm.
 - Boho, Arabesque and Eucalyptus table numbers with the long fixture: date 2.6 to 2.5 mm and "MEJA" 4 to 3.8 mm, so the names, pinched at 2.77 mm before, can print at 3.92 mm and stay above the "MEJA" line.
 - Boho photo welcome banner with the longer bride's name: date 4.1 to 3.9 mm and title 11.48 to 10.92 mm (4.9 %), because the names stay at least as large as the date.
+- Arabesque wish cards with the longer bride's name: the heading prints 18.81 to 17.92 mm ("Titip Ucapan & Doa") and 18.19 to 17.15 mm ("Leave us a little wish"), the same as after round 5. This stack is not short of room: its names print larger than at d8466c9 (9.28 to 11.39 mm), so the stack is taller and the heading sits higher in the arch, where it is narrower. Stopping that would need the names to give when another row loses width, not only height.
+- Deco invitation, Islamic greeting with the long fixtures: 3.75 to 3.72 mm (0.8 %).
 
 If a customer's long names look too small, raise `NAMES_FLOOR`; if the title or date matter more on a piece, lower it.
 
