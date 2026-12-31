@@ -73,25 +73,23 @@ function value(v,z,c){
   const line = v==="6"||v==="9" ? `<path d="M${-z*.3} ${z*.68}H${z*.3}" stroke="${c}" stroke-width="${z*.09}" stroke-linecap="round"/>` : "";   // tells 6 and 9 apart upside down
   return `<text y="${z*.5}" text-anchor="middle" font-family="Playfair Display" font-weight="500" font-size="${z*1.41}" style="font-variant-numeric:lining-nums" fill="${c}" stroke="${c}" stroke-width="${z*.03}">${v}</text>${line}`;
 }
-// A quarter of a sunflower in the corner of the card. The petals stay inside the card, so nothing needs clipping.
-const DEEP = {y:["F6C945","D9A441"],r:["D3604B","AE4431"],g:["6B9950","4C7736"],b:["4C86B8","316897"]};
+// A quarter of a sunflower in the corner of the card. Its four petals stay inside the card, so nothing needs clipping.
+const DEEP = {y:["FBDF85","EFC75A"],r:["F6AFA3","E8907F"],g:["BCD9A0","9CC27F"],b:["AFD0EC","8CB6DB"]};   // pastel
 function quarter(c,core){
-  const at = (r,d) => { const t = d*Math.PI/180; return `${(r*Math.cos(t)).toFixed(2)} ${(r*Math.sin(t)).toFixed(2)}`; }, n = c==="w"?4:5, st = 90/n, R = 12.8, T = 20.5, col = i => DEEP[c==="w"?"yrbg"[i]:c];
-  // One round petal, like the flowers on the invitation, from angle a to angle b
-  const petal = (a,b,tip,f) => { const m=(a+b)/2; return `<path d="M0 0L${at(R,a)}C${at(R+4.4,a+.6)} ${at(tip+.2,m-st*.36)} ${at(tip,m)}C${at(tip+.2,m+st*.36)} ${at(R+4.4,b-.6)} ${at(R,b)}z" fill="${f}" stroke="${f}" stroke-width=".05"/>`; };
+  const at = (r,d) => { const t = d*Math.PI/180; return `${(r*Math.cos(t)).toFixed(2)} ${(r*Math.sin(t)).toFixed(2)}`; }, R = 14.2, st = 22.5, col = i => DEEP[c==="w"?"yrbg"[i]:c];
   let q = "";
-  for(let i=1;i<n;i++) q += petal(i*st-st/2,i*st+st/2,T-.2,soft(col(i)[1]));
-  for(let i=0;i<n;i++) q += petal(i*st,i*st+st,T,soft(col(i)[0]))+`<path d="M${at(15.4,i*st+st/2)}L${at(18.4,i*st+st/2)}" stroke="${soft(col(i)[1])}" stroke-width=".3" stroke-linecap="round"/>`;
+  for(let i=0;i<4;i++) q += `<path d="M0 0L${at(R,i*st)}L${at(18,i*st)}Q${at(18,i*st+7)} ${at(R,i*st+st/2)}Q${at(18,i*st+st-7)} ${at(18,i*st+st)}L${at(R,i*st+st)}z" fill="${soft(col(i)[1])}"/>`;
+  for(let i=0;i<4;i++){ const f = soft(col(i)[0]); q += `<path d="M0 0L${at(R,i*st)}C${at(18.600,i*st+3)} ${at(18.600,i*st+st-3)} ${at(R,i*st+st)}z" fill="${f}" stroke="${f}" stroke-width=".06"/>`; }
   if(core){ const pie = (r,f) => `<path d="M0 0H${r}A${r} ${r} 0 0 1 0 ${r}z" fill="${f}"/>`;   // the brown centre, with seeds when there is no number on it
-    q += pie(core,"var(--core)")+pie(core-.7,"var(--seed)");
-    if(core<10) for(const [n,d] of [[2,3],[3,5],[4,7]]) if(d<core-1) for(let i=0;i<n;i++){ const t=(i+.5)*90/n; q += `<ellipse cx="${d}" rx=".55" ry=".3" fill="var(--back)" transform="rotate(${t})"/>`; } }
+    q += core>10 ? pie(core,"#ecd9b4")+pie(core-.7,"#fff6e0") : pie(core,"var(--core)")+pie(core-.7,"var(--seed)");
+    if(core<10) for(const [n,d] of [[2,3],[3,5],[4,7]]) for(let i=0;i<n;i++){ const t=(i+.5)*90/n; q += `<ellipse cx="${d}" rx=".55" ry=".3" fill="var(--back)" transform="rotate(${t})"/>`; } }
   return q;
 }
 function front([v,c]){
   const dark = c==="w" ? "#5f402b" : "#"+COL[c][2], two = v[0]==="+";
   const corner = (v==="wild" ? "" : `<g transform="translate(${two?8.2:7} 8.300)">${value(v,v==="skip"||v==="rev"?5.6:5.8,dark)}</g>`)+`<g transform="translate(${two?8.2:7} ${v==="wild"?7.6:17}) scale(${v==="wild"?.085:.062})">${bloom(c,true)}</g>`;
   if(S.f==="write"){   // corners only, the middle stays empty for a note
-    const four = v==="+4", c1 = quarter(c,four?13:v==="wild"?8.8:4.8)+(v==="wild" ? "" : `<g transform="translate(${four?6.3:two?9.4:9} ${four?6:8.8})">${value(v,four?4.7:two?5.8:v==="skip"||v==="rev"?6.8:6.4,c==="y"?"#4a3322":"#fff")}</g>`);
+    const four = v==="+4", c1 = quarter(c,four?13:v==="wild"?8.8:0)+(v==="wild" ? "" : `<g transform="translate(${four?6.3:two?7.9:6.9} ${four?6:7.3})">${value(v,four?4.7:two?5.8:v==="skip"||v==="rev"?6.8:6.4,"#1a1715")}</g>`);
     return `${c1}<g transform="rotate(180 ${W/2} ${H/2})">${c1}</g>`;
   }
   return `<g transform="translate(${W/2} ${H/2}) scale(.5)">${bloom(c,v!=="wild")}</g>${v==="wild"?"":`<g transform="translate(${W/2} ${H/2-(v==="6"||v==="9"?.7:0)})">${value(v,two?7.2:8.6,"#fff3d6")}</g>`}
