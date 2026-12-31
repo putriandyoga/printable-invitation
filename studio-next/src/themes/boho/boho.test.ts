@@ -1,5 +1,5 @@
-// Terracotta Boho: its accent is too pale for small capitals, and Sacramento's titles take their
-// own width estimate. The checks those two choices need.
+// Terracotta Boho: its accent is too pale for small capitals, and Sacramento's swashed capitals
+// need estimating letter by letter. The checks those two choices need.
 import { describe, expect, it } from "vitest";
 import { fontOf, luminance, shapePath, toneFor } from "@/engine/core/tokens.js";
 import artModule from "./core-art.js";
@@ -30,17 +30,21 @@ describe("Terracotta Boho", () => {
     }
   });
 
-  it("estimates titles wider than short script lines, both in Sacramento", () => {
+  it("estimates Sacramento's swashed titles and its short lines letter by letter", () => {
     const tokens = theme.tokens!;
     const title = styleOf(tokens, "title");
-    const script = styleOf(tokens, "script");
     // the title font role, which defaults to the script (fonts.title is left out)
     expect(title.font).toBe("title");
     expect(fontOf(tokens, title.font)).toBe(tokens.fonts.script);
-    const at = (font: string) => textWidth("Menu", { size: 10, font, metrics: tokens.metrics });
-    // "Menu" prints about 0.65 em wide (the swash of the M); the title estimate must cover it
-    expect(at(title.font)).toBeGreaterThanOrEqual(4 * 10 * 0.65);
-    expect(at(script.font)).toBeLessThan(at(title.font));
+    const at = (text: string, font: string) => textWidth(text, { size: 1, font, metrics: tokens.metrics });
+    // Chromium's widths at 1 mm: "Menu" is wide for four letters (the swash of the M), the
+    // tag's line narrow for its length; each is estimated no narrower, and within 10 %
+    for (const [text, real] of [["Menu", 2.379], ["Dengan penuh cinta,", 6.729]] as const) {
+      for (const font of [title.font, "script"]) {
+        expect(at(text, font), text).toBeGreaterThanOrEqual(real);
+        expect(at(text, font), text).toBeLessThan(real * 1.1);
+      }
+    }
   });
 
   it("draws every ornament as well-formed SVG, everything it points at defined", () => {

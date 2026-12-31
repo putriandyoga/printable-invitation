@@ -10,86 +10,12 @@
 // Every drawing is an original path built here.
 import { withArtDefaults } from "../../engine/core/makeCorePieces.js";
 import { marginsFor } from "../../engine/core/layout.js";
+import { fittedMetrics } from "../../engine/core/fontWidths.js";
+import widths from "./widths.js";
 
 const r = (n) => Math.round(n * 100) / 100;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DEG = Math.PI / 180;
-
-// Libre Caslon Text's advances in em, by class: each key the width (rounded up) of the characters
-// in its string. Measured with getComputedTextLength in Chromium, for the metrics below.
-const CASLON = {
-  roman: {
-    "0.20": "`",
-    "0.25": "'",
-    "0.30": " ,.:;|‘’·",
-    "0.35": "!()[]ijl{}í",
-    "0.40": "\"/IJ\\ft",
-    "0.45": "1?r",
-    "0.50": "*-^s“”",
-    "0.55": "7$+<>acgzáàçä",
-    "0.60": "234569=evy~éè",
-    "0.65": "08Sbdkopquxóúñüö",
-    "0.70": "#FLPZ_hn",
-    "0.75": "BERVY–É",
-    "0.80": "ACKTU",
-    "0.85": "&DGNOQX…",
-    "0.90": "%@Hw",
-    "1.00": "m",
-    "1.05": "M",
-    "1.10": "—",
-    "1.15": "W",
-  },
-  italic: {
-    "0.15": "`",
-    "0.25": "'",
-    "0.30": " /|‘’",
-    "0.35": "!,.fijl·í",
-    "0.40": "\":;IJ[]t",
-    "0.45": "()*?s{}",
-    "0.50": "17=er“”éè",
-    "0.55": "5+-<>^cgkyz~ç",
-    "0.60": "234689$S\\bdhopquxóúüö",
-    "0.65": "0Fanváàñä",
-    "0.70": "#BLPY",
-    "0.75": "CEKRTVXZ_É",
-    "0.80": "ADGOQU–…",
-    "0.85": "HN",
-    "0.90": "@mw",
-    "0.95": "%&",
-    "1.00": "M",
-    "1.05": "W",
-    "1.15": "—",
-  },
-  bold: {
-    "0.25": "`",
-    "0.30": " '|",
-    "0.35": "!.‘’",
-    "0.40": ",/:;ijl·í",
-    "0.45": "\"()IJ[]ft{}",
-    "0.50": "*+?s",
-    "0.55": "1-<>r",
-    "0.60": "57=\\^cgz~“”ç",
-    "0.65": "2348$Seoyéèóö",
-    "0.70": "69#FLPabdhknpquvxáàúñüä",
-    "0.75": "0BEZÉ",
-    "0.80": "ARTVY_",
-    "0.85": "CKUX–",
-    "0.90": "DGNOQ…",
-    "0.95": "H",
-    "1.00": "&",
-    "1.05": "@mw",
-    "1.10": "%M",
-    "1.15": "—",
-    "1.25": "W",
-  },
-};
-
-// { width: "chars" } to the metrics' { char: width }
-function byWidth(classes) {
-  const out = {};
-  for (const [w, chars] of Object.entries(classes)) for (const c of chars) out[c] = Number(w);
-  return out;
-}
 
 export const tokens = {
   palette: {
@@ -138,25 +64,9 @@ export const tokens = {
     calDay: { weight: 400 },
     calMark: { weight: 600 },
   },
-  // Measured from the font files on the long-name fixture and real labels, plus a margin.
-  // Libre Caslon Text's italic runs narrower and its bold wider than its roman: one estimate for
-  // all three had to be the bold's, which shrank the long italic lines (the banner's parents lines
-  // printed at 3.1 mm instead of 3.6). Each style now lists every character of printable ASCII (and
-  // the common accents, quotes and dashes) by its advance, measured in Chromium and rounded up to
-  // the next 0.05 em above it (CASLON below; bold covers 600, 700 and bold italic). No line of
-  // these characters is estimated narrower than it prints, and none more than about 0.05 em per
-  // character wider. A character not listed takes the em, as wide as a wide lower-case letter.
-  metrics: {
-    display: { em: 0.56, caps: 0.79 },
-    serif: {
-      em: 0.7, caps: 0.78, glyphs: byWidth(CASLON.roman),
-      italic: { em: 0.7, glyphs: byWidth(CASLON.italic) },
-      bold: { em: 0.75, glyphs: byWidth(CASLON.bold) },
-    },
-    sans: { em: 0.57, caps: 0.72 },
-    script: { em: 0.46, caps: 0.74 },
-    title: { em: 0.57 },
-  },
+  // Widths measured in Chromium from the theme's own font files, every character by style and
+  // weight (widths.js, written by scripts/font-widths.mjs).
+  metrics: fittedMetrics(widths),
   emblem: 24,
   // the banner's corners are only the frame's hairline marks: the default 52 at the top left and
   // bottom right kept the title and the parents lines out of room they could use

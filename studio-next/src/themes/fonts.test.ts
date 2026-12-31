@@ -1,12 +1,13 @@
 // Every text a theme's core pieces print, against the theme's fonts: the face it asks for exists
-// in fonts.css (no weight the browser has to borrow from another face).
+// in fonts.css (no weight the browser has to borrow from another face), and the theme's width
+// tables (widths.js, scripts/font-widths.mjs) were measured for that family, style and weight.
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { sampleProject } from "@/engine/fixtures.js";
 import { resolveTexts } from "@/engine/project.js";
 import { optionsWithDefaults } from "@/engine/options.js";
-import { rolesByFamily, textStyles, familyOf } from "@/engine/core/fontWidths.js";
+import { MEASURED, STYLE_CLASSES, rolesByFamily, styleClass, textStyles, familyOf } from "@/engine/core/fontWidths.js";
 import { listThemes } from "./registry";
 
 type Style = ReturnType<typeof textStyles>[number];
@@ -63,5 +64,26 @@ describe.each(listThemes().map((t) => [t.id, t] as const))("%s's fonts", (id, th
     const missing = (await printed(theme)).filter(own).filter((st) =>
       !faces.some((f) => f.family === st.family && f.italic === st.italic && st.weight >= f.lo && st.weight <= f.hi));
     expect(missing.map((st) => `${st.family} ${st.weight}${st.italic ? " italic" : ""}`)).toEqual([]);
+  });
+
+  it("estimate every text with widths measured for its family, style and weight", async () => {
+    const file = path.join(import.meta.dirname, id, "widths.js");
+    expect(fs.existsSync(file), "run bun scripts/font-widths.mjs " + id).toBe(true);
+    const widths = (await import(/* @vite-ignore */ file)).default as Record<string, { family: string } & Record<string, { weights: number[]; widths: Record<string, string> }>>;
+    for (const [role, stack] of Object.entries(fonts)) {
+      if (role === "title" && familyOf(stack) === familyOf(fonts.script)) continue;
+      expect(widths[role]?.family, `widths.${role} is for another font: run bun scripts/font-widths.mjs ${id}`).toBe(familyOf(stack));
+      for (const cls of STYLE_CLASSES) {
+        const s = widths[role][cls];
+        if (!s) continue;
+        // every measured character has a width
+        expect([...MEASURED].filter((c) => !Object.values(s.widths).join("").includes(c)), `${role} ${cls}`).toEqual([]);
+      }
+    }
+    const unmeasured = (await printed(theme)).filter(own).flatMap((st) => roles[st.family].map((role) => {
+      const s = widths[role]?.[styleClass(st.italic, st.weight)];
+      return s && s.weights.includes(st.weight) ? "" : `${role} (${st.family}) ${st.weight}${st.italic ? " italic" : ""}`;
+    })).filter(Boolean);
+    expect(unmeasured, `run bun scripts/font-widths.mjs ${id}`).toEqual([]);
   });
 });

@@ -709,8 +709,11 @@ describe("per-glyph widths (optional metrics.<role>.glyphs)", () => {
     expect(textWidth("Menu", { size: 10, font: "title", metrics })).toBeCloseTo(24.6, 6);
     expect(textWidth("Menu", { size: 10, font: "title", metrics: { ...metrics, title: { em: 0.6 } } })).toBeCloseTo((0.96 + 3 * 0.6) * 10, 6);
   });
-  it("leaves capitals text and roles without glyphs to the plain estimate", () => {
-    expect(textWidth("MENU", { size: 10, font: "script", caps: true, metrics })).toBeCloseTo(4 * EM.script.caps * 10, 6);
+  it("estimates capitals text from the glyphs too, the role's caps em for the rest", () => {
+    expect(textWidth("MENU", { size: 10, font: "script", caps: true, metrics })).toBeCloseTo((0.96 + 3 * EM.script.caps) * 10, 6);
+    expect(textWidth("ENU", { size: 10, font: "script", caps: true, metrics })).toBeCloseTo(3 * EM.script.caps * 10, 6);
+  });
+  it("leaves roles without glyphs to the plain estimate", () => {
     expect(textWidth("Menu", { size: 10, font: "serif", metrics })).toBeCloseTo(4 * EM.serif.em * 10, 6);
     expect(textWidth("Menu", { size: 10, font: "script" })).toBeCloseTo(4 * EM.script.em * 10, 6);
   });

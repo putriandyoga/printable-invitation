@@ -13,6 +13,8 @@
 import { withArtDefaults } from "../../engine/core/makeCorePieces.js";
 import { marginsFor } from "../../engine/core/layout.js";
 import { mix } from "../../engine/core/tokens.js";
+import { fittedMetrics } from "../../engine/core/fontWidths.js";
+import widths from "./widths.js";
 
 const r = (n) => Math.round(n * 100) / 100;
 const r3 = (n) => Math.round(n * 1000) / 1000;
@@ -69,8 +71,9 @@ export const tokens = {
     // Marcellus has one upright weight: the calendar's month stands upright at it
     calMonth: { italic: false, weight: 400 },
   },
-  // Measured with fontTools on the long-name fixture and real lines, plus a margin.
-  metrics: { display: { em: 0.57, caps: 0.75 }, sans: { em: 0.56, caps: 0.68 }, script: { em: 0.45, caps: 0.62 }, title: { em: 0.5 } },
+  // Widths measured in Chromium from the theme's own font files, every character by style and
+  // weight (widths.js, written by scripts/font-widths.mjs).
+  metrics: fittedMetrics(widths),
   emblem: 28,
 };
 

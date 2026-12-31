@@ -11,6 +11,8 @@
 import { withArtDefaults } from "../../engine/core/makeCorePieces.js";
 import { marginsFor } from "../../engine/core/layout.js";
 import { mix } from "../../engine/core/tokens.js";
+import { fittedMetrics } from "../../engine/core/fontWidths.js";
+import widths from "./widths.js";
 
 const r = (n) => Math.round(n * 100) / 100;
 const r3 = (n) => Math.round(n * 1000) / 1000;
@@ -66,8 +68,9 @@ export const tokens = {
     calDay: { weight: 400 },
     calMark: { weight: 600 },
   },
-  // Measured with fontTools on the long-name fixture and real lines, plus a margin.
-  metrics: { display: { em: 0.5, caps: 0.69 }, serif: { em: 0.5, caps: 0.62 }, sans: { em: 0.62, caps: 0.77 }, script: { em: 0.46, caps: 0.9 }, title: { em: 0.5 } },
+  // Widths measured in Chromium from the theme's own font files, every character by style and
+  // weight (widths.js, written by scripts/font-widths.mjs).
+  metrics: fittedMetrics(widths),
   emblem: 26,
 };
 

@@ -35,16 +35,19 @@ export const sz = (text, base, maxW, ls) => ' font-size="' + fitSize(text, base,
 export const FONT_PARENT = { title: "script" };
 
 // The metrics of a font role: the defaults, then its parent's theme metrics, then its own. A role
-// may give its italic and its bold (weight 600 and up) their own { em, caps, glyphs } as `italic`
-// and `bold`: a style's text is then estimated by those (bold over italic for a bold italic), so a
-// narrow italic is not held to the width a bold line needs. style: { italic, weight } of the text.
+// may give its italic, its bold (weight 600 and up) and its bold italic their own { em, caps,
+// glyphs } as `italic`, `bold` and `boldItalic`: a style's text is then estimated by those (a bold
+// italic without its own by the bold, else the italic), so a narrow italic is not held to the
+// width a bold line needs. style: { italic, weight } of the text.
 function metricOf(font = "serif", metrics, style) {
   const own = (metrics && metrics[font]) || {};
   const parent = FONT_PARENT[font];
   const base = parent ? { ...EM[parent], ...((metrics && metrics[parent]) || {}) } : EM[font] || EM.serif;
   let m = { ...base, ...own };
+  const bold = style && Number(style.weight) >= 600;
   if (style && style.italic && m.italic) m = { ...m, ...m.italic };
-  if (style && Number(style.weight) >= 600 && m.bold) m = { ...m, ...m.bold };
+  if (bold && style.italic && m.boldItalic) m = { ...m, ...m.boldItalic };
+  else if (bold && m.bold) m = { ...m, ...m.bold };
   return m;
 }
 
@@ -54,35 +57,54 @@ export function emOf(font = "serif", caps = false, metrics, style) {
   return caps ? m.caps : m.em;
 }
 
-// The average em of a given text in a font role. A role may list the widths of single glyphs that
-// are far from its average (metrics.<role>.glyphs, e.g. { M: 0.96 } for a wide capital), so a short
-// word like "Menu" is not underestimated while long lines keep the average. Mixed case only:
-// capitals text keeps the role's caps em. A role without glyphs gives emOf exactly.
+// The average em of a given text in a font role. A role may list the widths of single glyphs
+// (metrics.<role>.glyphs, e.g. { M: 0.96 } for a wide capital; a theme's measured widths list every
+// character, see fontWidths.js), so a short word like "Menu" is not underestimated while long lines
+// keep the average. Characters not listed take the role's em, or its caps em in capitals text.
+// A role without glyphs gives emOf exactly.
 export function emFor(text, font = "serif", caps = false, metrics, style) {
   const m = metricOf(font, metrics, style);
   const em = caps ? m.caps : m.em;
-  if (caps || !m.glyphs) return em;
+  if (!m.glyphs) return em;
   const chars = Array.from(String(text == null ? "" : text));
   if (!chars.length) return em;
+  // tabular figures (font-variant-numeric: tabular-nums) are all one width, m.tnum when measured
+  const tnum = style && /tabular/.test(String(style.nums || "")) && typeof m.tnum === "number" ? m.tnum : 0;
   let sum = 0;
-  for (const ch of chars) sum += typeof m.glyphs[ch] === "number" ? m.glyphs[ch] : em;
+  for (const ch of chars) sum += tnum && ch >= "0" && ch <= "9" ? tnum : typeof m.glyphs[ch] === "number" ? m.glyphs[ch] : em;
   return sum / chars.length;
 }
 
 const len = (s) => Array.from(String(s == null ? "" : s)).length;
 
-// The style a width estimate is for (metricOf): o.italic and o.weight.
-const styleOfO = (o) => (o.italic || o.weight ? { italic: !!o.italic, weight: o.weight } : undefined);
+// How far a line's ink reaches past its advance, in em: the first character's left overhang and
+// the last one's right (a role's measured metrics.<role>.left and .right; an italic's or a swash's
+// stroke can reach out of its cell). 0 for a role without them.
+export function overhangOf(text, font = "serif", metrics, style) {
+  const m = metricOf(font, metrics, style);
+  if (!m.left && !m.right) return 0;
+  const chars = Array.from(String(text == null ? "" : text));
+  if (!chars.length) return 0;
+  const l = (m.left && m.left[chars[0]]) || 0;
+  const r = (m.right && m.right[chars[chars.length - 1]]) || 0;
+  return l + r;
+}
+
+// The style a width estimate is for (metricOf): o.italic, o.weight and o.nums (font-variant-numeric).
+const styleOfO = (o) => (o.italic || o.weight || o.nums ? { italic: !!o.italic, weight: o.weight, nums: o.nums } : undefined);
 
 // Estimated width in mm. o: size, font, caps, track (letter spacing in em), ls (in mm), em, metrics,
-// italic and weight (the style, for a role's italic and bold metrics).
+// italic, weight and nums (the style, for a role's italic and bold metrics and tabular figures).
+// The letter spacing counts after every letter, the last one too: Chromium draws it there, and
+// centres the line with it. The ink that reaches past the advance at the ends counts too.
 export function textWidth(text, o = {}) {
   const n = len(text);
   if (!n) return 0;
   const size = o.size || 3.5;
   const em = o.em || emFor(text, o.font, o.caps, o.metrics, styleOfO(o));
   const ls = (o.ls || 0) + (o.track || 0) * size;
-  return n * size * em + Math.max(0, n - 1) * ls;
+  const oh = o.em ? 0 : overhangOf(text, o.font, o.metrics, styleOfO(o));
+  return n * size * em + n * ls + size * oh;
 }
 
 /**
@@ -98,8 +120,9 @@ export function fitText(text, maxW, o) {
   if (w <= maxW) return size;
   const n = len(text);
   const em = o.em || emFor(text, o.font, o.caps, o.metrics, styleOfO(o));
-  // n*s*em + (n-1)*(s*track + ls) <= maxW
-  const s = (maxW - Math.max(0, n - 1) * (o.ls || 0)) / (n * em + Math.max(0, n - 1) * (o.track || 0));
+  const oh = o.em ? 0 : overhangOf(text, o.font, o.metrics, styleOfO(o));
+  // n*s*em + n*(s*track + ls) + s*oh <= maxW
+  const s = (maxW - n * (o.ls || 0)) / (n * em + n * (o.track || 0) + oh);
   const fit = Math.floor(Math.max(0.5, s) * 100) / 100;
   const min = o.min == null ? MIN_SIZE : o.min;
   return o.force ? fit : Math.max(Math.min(min, size), fit);

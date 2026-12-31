@@ -44,7 +44,7 @@ export function planTicks(face, list, w, { size = 3.5 } = {}) {
   const tokens = face.tokens;
   const st = styleOf(tokens, "small");
   const n = list.length;
-  const est = (s, sz) => textWidth(s, { size: sz, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: tokens.metrics, italic: !!st.italic, weight: st.weight });
+  const est = (s, sz) => textWidth(s, { size: sz, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: tokens.metrics, italic: !!st.italic, weight: st.weight, nums: st.nums });
   let names = list.map((s) => [String(s)]);
   const needOf = (ls, sz) => BOX + GAP + Math.max(...ls.map((l) => est(l, sz)));
   const sum = (sz) => names.reduce((a, ls) => a + needOf(ls, sz), 0) + 3 * (n - 1);

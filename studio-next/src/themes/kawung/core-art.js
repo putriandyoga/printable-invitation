@@ -8,6 +8,8 @@
 //   parang   the diagonal blade rows, kept to short strips on the frame so the text stays calm.
 import { withArtDefaults } from "../../engine/core/makeCorePieces.js";
 import { marginsFor } from "../../engine/core/layout.js";
+import { fittedMetrics } from "../../engine/core/fontWidths.js";
+import widths from "./widths.js";
 
 const r = (n) => Math.round(n * 100) / 100;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -49,9 +51,9 @@ export const tokens = {
     // Cinzel has no italic: the calendar's month stands upright
     calMonth: { italic: false },
   },
-  // Cinzel is wide, and draws lower case as small capitals: names heavy in M and W (MUHAMMAD) run
-  // to 0.77 em, so the estimate errs on that side.
-  metrics: { display: { em: 0.68, caps: 0.78 }, script: { caps: 0.8 } },
+  // Widths measured in Chromium from the theme's own font files, every character by style and
+  // weight (widths.js, written by scripts/font-widths.mjs).
+  metrics: fittedMetrics(widths),
   // the kawung grid, faint, inside the frame on the backs and the banner; the gunungan on the front
   texture: { backs: 0.16, banner: 0.14 },
   emblem: 30,

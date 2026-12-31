@@ -3,13 +3,18 @@
 // `bun scripts/font-widths.mjs <id>` measures each font role's characters in Chromium and writes
 // src/themes/<id>/widths.js; the theme's tokens take `metrics: fittedMetrics(widths)`.
 //
-// A widths file: { [fontRole]: { family, roman, italic?, bold? } }, each style
+// A widths file: { [fontRole]: { family, roman, italic?, bold?, boldItalic? } }, each style
 // { weights, em, caps, tnum, widths: { "0.55": "acg", ... } }. Every character in a class string
 // has that advance in em or less (measured at each weight in `weights`, at print sizes from 2.4 to
-// 44 mm, with the font's own figures and with lining figures, then rounded up to the next STEP).
+// 44 mm, with the font's own figures and with lining figures, then rounded up to the next STEP;
+// for a style whose lines print wider than their letters, a script's joins, with an even
+// allowance per character added first).
 // em: the width a character not listed takes in mixed-case text (the widest lower-case letter but
 // m and w); caps: the same for capitals text (the widest capital but M and W); tnum: the width of
-// a tabular figure (font-variant-numeric: tabular-nums), which can be wider than the others.
+// a tabular figure (font-variant-numeric: tabular-nums), which can be wider than the others;
+// left and right: the characters whose ink reaches past the start or the end of their advance
+// (an italic B, a swashed M), by how far, rounded up to 0.01 em. A line's estimate adds its first
+// character's left and its last one's right (fitText.js overhangOf).
 
 // The characters measured: printable ASCII, then the accents, quotes and dashes names and
 // addresses use. Anything else is estimated at the style's em or caps.
@@ -20,11 +25,12 @@ export const MEASURED = (() => {
 })();
 
 // Widths are rounded up to this step (em).
-export const STEP = 0.05;
+export const STEP = 0.01;
 
-// The width styles the estimates tell apart: bold (600 and up, upright or italic), italic, roman.
+// The width styles the estimates tell apart: bold (600 and up) and bold italic, italic, roman.
+export const STYLE_CLASSES = ["roman", "italic", "bold", "boldItalic"];
 export function styleClass(italic, weight) {
-  if (Number(weight) >= 600) return "bold";
+  if (Number(weight) >= 600) return italic ? "boldItalic" : "bold";
   return italic ? "italic" : "roman";
 }
 
@@ -35,9 +41,13 @@ export function byWidth(classes) {
   return out;
 }
 
-const metricOfStyle = (s) => ({ em: s.em, caps: s.caps, ...(s.tnum ? { tnum: s.tnum } : {}), glyphs: byWidth(s.widths) });
+const metricOfStyle = (s) => ({
+  em: s.em, caps: s.caps, ...(s.tnum ? { tnum: s.tnum } : {}), glyphs: byWidth(s.widths),
+  ...(s.left && Object.keys(s.left).length ? { left: byWidth(s.left) } : {}),
+  ...(s.right && Object.keys(s.right).length ? { right: byWidth(s.right) } : {}),
+});
 
-/** A widths file as tokens.metrics: { [role]: { em, caps, glyphs, italic?, bold? } }. */
+/** A widths file as tokens.metrics: { [role]: { em, caps, glyphs, italic?, bold?, boldItalic? } }. */
 export function fittedMetrics(widths) {
   const out = {};
   for (const [role, w] of Object.entries(widths || {})) {
@@ -45,6 +55,7 @@ export function fittedMetrics(widths) {
     const m = metricOfStyle(w.roman);
     if (w.italic) m.italic = metricOfStyle(w.italic);
     if (w.bold) m.bold = metricOfStyle(w.bold);
+    if (w.boldItalic) m.boldItalic = metricOfStyle(w.boldItalic);
     out[role] = m;
   }
   return out;
@@ -85,8 +96,13 @@ export function textStyles(svg) {
   return out;
 }
 
-/** The font roles of a theme's tokens.fonts by family (title shares the script's unless set). */
+/**
+ * The font roles of a theme's tokens.fonts by family (title shares the script's unless set).
+ * @param {Record<string, string>} fonts
+ * @returns {Record<string, string[]>}
+ */
 export function rolesByFamily(fonts) {
+  /** @type {Record<string, string[]>} */
   const out = {};
   for (const [role, stack] of Object.entries(fonts || {})) {
     const f = familyOf(stack);

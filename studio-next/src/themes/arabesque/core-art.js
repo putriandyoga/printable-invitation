@@ -10,6 +10,8 @@
 import { withArtDefaults } from "../../engine/core/makeCorePieces.js";
 import { marginsFor } from "../../engine/core/layout.js";
 import { mix } from "../../engine/core/tokens.js";
+import { fittedMetrics } from "../../engine/core/fontWidths.js";
+import widths from "./widths.js";
 
 const r = (n) => Math.round(n * 100) / 100;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -75,27 +77,9 @@ export const tokens = {
     // Cinzel Decorative has no italic: the calendar's month stands upright
     calMonth: { italic: false, weight: 400 },
   },
-  // Average advances measured from the font files on the long-name fixture and real lines, plus a
-  // margin (Cinzel Decorative is wide). Aref Ruqaa's Latin is Euler, whose M and W are twice its
-  // average letter, so its letters are listed one by one (advance + 7 %, checked in Chromium):
-  // "Menu" is not underestimated in the menu's narrow title band, and "Selamat Datang" still fits
-  // the banner on one line. The titles (fonts.title defaults to the script) use the same widths.
-  metrics: {
-    display: { em: 0.74, caps: 0.8 },
-    serif: { em: 0.53, caps: 0.74 },
-    sans: { em: 0.56, caps: 0.77 },
-    script: {
-      em: 0.56,
-      caps: 0.8,
-      glyphs: {
-        A: 0.79, B: 0.61, C: 0.68, D: 0.8, E: 0.56, F: 0.48, G: 0.71, H: 0.77, I: 0.31, J: 0.29, K: 0.64, L: 0.54, M: 1.04,
-        N: 0.8, O: 0.8, P: 0.57, Q: 0.8, R: 0.59, S: 0.53, T: 0.6, U: 0.78, V: 0.77, W: 1.14, X: 0.67, Y: 0.64, Z: 0.65,
-        a: 0.59, b: 0.57, c: 0.5, d: 0.6, e: 0.51, f: 0.36, g: 0.56, h: 0.64, i: 0.35, j: 0.32, k: 0.56, l: 0.33, m: 0.94,
-        n: 0.68, o: 0.58, p: 0.61, q: 0.55, r: 0.46, s: 0.42, t: 0.43, u: 0.69, v: 0.54, w: 0.87, x: 0.53, y: 0.62, z: 0.51,
-        " ": 0.17, ",": 0.26, ".": 0.3, "&": 0.8, "'": 0.23, "-": 0.39,
-      },
-    },
-  },
+  // Widths measured in Chromium from the theme's own font files, every character by style and
+  // weight (widths.js, written by scripts/font-widths.mjs).
+  metrics: fittedMetrics(widths),
   texture: { backs: 0.16, banner: 0.14 },
   emblem: 28,
 };

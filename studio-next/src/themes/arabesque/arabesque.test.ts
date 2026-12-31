@@ -59,11 +59,11 @@ describe("Emerald Arabesque", () => {
 
   it("estimates Aref Ruqaa's wide M letter by letter, so short titles are not underestimated", () => {
     const o = { size: 10, font: "title", metrics: tokens.metrics };
-    // measured in Chromium at 10 mm: "Menu" 27.5 mm, "Selamat Datang" 73 mm
-    expect(textWidth("Menu", o)).toBeGreaterThanOrEqual(27.5);
-    expect(textWidth("Menu", o)).toBeLessThan(30);
-    expect(textWidth("Selamat Datang", o)).toBeGreaterThanOrEqual(73);
-    expect(textWidth("Selamat Datang", o)).toBeLessThan(80);
+    // measured in Chromium at 10 mm, ink included: "Menu" 27.16 mm, "Selamat Datang" 72.91 mm
+    expect(textWidth("Menu", o)).toBeGreaterThanOrEqual(27.16);
+    expect(textWidth("Menu", o)).toBeLessThan(28.5);
+    expect(textWidth("Selamat Datang", o)).toBeGreaterThanOrEqual(72.91);
+    expect(textWidth("Selamat Datang", o)).toBeLessThan(76.5);
   });
 
   it("draws every ornament as well-formed SVG, everything it points at defined", () => {

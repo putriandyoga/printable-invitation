@@ -5,6 +5,8 @@
 // sunflower symbol's divider dots). Nothing here changes the bespoke pieces.
 import { K, buildDefs, bouquet, frameLines, orn, use, ring, monogram as artMonogram, bfly, star, heart, r } from "./art.js";
 import { divider as floraDivider } from "./flora.js";
+import { fittedMetrics } from "../../engine/core/fontWidths.js";
+import widths from "./widths.js";
 
 export const tokens = {
   palette: {
@@ -37,6 +39,9 @@ export const tokens = {
     // deeper honey as "Save the Date" beside it (the mahogany card keeps its bright honey)
     amp: { color: "heading" },
   },
+  // Widths measured in Chromium from the theme's own font files, every character by style and
+  // weight (widths.js, written by scripts/font-widths.mjs).
+  metrics: fittedMetrics(widths),
 };
 
 // The flat bouquets sit a little in from the trim, as on the keepsake cards.

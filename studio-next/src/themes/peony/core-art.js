@@ -10,6 +10,8 @@
 import { withArtDefaults } from "../../engine/core/makeCorePieces.js";
 import { marginsFor } from "../../engine/core/layout.js";
 import { mix } from "../../engine/core/tokens.js";
+import { fittedMetrics } from "../../engine/core/fontWidths.js";
+import widths from "./widths.js";
 
 const r = (n) => Math.round(n * 100) / 100;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -60,10 +62,9 @@ export const tokens = {
     bigdate: { weight: 400 },
     number: { weight: 400 },
   },
-  // Measured with fontTools on the long-name fixture and M-heavy names, worst case plus a margin.
-  // Parisienne averages under 0.5 em on titles, but its swashed capitals run wide on short words
-  // ("Menu" measures 0.65 em in the browser), so its estimate errs on that side.
-  metrics: { display: { em: 0.56, caps: 0.75 }, serif: { em: 0.5, caps: 0.76 }, sans: { em: 0.56, caps: 0.8 }, script: { em: 0.65, caps: 1.1 } },
+  // Widths measured in Chromium from the theme's own font files, every character by style and
+  // weight (widths.js, written by scripts/font-widths.mjs).
+  metrics: fittedMetrics(widths),
   emblem: 24,
   // The large peony clusters in the 52 mm corners left the welcome 43 mm: "Selamat Datang" and
   // "Welcome" printed at half size. 36 mm corners give the title its full width.

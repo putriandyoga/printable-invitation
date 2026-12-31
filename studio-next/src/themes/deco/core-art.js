@@ -8,6 +8,8 @@
 //   steps     the stepped corners of the deco card, echoed in the divider and the pedestal.
 import { withArtDefaults } from "../../engine/core/makeCorePieces.js";
 import { marginsFor } from "../../engine/core/layout.js";
+import { fittedMetrics } from "../../engine/core/fontWidths.js";
+import widths from "./widths.js";
 
 const r = (n) => Math.round(n * 100) / 100;
 // The radius (mm) of a corner fan: 0.095 of the card's short side, at most 14 mm (an A5 card).
@@ -61,8 +63,9 @@ export const tokens = {
     // Poiret One has no italic: the calendar's month stands upright
     calMonth: { italic: false, weight: 400 },
   },
-  // Measured from the font files on the long-name fixture and M-heavy names, plus a margin.
-  metrics: { display: { em: 0.58, caps: 0.76 }, serif: { em: 0.54, caps: 0.77 }, sans: { em: 0.64, caps: 0.76 }, script: { em: 0.4, caps: 0.76 } },
+  // Widths measured in Chromium from the theme's own font files, every character by style and
+  // weight (widths.js, written by scripts/font-widths.mjs).
+  metrics: fittedMetrics(widths),
   texture: { backs: 0.14, banner: 0.12 },
   emblem: 28,
 };

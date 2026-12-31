@@ -94,7 +94,8 @@ describe("the greeting's type role", () => {
 
 describe("Ivory's serif estimates", () => {
   const ivory = listThemes().find((t) => t.id === "ivory");
-  // widths at 1 mm measured in Chromium with Libre Caslon Text (getComputedTextLength)
+  // widths at 1 mm measured in Chromium with Libre Caslon Text (getComputedTextLength), in the
+  // styles Ivory prints (its bold is 600: widths.js measures the weights the pieces print)
   const REAL = [
     ["Putra Bungsu dari Bapak Priyo Gunawan & Ibu Nani Elliawati", { italic: true }, 29.32],
     ["Dua-duanya", { italic: true }, 5.83],
@@ -102,18 +103,18 @@ describe("Ivory's serif estimates", () => {
     ["Assalamu'alaikum Warahmatullahi Wabarakatuh", { weight: 600 }, 24.29],
     ["Kediaman Keluarga Mempelai Wanita", { weight: 500 }, 18.44],
     ["Penyambutan tamu", { weight: 600 }, 9.71],
-    ["Putra Bungsu dari Bapak Priyo Gunawan & Ibu Nani Elliawati", { weight: 700 }, 31.47],
+    ["Putra Bungsu dari Bapak Priyo Gunawan & Ibu Nani Elliawati", { weight: 600 }, 30.647],
     // digits and the wide h, u, o, b, k: addresses, phone numbers, times, prices
     ["Jl. Kebon Jeruk No. 108, RT 004/009, Kel. 16418", { italic: true }, 21.944],
     ["Jl. Kebon Jeruk No. 108, RT 004/009, Kel. 16418", { weight: 500 }, 22.791],
-    ["Jl. Kebon Jeruk No. 108, RT 004/009, Kel. 16418", { weight: 700 }, 23.441],
+    ["Jl. Kebon Jeruk No. 108, RT 004/009, Kel. 16418", { weight: 600 }, 23.11],
     ["Telp. 0812-3456-7890", { italic: true }, 10.199],
-    ["Telp. 0812-3456-7890", { weight: 700 }, 10.663],
+    ["Telp. 0812-3456-7890", { weight: 600 }, 10.549],
     ["08.00 – 10.00 WIB", { weight: 500 }, 9.042],
     ["2027 · 10 · 08", { italic: true }, 6.253],
     ["Rp 1.250.000", { weight: 500 }, 6.237],
     ["Subuh", { italic: true }, 2.827],
-    ["Subuh", { weight: 700 }, 3.302],
+    ["Subuh", { weight: 600 }, 3.22],
     ["Buku Tamu", { weight: 500 }, 5.61],
   ];
   it("never estimates a line narrower than it prints, and keeps long lines within a fifth of it", () => {

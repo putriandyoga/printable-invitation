@@ -170,7 +170,7 @@ export function makeFace(env, o) {
     // lining figures for numbers that line up (calendars, dates, table numbers); serif fonts default to old-style
     (st.nums ? ` style="font-variant-numeric:${attr(st.nums)}"` : "");
   const colorOf = (st) => tone[st.color] || tone.ink;
-  const metricsOf = (st, size) => ({ size, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: tokens.metrics, italic: !!st.italic, weight: st.weight });
+  const metricsOf = (st, size) => ({ size, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: tokens.metrics, italic: !!st.italic, weight: st.weight, nums: st.nums });
   const show = (s, st) => (st.caps ? String(s).toLocaleUpperCase("id") : String(s));
   // baseline of a line whose box starts at top, lh tall
   const baseline = (top, lh, size, st) => top + lh / 2 + size * (st.font === "script" || st.font === "title" ? 0.3 : 0.34);

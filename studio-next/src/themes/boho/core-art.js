@@ -9,6 +9,8 @@
 import { withArtDefaults } from "../../engine/core/makeCorePieces.js";
 import { marginsFor } from "../../engine/core/layout.js";
 import { mix } from "../../engine/core/tokens.js";
+import { fittedMetrics } from "../../engine/core/fontWidths.js";
+import widths from "./widths.js";
 
 const r = (n) => Math.round(n * 100) / 100;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -66,18 +68,9 @@ export const tokens = {
     // Cormorant Upright has no italic: the calendar's month stands upright
     calMonth: { italic: false },
   },
-  // Measured from the font files on the long-name fixture and real labels, plus a margin.
-  // Sacramento's titles (the title font role) are estimated from their widest short word: the swash
-  // of the capital M makes "Menu" 0.65 em wide in the browser, against 0.42 for long lines. Short
-  // script lines (the tag's "Dengan penuh cinta,") keep the long-line estimate, so they are not
-  // shrunk under 7 pt.
-  metrics: {
-    display: { em: 0.52, caps: 0.66 },
-    serif: { em: 0.58, caps: 0.71 },
-    sans: { em: 0.58, caps: 0.66 },
-    script: { em: 0.48, caps: 1.0 },
-    title: { em: 0.66, caps: 1.0 },
-  },
+  // Widths measured in Chromium from the theme's own font files, every character by style and
+  // weight (widths.js, written by scripts/font-widths.mjs).
+  metrics: fittedMetrics(widths),
   emblem: 32,
 };
 

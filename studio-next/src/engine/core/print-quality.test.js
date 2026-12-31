@@ -51,11 +51,13 @@ describe("banner corners (tokens.bannerCorners)", () => {
     expect(checkTokens({ ...sunflowerTokens, bannerCorners: { tl: -1 } }).join(" ")).toMatch(/bannerCorners\.tl/);
     expect(checkTokens({ ...sunflowerTokens, bannerCorners: { top: 20 } }).join(" ")).toMatch(/bannerCorners/);
   });
-  it("prints Peony's welcome at its full size (it was squeezed to half by the corners)", async () => {
+  it("prints Peony's welcome near its full size (it was squeezed to half by the corners)", async () => {
     const peony = await import("@/themes/peony/core-art.js");
     const list = makeCorePieces("peony", peony.tokens, peony.default);
     const id = render(byKind(list, "welcome-banner"), sampleProject({ lang: "id" })).layout.boxes.filter((b) => /Selamat|Datang/.test(b.text));
-    expect(id.map((b) => [b.text, b.size, b.w])).toEqual([["Selamat", 19, 120], ["Datang", 19, 120]]);
+    // on one line at nearly 90 % of its 19 mm (a title wraps only below 75 %), in the full 120 mm
+    expect(id.map((b) => [b.text, b.w])).toEqual([["Selamat Datang", 120]]);
+    expect(id[0].size).toBeGreaterThan(16.5);
     const en = render(byKind(list, "welcome-banner"), sampleProject({ lang: "en" })).layout.boxes.filter((b) => /Welcome/.test(b.text));
     expect(en.map((b) => [b.text, b.size])).toEqual([["Welcome", 19]]);
   });
@@ -160,9 +162,7 @@ describe("brochure venue panel", () => {
     return p;
   };
   const mapH = (out) => Number(/<image [^>]*height="([\d.]+)"[^>]*data-image="map"/.exec(out.pages[1].svg)[1]);
-  it("keeps two long venues and addresses at 7 pt or more, beside a full-size map", async () => {
-    // (the map gets smaller only when the text would otherwise not fit; these used to make the
-    // panel's stack swing between two placements and report that they didn't)
+  it("makes the map smaller before any text on it goes under 7 pt", async () => {
     const arabesque = await import("@/themes/arabesque/core-art.js");
     const list = makeCorePieces("arabesque", arabesque.tokens, arabesque.default);
     for (const stock of arabesque.tokens.stocks.map((s) => s.id)) {
@@ -170,7 +170,7 @@ describe("brochure venue panel", () => {
       const small = out.layout.boxes.filter((b) => b.side === "venue" && b.size < MIN_SIZE);
       expect(small.map((b) => b.text), stock).toEqual([]);
       expect(out.warnings.join(" "), stock).not.toMatch(/smaller than 7 pt|doesn't fit/);
-      expect(mapH(out)).toBe(46);
+      expect(mapH(out)).toBeLessThan(46);
     }
   });
   it("keeps the map at its size when a smaller one would not help", () => {

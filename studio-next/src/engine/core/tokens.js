@@ -17,9 +17,11 @@
 //            // dayColor: the disc behind the wedding day on the save-the-date calendar; defaults to
 //            // the accent2 mixed into the paper
 //   type?:   { [role]: { font?, size?, weight?, italic?, caps?, track?, color?, lh?, heading? } },  // see layout.js TYPE
-//   metrics?: { [fontRole]: { em?, caps?, glyphs?, italic?, bold? } },  // per font role (title included), see fitText.js;
-//            // EM; glyphs: { [char]: em }, single glyphs far from the average (mixed case, emFor)
-//            // italic, bold (600 and up): { em?, caps?, glyphs? } of that style
+//   metrics?: { [fontRole]: { em?, caps?, tnum?, glyphs?, left?, right?, italic?, bold?, boldItalic? } },  // per font
+//            // role (title included), see fitText.js EM; a theme measures its own (fontWidths.js);
+//            // glyphs: { [char]: em }, the widths of single glyphs (emFor); tnum: a tabular figure's;
+//            // left, right: { [char]: em }, ink past the advance (overhangOf)
+//            // italic, bold (600 and up), boldItalic: { em?, caps?, glyphs?, ... } of that style
 //   texture?: { backs?, banner? },  // opacity (0-1) of art.pattern inside the frame on the backs of
 //                                   // the invitation, save the date and thank-you, and on the banner
 //   emblem?: number,                // mm: art.motif drawn above the classic invitation front's first
@@ -90,14 +92,19 @@ export function checkTokens(tokens) {
         else if (typeof v !== "number" || !(v > 0 && v < 3)) out.push(`metrics.${name}.glyphs.${ch} must be a width in em`);
       }
     };
+    // glyphs, and the ink past the advance (left, right), are { char: em }
+    const tables = (name, m) => {
+      glyphsOf(name, m && m.glyphs);
+      for (const k of ["left", "right"]) if (m && m[k] != null) glyphsOf(`${name}.${k}`, m[k]);
+    };
     for (const [role, m] of Object.entries(met)) {
-      glyphsOf(role, m && m.glyphs);
-      // a style's own widths: { em, caps, glyphs } for the role's italic and bold
-      for (const v of ["italic", "bold"]) {
+      tables(role, m);
+      // a style's own widths: { em, caps, glyphs } for the role's italic, bold and bold italic
+      for (const v of ["italic", "bold", "boldItalic"]) {
         const sub = m && m[v];
         if (sub == null) continue;
         if (typeof sub !== "object") out.push(`metrics.${role}.${v} must be { em, caps, glyphs }`);
-        else glyphsOf(`${role}.${v}`, sub.glyphs);
+        else tables(`${role}.${v}`, sub);
       }
     }
   }
