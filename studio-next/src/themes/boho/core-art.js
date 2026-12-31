@@ -427,6 +427,10 @@ function spray(x, y, H, sx, sy, o, seed) {
 
 /* ---------- the art ---------- */
 
+// The square a corner's spray or plume is drawn in: the size asked, but no more than 0.3 of the
+// card's short side (12 to 44 mm).
+const sprayRoom = (w, h, size) => Math.min(size, clamp(Math.min(w, h) * 0.3, 12, 44));
+
 const art = {
   // Rainbow arches and small rising suns in a half-drop (favor-tag backs, photo placeholders).
   defs(o) {
@@ -443,7 +447,7 @@ const art = {
   // its foot when there is room.
   corner(w, h, size, which, o) {
     const { m } = marginsFor(w, h);
-    const s = Math.min(size, clamp(Math.min(w, h) * 0.3, 12, 44));
+    const s = sprayRoom(w, h, size);
     const right = which === "tr" || which === "br";
     const bottom = which === "bl" || which === "br";
     const seed = { tl: 3, tr: 5, bl: 7, br: 11 }[which] + Math.round(s);
@@ -483,6 +487,13 @@ const art = {
     // too small to read as a spray on this card: leave the corner empty
     if (H < Math.max(6, Math.min(w, h) * 0.06)) return "";
     return spray(right ? w - b : b, bottom ? h - b : b, H, right ? -1 : 1, bottom ? -1 : 1, o, seed);
+  },
+
+  // The corner's ornament never grows past sprayRoom, so the text keeps out of that square only:
+  // the welcome banner asks for 52 at the bottom right and drew a 44 spray, and its 8 more
+  // squeezed a long groom's name, low on the banner, to half the bride's size.
+  cornerSize(w, h, size) {
+    return sprayRoom(w, h, size);
   },
 
   // A terracotta hairline arch, lined inside with a sand band (the sun arch), and a small rising

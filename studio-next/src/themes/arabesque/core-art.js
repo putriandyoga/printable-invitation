@@ -59,9 +59,11 @@ export const tokens = {
   type: {
     kicker: { weight: 500, track: 0.24 },
     label: { weight: 600, track: 0.18 },
-    names: { weight: 400, track: 0.04 },
+    // Cinzel Decorative's swash capitals and its tall "&" reach past the usual line: wrapped names
+    // and the "&" between them get more room, or the "&" touches the name above it
+    names: { weight: 400, track: 0.04, lh: 1.2 },
     fullname: { weight: 400, track: 0.02 },
-    amp: { font: "display", weight: 400 },
+    amp: { font: "display", weight: 400, lh: 1.32 },
     title: { weight: 400 },
     script: { weight: 400 },
     body: { weight: 400 },
