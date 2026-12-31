@@ -195,7 +195,7 @@ export default function brochure(env) {
       prog.forEach(([time, title], i) => {
         if (i) rows.push({ t: "space", h: 2.6 });
         if (time) rows.push({ t: "text", text: time, style: "label", size: 2.7, over: { color: "label" } });
-        rows.push({ t: "text", text: title, style: "detail", size: 3.8, maxLines: 2, w: 74, over: { weight: 600 } });
+        rows.push({ t: "text", text: title, style: "item", size: 3.8, maxLines: 2, w: 74 });
       });
     }
     rows.push({ t: "space", h: 7 }, { t: "text", text: R.t("core.brochureNote"), style: "small", size: 3.3, maxLines: 3, w: 70, over: { color: "muted" } });

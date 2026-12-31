@@ -1,0 +1,97 @@
+// Pure ES module: usable from Node and the browser.
+// Width tables measured from a theme's own font files, and the estimates made from them.
+// `bun scripts/font-widths.mjs <id>` measures each font role's characters in Chromium and writes
+// src/themes/<id>/widths.js; the theme's tokens take `metrics: fittedMetrics(widths)`.
+//
+// A widths file: { [fontRole]: { family, roman, italic?, bold? } }, each style
+// { weights, em, caps, tnum, widths: { "0.55": "acg", ... } }. Every character in a class string
+// has that advance in em or less (measured at each weight in `weights`, at print sizes from 2.4 to
+// 44 mm, with the font's own figures and with lining figures, then rounded up to the next STEP).
+// em: the width a character not listed takes in mixed-case text (the widest lower-case letter but
+// m and w); caps: the same for capitals text (the widest capital but M and W); tnum: the width of
+// a tabular figure (font-variant-numeric: tabular-nums), which can be wider than the others.
+
+// The characters measured: printable ASCII, then the accents, quotes and dashes names and
+// addresses use. Anything else is estimated at the style's em or caps.
+export const MEASURED = (() => {
+  let s = "";
+  for (let c = 32; c < 127; c++) s += String.fromCharCode(c);
+  return s + "—–…‘’“”·•éèáàíóúñçüöäÉ";
+})();
+
+// Widths are rounded up to this step (em).
+export const STEP = 0.05;
+
+// The width styles the estimates tell apart: bold (600 and up, upright or italic), italic, roman.
+export function styleClass(italic, weight) {
+  if (Number(weight) >= 600) return "bold";
+  return italic ? "italic" : "roman";
+}
+
+// { width: "chars" } to { char: width }
+export function byWidth(classes) {
+  const out = {};
+  for (const [w, chars] of Object.entries(classes || {})) for (const c of Array.from(chars)) out[c] = Number(w);
+  return out;
+}
+
+const metricOfStyle = (s) => ({ em: s.em, caps: s.caps, ...(s.tnum ? { tnum: s.tnum } : {}), glyphs: byWidth(s.widths) });
+
+/** A widths file as tokens.metrics: { [role]: { em, caps, glyphs, italic?, bold? } }. */
+export function fittedMetrics(widths) {
+  const out = {};
+  for (const [role, w] of Object.entries(widths || {})) {
+    if (!w || !w.roman) continue;
+    const m = metricOfStyle(w.roman);
+    if (w.italic) m.italic = metricOfStyle(w.italic);
+    if (w.bold) m.bold = metricOfStyle(w.bold);
+    out[role] = m;
+  }
+  return out;
+}
+
+const unquote = (s) => String(s || "").trim().replace(/^["']|["']$/g, "");
+/** The family a CSS font-family value names first ("Cinzel, Georgia, serif" -> Cinzel). */
+export const familyOf = (stack) => unquote(String(stack || "").split(",")[0]);
+
+const unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+const attrOf = (a, k) => {
+  const m = new RegExp(`(?:^|\\s)${k}="([^"]*)"`).exec(a);
+  return m ? m[1] : undefined;
+};
+
+/**
+ * The text styles an svg prints: one entry per <text> or <tspan> with a font-family, as
+ * { family, weight, italic, nums, size, ls, text } (text: the element's own words when it has no
+ * child elements, else ""). nums: its font-variant-numeric, or "".
+ */
+export function textStyles(svg) {
+  const out = [];
+  for (const m of String(svg).matchAll(/<(text|tspan)\s([^>]*)>([^<]*)(<\/\1>)?/g)) {
+    const a = m[2];
+    const fam = attrOf(a, "font-family");
+    if (!fam) continue;
+    const nums = /font-variant-numeric:\s*([^";]+)/.exec(a);
+    out.push({
+      family: familyOf(unesc(fam)),
+      weight: Number(attrOf(a, "font-weight") || 400),
+      italic: attrOf(a, "font-style") === "italic",
+      nums: nums ? nums[1].trim() : "",
+      size: Number(attrOf(a, "font-size") || 0),
+      ls: Number(attrOf(a, "letter-spacing") || 0),
+      text: m[4] ? unesc(m[3]) : "",
+    });
+  }
+  return out;
+}
+
+/** The font roles of a theme's tokens.fonts by family (title shares the script's unless set). */
+export function rolesByFamily(fonts) {
+  const out = {};
+  for (const [role, stack] of Object.entries(fonts || {})) {
+    const f = familyOf(stack);
+    if (role === "title" && f === familyOf(fonts.script)) continue;
+    (out[f] ||= []).push(role);
+  }
+  return out;
+}

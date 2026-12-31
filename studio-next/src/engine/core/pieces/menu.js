@@ -45,7 +45,7 @@ export default function menu(env) {
       rows.push({ t: "space", h: 1.6 });
       String(dishes || "").split(", ").map((d) => d.trim()).filter(Boolean).forEach((d) => {
         // one dish a line, each starting with a capital ("Nasi kuning, ayam bakar" -> two lines)
-        rows.push({ t: "text", text: d.charAt(0).toLocaleUpperCase(c.R.lang === "en" ? "en" : "id") + d.slice(1), style: "detail", size: 4.2, maxLines: 2, w: 72, over: { weight: 600 } });
+        rows.push({ t: "text", text: d.charAt(0).toLocaleUpperCase(c.R.lang === "en" ? "en" : "id") + d.slice(1), style: "item", size: 4.2, maxLines: 2, w: 72 });
       });
     });
     rows.push({ t: "space", h: 10 * step });

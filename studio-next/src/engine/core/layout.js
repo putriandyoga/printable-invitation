@@ -36,6 +36,8 @@ export const TYPE = {
   // role starts from the theme's own body, so only the weight and slant are the greeting's
   greeting: { base: "body", italic: false, weight: 700 },
   detail: { font: "serif", size: 3.9, weight: 700, color: "ink", lh: 1.28 },
+  // the brochure's programme items and the menu's dishes: the theme's detail, at 600
+  item: { base: "detail", weight: 600 },
   small: { font: "serif", size: 3.3, weight: 600, italic: true, color: "ink", lh: 1.28 },
   date: { font: "display", size: 4.6, weight: 700, color: "names", lh: 1.25 },
   bigdate: { font: "display", size: 8, weight: 500, track: 0.06, color: "names", lh: 1.2, nums: "lining-nums" },

@@ -64,6 +64,10 @@ export const tokens = {
     script: { weight: 400 },
     body: { weight: 400 },
     detail: { weight: 700 },
+    // Amiri has 400 and 700: the programme, the dishes and the calendar's days ask for the 700
+    // they print in, not the default 600 the browser would round up to it
+    item: { weight: 700 },
+    calDay: { weight: 700 },
     small: { weight: 400 },
     date: { font: "serif", weight: 700, nums: "lining-nums" },
     bigdate: { font: "serif", weight: 400, nums: "lining-nums" },
