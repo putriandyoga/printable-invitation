@@ -39,6 +39,14 @@ describe("CoupleCard's Archive question", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(onArchive).not.toHaveBeenCalled();
+    // the menu item that opened it is gone: the focus goes back to the card's Actions button
+    expect(screen.getByRole("button", { name: "Actions for Putri & Yoga" })).toHaveFocus();
+  });
+
+  it("gives the focus back to the Actions button after Cancel", async () => {
+    const dialog = await ask();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Actions for Putri & Yoga" })).toHaveFocus();
   });
 
   it("archives with Archive", async () => {

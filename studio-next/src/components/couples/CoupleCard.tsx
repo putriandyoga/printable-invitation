@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { Copy, Archive, ArchiveRestore, MoreVertical, FolderOpen, CalendarDays } from "lucide-react";
 import { useDialog } from "@/hooks/useDialog";
@@ -23,6 +23,7 @@ type Props = {
 export default function CoupleCard({ couple, theme, onDuplicate, onArchive, onRestore, busy }: Props) {
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const actions = useRef<HTMLButtonElement>(null);
   // Escape closes the menu (the archive question closes itself)
   useEscape(useCallback(() => setMenu(false), []), menu);
   const names = `${couple.bride} & ${couple.groom}${couple.copy ? " (copy)" : ""}`;
@@ -57,6 +58,7 @@ export default function CoupleCard({ couple, theme, onDuplicate, onArchive, onRe
 
       <div className="absolute bottom-3 right-2">
         <button
+          ref={actions}
           type="button"
           aria-label={`Actions for ${names}`} title={`Actions for ${names}`}
           aria-haspopup="menu"
@@ -104,6 +106,7 @@ export default function CoupleCard({ couple, theme, onDuplicate, onArchive, onRe
       {confirm && (
         <ArchiveQuestion
           names={names}
+          returnTo={actions}
           onCancel={() => setConfirm(false)}
           onArchive={() => { setConfirm(false); onArchive(couple.id); }}
         />
@@ -112,9 +115,12 @@ export default function CoupleCard({ couple, theme, onDuplicate, onArchive, onRe
   );
 }
 
-/** "Archive …?": Tab stays on its two buttons, and Escape (anywhere) is Cancel. */
-function ArchiveQuestion({ names, onCancel, onArchive }: { names: string; onCancel: () => void; onArchive: () => void }) {
-  const box = useDialog(onCancel);
+type QuestionProps = { names: string; returnTo: RefObject<HTMLButtonElement | null>; onCancel: () => void; onArchive: () => void };
+
+/** "Archive …?": Tab stays on its two buttons, Escape (anywhere) is Cancel, and the focus goes back
+ *  to the card's Actions button (the menu item that opened it is gone). */
+function ArchiveQuestion({ names, returnTo, onCancel, onArchive }: QuestionProps) {
+  const box = useDialog(onCancel, returnTo);
   return (
     <div className="modal modal-open" role="dialog" aria-modal="true" aria-label={`Archive ${names}`}>
       <div ref={box} className="modal-box">

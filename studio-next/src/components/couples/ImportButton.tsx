@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Upload } from "lucide-react";
@@ -13,6 +13,9 @@ export default function ImportButton() {
   const router = useRouter();
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
+  // the summary gives the focus back here: the button was disabled while importing, so the
+  // browser had dropped the focus by the time the summary opened
+  const button = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -41,7 +44,7 @@ export default function ImportButton() {
   return (
     <div className="flex flex-col items-end gap-1">
       <input ref={input} type="file" accept=".json,.zip,application/json,application/zip" className="hidden" aria-label="Choose a couple file to import" onChange={(e) => void pick(e.target.files?.[0])} />
-      <button type="button" className="btn btn-outline gap-2" disabled={busy} onClick={() => input.current?.click()}>
+      <button ref={button} type="button" className="btn btn-outline gap-2" disabled={busy} onClick={() => input.current?.click()}>
         {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Upload aria-hidden className="size-4" />}
         Import a couple
       </button>
@@ -52,22 +55,22 @@ export default function ImportButton() {
         </div>
       )}
       {error && <p role="alert" className="max-w-72 text-right text-xs text-error">{error}</p>}
-      {result && <ImportSummary {...result} onOpen={() => router.push(`/couples/${result.project.id}`)} onClose={() => setResult(null)} />}
+      {result && <ImportSummary {...result} returnTo={button} onOpen={() => router.push(`/couples/${result.project.id}`)} onClose={() => setResult(null)} />}
     </div>
   );
 }
 
-type SummaryProps = ImportResult & { fromJson: boolean; onOpen: () => void; onClose: () => void };
+type SummaryProps = ImportResult & { fromJson: boolean; returnTo: RefObject<HTMLButtonElement | null>; onOpen: () => void; onClose: () => void };
 
 const count = (n: number) => `${n} photo${n === 1 ? "" : "s"}`;
 
 /** What an import brought in, and what it could not. */
-function ImportSummary({ project, missingPhotos, missingImages, fromJson, onOpen, onClose }: SummaryProps) {
+function ImportSummary({ project, missingPhotos, missingImages, fromJson, returnTo, onOpen, onClose }: SummaryProps) {
   const names = [project.couple?.bride?.short, project.couple?.groom?.short].filter(Boolean).join(" & ") || "a couple";
   const missing = missingPhotos.length;
   const lost = missingImages.length;
   // Tab stays in the summary; Escape closes it wherever the focus is
-  const box = useDialog(onClose);
+  const box = useDialog(onClose, returnTo);
   return (
     <div className="modal modal-open text-left" role="dialog" aria-modal="true" aria-labelledby="import-title">
       <div ref={box} className="modal-box">

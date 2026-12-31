@@ -70,5 +70,12 @@ describe("ImportButton", () => {
     expect(document.body).toHaveFocus();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Import a couple" })).toHaveFocus();
+  });
+
+  it("gives the focus back to Import a couple after Close, though the focus was dropped while importing", async () => {
+    const dialog = await importFile("putri-yoga.zip", { project: project(["a.jpg"]), missingPhotos: [], missingImages: [] });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    expect(screen.getByRole("button", { name: "Import a couple" })).toHaveFocus();
   });
 });

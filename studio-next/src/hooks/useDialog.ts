@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 const FOCUSABLE = [
   "a[href]",
@@ -15,17 +15,20 @@ const focusables = (box: HTMLElement) =>
 /**
  * Keeps the keyboard in an open dialog: Tab and Shift+Tab go round its buttons and fields, and
  * Escape closes it wherever the focus is. Focus moves into the dialog when it opens (to the
- * element with autoFocus, else the first one) and back to where it was when it closes.
- * Give the returned ref to the dialog's box.
+ * element with autoFocus, else the first one) and back when it closes: to returnTo, else to where
+ * it was. Pass returnTo when what opened the dialog goes away or is disabled as it opens (a menu
+ * item, a busy button). Give the returned ref to the dialog's box.
  */
-export function useDialog<T extends HTMLElement = HTMLDivElement>(onClose: () => void) {
+export function useDialog<T extends HTMLElement = HTMLDivElement>(onClose: () => void, returnTo?: RefObject<HTMLElement | null>) {
   const box = useRef<T>(null);
   const close = useRef(onClose);
   // read while rendering: autoFocus has moved the focus into the dialog before any effect runs
   const [opener] = useState(() => (typeof document !== "undefined" && document.activeElement instanceof HTMLElement ? document.activeElement : null));
+  const back = useRef(returnTo);
   useEffect(() => {
     close.current = onClose;
-  }, [onClose]);
+    back.current = returnTo;
+  }, [onClose, returnTo]);
 
   useEffect(() => {
     const el = box.current;
@@ -58,7 +61,9 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(onClose: () =>
     return () => {
       document.removeEventListener("keydown", onKey);
       // only once the dialog is gone (React's development re-run keeps it on the page)
-      if (!el?.isConnected && opener?.isConnected) opener.focus();
+      if (el?.isConnected) return;
+      const target = back.current?.current ?? opener;
+      if (target?.isConnected) target.focus();
     };
   }, [opener]);
 
