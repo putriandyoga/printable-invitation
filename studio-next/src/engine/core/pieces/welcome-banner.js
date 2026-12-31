@@ -69,7 +69,9 @@ export default function welcomeBanner(env) {
     ];
     let face;
     if (!withPhoto) {
-      face = makeFace(env, { w: cw, h: ch, stock, corners: { tl: 52, tr: 34, bl: 34, br: 52 }, warnings: [] });
+      // a theme whose corner art is large can ask for smaller corners (tokens.bannerCorners)
+      const corners = { tl: 52, tr: 34, bl: 34, br: 52, ...(tokens.bannerCorners || {}) };
+      face = makeFace(env, { w: cw, h: ch, stock, corners, warnings: [] });
       face.add(face.background({ texture: textureOf(tokens, "banner") }));
       // the theme's emblem, a little smaller than on the invitation: the banner's stack is taller
       const em = tokens.emblem > 0 ? r2(tokens.emblem * 0.8) : 0;

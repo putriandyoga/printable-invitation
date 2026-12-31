@@ -37,6 +37,47 @@ describe("Couples page", () => {
     expect(screen.getByText("Nadia & Yoga")).toBeInTheDocument();
   });
 
+  it("shows the full names when hovering a card, since long names are cut off", async () => {
+    list.mockResolvedValue([mk("a", "Nadia Putri Kusumawardhani", "Muhammad Yoga Pratama")]);
+    view();
+    expect(await screen.findByRole("heading", { name: "Nadia Putri Kusumawardhani & Muhammad Yoga Pratama" })).toHaveAttribute("title", "Nadia Putri Kusumawardhani & Muhammad Yoga Pratama");
+  });
+
+  it("does not show the old list while the archived list loads", async () => {
+    list.mockResolvedValueOnce([mk("a", "Nadia", "Yoga")]);
+    view();
+    await screen.findByText("Nadia & Yoga");
+    list.mockImplementationOnce(() => new Promise(() => {}));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Show archived" }));
+    expect(screen.queryByText("Nadia & Yoga")).not.toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading couples" })).toBeInTheDocument();
+  });
+
+  it("marks a duplicate that wasn't renamed yet as (copy)", async () => {
+    list.mockResolvedValue([{ ...mk("a-2", "Nadia", "Yoga"), copy: true }, mk("a", "Nadia", "Yoga")]);
+    view();
+    expect(await screen.findByRole("link", { name: "Open Nadia & Yoga (copy)" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open Nadia & Yoga" })).toBeInTheDocument();
+    expect(screen.getAllByText("(copy)")).toHaveLength(1);
+  });
+
+  it("the archive question closes with Escape and confirms with Enter", async () => {
+    list.mockResolvedValue([mk("a", "Nadia", "Yoga")]);
+    archive.mockResolvedValue({});
+    view();
+    await screen.findByText("Nadia & Yoga");
+    await userEvent.click(screen.getByRole("button", { name: /actions for/i }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Archive" }));
+    expect(screen.getByRole("dialog", { name: "Archive Nadia & Yoga" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /actions for/i }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Archive" }));
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Archive" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(archive).toHaveBeenCalledWith("a"));
+  });
+
   it("shows the empty state with a New couple button", async () => {
     list.mockResolvedValue([]);
     view();

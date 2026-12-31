@@ -6,6 +6,8 @@
 import { fill, textVars, escHtml } from "../../../engine/text.js";
 import { firstDate } from "../../../engine/events.js";
 import { SYMBOLS, bouquet, corners, frame, divider, names, cutMarks } from "../flora.js";
+import { HOME_MARGIN, homeMarginOption, sheetLayout, sheetPaper, turnedNote } from "../../../engine/core/common.js";
+import { cutMarks as marginMarks } from "../../../engine/core/layout.js";
 
 const W = 297;
 const H = 210;
@@ -13,10 +15,13 @@ const CW = 148.5; // card
 const CH = 105;
 const POS = [[0, 0], [CW, 0], [0, CH], [CW, CH]];
 const f = (n) => Math.round(n * 100) / 100;
+// With the home-printer margin the cards go on the sheet turned upright, inside the margin.
+const MARGIN_LAY = sheetLayout({ PW: W, PH: H, cw: CW, ch: CH, cols: 2, rows: 2, margin: HOME_MARGIN });
 
 const OPTIONS = [
-  { key: "sheets", label: "Sheets of cards (4 cards each)", type: "number", default: 45, min: 1, max: 120 },
+  { key: "sheets", label: `Sheets of cards (4 cards each, ${MARGIN_LAY.per} with the white margin for home printers)`, type: "number", default: 45, min: 1, max: 120 },
   { key: "sign", label: "Table sign as the first sheet", type: "bool", default: true },
+  homeMarginOption(),
 ];
 
 function optionsWithDefaults(given) {
@@ -25,6 +30,7 @@ function optionsWithDefaults(given) {
   return {
     sheets: Number.isFinite(n) ? Math.max(1, Math.min(120, n)) : 45,
     sign: "sign" in o ? !!o.sign : true,
+    homeMargin: o.homeMargin === true,
   };
 }
 
@@ -79,8 +85,16 @@ export const css = `
 
 const svgWrap = (inner) =>
   `<svg class="art" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
-const pageHtml = (inner) =>
-  `<div class="wc-page"><svg width="0" height="0" style="position:absolute" aria-hidden="true">${SYMBOLS}</svg>${inner}</div>`;
+const pageHtml = (inner, lay) =>
+  `<div class="wc-page"${lay ? ` style="width:${lay.PW}mm; height:${lay.PH}mm"` : ""}><svg width="0" height="0" style="position:absolute" aria-hidden="true">${SYMBOLS}</svg>${inner}</div>`;
+
+// The table sign on the upright sheet: a quarter turn, scaled to keep inside the margin.
+function turnedSign(svg, lay) {
+  const k = f(Math.min((lay.PW - 2 * HOME_MARGIN) / H, (lay.PH - 2 * HOME_MARGIN) / W));
+  const left = f((lay.PW - H * k) / 2 + H * k);
+  const top = f((lay.PH - W * k) / 2);
+  return `<div data-sign="1" style="position:absolute; left:0; top:0; width:${W}mm; height:${H}mm; transform-origin:0 0; transform:translate(${left}mm, ${top}mm) rotate(90deg) scale(${k})">${svg}</div>`;
+}
 
 function signSvg(t, v) {
   const cx = W / 2;
@@ -140,16 +154,28 @@ function render(ctx) {
     (q ? `<div class="row q"><span>${escHtml(q)}</span></div>` : "") +
     `<div class="row chk">${who.map((w) => `<b></b><em>${escHtml(w)}</em>`).join("")}</div>` +
     `</div></div>`;
+  const lay = opt.homeMargin ? MARGIN_LAY : null;
+  const per = lay ? lay.per : 4;
+  // the cards' places: the source's 2 x 2, or the margin layout's grid centred on the upright sheet
+  const pos = lay
+    ? Array.from({ length: per }, (_, i) => [f((lay.PW - lay.cols * CW) / 2 + (i % lay.cols) * CW), f((lay.PH - lay.rows * CH) / 2 + Math.floor(i / lay.cols) * CH)])
+    : POS;
+  const marks = lay
+    ? `<svg class="cut" viewBox="0 0 ${lay.PW} ${lay.PH}" style="width:${lay.PW}mm; height:${lay.PH}mm" aria-hidden="true">${marginMarks(lay.PW, lay.PH, CW, CH, lay.cols, lay.rows, HOME_MARGIN)}</svg>`
+    : cutMarks(W, H, 2, 2);
   const sheet = (p) => {
     let h = "";
-    for (let i = 0; i < 4; i++) h += card(questions.length ? questions[(p * 4 + i) % questions.length] : "", POS[i]);
-    return h + cutMarks(W, H, 2, 2);
+    for (let i = 0; i < per; i++) h += card(questions.length ? questions[(p * per + i) % questions.length] : "", pos[i]);
+    return h + marks;
   };
+  const PW = lay ? lay.PW : W;
+  const PH = lay ? lay.PH : H;
+  const note = lay ? turnedNote(lay) : "";
 
   const pages = [];
-  if (opt.sign) pages.push({ w: W, h: H, html: pageHtml(signSvg(t, v)), label: "Table sign" });
+  if (opt.sign) pages.push({ w: PW, h: PH, html: pageHtml(lay ? turnedSign(signSvg(t, v), lay) : signSvg(t, v), lay), label: `Table sign${note}` });
   for (let p = 0; p < opt.sheets; p++) {
-    pages.push({ w: W, h: H, html: pageHtml(sheet(p)), label: `Cards, sheet ${p + 1} of ${opt.sheets}` });
+    pages.push({ w: PW, h: PH, html: pageHtml(sheet(p), lay), label: `Cards, sheet ${p + 1} of ${opt.sheets} (${per} cards)${note}` });
   }
   return { pages, warnings };
 }
@@ -160,6 +186,8 @@ export default {
   name: "Wish cards",
   supports: { events: ["akad+resepsi", "resepsi"], langs: ["id", "en"] },
   papers: [{ id: "a4-landscape", w: W, h: H }],
+  // the sheet the PDF really prints on: with the margin, the sheet turned upright
+  sheetFor: (paper, options) => (options.homeMargin === true ? sheetPaper(paper, MARGIN_LAY) : paper),
   bleed: false,
   stocks: ["ivory"],
   options: OPTIONS,

@@ -10,7 +10,7 @@ export default function CheckList({ groups }: { groups: CheckGroup[] }) {
   const open = groups.filter((g) => g.warnings.length || g.error);
   return (
     <section aria-labelledby="check-title" className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex flex-col gap-0.5">
         <h2 id="check-title" className="text-base font-medium">Check before printing</h2>
         {open.length > 0 && <span className="text-xs text-base-content/70">{`${open.length} of ${groups.length} ${groups.length === 1 ? "piece needs" : "pieces need"} a look`}</span>}
       </div>

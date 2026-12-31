@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { Browser } from "playwright";
 import { ProjectError } from "../engine/project.js";
-import { optionsWithDefaults, paperOf, pieceEntry } from "../engine/options.js";
+import { noBleedReason, optionsWithDefaults, paperOf, pieceEntry, sheetOf } from "../engine/options.js";
 import { pieceWarnings } from "../engine/warnings.js";
 import { getTheme } from "../themes/registry";
 import type { Paper, PieceModule, Project, ThemeEntry } from "../themes/types";
@@ -17,6 +17,22 @@ const TIMEOUT_MS = 60000;
 const IDLE_CLOSE_MS = 5 * 60 * 1000;
 
 // ---- the shared browser ---------------------------------------------------------------------
+
+/** Said instead of Playwright's own error when its Chromium was never downloaded. */
+export const BROWSER_MISSING = "The PDF maker isn't installed yet. Run setup.bat again, or run bunx playwright install chromium in the studio-next folder, then export once more.";
+
+export class BrowserMissingError extends Error {
+  code = "browser_missing" as const;
+  constructor() {
+    super(BROWSER_MISSING);
+  }
+}
+
+// Playwright says "Executable doesn't exist at …" and asks for `playwright install`.
+export function launchError(e: unknown): unknown {
+  const msg = e instanceof Error ? e.message : String(e);
+  return /Executable doesn't exist|playwright install|download new browsers/i.test(msg) ? new BrowserMissingError() : e;
+}
 
 type BrowserState = { promise: Promise<Browser> | null; idle: ReturnType<typeof setTimeout> | null; hooked: boolean };
 // On globalThis so a dev reload of this module doesn't leak a second Chromium.
@@ -38,7 +54,9 @@ async function getBrowser(): Promise<Browser> {
   if (!state.promise) {
     hookShutdown();
     const { chromium } = await import("playwright");
-    const p = chromium.launch();
+    const p = chromium.launch().catch((e: unknown) => {
+      throw launchError(e);
+    });
     state.promise = p;
     p.then(
       (b) => b.on("disconnected", () => { if (state.promise === p) state.promise = null; }),
@@ -99,10 +117,12 @@ export async function exportPdf({ url, outFile }: { url: string; outFile: string
 
 // ---- what to export -------------------------------------------------------------------------
 
-export type ExportPlan = { theme: ThemeEntry; piece: PieceModule; paper: Paper; bleed: boolean };
+// paper: what the print view is asked for; sheet: the paper as the PDF really prints it (turned by the
+// white margin for home printers), which names the file.
+export type ExportPlan = { theme: ThemeEntry; piece: PieceModule; paper: Paper; sheet: Paper; bleed: boolean };
 
 // Checks one piece of a project can be exported as asked; the messages are the old studio's.
-// bleed: true on a piece printed several to a sheet is refused; a piece with its own bleed
+// bleed: true on a piece without bleed (most are printed several to a sheet) is refused; a piece with its own bleed
 // ("own", the banner) ignores the studio bleed.
 export function planExport(project: Project, { pieceId, paperId, bleed = false }: { pieceId: string; paperId?: string; bleed?: boolean }): ExportPlan {
   const theme = getTheme(project.themeId);
@@ -117,8 +137,9 @@ export function planExport(project: Project, { pieceId, paperId, bleed = false }
   if (!paper || (typeof piece.paperFor === "function" && wanted !== paper.id)) {
     throw new ProjectError(`${piece.name} can't be printed on paper ${wanted}`);
   }
-  if (bleed && !piece.bleed) throw new ProjectError(`${piece.name} is printed several to a sheet and has no bleed option`);
-  return { theme, piece, paper, bleed: !!bleed && piece.bleed !== "own" };
+  if (bleed && !piece.bleed) throw new ProjectError(`${piece.name} is ${noBleedReason(piece)}, so it has no bleed option`);
+  const sheet = sheetOf(piece, paper, optionsWithDefaults(piece, pieceEntry(project, piece.id).options));
+  return { theme, piece, paper, sheet, bleed: !!bleed && piece.bleed !== "own" };
 }
 
 const z = (n: number) => String(n).padStart(2, "0");
@@ -165,7 +186,7 @@ export function exportPiece({ projectId, pieceId, paperId, bleed = false, cmyk =
     const plan = planExport(project, { pieceId, paperId, bleed });
     const dir = path.join(projectDir(config.dataDir, project.id), "exports");
     await fs.mkdir(dir, { recursive: true });
-    const name = await exportName(dir, { pieceId: plan.piece.id, paperId: plan.paper.id, bleed: plan.bleed });
+    const name = await exportName(dir, { pieceId: plan.piece.id, paperId: plan.sheet.id, bleed: plan.bleed });
     const result = await exportPdf({
       url: printUrl(internalBaseUrl(), { projectId: project.id, pieceId: plan.piece.id, paperId: plan.paper.id, bleed: plan.bleed }),
       outFile: path.join(dir, name),

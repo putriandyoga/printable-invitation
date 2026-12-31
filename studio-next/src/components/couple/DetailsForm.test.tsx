@@ -58,11 +58,31 @@ describe("DetailsForm", () => {
     view();
     await userEvent.type(within(screen.getByRole("group", { name: "Bride" })).getByLabelText("Full name"), "Nadia Putri");
     expect(update).not.toHaveBeenCalled();
-    expect(await screen.findByText("Saving…", {}, { timeout: 3000 })).toBeInTheDocument();
+    // an edit waiting for the autosave already says so
+    expect(screen.getByText("Saving…")).toBeInTheDocument();
+    await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
+    expect(screen.getByText("Saving…")).toBeInTheDocument();
     finish({});
     expect(await screen.findByText("Saved")).toBeInTheDocument();
     expect(lastSaved().couple.bride.full).toBe("Nadia Putri");
     expect(lastSaved().couple.groom.full).toBe("");
+  });
+
+  it("Save now stays usable while an edit waits, saves at once, and is disabled while sending", async () => {
+    let finish!: () => void;
+    update.mockImplementationOnce((p) => new Promise((res) => { finish = () => res({ ...p, updatedAt: "t2" }); }));
+    view();
+    await userEvent.type(within(screen.getByRole("group", { name: "Bride" })).getByLabelText("Full name"), "Nadia");
+    const saveNow = screen.getByRole("button", { name: "Save now" });
+    expect(screen.getByText("Saving…")).toBeInTheDocument();
+    expect(saveNow).toBeEnabled();
+    await userEvent.click(saveNow);
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(lastSaved().couple.bride.full).toBe("Nadia");
+    expect(saveNow).toBeDisabled();
+    finish();
+    expect(await screen.findByText("Saved")).toBeInTheDocument();
+    expect(saveNow).toBeEnabled();
   });
 
   it("Resepsi only hides the akad fields and saves one event", async () => {
@@ -139,5 +159,21 @@ describe("DetailsForm", () => {
     await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
     expect(lastSaved().events[1].qr).toBe("qr-1.png");
     expect(lastSaved().photos).toEqual([]);
+  });
+});
+
+describe("Details section nav", () => {
+  it("lists the sections and scrolls to the one picked", async () => {
+    qc.setQueryData(queryKeys.project("x"), base());
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    view();
+    const nav = screen.getByRole("navigation", { name: "Details sections" });
+    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Couple", "Parents", "Events", "Families", "Religious and language"]);
+    expect(within(nav).getByRole("link", { name: "Couple" })).toHaveAttribute("aria-current", "location");
+    await userEvent.click(within(nav).getByRole("link", { name: "Events" }));
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll.mock.contexts[0]).toBe(document.getElementById("details-events"));
+    expect(within(nav).getByRole("link", { name: "Events" })).toHaveAttribute("aria-current", "location");
   });
 });

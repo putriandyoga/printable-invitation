@@ -32,7 +32,8 @@ export default function favorTags(env) {
       { t: "space", h: 2.5 },
       { t: "text", text: c.R.t("core.favorTitle"), style: "title", size: 7.2 },
       { t: "space", h: 0.6 },
-      { t: "text", text: c.R.rel("core.favorSub"), style: "small", size: 3, maxLines: 2, w: 34 },
+      // a short thank-you on a small tag: two lines at full size read better than one shrunk
+      { t: "text", text: c.R.rel("core.favorSub"), style: "small", size: 3, maxLines: 2, w: 34, shrink: 0.95 },
     ], { top: 14, bottom: CH - 15 });
     return face;
   }

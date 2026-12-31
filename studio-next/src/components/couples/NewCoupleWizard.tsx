@@ -21,7 +21,7 @@ export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: 
   const { create } = useProjectActions();
   const themes = useThemes();
   const [step, setStep] = useState(0);
-  const [themeId, setThemeId] = useState(initialTheme);
+  const [pickedId, setThemeId] = useState(initialTheme);
   const [basics, setBasics] = useState<Basics>({ bride: "", groom: "", lang: "" });
   const [showErrors, setShowErrors] = useState(false);
   const [photos, setPhotos] = useState<Picked[]>([]);
@@ -35,7 +35,9 @@ export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: 
 
   useEffect(() => () => urls.current.forEach((u) => u && URL.revokeObjectURL?.(u)), []);
 
-  const theme = useMemo(() => themes.data?.find((t) => t.id === themeId), [themes.data, themeId]);
+  // A ?theme= that isn't installed counts as nothing picked.
+  const theme = useMemo(() => themes.data?.find((t) => t.id === pickedId), [themes.data, pickedId]);
+  const themeId = theme?.id ?? "";
 
   const addFiles = (list: FileList | File[] | null) => {
     if (!list) return;
@@ -161,7 +163,7 @@ export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: 
                   {p.url && <img src={p.url} alt={p.file.name} className="size-full object-cover" />}
                   <button
                     type="button"
-                    aria-label={`Remove ${p.file.name}`}
+                    aria-label={`Remove ${p.file.name}`} title={`Remove ${p.file.name}`}
                     disabled={busy}
                     onClick={() => setPhotos((all) => all.filter((x) => x.key !== p.key))}
                     className="btn btn-circle btn-xs absolute right-1 top-1"
@@ -200,7 +202,7 @@ export default function NewCoupleWizard({ initialTheme = "" }: { initialTheme?: 
         ) : (
           <div className="flex flex-wrap items-center gap-2">
             {photos.length > 0 && !busy && (
-              <button type="button" className="btn btn-ghost" onClick={() => setPhotos([])}>Skip photos</button>
+              <button type="button" className="btn btn-ghost" onClick={() => setPhotos([])}>Remove all</button>
             )}
             <button type="button" className="btn btn-primary gap-2" disabled={busy} onClick={finish}>
               {busy && <Loader2 className="size-4 animate-spin" />}

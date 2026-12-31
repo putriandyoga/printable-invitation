@@ -55,6 +55,9 @@ export const tokens = {
     date: { weight: 600, track: 0.06 },
     bigdate: { weight: 500 },
     number: { weight: 400 },
+    // the calendar's numbers at the regular weight, the day itself a step bolder: an airy theme
+    calDay: { weight: 400 },
+    calMark: { weight: 600 },
   },
   // Measured from the font files on the long-name fixture and M-heavy names, plus a margin.
   metrics: { display: { em: 0.52, caps: 0.7 }, serif: { em: 0.52, caps: 0.69 }, sans: { em: 0.62, caps: 0.74 }, script: { caps: 0.72 } },

@@ -105,10 +105,10 @@ export default function PhotoGrid() {
                     ))}
                   </div>
                   <div className="flex flex-wrap items-center gap-1">
-                    <button type="button" className="btn btn-xs btn-ghost btn-square" aria-label={`Move ${file} earlier`} disabled={i === 0} onClick={() => reorder(i, i - 1)}>
+                    <button type="button" className="btn btn-xs btn-ghost btn-square" aria-label={`Move ${file} earlier`} title={`Move ${file} earlier`} disabled={i === 0} onClick={() => reorder(i, i - 1)}>
                       <ArrowLeft className="size-4" />
                     </button>
-                    <button type="button" className="btn btn-xs btn-ghost btn-square" aria-label={`Move ${file} later`} disabled={i === photos.length - 1} onClick={() => reorder(i, i + 1)}>
+                    <button type="button" className="btn btn-xs btn-ghost btn-square" aria-label={`Move ${file} later`} title={`Move ${file} later`} disabled={i === photos.length - 1} onClick={() => reorder(i, i + 1)}>
                       <ArrowRight className="size-4" />
                     </button>
                     <span className="flex-1" />

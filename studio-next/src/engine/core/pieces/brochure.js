@@ -151,7 +151,7 @@ export default function brochure(env) {
     ];
     face.stack([
       ...(R.bismillah ? [{ t: "text", text: R.t("core.bismillah"), style: "script", size: 5, over: { color: "script" } }, { t: "space", h: 1.5 }] : []),
-      ...(R.islamic ? [{ t: "text", text: R.t("core.opening"), style: "body", size: 3.4, maxLines: 2, w: 76, over: { italic: false, weight: 700 } }, { t: "space", h: 4 }] : []),
+      ...(R.islamic ? [{ t: "text", text: R.t("core.opening"), style: "greeting", size: 3.4, maxLines: 2, w: 76 }, { t: "space", h: 4 }] : []),
       { t: "text", text: R.t("core.couple"), style: "title", size: 9.5 },
       { t: "space", h: 6 },
       ...person(cp.bride, 0),
@@ -203,7 +203,24 @@ export default function brochure(env) {
     return face;
   }
 
+  // The venue panel. With a map, a long venue or address (two venues, each with its own) can
+  // crowd the panel: the map then gets smaller, step by step, before any line goes under 7 pt.
+  // The venue panel, its map made smaller in steps until the text fits without a note. When no
+  // step clears every note, the step with the fewest wins, and only if it has fewer than the
+  // full-size map (notes the map's size cannot help keep the map at its size).
   function venue(ctx, c) {
+    const base = venueAt(ctx, c, 1);
+    if (!base.map || (base.fits && !base.face.notes.length)) return base;
+    let best = base;
+    for (const k of [0.85, 0.7, 0.55]) {
+      const v = venueAt(ctx, c, k);
+      if (v.fits && !v.face.notes.length) return v;
+      if (v.face.notes.length < best.face.notes.length) best = v;
+    }
+    return best;
+  }
+
+  function venueAt(ctx, c, mapK) {
     const R = c.R;
     const project = c.project;
     const ev = eventRows(project, R);
@@ -228,7 +245,7 @@ export default function brochure(env) {
         { t: "text", text: e.venue, style: "detail", size: 4, maxLines: 2, w: 74 },
         { t: "text", text: e.address, style: "small", size: 3.2, maxLines: 3, w: 72 },
       ]);
-    const MAP = { w: 70, h: map && qr ? 46 : 62 };
+    const MAP = { w: r2(70 * mapK), h: r2((map && qr ? 46 : 62) * mapK) };
     const QR = qr ? (map ? 28 : 36) : 0;
     const rows = [
       { t: "text", text: R.t("core.venueTitle"), style: "title", size: 9.5, maxLines: 2, w: 74 },
@@ -259,8 +276,8 @@ export default function brochure(env) {
       rows.push({ t: "space", h: 10 }, { t: "draw", h: 16, draw: (cx, top) => art.motif(cx, top + 8, 16, face.paint) }, { t: "space", h: 5 },
         { t: "text", text: R.t("core.seeYou"), style: "script", size: 6.4, over: { color: "script" } });
     }
-    face.stack(rows, {});
-    return { face, map, qr };
+    const { fits } = face.stack(rows, {});
+    return { face, map, qr, fits };
   }
 
   // Short dashed ticks at the folds, on the sheet's top and bottom edges.

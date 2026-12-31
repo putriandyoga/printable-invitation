@@ -20,6 +20,8 @@ const attr = (s) => escHtml(String(s));
 // The type hierarchy. font: a tokens.fonts role; size and lh in mm; track: letter spacing in em;
 // color: a tone key (ink, names, accent, label, script, heading, accent2, muted); heading: a title,
 // which shrinks to 75 % of its size to stay on one line before it wraps (fitLines' title option).
+// On a crowded card the stack first shrinks every row, titles included: the 75 % is then of the
+// reduced size (see "How titles fit" in src/themes/README.md).
 // A theme can change any role in tokens.type (a row can mark itself with over: { heading: true }).
 export const TYPE = {
   kicker: { font: "sans", size: 3, weight: 700, caps: true, track: 0.2, color: "muted", lh: 1.3 },
@@ -30,17 +32,35 @@ export const TYPE = {
   title: { font: "title", size: 12, weight: 700, color: "heading", lh: 1.1, heading: true },
   script: { font: "script", size: 6, weight: 600, color: "muted", lh: 1.2 },
   body: { font: "serif", size: 3.7, weight: 600, italic: true, color: "ink", lh: 1.34 },
+  // the Islamic greeting and closing (Assalamu'alaikum ...): the body, upright and bold. base: the
+  // role starts from the theme's own body, so only the weight and slant are the greeting's
+  greeting: { base: "body", italic: false, weight: 700 },
   detail: { font: "serif", size: 3.9, weight: 700, color: "ink", lh: 1.28 },
   small: { font: "serif", size: 3.3, weight: 600, italic: true, color: "ink", lh: 1.28 },
   date: { font: "display", size: 4.6, weight: 700, color: "names", lh: 1.25 },
   bigdate: { font: "display", size: 8, weight: 500, track: 0.06, color: "names", lh: 1.2, nums: "lining-nums" },
   number: { font: "display", size: 44, weight: 500, color: "names", lh: 1, nums: "lining-nums" },
+  // the save-the-date calendar: the month above it, the weekday letters, the day numbers and the
+  // wedding day's number (calMark is drawn over calDay: a theme's calDay font carries over to it)
+  calMonth: { font: "display", size: 4.6, weight: 500, italic: true, color: "names", lh: 1.3 },
+  calWeekday: { font: "sans", size: 2.6, weight: 700, color: "muted", lh: 1.3 },
+  calDay: { font: "serif", size: 3.4, weight: 600, color: "ink", lh: 1.3, nums: "lining-nums tabular-nums" },
+  calMark: { weight: 700, color: "names" },
 };
 
-export function styleOf(tokens, role, over) {
-  const base = TYPE[role] || TYPE.body;
-  const theme = (tokens && tokens.type && tokens.type[role]) || {};
-  return { ...base, ...theme, ...(over || {}) };
+// A role with a base starts from that role as the theme sets it. The built-in base (TYPE) adds
+// the role's own defaults on top; a base the theme gives (tokens.type.<role>.base) replaces them,
+// so the role is the base role plus what the theme sets. A loop of bases is cut where it closes:
+// that role then keeps its own defaults.
+export function styleOf(tokens, role, over, seen = []) {
+  const { base: builtIn, ...own } = TYPE[role] || TYPE.body;
+  const { base: given, ...theme } = (tokens && tokens.type && tokens.type[role]) || {};
+  const extra = { ...(over || {}) };
+  delete extra.base;
+  const base = given || builtIn;
+  const ok = base && base !== role && !seen.includes(base);
+  const from = ok ? styleOf(tokens, base, undefined, [...seen, role]) : {};
+  return { ...from, ...(given && ok ? {} : own), ...theme, ...extra };
 }
 
 // Frame margin and inner padding of a card: the frame sits m mm in from the trim, text p mm inside it.
@@ -71,7 +91,10 @@ export function makeFace(env, o) {
   const corners = o.corners || {};
   const GAP = 1.5;
   const keepOut = [];
-  for (const [c, size] of Object.entries(corners)) {
+  for (const [c, asked] of Object.entries(corners)) {
+    if (!asked) continue;
+    // a theme whose ornament has a size of its own says how much of the corner it really takes
+    const size = art.cornerSize ? r2(art.cornerSize(w, h, asked, c)) : asked;
     if (!size) continue;
     const x = c === "tr" || c === "br" ? w - size : 0;
     const y = c === "bl" || c === "br" ? h - size : 0;
@@ -114,6 +137,7 @@ export function makeFace(env, o) {
   };
   // The stock colour over the whole card, the frame and the corner ornaments. pattern: the
   // theme's pattern over the whole card at that opacity; texture: the pattern inside the frame only.
+  // Without a frame the corners get the paint with framed: false (art drawn off the frame can drop out).
   face.background = ({ frame = true, pattern = 0, texture = 0 } = {}) => {
     let s = `<rect width="${w}" height="${h}" fill="${tone.paper}"/>`;
     if (pattern && art.pattern) s += art.pattern(0, 0, w, h, pattern, paint);
@@ -124,7 +148,8 @@ export function makeFace(env, o) {
         `<g clip-path="url(#${id})">${art.pattern(m, m, r2(w - 2 * m), r2(h - 2 * m), texture, paint)}</g>`;
     }
     if (frame && art.frame) s += art.frame(w, h, m, paint);
-    for (const k of keepOut) s += art.corner ? art.corner(w, h, k.w, k.corner, paint) : "";
+    const cornerPaint = frame ? paint : { ...paint, framed: false };
+    for (const k of keepOut) s += art.corner ? art.corner(w, h, k.w, k.corner, cornerPaint) : "";
     return s;
   };
 
@@ -137,7 +162,7 @@ export function makeFace(env, o) {
     // lining figures for numbers that line up (calendars, dates, table numbers); serif fonts default to old-style
     (st.nums ? ` style="font-variant-numeric:${attr(st.nums)}"` : "");
   const colorOf = (st) => tone[st.color] || tone.ink;
-  const metricsOf = (st, size) => ({ size, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: tokens.metrics });
+  const metricsOf = (st, size) => ({ size, font: st.font, caps: !!st.caps, track: st.track || 0, metrics: tokens.metrics, italic: !!st.italic, weight: st.weight });
   const show = (s, st) => (st.caps ? String(s).toLocaleUpperCase("id") : String(s));
   // baseline of a line whose box starts at top, lh tall
   const baseline = (top, lh, size, st) => top + lh / 2 + size * (st.font === "script" || st.font === "title" ? 0.3 : 0.34);
@@ -187,7 +212,8 @@ export function makeFace(env, o) {
     const text = show(row.text, st);
     const fit = fitLines(text, maxW, { ...metricsOf(st, size), min: row.min || st.min || MIN_SIZE, maxLines: row.maxLines || 1, shrink: row.shrink, title: !!st.heading });
     const lh = fit.size * (st.lh || 1.25);
-    return { st, lines: fit.lines, size: fit.size, lh, h: fit.lines.length * lh, maxW, small: fit.small };
+    // tail: room below the last line, in em (a script whose descenders run deep); 0 by default
+    return { st, lines: fit.lines, size: fit.size, lh, h: fit.lines.length * lh + (st.tail || 0) * fit.size, maxW, small: fit.small };
   };
   const measureCouple = (row, availW, k) => {
     const st = styleOf(tokens, row.style || "names", row.over);
@@ -390,8 +416,14 @@ export function grid(PW, PH, cw, ch, cols, rows, { back = false } = {}) {
 }
 
 // Crop marks for a grid of cards: in the sheet margin where there is room, else short ticks on the
-// inner cut lines at the sheet edge (they fall on the cut).
-export function cutMarks(PW, PH, cw, ch, cols, rows) {
+// inner cut lines at the sheet edge (they fall on the cut). edge: how far in from the paper's edge
+// the marks may start (the home-printer margin: a printer cannot reach the strip outside it).
+// Where a full mark has less than 1 mm inside that margin (the menu's turned sheet keeps only 1 mm
+// beside its cards), a shorter mark sits closer to the card instead: it starts MARK_REACH from the
+// paper's edge, which most home printers still print, and stops half a millimetre short of the cut.
+// Only when even that leaves under 1.5 mm is the mark left out.
+export const MARK_REACH = 3.5;
+export function cutMarks(PW, PH, cw, ch, cols, rows, edge = 0) {
   const x0 = (PW - cols * cw) / 2;
   const y0 = (PH - rows * ch) / 2;
   const xs = [];
@@ -401,18 +433,26 @@ export function cutMarks(PW, PH, cw, ch, cols, rows) {
   let d = "";
   const GAP = 1;
   const LEN = 4;
+  // the span [from, to] of a mark ending before the cut at c (mm from the paper's edge), or null
+  const span = (c) => {
+    const a = Math.max(edge, c - GAP - LEN);
+    if (c - GAP - a >= 1) return [a, c - GAP];
+    if (!edge) return null;
+    const t = Math.max(MARK_REACH, c - 0.5 - LEN);
+    return c - 0.5 - t >= 1.5 ? [t, c - 0.5] : null;
+  };
+  const sy = span(y0);
   xs.forEach((x, i) => {
     const inner = i > 0 && i < cols;
     if (y0 >= GAP + 2) {
-      const a = Math.max(0, y0 - GAP - LEN);
-      d += `M${x} ${r2(a)}V${r2(y0 - GAP)}M${x} ${r2(PH - y0 + GAP)}V${r2(Math.min(PH, PH - y0 + GAP + LEN))}`;
+      if (sy) d += `M${x} ${r2(sy[0])}V${r2(sy[1])}M${x} ${r2(PH - sy[1])}V${r2(PH - sy[0])}`;
     } else if (inner) d += `M${x} 0V${LEN}M${x} ${PH - LEN}V${PH}`;
   });
+  const sx = span(x0);
   ys.forEach((y, j) => {
     const inner = j > 0 && j < rows;
     if (x0 >= GAP + 2) {
-      const a = Math.max(0, x0 - GAP - LEN);
-      d += `M${r2(a)} ${y}H${r2(x0 - GAP)}M${r2(PW - x0 + GAP)} ${y}H${r2(Math.min(PW, PW - x0 + GAP + LEN))}`;
+      if (sx) d += `M${r2(sx[0])} ${y}H${r2(sx[1])}M${r2(PW - sx[1])} ${y}H${r2(PW - sx[0])}`;
     } else if (inner) d += `M0 ${y}H${LEN}M${PW - LEN} ${y}H${PW}`;
   });
   return d ? `<g class="cut-marks"><path d="${d}" stroke="#9A8F84" stroke-width=".2" fill="none"/></g>` : `<g class="cut-marks"></g>`;

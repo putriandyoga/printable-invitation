@@ -8,7 +8,9 @@
 // shape(x, y, w, h) -> path d of the card shape }:
 //   defs(o)                              <defs> (or its content) every sheet carries once
 //   corner(w, h, size, which, o)         ornament inside the size x size square at corner which
-//                                        ("tl" | "tr" | "bl" | "br") of a w x h card
+//                                        ("tl" | "tr" | "bl" | "br") of a w x h card; o.framed is
+//                                        false on a card drawn without its frame, o.overPhoto true
+//                                        where a piece lays the corner over a photo's corner
 //   frame(w, h, margin, o)               the card frame, margin mm in from the trim (follow o.shape)
 //   divider(cx, cy, half, o)             a rule centred on (cx, cy), about half mm each side, <= 3 mm tall
 //   motif(cx, cy, size, o)               a small emblem in a size x size box centred on (cx, cy)

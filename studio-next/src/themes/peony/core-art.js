@@ -49,7 +49,9 @@ export const tokens = {
     names: { weight: 400, track: 0.08 },
     fullname: { weight: 400, track: 0.01 },
     amp: { weight: 400 },
-    title: { weight: 400, color: "muted" },
+    // Parisienne's descenders run deep: the "g" of a two-line "Selamat Datang" needs room below the
+    // title (tail), while its two lines stay close (lh)
+    title: { weight: 400, color: "muted", lh: 1.15, tail: 0.15 },
     script: { weight: 400 },
     body: { weight: 500 },
     detail: { weight: 600 },
@@ -63,6 +65,9 @@ export const tokens = {
   // ("Menu" measures 0.65 em in the browser), so its estimate errs on that side.
   metrics: { display: { em: 0.56, caps: 0.75 }, serif: { em: 0.5, caps: 0.76 }, sans: { em: 0.56, caps: 0.8 }, script: { em: 0.65, caps: 1.1 } },
   emblem: 24,
+  // The large peony clusters in the 52 mm corners left the welcome 43 mm: "Selamat Datang" and
+  // "Welcome" printed at half size. 36 mm corners give the title its full width.
+  bannerCorners: { tl: 36, br: 36 },
 };
 
 const DISPLAY = tokens.fonts.display;
@@ -133,8 +138,9 @@ function smooth(pts) {
 
 /**
  * A peony in three-quarter view, centred on (cx, cy), about R in radius: wide outer petals splayed
- * behind and drooping below, a cup of rose petals, a small ruffled heart with rose-gold stamens,
- * and the cup's front wall of three broad petals with ruffled lips. Every petal is translucent, so
+ * behind and drooping below, a cup of rose petals crowded with small crumpled ones, a ruffled heart with rose-gold stamens,
+ * and the cup's front wall of layered petals with crinkled lips (crinkled rims and the crowded cup are what tell a
+ * peony from a camellia). Every petal is translucent, so
  * overlaps deepen. tilt: the bloom's turn in degrees; seed: its variation. An opaque silhouette
  * goes first, so lines behind the bloom do not show through it.
  */
@@ -148,26 +154,33 @@ function bloom(cx, cy, R, o, { tilt = 0, seed = 1, under = true, open = 1 } = {}
   const sw = r(clamp(R * 0.012, 0.05, 0.14));
   const petal = (pts, fill, op, edge = 0.34) =>
     `<path d="${smooth(pts.map(T))}" fill="${fill}" fill-opacity="${r(Math.min(0.95, op * c.k))}" stroke="${c.edge}" stroke-opacity="${edge}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  // under 3 mm a crinkle per lobe prints as noise: small blooms and buds get half the lobes
+  const lob = (n) => (R < 3 ? Math.max(1, Math.ceil(n / 2)) : n);
   // a fan petal about (ox, oy): from radius r0 at angle a out to a ruffled rim at r1; sq squashes y
-  const fan = (ox, oy, a, half, r0, r1, sq, lobes) => {
+  const fan = (ox, oy, a, half, r0, r1, sq, many) => {
+    const lobes = lob(many);
     const at = (rad, ang) => [ox + rad * Math.cos(ang), oy + rad * Math.sin(ang) * sq];
     const pts = [at(r0, a), at(r1 * 0.55, a - half * 0.8), at(r1 * 0.88, a - half)];
-    for (let j = 0; j <= 8; j++) {
-      const u = j / 8;
-      const ruffle = 0.92 + 0.08 * Math.abs(Math.sin(u * Math.PI * lobes)) + (u > 0.2 && u < 0.8 ? 0.04 : 0);
+    // a crinkled rim: rounded lobes with small notches between them (a camellia's rim is smooth)
+    const steps = 6 * lobes;
+    for (let j = 0; j <= steps; j++) {
+      const u = j / steps;
+      const ruffle = 0.87 + 0.13 * Math.pow(Math.abs(Math.sin(u * Math.PI * lobes)), 0.6) + (u > 0.2 && u < 0.8 ? 0.04 : 0);
       pts.push(at(r1 * ruffle, a - half * 0.9 + half * 1.8 * u));
     }
     pts.push(at(r1 * 0.88, a + half), at(r1 * 0.55, a + half * 0.8));
     return pts;
   };
   // a front-wall petal: a broad shield from the bloom's lower edge up to a ruffled lip
-  const shield = (xc, wid, top, bottom, lobes) => {
+  const shield = (xc, wid, top, bottom, many) => {
+    const lobes = lob(many);
     const x0 = xc - wid / 2;
     const x1 = xc + wid / 2;
     const pts = [];
-    for (let j = 0; j <= 8; j++) {
-      const u = j / 8;
-      pts.push([x0 + (x1 - x0) * u, top - 0.07 * Math.abs(Math.sin(u * Math.PI * lobes)) - 0.03 * Math.sin(u * Math.PI)]);
+    const steps = 6 * lobes;
+    for (let j = 0; j <= steps; j++) {
+      const u = j / steps;
+      pts.push([x0 + (x1 - x0) * u, top - 0.09 * Math.pow(Math.abs(Math.sin(u * Math.PI * lobes)), 0.6) - 0.03 * Math.sin(u * Math.PI)]);
     }
     pts.push([x1 + 0.03, top + (bottom - top) * 0.4], [xc + wid * 0.4, bottom - 0.1], [xc + wid * 0.12, bottom], [xc - wid * 0.12, bottom], [xc - wid * 0.4, bottom - 0.1], [x0 - 0.03, top + (bottom - top) * 0.4]);
     return pts;
@@ -188,6 +201,12 @@ function bloom(cx, cy, R, o, { tilt = 0, seed = 1, under = true, open = 1 } = {}
   }
   // 2. the inside of the cup: rose petals standing behind the heart
   for (const a of [-150, -112, -70, -30]) s += petal(fan(0, -0.16, (a * DEG) + j(), 0.42, 0.08, 0.6 + rand() * 0.06, 0.78, 2), c.rose, 0.4);
+  // 2b. the crown: a ring of small crumpled petals filling the cup, the peony's many-petalled heart
+  if (R >= 3) {
+    for (const a of [-165, -125, -88, -52, -15, 20, 160]) {
+      s += petal(fan(0, -0.1, (a * DEG) + j(), 0.36, 0.06, 0.4 + rand() * 0.07, 0.72, 3), rand() < 0.5 ? c.rose : c.blush, 0.36, 0.4);
+    }
+  }
   // 3. the heart: small curled petals and rose-gold stamens
   for (const a of [-140, -95, -50, -10, 200]) s += petal(fan(0, -0.12, (a * DEG) + j(), 0.55, 0.02, 0.3 + rand() * 0.05, 0.8, 1), c.deep, 0.42, 0.45);
   if (R >= 2.5) {
@@ -197,11 +216,13 @@ function bloom(cx, cy, R, o, { tilt = 0, seed = 1, under = true, open = 1 } = {}
       s += `<circle cx="${r(x)}" cy="${r(y)}" r="${r(clamp(R * 0.026, 0.1, 0.3))}" fill="${c.gold}" fill-opacity=".9"/>`;
     }
   }
-  // 4. the front wall of the cup: three broad petals, the middle one in front
+  // 4. the front wall of the cup: layered petals, the middle one in front
   const lip = open < 1 ? -0.1 : 0;
-  s += petal(shield(-0.36, 0.74, lip + j() * 0.3, 0.58, 2), c.rose, 0.4);
-  s += petal(shield(0.36, 0.74, lip + j() * 0.3, 0.58, 2), c.rose, 0.4);
-  s += petal(shield(0.02, 0.7, lip + 0.1, 0.66, 3), c.blush, 0.58);
+  // (four narrower petals behind three in front, so the wall reads as layered, not as one shell)
+  for (const x of [-0.5, -0.17, 0.17, 0.5]) s += petal(shield(x, 0.46, lip - 0.04 + j() * 0.3, 0.5, 2), c.rose, 0.34);
+  s += petal(shield(-0.34, 0.62, lip + 0.04 + j() * 0.3, 0.6, 3), c.rose, 0.4);
+  s += petal(shield(0.34, 0.62, lip + 0.04 + j() * 0.3, 0.6, 3), c.rose, 0.4);
+  s += petal(shield(0.02, 0.62, lip + 0.13, 0.66, 3), c.blush, 0.58);
   if (R >= 5) {
     // faint creases on the front petals, down toward their base
     for (const [x0, x1] of [[-0.36, -0.3], [0.04, 0.02], [0.36, 0.3]]) {
@@ -417,7 +438,7 @@ const art = {
       bloom(cx, cy, R, o, { seed: 21, under: false });
   },
 
-  // A peony with a bud and leaves; a single bloom when small; a blush dot when tiny.
+  // A peony with a bud and leaves; a single bloom when small; three petals and a gold dot when tiny.
   motif(cx, cy, size, o) {
     const c = inks(o);
     if (size < 4) {

@@ -46,6 +46,8 @@ export const tokens = {
     date: { weight: 600, track: 0.05 },
     bigdate: { weight: 500 },
     number: { weight: 400 },
+    // Cinzel has no italic: the calendar's month stands upright
+    calMonth: { italic: false },
   },
   // Cinzel is wide, and draws lower case as small capitals: names heavy in M and W (MUHAMMAD) run
   // to 0.77 em, so the estimate errs on that side.
@@ -110,14 +112,15 @@ function kawungTile(T, o) {
 
 /* ---------- parang ---------- */
 
-// A strip of parang between y and y + h, from x for len mm: S-shaped blades leaning the same way,
-// close together, with a gold diamond (mlinjon) in the gaps, by turns at the top and the bottom,
-// edged by two fine rules.
+// A strip of parang between y and y + h, from x for len mm: broad S-shaped blades leaning the same
+// way, each split along its spine by a fine paper line (the batik's white contour), with a gold
+// diamond (mlinjon) in the middle of each gap, edged by two fine rules.
+// The blades are kept few and wide so the strip still reads as parang, not hatching, in print.
 function parangStrip(x, y, len, h, o) {
-  const u = h * 0.6;
-  const yb = y + h * 0.12;
-  const hh = h * 0.76;
-  const lean = hh * 0.7;
+  const u = h * 0.82;
+  const yb = y + h * 0.1;
+  const hh = h * 0.8;
+  const lean = hh * 0.75;
   const n = Math.max(3, Math.floor((len - lean - h * 0.2) / u) + 1);
   const x0 = x + (len - (n - 1) * u - lean) / 2;
   const gold = o.dark ? o.accent : o.accent2;
@@ -127,8 +130,9 @@ function parangStrip(x, y, len, h, o) {
   const vy = -hh / L;
   const nx = -vy;
   const ny = vx;
-  const t = L * 0.2;
+  const t = L * 0.44;
   let d = "";
+  let slit = "";
   for (let i = 0; i < n; i++) {
     const ax = x0 + i * u;
     const ay = yb + hh;
@@ -137,13 +141,12 @@ function parangStrip(x, y, len, h, o) {
     const P = (k, off) => `${r(ax + vx * L * k + nx * off)} ${r(ay + vy * L * k + ny * off)}`;
     // one edge swells near A, the other near B: an S
     d += `M${r(ax)} ${r(ay)}C${P(0.3, t)} ${P(0.7, t * 0.35)} ${r(bx)} ${r(by)}C${P(0.7, -t)} ${P(0.3, -t * 0.35)} ${r(ax)} ${r(ay)}Z`;
+    slit += `M${P(0.2, t * 0.06)}C${P(0.4, t * 0.12)} ${P(0.6, -t * 0.12)} ${P(0.8, -t * 0.06)}`;
   }
   let s = `<path d="${d}" fill="${o.accent}"/>`;
-  for (let i = 0; i < n - 1; i++) {
-    const top = i % 2 === 0;
-    const cx = x0 + i * u + (top ? lean * 0.92 + u * 0.5 : u * 0.5 + lean * 0.08);
-    s += diamond(cx, top ? yb + hh * 0.08 : yb + hh * 0.92, h * 0.12, gold);
-  }
+  s += `<path d="${slit}" fill="none" stroke="${o.paper}" stroke-width="${r(clamp(h * 0.05, 0.12, 0.2))}" stroke-linecap="round"/>`;
+  // a mlinjon diamond in the middle of every gap
+  for (let i = 0; i < n - 1; i++) s += diamond(x0 + (i + 0.5) * u + lean / 2, yb + hh / 2, h * 0.16, gold);
   const rule = `stroke="${o.line}" stroke-width=".18" fill="none"`;
   s += `<path d="M${r(x)} ${r(y)}H${r(x + len)}M${r(x)} ${r(y + h)}H${r(x + len)}" ${rule}/>`;
   return s;
@@ -151,17 +154,24 @@ function parangStrip(x, y, len, h, o) {
 
 /* ---------- gunungan ---------- */
 
-// The gunungan's outline in a 1 x 1 box centred on 0: a flat base, full low shoulders, a long
-// taper to a fine tip.
+// The gunungan's outline in a 1 x 1 box centred on 0, its left half from the base to the tip: a
+// wide flat base, a stepped foot (the stage's plinth), full rounded shoulders, then a long concave
+// taper to a fine tip. The right half mirrors it. "L" is a line, "C" a cubic to its last point.
 const G = [
-  [-0.34, 0.5], [-0.45, 0.43], [-0.5, 0.32], [-0.5, 0.18], [-0.5, 0.0], [-0.39, -0.17], [-0.24, -0.3],
-  [-0.12, -0.4], [-0.04, -0.45], [0, -0.5],
+  ["M", [-0.5, 0.5]], ["L", [-0.5, 0.39]], ["L", [-0.455, 0.39]], ["L", [-0.455, 0.29]],
+  ["C", [-0.455, 0.06], [-0.4, -0.12], [-0.22, -0.27]],
+  ["C", [-0.11, -0.36], [-0.035, -0.42], [0, -0.5]],
 ];
 function gPath(cx, cy, W, H, k = 1, ay = 0) {
   const P = (p, flip) => `${r(cx + (flip ? -p[0] : p[0]) * W * k)} ${r(cy + (ay + (p[1] - ay) * k) * H)}`;
-  let d = `M${P(G[0])}`;
-  for (let i = 1; i < G.length; i += 3) d += `C${P(G[i])} ${P(G[i + 1])} ${P(G[i + 2])}`;
-  for (let i = G.length - 2; i > 0; i -= 3) d += `C${P(G[i], true)} ${P(G[i - 1], true)} ${P(G[i - 2], true)}`;
+  let d = "";
+  for (const [cmd, ...pts] of G) d += cmd + pts.map((p) => P(p)).join(" ");
+  // back down the right side: each segment reversed, ending where the one before it ended
+  for (let i = G.length - 1; i > 0; i--) {
+    const [cmd, ...pts] = G[i];
+    const prev = G[i - 1][G[i - 1].length - 1];
+    d += cmd === "C" ? `C${P(pts[1], true)} ${P(pts[0], true)} ${P(prev, true)}` : `L${P(prev, true)}`;
+  }
   return d + "Z";
 }
 
@@ -181,7 +191,7 @@ function leaf(x, y, len, deg) {
 // The gunungan, H mm tall, centred on (cx, cy): a double outline, the gate at its foot, and the
 // tree of life: a stem with pairs of leaves rising to the tip and a kawung flower at its heart.
 function gunungan(cx, cy, H, o) {
-  const W = H * 0.68;
+  const W = H * 0.74;
   const ink = o.accent;
   const gold = o.dark ? o.accent : o.accent2;
   const sw = r(clamp(H * 0.011, 0.16, 0.42));

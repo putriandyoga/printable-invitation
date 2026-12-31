@@ -23,6 +23,14 @@ describe("ThemeSwitchDialog", () => {
     expect(onApply).toHaveBeenCalledWith(expect.objectContaining({ themeId: "kawung", themeHistory: ["sunflower"] }));
   });
 
+  test("says that dropped pieces and reset options are not kept for a switch back", () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    render(<ThemeSwitchDialog project={project as any} current={from as any} themes={[from, to] as any} onApply={() => {}} onClose={() => {}} />);
+    const summary = screen.getByRole("region", { name: "What will change" });
+    expect(within(summary).queryByText(/You can switch back later/)).not.toBeInTheDocument();
+    expect(within(summary).getByText(/Dropped pieces and reset options are not kept/)).toBeInTheDocument();
+  });
+
   test("with no other theme it says so", () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     render(<ThemeSwitchDialog project={project as any} current={from as any} themes={[from] as any} onApply={() => {}} onClose={() => {}} />);

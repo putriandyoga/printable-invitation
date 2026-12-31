@@ -45,7 +45,7 @@ export function DateField({ id, label, value, onChange, min, max, required, disa
   const getProblem = () => {
     if (!isTyped || !text) return;
     const date = parseDateText(text);
-    if (!date) return "Write the day, month, then year. Example: 24/12/2026.";
+    if (!date) return `Write the day, month, then year. Example: 24/12/2026.${value ? ` Until then ${formatDate(value)} is kept.` : ""}`;
     if (min && date < min) return `Earliest is ${formatDate(min)}.`;
     if (max && date > max) return `Latest is ${formatDate(max)}.`;
   };
@@ -56,7 +56,8 @@ export function DateField({ id, label, value, onChange, min, max, required, disa
     setText(next);
     setTyped(true);
     const date = parseDateText(next);
-    if (date !== value) onChange(date);
+    // A half-typed date keeps the last full one; only an empty box saves no date.
+    if (date ? date !== value : !next && value) onChange(date);
   };
 
   const openCalendar = () => {

@@ -8,7 +8,7 @@
 import { makeFace } from "../layout.js";
 import { stockOption, stockOf, readCouple, report, warningsOf, intOption, shuffle, seedOf, ALL_EVENTS, LANGS } from "../common.js";
 import { sheetSvg } from "../layout.js";
-import { rule, labelRow, tickRow } from "./writing.js";
+import { rule, labelRow, tickRow, planTicks } from "./writing.js";
 
 const W = 297;
 const H = 210;
@@ -20,6 +20,11 @@ const TEXT_KEYS = [
 ];
 export const SIGNIN_ROWS = 15;
 const r2 = (n) => Math.round(n * 100) / 100;
+
+// A cover's block centred inside the frame. The safe area of an arched card starts below the
+// arch's shoulders, which on a wide page leaves the upper third empty; the arch's own width
+// (face.widthAt) still keeps the lines clear of it.
+export const inFrame = (face) => ({ top: face.m + face.p, bottom: face.h - face.m - face.p });
 
 export default function guestBook(env) {
   const { tokens, art } = env;
@@ -46,7 +51,7 @@ export default function guestBook(env) {
       { t: "couple", bride: c.bride, groom: c.groom, size: 14, ampSize: 13, w: 180 },
       { t: "space", h: 3 },
       { t: "text", text: c.date, style: "kicker", size: 3.8 },
-    ], {});
+    ], inFrame(face));
     face.accents([{ x: 236, y: 92, size: 7 }, { x: 58, y: 126, size: 5.4 }, { x: 250, y: 132, size: 4.6 }]);
     return face;
   }
@@ -67,7 +72,7 @@ export default function guestBook(env) {
       { t: "text", text: R.t("core.withLove"), style: "script", size: 6.4, over: { color: "script" } },
       { t: "space", h: 1 },
       { t: "couple", bride: c.bride, groom: c.groom, size: 6.4, ampSize: 7, w: 150 },
-    ], {});
+    ], inFrame(face));
     return face;
   }
 
@@ -112,6 +117,7 @@ export default function guestBook(env) {
     const ch = (area.h - gap * (rows - 1)) / rows;
     const tone = face.tone;
     const [from, address, wishes] = R.list("core.wishRows");
+    const ticks = planTicks(face, whoList, cw - 9.6);
     let s = "";
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < cols; i++) {
@@ -124,7 +130,8 @@ export default function guestBook(env) {
         const px = x + 4.5;
         const pw = cw - 9;
         const q = questions.length ? questions[(page * cols * rows + n) % questions.length] : "";
-        const qh = q ? 12.5 : 0;
+        // long names on the tick row take more lines: their room comes off the writing rows
+        const qh = q ? 12.5 + ticks.extra : 0;
         const room = ch - 6 - qh;
         const count = Math.max(4, Math.floor(room / 7.2));
         const rh = room / count;
@@ -136,7 +143,7 @@ export default function guestBook(env) {
         });
         if (q) {
           s += face.fitLine(`${id}.q`, q, px, yy + 0.8, pw, "small", { size: 3.6, anchor: "start", lh: 5 }).svg;
-          s += tickRow(face, `${id}.who`, whoList, px + 0.6, pw - 0.6, yy + 5.4, 6.4);
+          s += tickRow(face, `${id}.who`, whoList, px + 0.6, pw - 0.6, yy + 5.4 + ticks.extra, 6.4);
         }
       }
     }

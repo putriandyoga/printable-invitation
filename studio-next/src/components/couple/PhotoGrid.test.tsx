@@ -56,7 +56,7 @@ describe("PhotoGrid", () => {
     await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 3000 });
     expect(update.mock.calls[0][0].photos).toEqual(["a.jpg"]);
     expect(update.mock.calls[0][0].photoMeta).toEqual({});
-    expect(update.mock.calls[0][1]).toEqual({ removedPhotos: ["b.jpg"] });
+    expect(update.mock.calls[0][1]).toMatchObject({ removedPhotos: ["b.jpg"] });
   });
 
   it("keeps the photo when the removal is declined", async () => {

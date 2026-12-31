@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AlertCircle, ChevronLeft, ChevronRight, RefreshCw, TriangleAlert } from "lucide-react";
 import { assetUrl, renderPages } from "@/engine/renderPages.js";
+import { optionsWithDefaults, paperOf, pieceEntry } from "@/engine/options.js";
 import { pieceWarnings } from "@/engine/warnings.js";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
 import PageView, { type DrawnPage, type Zoom } from "./PageView";
@@ -18,9 +19,51 @@ type Props = {
   fonts?: FontsStatus;
   /** Smaller toolbar, for the Texts tab. */
   compact?: boolean;
+  /** Only the first page, with no toolbar or warnings, for the theme gallery. */
+  bare?: boolean;
 };
 
-type Drawn = { pages: DrawnPage[]; warnings: string[] };
+// Height a bare preview may take: a tall banner is narrowed to fit it.
+const BARE_MAX_PX = 440;
+const MM_PX = 96 / 25.4;
+
+/** The size the piece's first page will have, known before it is drawn (null if unknown). */
+export function expectedPage(piece: PieceModule, project: Project): { w: number; h: number } | null {
+  try {
+    const options = optionsWithDefaults(piece, pieceEntry(project, piece.id).options);
+    const paper = typeof piece.paperFor === "function" ? piece.paperFor(options) : piece.papers.find((p) => p.id === paperOf(piece, project));
+    const w = Number(paper?.w);
+    const h = Number(paper?.h);
+    return w > 0 && h > 0 ? { w, h } : null;
+  } catch {
+    return null;
+  }
+}
+
+// The page's box while it is drawn, at the size the drawing will take, so nothing moves when it
+// arrives. maxPx caps its height (the gallery's bare previews).
+function Reserve({ size, maxPx, children }: { size: { w: number; h: number } | null; maxPx?: number; children?: ReactNode }) {
+  if (!size) return <div className="flex min-h-64 flex-col items-center justify-center">{children}</div>;
+  const maxWidth = maxPx ? Math.min(size.w * MM_PX, (maxPx * size.w) / size.h) : `${size.w}mm`;
+  return (
+    <div className="mx-auto flex w-full flex-col items-center justify-center rounded-sm bg-base-100/60" style={{ maxWidth, aspectRatio: `${size.w} / ${size.h}` }}>
+      {children}
+    </div>
+  );
+}
+
+/** What a bare (gallery) preview shows before it is mounted: its box at the page's size. */
+export function PreviewSkeleton({ piece, project }: { piece: PieceModule; project: Project }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-h-64 flex-col justify-center overflow-hidden rounded-lg bg-base-200 p-4">
+        <Reserve size={expectedPage(piece, project)} maxPx={BARE_MAX_PX} />
+      </div>
+    </div>
+  );
+}
+
+type Drawn = { pages: DrawnPage[]; warnings: string[]; total: number };
 
 // The project without its save stamp: a save that lands changes nothing on the page.
 const contentKey = (p: Project) => JSON.stringify({ ...p, updatedAt: undefined });
@@ -31,7 +74,7 @@ const contentKey = (p: Project) => JSON.stringify({ ...p, updatedAt: undefined }
  * list. Edits redraw it 250 ms after the last one. Give it key={piece.id} so a new piece starts
  * fresh.
  */
-export default function PiecePreview({ project, theme, piece, fonts = "ready", compact = false }: Props) {
+export default function PiecePreview({ project, theme, piece, fonts = "ready", compact = false, bare = false }: Props) {
   const [drawn, setDrawn] = useState<Drawn | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +100,7 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
       const p = structuredClone(latest.current);
       try {
         const out = await renderPages(stage, {
-          piece, project: p, theme, bleed,
+          piece, project: p, theme, bleed, maxPages: bare ? 1 : undefined,
           assetUrl: (file: string) => assetUrl(p.id, file, { preview: true }),
         });
         if (my !== token.current) return;
@@ -65,6 +108,7 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
         setDrawn({
           pages: nodes.map((node, i) => ({ node, w: out.pages[i].w, h: out.pages[i].h, label: out.pages[i].label })),
           warnings: out.warnings,
+          total: out.pages.length,
         });
         setError(null);
       } catch (e) {
@@ -74,7 +118,7 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
       setBusy(false);
     }, delay);
     return () => clearTimeout(timer);
-  }, [key, piece, theme, bleed, attempt]);
+  }, [key, piece, theme, bleed, bare, attempt]);
 
   const pages = drawn?.pages ?? [];
   const current = Math.min(index, Math.max(0, pages.length - 1));
@@ -82,6 +126,43 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
   const warnings = [...new Set([...pieceWarnings(piece, project), ...(drawn?.warnings ?? [])])];
   const status = fonts === "loading" ? "Loading the theme's fonts…" : drawn ? "Updating the preview…" : "Drawing the preview…";
   const pageName = (i: number) => [`Page ${i + 1}`, pages[i]?.label].filter(Boolean).join(", ");
+
+  const errorBox = error && (
+    <div role="alert" className="flex flex-col items-center gap-3 py-10 text-center">
+      <AlertCircle aria-hidden className="size-7 text-error" />
+      <p className="font-medium">The preview couldn&apos;t be drawn</p>
+      <p className="max-w-md text-sm text-base-content/70">{error}</p>
+      <button type="button" className="btn btn-sm btn-outline" onClick={() => setAttempt((n) => n + 1)}>
+        <RefreshCw className="size-4" /> Try again
+      </button>
+    </div>
+  );
+  const size = expectedPage(piece, project);
+  const loading = (
+    <Reserve size={size} maxPx={bare ? BARE_MAX_PX : undefined}>
+      <span className="flex flex-col items-center gap-2 p-4 text-center text-sm text-base-content/70">
+        <span className="loading loading-dots loading-md" aria-hidden />
+        {status}
+      </span>
+    </Reserve>
+  );
+  const empty = <p className="py-10 text-center text-sm text-base-content/70">This piece has no pages to show with these options.</p>;
+
+  if (bare) {
+    const total = drawn?.total ?? 0;
+    return (
+      <section aria-label={`Preview of ${piece.name}`} className="flex min-w-0 flex-col gap-2">
+        <div aria-busy={busy} className="flex min-h-64 flex-col justify-center overflow-hidden rounded-lg bg-base-200 p-4">
+          {errorBox || (page ? (
+            <div className={`mx-auto w-full transition-opacity ${busy ? "opacity-60" : ""}`} style={{ maxWidth: Math.min(page.w * MM_PX, (BARE_MAX_PX * page.w) / page.h) }}>
+              <PageView page={page} zoom="fit" label={`${piece.name}, page 1 of ${total}`} />
+            </div>
+          ) : drawn ? empty : loading)}
+        </div>
+        {total > 1 && !error && <p className="text-xs text-base-content/70">First of {total} pages</p>}
+      </section>
+    );
+  }
 
   return (
     <section aria-label={`Preview of ${piece.name}`} className="flex min-w-0 flex-col gap-3">
@@ -124,7 +205,7 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
 
       {pages.length > 1 && (
         <nav aria-label="Pages" className="flex min-w-0 items-center gap-2">
-          <button type="button" className="btn btn-xs btn-square btn-ghost" aria-label="Previous page" disabled={current === 0} onClick={() => setIndex(current - 1)}>
+          <button type="button" className="btn btn-xs btn-square btn-ghost" aria-label="Previous page" title="Previous page" disabled={current === 0} onClick={() => setIndex(current - 1)}>
             <ChevronLeft className="size-4" />
           </button>
           <div className="flex min-w-0 gap-1 overflow-x-auto py-0.5">
@@ -142,7 +223,7 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
               </button>
             ))}
           </div>
-          <button type="button" className="btn btn-xs btn-square btn-ghost" aria-label="Next page" disabled={current === pages.length - 1} onClick={() => setIndex(current + 1)}>
+          <button type="button" className="btn btn-xs btn-square btn-ghost" aria-label="Next page" title="Next page" disabled={current === pages.length - 1} onClick={() => setIndex(current + 1)}>
             <ChevronRight className="size-4" />
           </button>
           {page?.label && <span className="hidden shrink-0 truncate text-xs text-base-content/70 sm:inline">{page.label}</span>}
@@ -153,27 +234,11 @@ export default function PiecePreview({ project, theme, piece, fonts = "ready", c
         aria-busy={busy}
         className={`relative min-h-64 rounded-xl border border-base-300 bg-base-200 p-3 sm:p-6 ${zoom === "actual" ? "max-h-[80vh] overflow-auto" : "overflow-hidden"}`}
       >
-        {error ? (
-          <div role="alert" className="flex flex-col items-center gap-3 py-10 text-center">
-            <AlertCircle aria-hidden className="size-7 text-error" />
-            <p className="font-medium">The preview couldn&apos;t be drawn</p>
-            <p className="max-w-md text-sm text-base-content/70">{error}</p>
-            <button type="button" className="btn btn-sm btn-outline" onClick={() => setAttempt((n) => n + 1)}>
-              <RefreshCw className="size-4" /> Try again
-            </button>
-          </div>
-        ) : page ? (
+        {errorBox || (page ? (
           <div className={`transition-opacity ${busy ? "opacity-60" : ""}`}>
             <PageView page={page} zoom={zoom} label={`${piece.name}, page ${current + 1} of ${pages.length}${page.label ? `: ${page.label}` : ""}`} />
           </div>
-        ) : drawn ? (
-          <p className="py-10 text-center text-sm text-base-content/70">This piece has no pages to show with these options.</p>
-        ) : (
-          <div className="flex flex-col items-center justify-center gap-2 py-16 text-sm text-base-content/70">
-            <span className="loading loading-dots loading-md" aria-hidden />
-            {status}
-          </div>
-        )}
+        ) : drawn ? empty : loading)}
       </div>
     </section>
   );

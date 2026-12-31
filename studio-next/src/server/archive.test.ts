@@ -80,6 +80,20 @@ describe("import", () => {
     expect(missingPhotos).toEqual(["gone.jpg"]);
   });
 
+  test("QR codes and maps the events name but the file lacks are reported, and kept ones stay", async () => {
+    const img = await makeImage();
+    const events = [{ id: "akad", type: "akad", qr: "qr.jpg", map: "akad-map.jpg" }, { id: "resepsi", type: "resepsi", qr: "qr.jpg", map: "" }];
+    const z = writeZip(proj({ photos: [], events }), [{ name: "qr.jpg", bytes: img }]);
+    const res = await doImport(z);
+    expect(res.status).toBe(201);
+    const body = await res.json();
+    expect(body.missingImages).toEqual(["akad-map.jpg"]);
+    expect(body.missingPhotos).toEqual([]);
+    // from a .json nothing arrives, so every named image is missing
+    const json = await (await doImport(JSON.stringify(proj({ events })))).json();
+    expect(json.missingImages).toEqual(["qr.jpg", "akad-map.jpg"]);
+  });
+
   test("a photo that is not an image is rejected and nothing is imported", async () => {
     const z = writeZip(proj({ photos: ["a.jpg"] }), [{ name: "a.jpg", bytes: Buffer.from("not an image") }]);
     expect((await doImport(z)).status).toBe(415);

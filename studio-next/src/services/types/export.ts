@@ -2,7 +2,11 @@
 export type ExportFile = { name: string; size: number; modified: string; cmyk: boolean; bleed: boolean };
 
 /** What one piece's export gave. files are "exports/<name>". */
-export type ExportPieceResult = { pieceId: string; name: string; files: string[]; warnings: string[]; error?: string };
+export type ExportPieceResult = {
+  pieceId: string; name: string; files: string[]; warnings: string[]; error?: string;
+  /** "browser_missing": the PDF maker (Playwright's Chromium) isn't installed. */
+  code?: string;
+};
 
 export type ExportResponse = { files: string[]; warnings: string[]; results: ExportPieceResult[] };
 

@@ -8,11 +8,13 @@ import SideMenu from "@/components/SideMenu";
 export default function StudioShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return (
-    <div className="drawer lg:drawer-open">
+    // On wide screens the sidebar column's paper colour and rule are painted on the whole drawer
+    // too, so they run the full height of a long page (the sidebar itself is sticky, one screen tall).
+    <div className="drawer min-h-screen lg:drawer-open lg:bg-[linear-gradient(to_right,var(--color-base-100)_calc(15rem-1px),var(--color-base-300)_calc(15rem-1px),var(--color-base-300)_15rem,transparent_15rem)]">
       <input id="studio-drawer" type="checkbox" className="drawer-toggle" />
       <div className="drawer-content flex min-h-screen min-w-0 flex-col">
         <div className="flex items-center gap-2 border-b border-base-300 bg-base-100 px-4 py-2 lg:hidden">
-          <label htmlFor="studio-drawer" aria-label="Open menu" className="btn btn-ghost btn-sm btn-square">
+          <label htmlFor="studio-drawer" aria-label="Open menu" title="Open menu" className="btn btn-ghost btn-sm btn-square">
             <Menu className="size-5" />
           </label>
           <span className="font-medium">Print studio</span>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { CircleCheck, CircleX, FileDown, LayoutTemplate } from "lucide-react";
 import Alert from "@/components/Alert";
@@ -8,11 +9,12 @@ import { useCouple } from "@/components/couple/CoupleProvider";
 import { IndicatorError } from "@/components/IndicatorError";
 import { IndicatorLoading } from "@/components/IndicatorLoading";
 import { kindLabel } from "@/constants/pieceKinds";
-import { optionsWithDefaults, paperOf, pieceEntry } from "@/engine/options.js";
+import { noBleedNote, noBleedReason, optionsWithDefaults, paperOf, pieceEntry, sheetOf } from "@/engine/options.js";
 import { resolveTexts } from "@/engine/project.js";
 import { pieceWarnings } from "@/engine/warnings.js";
 import { useRunExport, useSettings } from "@/hooks/useExports";
 import { useProject } from "@/hooks/useProject";
+import { queryKeys } from "@/hooks/queryKeys";
 import type { ExportPieceResult } from "@/services/types/export";
 import { getTheme } from "@/themes/registry";
 import type { PieceModule, Project, ThemeEntry } from "@/themes/types";
@@ -21,10 +23,16 @@ import CheckList, { type CheckGroup } from "./CheckList";
 import FileList from "./FileList";
 
 const card = "rounded-xl border border-base-300 bg-base-100 p-4 sm:p-5";
+// The guide's troubleshooting entry for a missing PDF maker (Playwright's Chromium).
+const BROWSER_HELP = "/guide/10-troubleshooting#the-pdf-maker-isnt-installed";
 
 function paperFor(piece: PieceModule, project: Project) {
   const options = optionsWithDefaults(piece, pieceEntry(project, piece.id).options);
   return typeof piece.paperFor === "function" ? piece.paperFor(options) : piece.papers.find((p) => p.id === paperOf(piece, project));
+}
+// The paper as the sheet really prints, for the row's label (the white margin can turn it).
+function sheetFor(piece: PieceModule, project: Project) {
+  return sheetOf(piece, paperFor(piece, project), optionsWithDefaults(piece, pieceEntry(project, piece.id).options));
 }
 
 // What can be known before printing, without a browser: the piece's own limits and the
@@ -50,7 +58,7 @@ function precheck(piece: PieceModule, project: Project, theme: ThemeEntry): stri
 function bleedNote(piece: PieceModule, bleed: boolean) {
   if (piece.bleed === "own") return "Has its own bleed";
   if (!bleed) return null;
-  return piece.bleed ? "With 3 mm bleed and crop marks" : "No bleed: printed several to a sheet";
+  return piece.bleed ? "With 3 mm bleed and crop marks" : `No bleed: ${noBleedReason(piece)}`;
 }
 
 /**
@@ -58,15 +66,19 @@ function bleedNote(piece: PieceModule, bleed: boolean) {
  * bleed choices, "check before printing" per piece, and the couple's PDFs.
  */
 export default function ExportPanel() {
-  const { id, status, flush } = useCouple();
+  const { id, status, sending, flush } = useCouple();
+  const qc = useQueryClient();
   const { data: project, isPending, error, refetch } = useProject(id);
   const settings = useSettings();
   const run = useRunExport(id);
   const [bleed, setBleed] = useState(false);
   const [cmyk, setCmyk] = useState(false);
   const [running, setRunning] = useState<string[]>([]);
-  const [results, setResults] = useState<Record<string, ExportPieceResult>>({});
+  // each result remembers what it was made from, so "Exported" goes once that changes
+  const [results, setResults] = useState<Record<string, ExportPieceResult & { made: string }>>({});
   const [summary, setSummary] = useState<{ files: number; failed: number } | null>(null);
+  // the last export stopped because the latest changes couldn't be saved first
+  const [unsaved, setUnsaved] = useState(false);
 
   const theme = project ? getTheme(project.themeId) : undefined;
   const ticked = useMemo(
@@ -83,19 +95,31 @@ export default function ExportPanel() {
   if (error || !project) return <IndicatorError message={error?.message} onRetry={() => void refetch()} />;
   if (!theme) return <IndicatorError message={`The theme ${project.themeId} isn't installed, so its pieces can't be exported.`} />;
 
+  // CMYK stays off until the studio knows whether Ghostscript is there
   const gsMissing = settings.data ? !settings.data.ghostscript.found : false;
-  const cmykOn = cmyk && !gsMissing;
+  const cmykOff = !settings.data || gsMissing;
+  const cmykOn = cmyk && !cmykOff;
   const busy = running.length > 0;
-  const saving = status === "saving";
+  // an edit only waiting is sent by the export itself; a save on its way has to finish first
+  const saving = sending;
+  const madeFrom = (updatedAt: string | undefined, b: boolean, c: boolean) => `${updatedAt}|${b}|${c}`;
   const conflict = status === "conflict";
 
   const exportPieces = async (pieces: string[]) => {
     setRunning(pieces);
     setSummary(null);
+    setUnsaved(false);
     try {
-      await flush(); // the export reads the saved couple: send what is still waiting first
+      // The export prints the saved couple, so send what is still waiting first. If that save
+      // fails (a conflict or an error), the PDF would not match the screen: stop here.
+      if (!(await flush())) {
+        setUnsaved(true);
+        return;
+      }
+      // what this export is made from, read before a later edit can land
+      const made = madeFrom(qc.getQueryData<Project>(queryKeys.project(id))?.updatedAt, bleed, cmykOn);
       const out = await run.mutateAsync({ pieces, cmyk: cmykOn, bleed });
-      setResults((prev) => ({ ...prev, ...Object.fromEntries(out.results.map((r) => [r.pieceId, r])) }));
+      setResults((prev) => ({ ...prev, ...Object.fromEntries(out.results.map((r) => [r.pieceId, { ...r, made }])) }));
       setSummary({ files: out.files.length, failed: out.results.filter((r) => r.error).length });
     } catch {
       /* run.error shows it */
@@ -106,7 +130,9 @@ export default function ExportPanel() {
 
   const groups: CheckGroup[] = ticked.map((p) => {
     const last = results[p.id];
-    return { pieceId: p.id, name: p.name, warnings: [...new Set([...(prechecks[p.id] ?? []), ...(last?.warnings ?? [])])], error: last?.error };
+    // "exported without bleed" is already said beside the piece, so it isn't something to check
+    const found = (last?.warnings ?? []).filter((w) => w !== noBleedNote(p));
+    return { pieceId: p.id, name: p.name, warnings: [...new Set([...(prechecks[p.id] ?? []), ...found])], error: last?.error };
   });
 
   if (!ticked.length) {
@@ -146,19 +172,26 @@ export default function ExportPanel() {
                 <span className="block text-xs text-base-content/70">For pieces printed one to a page. Sheets of small cards and the banner keep their own layout.</span>
               </span>
             </label>
-            <label className={`flex items-start gap-3 text-sm ${gsMissing ? "cursor-not-allowed text-base-content/60" : "cursor-pointer"}`}>
+            <label className={`flex items-start gap-3 text-sm ${cmykOff ? "cursor-not-allowed text-base-content/60" : "cursor-pointer"}`}>
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm mt-0.5"
                 checked={cmykOn}
-                disabled={gsMissing}
+                disabled={cmykOff}
                 aria-describedby="cmyk-hint"
                 onChange={(e) => setCmyk(e.target.checked)}
               />
               <span>
                 Also make a CMYK copy
                 <span id="cmyk-hint" className="block text-xs text-base-content/70">
-                  {gsMissing ? (
+                  {settings.isPending ? (
+                    "Checking for Ghostscript, which makes the CMYK copy…"
+                  ) : !settings.data ? (
+                    <>
+                      The studio couldn&apos;t check for Ghostscript, so CMYK is off for now.{" "}
+                      <button type="button" className="link" onClick={() => void settings.refetch()}>Check again</button>
+                    </>
+                  ) : gsMissing ? (
                     <>Install Ghostscript to export CMYK. <Link href="/settings" className="link">See Settings</Link>.</>
                   ) : (
                     "For a print shop that asks for CMYK. The RGB PDF is always made."
@@ -170,10 +203,11 @@ export default function ExportPanel() {
 
           <ul className="flex flex-col divide-y divide-base-300 rounded-lg border border-base-300">
             {ticked.map((p) => {
-              const paper = paperFor(p, project);
+              const paper = sheetFor(p, project);
               const last = results[p.id];
               const note = bleedNote(p, bleed);
               const mine = running.includes(p.id);
+              const done = !!last && !last.error && !mine && last.made === madeFrom(project.updatedAt, bleed, cmykOn);
               return (
                 <li key={p.id} aria-label={p.name} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
                   <div className="min-w-0 flex-1">
@@ -186,21 +220,22 @@ export default function ExportPanel() {
                       {note && ` · ${note}`}
                     </p>
                     {last && !mine && (
-                      <p className={`mt-1 flex items-center gap-1 text-xs ${last.error ? "text-error" : "text-success"}`}>
-                        {last.error ? <CircleX aria-hidden className="size-3.5" /> : <CircleCheck aria-hidden className="size-3.5" />}
-                        {last.error ? "Export failed" : `Exported: ${last.files.map((f) => f.replace(/^exports\//, "")).join(", ")}`}
+                      <p className={`mt-1 flex items-center gap-1 break-all text-xs ${last.error ? "text-error" : "text-base-content/70"}`}>
+                        {last.error && <CircleX aria-hidden className="size-3.5 shrink-0" />}
+                        {last.error ? "Export failed" : `Saved as ${last.files.map((f) => f.replace(/^exports\//, "")).join(", ")}`}
                       </p>
                     )}
                   </div>
                   <button
                     type="button"
-                    className="btn btn-sm btn-outline border-base-300"
+                    className={`btn btn-sm btn-outline border-base-300 ${done ? "text-success" : ""}`}
                     disabled={busy || saving || conflict}
                     aria-label={`Export ${p.name}`}
+                    title={done ? "Exported. Export it again" : undefined}
                     onClick={() => void exportPieces([p.id])}
                   >
-                    {mine && running.length === 1 ? <span className="loading loading-spinner loading-xs" /> : <FileDown aria-hidden className="size-4" />}
-                    Export
+                    {mine ? <span aria-hidden className="loading loading-spinner loading-xs" /> : done ? <CircleCheck aria-hidden className="size-4" /> : <FileDown aria-hidden className="size-4" />}
+                    {mine ? "Exporting" : done ? "Exported" : "Export"}
                   </button>
                 </li>
               );
@@ -224,7 +259,25 @@ export default function ExportPanel() {
             </span>
           </div>
           {conflict && <div className="mt-4"><Alert tone="warning" title="Reload before exporting">This couple was changed in another tab. Reload it at the top of the page, then export.</Alert></div>}
-          {run.error && !busy && <div className="mt-4"><Alert tone="error" title="The export didn't finish">{run.error.message}</Alert></div>}
+          {unsaved && !conflict && !busy && status === "error" && (
+            <div className="mt-4">
+              <Alert tone="error" title="Not exported: the latest changes aren't saved">
+                The PDF would not match the screen, so nothing was exported. Use &quot;Try again&quot; beside &quot;Not saved&quot; at the top of the page (if the black window was closed, double-click start.bat first), then export.
+              </Alert>
+            </div>
+          )}
+          {run.error && !busy && (
+            <div className="mt-4">
+              {(run.error as { code?: string }).code === "browser_missing" ? (
+                <Alert tone="error" title="The PDF maker isn't installed">
+                  {run.error.message}{" "}
+                  <Link href={BROWSER_HELP} className="link">How to fix this</Link>
+                </Alert>
+              ) : (
+                <Alert tone="error" title="The export didn't finish">{run.error.message}</Alert>
+              )}
+            </div>
+          )}
           {summary && !busy && !run.error && (
             <div className="mt-4">
               <Alert tone={summary.failed ? "warning" : "success"} title={summary.failed ? `${summary.failed} ${summary.failed === 1 ? "piece" : "pieces"} failed` : "Export finished"}>

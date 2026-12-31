@@ -81,7 +81,9 @@ function Choice({ opt, value, photos, onChange }: { opt: any; value: unknown; ph
 
 /** Several of the couple's photos. None picked means every pre-wedding photo. */
 function PhotoPicker({ opt, value, photos, onChange }: { opt: any; value: unknown; photos: PhotoChoice[]; onChange: (v: string[]) => void }) {
-  const picked = Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+  // a chosen photo that was deleted since isn't shown, so it isn't counted, numbered or kept either
+  const kept = new Set(photos.map((p) => p.file));
+  const picked = Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && kept.has(v)) : [];
   const all = picked.length === 0;
   const toggle = (file: string) => onChange(picked.includes(file) ? picked.filter((f) => f !== file) : [...picked, file]);
   return (
@@ -202,7 +204,7 @@ function Stepper({ label, note, value, onChange }: { label: string; note?: strin
         {note && <span className="text-xs text-base-content/60"> {note}</span>}
       </label>
       <div className="join shrink-0">
-        <button type="button" className="btn btn-xs btn-square join-item" aria-label={`Fewer: ${label}`} disabled={value <= 0} onClick={() => onChange(value - 1)}>
+        <button type="button" className="btn btn-xs btn-square join-item" aria-label={`Fewer: ${label}`} title={`Fewer: ${label}`} disabled={value <= 0} onClick={() => onChange(value - 1)}>
           <Minus className="size-3" />
         </button>
         <input
@@ -219,7 +221,7 @@ function Stepper({ label, note, value, onChange }: { label: string; note?: strin
             setDraft(null);
           }}
         />
-        <button type="button" className="btn btn-xs btn-square join-item" aria-label={`More: ${label}`} disabled={value >= 200} onClick={() => onChange(value + 1)}>
+        <button type="button" className="btn btn-xs btn-square join-item" aria-label={`More: ${label}`} title={`More: ${label}`} disabled={value >= 200} onClick={() => onChange(value + 1)}>
           <Plus className="size-3" />
         </button>
       </div>

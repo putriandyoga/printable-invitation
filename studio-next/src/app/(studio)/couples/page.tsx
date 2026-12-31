@@ -45,7 +45,7 @@ export default function CouplesPage() {
   };
 
   return (
-    <PageLayout title="Couples" subtitle="Every couple you have set up, saved as JSON." actions={<><ImportButton />{couples.length > 0 && newButton}</>}>
+    <PageLayout title="Couples" subtitle="Every couple you have set up. Open one to fill in its details and make its PDFs." actions={<><ImportButton />{couples.length > 0 && newButton}</>}>
       {projects.isPending ? (
         <div role="status" aria-label="Loading couples" className={GRID}>
           {[0, 1, 2].map((i) => <div key={i} className="skeleton h-64 rounded-xl" />)}

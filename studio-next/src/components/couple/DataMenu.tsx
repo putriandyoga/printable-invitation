@@ -1,21 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Database, Download, Loader2, Palette, Archive } from "lucide-react";
+import { ChevronDown, Download, FileJson, Loader2, Archive } from "lucide-react";
 import { useCouple } from "@/components/couple/CoupleProvider";
-import ThemeSwitchDialog from "@/components/couple/ThemeSwitchDialog";
-import { useProject } from "@/hooks/useProject";
-import { useThemes } from "@/hooks/useThemes";
 import { projectsService } from "@/services/api/projects";
 import { saveBlob } from "@/utils/download";
 
-/** The couple page's data actions: download the data, with or without photos, and change theme. */
+/** The couple page's Download menu: the couple's data, with or without its photos (a backup, or to move it). */
 export default function DataMenu() {
-  const { id, save, flush } = useCouple();
-  const project = useProject(id).data;
-  const themes = useThemes().data;
+  const { id, flush } = useCouple();
   const [open, setOpen] = useState(false);
-  const [switching, setSwitching] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -39,7 +33,12 @@ export default function DataMenu() {
     setBusy(withPhotos ? "Preparing data and photos" : "Preparing data");
     setProgress(null);
     try {
-      await flush(); // the file holds what is on screen
+      // The file holds the saved couple. If the latest edits can't be saved, it would hold an
+      // older copy than the screen: stop, as the export does.
+      if (!(await flush())) {
+        setError("Not downloaded: the latest changes aren't saved. See the message at the top of the page, then download again.");
+        return;
+      }
       const blob = await projectsService.downloadData(id, withPhotos, setProgress);
       saveBlob(blob, `${id}.${withPhotos ? "zip" : "json"}`);
     } catch (e) {
@@ -50,21 +49,19 @@ export default function DataMenu() {
     }
   };
 
-  const current = themes?.find((t) => t.id === project?.themeId);
   const item = "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-base-200 disabled:opacity-50";
 
   return (
     <div ref={root} className="relative flex flex-col items-end gap-1">
       <button type="button" className="btn btn-sm btn-outline gap-2" aria-haspopup="menu" aria-expanded={open} disabled={!!busy} onClick={() => setOpen((o) => !o)}>
-        {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Database aria-hidden className="size-4" />}
-        Data
+        {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Download aria-hidden className="size-4" />}
+        Download
+        <ChevronDown aria-hidden className="size-3.5" />
       </button>
       {open && (
         <ul role="menu" className="absolute right-0 top-full z-30 mt-1 w-64 rounded-lg border border-base-300 bg-base-100 p-1 shadow-lg">
-          <li role="none"><button role="menuitem" type="button" className={item} onClick={() => void download(false)}><Download aria-hidden className="size-4" />Download data</button></li>
+          <li role="none"><button role="menuitem" type="button" className={item} onClick={() => void download(false)}><FileJson aria-hidden className="size-4" />Download data</button></li>
           <li role="none"><button role="menuitem" type="button" className={item} onClick={() => void download(true)}><Archive aria-hidden className="size-4" />Download data and photos</button></li>
-          <li role="none"><hr className="my-1 border-base-300" /></li>
-          <li role="none"><button role="menuitem" type="button" className={item} disabled={!project || !current || !themes} onClick={() => { setOpen(false); setSwitching(true); }}><Palette aria-hidden className="size-4" />Change theme…</button></li>
         </ul>
       )}
       {busy && (
@@ -74,19 +71,6 @@ export default function DataMenu() {
         </div>
       )}
       {error && <p role="alert" className="max-w-64 text-right text-xs text-error">{error}</p>}
-      {switching && project && current && themes && (
-        <ThemeSwitchDialog
-          project={project}
-          current={current}
-          themes={themes}
-          onClose={() => setSwitching(false)}
-          onApply={(next) => {
-            save({ themeId: next.themeId, pieces: next.pieces, themeHistory: next.themeHistory });
-            void flush();
-            setSwitching(false);
-          }}
-        />
-      )}
     </div>
   );
 }

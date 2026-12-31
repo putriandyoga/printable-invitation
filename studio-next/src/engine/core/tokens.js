@@ -13,13 +13,19 @@
 //   fonts:   { display, serif, sans, script, title? },               // CSS font-family values;
 //            // title (the large script titles) defaults to script
 //   card:    "rect" | "arch" | "scallop" | "ticket" | "deco",
-//   stocks:  [{ id, label, color, ink?, names?, accent?, accent2?, muted?, line?, labelColor?, scriptColor? }],
+//   stocks:  [{ id, label, color, ink?, names?, accent?, accent2?, muted?, line?, labelColor?, scriptColor?, dayColor? }],
+//            // dayColor: the disc behind the wedding day on the save-the-date calendar; defaults to
+//            // the accent2 mixed into the paper
 //   type?:   { [role]: { font?, size?, weight?, italic?, caps?, track?, color?, lh?, heading? } },  // see layout.js TYPE
-//   metrics?: { [fontRole]: { em?, caps? } },  // per font role (title included), see fitText.js EM
+//   metrics?: { [fontRole]: { em?, caps?, glyphs?, italic?, bold? } },  // per font role (title included), see fitText.js;
+//            // EM; glyphs: { [char]: em }, single glyphs far from the average (mixed case, emFor)
+//            // italic, bold (600 and up): { em?, caps?, glyphs? } of that style
 //   texture?: { backs?, banner? },  // opacity (0-1) of art.pattern inside the frame on the backs of
 //                                   // the invitation, save the date and thank-you, and on the banner
 //   emblem?: number,                // mm: art.motif drawn above the classic invitation front's first
 //                                   // line and the banner's welcome (no photo)
+//   bannerCorners?: { tl?, tr?, bl?, br? },  // mm on the banner's 150-unit canvas: the corner squares
+//                                   // of the banner without a photo (default 52, 34, 34, 52)
 // }
 
 export const CARD_SHAPES = ["rect", "arch", "scallop", "ticket", "deco"];
@@ -56,6 +62,7 @@ export function checkTokens(tokens) {
       if (!s || !HEX.test(String(s.color || ""))) out.push(`stock ${s && s.id} needs a hex color`);
       if (s && s.labelColor != null && !HEX.test(String(s.labelColor))) out.push(`stock ${s.id} labelColor must be a hex colour`);
       if (s && s.scriptColor != null && !HEX.test(String(s.scriptColor))) out.push(`stock ${s.id} scriptColor must be a hex colour`);
+      if (s && s.dayColor != null && !HEX.test(String(s.dayColor))) out.push(`stock ${s.id} dayColor must be a hex colour`);
     }
   }
   const tex = tokens.texture;
@@ -66,8 +73,40 @@ export function checkTokens(tokens) {
       if (typeof v !== "number" || !(v >= 0 && v <= 1)) out.push(`texture.${k} must be an opacity from 0 to 1`);
     }
   }
+  const met = tokens.metrics;
+  if (met != null && typeof met === "object") {
+    const glyphsOf = (name, g) => {
+      if (g == null) return;
+      if (typeof g !== "object") {
+        out.push(`metrics.${name}.glyphs must map characters to widths`);
+        return;
+      }
+      for (const [ch, v] of Object.entries(g)) {
+        if (Array.from(ch).length !== 1) out.push(`metrics.${name}.glyphs keys must be single characters`);
+        else if (typeof v !== "number" || !(v > 0 && v < 3)) out.push(`metrics.${name}.glyphs.${ch} must be a width in em`);
+      }
+    };
+    for (const [role, m] of Object.entries(met)) {
+      glyphsOf(role, m && m.glyphs);
+      // a style's own widths: { em, caps, glyphs } for the role's italic and bold
+      for (const v of ["italic", "bold"]) {
+        const sub = m && m[v];
+        if (sub == null) continue;
+        if (typeof sub !== "object") out.push(`metrics.${role}.${v} must be { em, caps, glyphs }`);
+        else glyphsOf(`${role}.${v}`, sub.glyphs);
+      }
+    }
+  }
   if (tokens.emblem != null && !(typeof tokens.emblem === "number" && tokens.emblem >= 0 && tokens.emblem <= 60)) {
     out.push("emblem must be a size in mm from 0 to 60");
+  }
+  const bc = tokens.bannerCorners;
+  if (bc != null) {
+    if (typeof bc !== "object") out.push("bannerCorners must be { tl, tr, bl, br }");
+    else for (const [k, v] of Object.entries(bc)) {
+      if (!["tl", "tr", "bl", "br"].includes(k)) out.push(`bannerCorners.${k} is not a corner (tl, tr, bl, br)`);
+      else if (typeof v !== "number" || !(v >= 0 && v <= 75)) out.push(`bannerCorners.${k} must be a size in mm from 0 to 75`);
+    }
   }
   return out;
 }
@@ -118,8 +157,9 @@ export function mix(a, b, t) {
  * may set its own ink, names, accent, accent2, muted and line; a stock that is dark where the
  * palette's paper is light (or the other way round) without its own ink swaps ink and paper.
  * Derived: label (small capitals), script (small script lines) and heading (large titles), each
- * the accent unless the theme says otherwise or the accent is too pale on this stock.
- * @returns {{ paper: string, ink: string, names: string, accent: string, label: string, script: string, heading: string, accent2: string, muted: string, line: string, dark: boolean, stock: string }}
+ * the accent unless the theme says otherwise or the accent is too pale on this stock; day (the
+ * calendar's wedding-day disc), the stock's dayColor or the accent2 mixed into the paper.
+ * @returns {{ paper: string, ink: string, names: string, accent: string, label: string, script: string, heading: string, accent2: string, muted: string, line: string, day: string, dark: boolean, stock: string }}
  */
 export function toneFor(tokens, stockId) {
   const p = tokens.palette;
@@ -150,6 +190,7 @@ export function toneFor(tokens, stockId) {
     accent2: s.accent2 || p.accent2,
     muted: s.muted || (flipped ? mix(ink, paper, 0.25) : p.muted),
     line: s.line || (flipped ? p.accent : p.line),
+    day: s.dayColor || mix(paper, s.accent2 || p.accent2, dark ? 0.35 : 0.42),
     dark,
     stock: s.id,
   };

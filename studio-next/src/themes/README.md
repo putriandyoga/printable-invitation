@@ -35,7 +35,7 @@ export const tokens = {
     accent: "#8A5A2B",  // script titles and lines, "&", dividers; small labels too, unless label is set
     // label: "#6E5138", // optional: small capital labels (defaults to accent; see below)
     // script: "#6E5138", // optional: small script lines (defaults to accent, or label; see below)
-    accent2: "#C9A25E", // secondary: calendar day disc, photo placeholder tint
+    accent2: "#C9A25E", // secondary: photo placeholder tint; mixed into the paper for the calendar's day disc
     muted: "#6E5138",   // kickers
     line: "#C9A25E",    // frame and rule lines
   },
@@ -66,6 +66,17 @@ Two optional tokens give a theme more presence without layout code:
 - `emblem: 30`: draws `art.motif` this many mm tall above the first line of the classic invitation
   front, and at 0.8 of that above the banner's welcome when it has no photo.
 
+`bannerCorners: { tl: 36, br: 36 }` sets the size of the corner ornaments on the welcome banner
+without a photo, in units of the banner's 150-unit-wide canvas (scaled up to the banner's real size;
+defaults `tl` 52, `tr` 34, `bl` 34, `br` 52; each 0 to 75). The text keeps out of the corners, so
+large ones narrow the welcome: Peony's peony clusters squeezed "Selamat Datang" to half its size at
+52. Give only the corners you change. Ivory uses `{ tl: 34, br: 34 }`: its corners are small marks,
+and the default 52 held its title and parents lines out of room they could use.
+
+A stock's `dayColor` fills the disc behind the wedding day on the save the date's calendar. Leave it
+out and the disc is `accent2` mixed into the paper (35 % on a dark stock, 42 % on a light one). Set it
+when that mix turns muddy against the paper (Arabesque's emerald stock uses a green of its own).
+
 `label` colours the small capital labels the pieces print in the accent: the event labels (AKAD
 NIKAH, RESEPSI), the brochure's programme times, the menu's course headings and the quote's author.
 Leave it out and they take `accent`. Set it when the accent is too pale for 3 mm capitals (aim for at
@@ -91,6 +102,31 @@ set it only when you want them in a colour of their own. The large titles ("Teri
 
 A dark stock needs its own `ink` (and usually `accent`, `muted`, `line`, `labelColor`).
 
+### Calendar type
+
+The save the date's calendar sets its text with four roles you can override in `type` like any other:
+`calMonth` (the month and year: display font, 4.6 mm, weight 500, italic, in `names`), `calWeekday`
+(the weekday initials: sans, 2.6 mm, 700, `muted`), `calDay` (the dates: serif, 3.4 mm, 600, `ink`,
+lining tabular figures) and `calMark` (what changes on the wedding day: weight 700, in `names`;
+it is laid over `calDay`). Turn `italic` off on `calMonth` when your display font has no italic
+face, or the browser slants it falsely (Deco, Arabesque, Kawung, Tropical and Boho do). A light
+serif reads better at 400 for the dates with the wedding day at 600 (Ivory, Hydrangea, Eucalyptus).
+
+### The greeting
+
+The Islamic opening and the closing wassalam use the `greeting` role. It takes everything from
+`body` (`base: "body"`) but sets the line upright at weight 700. Override it like any other role:
+Ivory sets `greeting: { weight: 600 }`, firm but no heavier than its light type. A role in `type`
+may itself name a `base` role to start from: `small: { base: "detail", weight: 600 }` is the
+`detail` role as your theme sets it, at 600, in place of `small`'s own defaults.
+
+### Room below a title
+
+Any role can set `tail`: extra room below its last line, in em of its size (0 by default). Use it
+when a script's descenders run deep and a wrapped title's last line would touch what follows: Peony
+sets `title: { lh: 1.15, tail: 0.15 }`, so the two lines of "Selamat Datang" stay together and the
+"g" clears the line below.
+
 ### Title font and metrics
 
 `fonts.title` is the font of the `title` role (the large script titles). Leave it out and the titles
@@ -106,26 +142,63 @@ swashed script is often widest on a short word with a capital ("Menu"): if the e
 needs would shrink the short script lines too much, set it as `metrics.title` and keep `script`
 for the lines, as Boho does.
 
+When a few glyphs are far wider or narrower than the rest (Aref Ruqaa's Latin has an M and a W
+twice its average letter), list them as `glyphs`, widths in em of single characters:
+`metrics: { script: { em: 0.56, glyphs: { M: 1.01, W: 1.1, m: 0.91 } } }`. Mixed-case text is then
+estimated glyph by glyph (characters not listed take `em`); capitals text keeps `caps`. A title
+role inherits the script's glyphs, as it inherits its `em`, even when `fonts.title` names another
+face: set `metrics.title.glyphs` (or `{}`) when `fonts.title` is a different face. Emerald Arabesque lists every letter,
+so "Menu" fits its narrow band and "Selamat Datang" still fits the banner on one line.
+
+A role can give its italic and its bold (weight 600 and up) their own `{ em, caps, glyphs }` as
+`italic` and `bold`, when they run clearly narrower or wider than the roman: a line is then
+estimated by its own style (the bold's for a bold italic). Without them one estimate has to cover
+the widest style, and the narrow italic lines shrink for nothing. Ivory fits all three of its
+Libre Caslon styles this way: every printable character is listed by its measured advance,
+rounded up to the next 0.05 em, so no line is estimated narrower than it prints (digits, `h`, `u`
+and `—` included) and long lines come out only 5 to 16 % wide. Listing only the widest glyphs is
+not enough: digits and letters such as `b h k o u` sit above a fair average em. Measure in a
+browser with the font loaded under its exact family name (`getComputedTextLength` of an SVG
+`<text>`): a name that does not match measures the fallback font.
+
 ### How titles fit
 
 A title (the `title` role, or any role whose `type` sets `heading: true`) first shrinks to keep on
 one line, down to 75 % of its size and never under 7 pt. It wraps onto a second line only when it
-would need less than that. Other text keeps its own rule: it wraps once it would shrink below 86 %,
-and names shrink to fit.
+would need less than that. On a crowded card the layout first reduces every row's size so the stack
+fits the card's height, and the 75 % is measured from that reduced size. A title can therefore print
+smaller than 75 % of its `TYPE` size without wrapping (Boho's welcome banner keeps "Selamat Datang"
+on one line this way). That is intended: wrapping a short title there adds a line's height and
+pushes the names into the corners, which reads worse than a slightly smaller title. Other text keeps its own rule: it wraps once it would shrink below 86 %.
+The couple's names go one above the other when they don't fit on one row; a long name then follows
+the same rule, wrapping onto a second line below 86 % and shrinking further only after that.
 
 ## 3. Art
 
 Each method returns an SVG fragment as a string, in millimetres. The last argument is the paint `o`:
 `{ paper, ink, names, accent, label, script, heading, accent2, muted, line, dark, stock, card, themeId, shape(x, y, w, h) }`.
-Always colour from `o`, so dark stocks work.
+Always colour from `o`, so dark stocks work. `o.day` is the calendar's day disc colour (see
+`dayColor`).
+
+`corner` also gets two flags in `o`: `o.framed` is `false` on a face drawn without its frame, and `o.overPhoto` is `true` when the
+corner sits on top of a photo. Most themes ignore them. Leave the corner out (return "") when your
+ornament hangs off the frame and would float, or would cover the photo (Deco's fans do both).
+
+An ornament with a size of its own, whatever size the piece asks for, can say how much of the corner
+it really takes with `cornerSize(w, h, size, which)`: return the side of the square, in mm. The
+layout keeps text out of that square instead. Deco draws every fan on a card at one radius (0.095 of
+the short side, at most 14 mm), so a piece's larger and smaller corner requests still give four
+matching fans, and its `cornerSize` reports the reach of that fan. Leave it out to keep the size
+the piece asks for.
 
 | Method | Draws |
 |---|---|
 | `defs(o)` | `<defs>` content, once per sheet. Prefix ids with the theme id (`kawung-grid`). |
 | `corner(w, h, size, which, o)` | an ornament inside the `size` square at corner `which` (`tl`, `tr`, `bl`, `br`) |
+| `cornerSize(w, h, size, which)` | optional: the square the corner ornament really takes, when it is not `size` |
 | `frame(w, h, margin, o)` | the card frame, `margin` mm inside the trim. Use `o.shape` to follow the card shape. |
 | `divider(cx, cy, half, o)` | a rule about `half` mm each side of the centre, at most 3 mm tall |
-| `motif(cx, cy, size, o)` | a small emblem in a `size` square box |
+| `motif(cx, cy, size, o)` | a small emblem in a `size` square box (it may reach wider when it is only drawn large in a wide space: Arabesque's rosette spreads its vines to about twice its size from 14 mm) |
 | `monogram(cx, cy, size, initials, o)` | the two initials (already escaped) in a badge `size` wide |
 | `pattern(x, y, w, h, opacity, o)` | the texture filling a rectangle; scale it down on small areas |
 | `photoFrame(x, y, w, h, o)` | decoration around a photo window (`o.shape` is the window's outline) |

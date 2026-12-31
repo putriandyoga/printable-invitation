@@ -78,6 +78,14 @@ describe("POST /api/projects/[id]/export", () => {
     expect(res.status).toBe(500);
     body = await res.json();
     expect(body).toMatchObject({ error: "Voting poster: boom", code: "export_failed" });
+    // the PDF maker missing is said as it is, with its own code
+    const { BrowserMissingError, BROWSER_MISSING } = await import("@/server/export");
+    exportPiece.mockRejectedValue(new BrowserMissingError());
+    const missing = await exportRoute(post(`/api/projects/${id}/export`, { pieces: ["voting-poster"] }), pid(id));
+    expect(missing.status).toBe(500);
+    const mbody = await missing.json();
+    expect(mbody).toMatchObject({ error: BROWSER_MISSING, code: "browser_missing" });
+    expect(mbody.results[0].code).toBe("browser_missing");
   });
 });
 

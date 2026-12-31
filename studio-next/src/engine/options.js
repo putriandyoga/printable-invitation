@@ -56,3 +56,20 @@ export function paperOf(piece, project) {
   if (papers.some((p) => p.id === "f4")) return "f4";
   return papers.length ? papers[0].id : "";
 }
+
+// Why a piece prints without the studio's bleed, to finish "<name> is …" (pieces with bleed: false).
+export function noBleedReason(piece) {
+  return (piece && typeof piece.noBleed === "string" && piece.noBleed) || "printed several to a sheet";
+}
+
+/** The export's note for a piece made without the bleed that was asked for. */
+export function noBleedNote(piece) {
+  return `${piece.name} is ${noBleedReason(piece)}, so it was exported without bleed.`;
+}
+
+// The sheet a piece really prints on with these options: what its sheetFor gives (the paper turned
+// when the white margin for home printers turns it), else the paper itself.
+export function sheetOf(piece, paper, options) {
+  if (!paper || typeof piece.sheetFor !== "function") return paper;
+  return piece.sheetFor(paper, options || {}) || paper;
+}

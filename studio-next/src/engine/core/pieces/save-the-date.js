@@ -3,15 +3,17 @@
 // front shows a photo (the first pre-wedding photo by default) with the names and the date, or,
 // with "No photo", a type-led front; the back has a few words, a calendar of the month with the
 // day marked, the place and "formal invitation to follow".
-import { makeFace } from "../layout.js";
+import { makeFace, styleOf, TYPE } from "../layout.js";
 import { photoOption, photoSlot, choosePhoto } from "../photoSlot.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, sheetPaper, flipOf, turnedNote, ALL_EVENTS, LANGS } from "../common.js";
 import { eventRows } from "../texts.js";
-import { mix, textureOf } from "../tokens.js";
+import { textureOf } from "../tokens.js";
 
 const CW = 105;
 const CH = 148;
 const PAPERS = [{ id: "a4", w: 210, h: 297 }];
+// the piece's own grid of cards on a sheet of its paper (layoutFor fits the margin into it)
+const GRID = () => ({ PW: 210, PH: 297, cw: CW, ch: CH, cols: 2, rows: 2 });
 const TEXT_KEYS = ["core.saveTheDate", "core.stdMessage", "core.stdMessagePlain", "core.formalFollows", "core.weekdays", "core.amp"];
 const r2 = (n) => Math.round(n * 100) / 100;
 
@@ -27,10 +29,12 @@ export function calendar(face, env, c, cx, top, width) {
   const cw = width / 7;
   const x0 = cx - width / 2;
   const tone = face.tone;
-  const head = { font: "display", size: 4.6, weight: 500, italic: true, color: "names", lh: 1.3 };
-  const wk = { font: "sans", size: 2.6, weight: 700, color: "muted", lh: 1.3 };
-  const day = { font: "serif", size: 3.4, weight: 600, color: "ink", lh: 1.3, nums: "lining-nums tabular-nums" };
-  const mark = { ...day, weight: 700, color: "names" };
+  // type roles a theme can change (layout.js TYPE): calMonth, calWeekday, calDay and calMark
+  const own = (env.tokens && env.tokens.type) || {};
+  const head = styleOf(env.tokens, "calMonth");
+  const wk = styleOf(env.tokens, "calWeekday");
+  const day = styleOf(env.tokens, "calDay");
+  const mark = { ...day, ...TYPE.calMark, ...(own.calMark || {}) };
   let s = face.line("cal.month", c.month, cx, top, width, head, head.size, 6);
   const letters = c.R.list("core.weekdays");
   letters.slice(0, 7).forEach((l, i) => {
@@ -43,8 +47,12 @@ export function calendar(face, env, c, cx, top, width) {
     const x = x0 + cw * ((k % 7) + 0.5);
     const y = top + 13 + Math.floor(k / 7) * rowH;
     if (n === dw.day) {
-      s += `<circle cx="${r2(x)}" cy="${r2(y + rowH / 2 - 0.1)}" r="${r2(Math.min(cw, rowH) * 0.5)}" fill="${mix(tone.paper, tone.accent2, tone.dark ? 0.35 : 0.42)}"/>`;
-      s += art.motif(x + cw * 0.42, y - 0.1, r2(Math.min(cw, rowH) * 0.42), face.paint);
+      const rr = Math.min(cw, rowH) * 0.5;
+      const cy = y + rowH / 2 - 0.1;
+      s += `<circle cx="${r2(x)}" cy="${r2(cy)}" r="${r2(rr)}" fill="${tone.day}"/>`;
+      // the theme's motif beside the disc, centred on its own row (clear of the dates above and below)
+      const ms = r2(Math.min(cw, rowH) * 0.4);
+      s += art.motif(r2(x + rr + 0.3 + ms / 2), r2(cy), ms, face.paint);
       s += face.line(`cal.d${n}`, String(n), x, y, cw, mark, mark.size, rowH);
     } else s += face.line(`cal.d${n}`, String(n), x, y, cw, day, day.size, rowH);
   }
@@ -61,7 +69,7 @@ export function calendarHeight(c) {
 
 export default function saveTheDate(env) {
   const { tokens, art } = env;
-  const options = [stockOption(tokens), photoOption()];
+  const options = [stockOption(tokens), photoOption(), homeMarginOption()];
 
   function front(ctx, c, warnings) {
     const R = c.R;
@@ -86,7 +94,8 @@ export default function saveTheDate(env) {
     face.add(face.background());
     const box = { x: 14, y: 14, w: CW - 28, h: 76 };
     face.add(photoSlot({ ...ctx, art, paint: face.paint, card: tokens.card, warnings }, box).svg);
-    face.add(art.corner(CW, CH, 24, "tr", face.paint));
+    // a corner laid over the photo's corner (art may leave it out: o.overPhoto)
+    face.add(art.corner(CW, CH, 24, "tr", { ...face.paint, overPhoto: true }));
     face.stack([
       { t: "text", text: R.t("core.saveTheDate"), style: "title", size: 9 },
       { t: "space", h: 1.5 },
@@ -109,7 +118,8 @@ export default function saveTheDate(env) {
       { t: "space", h: 5 },
       ...(ch ? [{ t: "draw", h: ch, draw: (cx, top, h, aw) => calendar(face, env, c, cx, top, Math.min(66, aw)) }, { t: "space", h: 4 }] : []),
       { t: "text", text: ev.venue, style: "detail", size: 3.8, maxLines: 2, w: 74 },
-      { t: "text", text: ev.address, style: "small", size: 3.1, maxLines: 2, w: 74 },
+      // a full address (kelurahan to postcode) needs a third line to stay above 7 pt, as on the brochure
+      { t: "text", text: ev.address, style: "small", size: 3.1, maxLines: 3, w: 74 },
       { t: "space", h: 4 },
       { t: "draw", h: 5, draw: (cx, top) => art.divider(cx, top + 2.5, 12, face.paint) },
       { t: "space", h: 2.5 },
@@ -126,14 +136,16 @@ export default function saveTheDate(env) {
     const fr = front({ ...ctx, options: opts }, c, warnings);
     const bk = back({ ...ctx, options: opts }, c);
     const defs = art.defs(fr.paint);
-    const common = { PW: 210, PH: 297, cw: CW, ch: CH, cols: 2, rows: 2, defs };
+    const lay = layoutFor(opts, GRID());
+    const common = { PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, edge: lay.edge, defs };
+    const flip = flipOf(lay, "long");
     const f = fr.svg();
     const b = bk.svg();
     const pages = [
-      sheet({ ...common, faces: [f, f, f, f], label: "Fronts" }),
-      sheet({ ...common, faces: [b, b, b, b], back: true, label: "Backs (print both sides, flipping on the long edge)", duplex: "long" }),
+      sheet({ ...common, faces: Array(lay.per).fill(f), label: `Fronts${turnedNote(lay)}` }),
+      sheet({ ...common, faces: Array(lay.per).fill(b), back: true, label: `Backs (print both sides, flipping on the ${flip} edge)${turnedNote(lay)}`, duplex: flip }),
     ];
-    return { pages, warnings: warningsOf(warnings, fr, bk), layout: report({ w: CW, h: CH }, 4, { front: fr, back: bk }) };
+    return { pages, warnings: warningsOf(warnings, fr, bk), layout: report({ w: CW, h: CH }, lay.per, { front: fr, back: bk }) };
   }
 
   return {
@@ -142,6 +154,8 @@ export default function saveTheDate(env) {
     name: "Save the date",
     supports: { events: ALL_EVENTS, langs: LANGS },
     papers: PAPERS,
+    // the sheet the PDF really prints on: the paper turned when the margin turns the sheet
+    sheetFor: (paper, options) => sheetPaper(paper, layoutFor(options, GRID(paper))),
     defaultPaper: "a4",
     bleed: false,
     stocks: tokens.stocks.map((s) => s.id),

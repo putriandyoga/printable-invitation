@@ -11,6 +11,16 @@ const project: Project = { id: "x", themeId: "sunflower", lang: "en", events: []
 const base = { id: "p", name: "Test piece", kind: "extra", supports: {}, papers: [{ id: "a4", w: 210, h: 297 }], bleed: false, stocks: [], options: [], textKeys: [] } as const;
 
 describe("PiecePreview", () => {
+  it("keeps the page's own size while it is drawn, so nothing moves when it arrives", async () => {
+    const page = { w: 210, h: 297, svg: "<text>A</text>" };
+    const piece = { ...base, render: () => ({ pages: [page] }) } as unknown as PieceModule;
+    const { container } = render(<PiecePreview project={project} theme={theme} piece={piece} />);
+    const box = [...container.querySelectorAll<HTMLElement>("div")].find((d) => d.style.aspectRatio === "210 / 297");
+    expect(box).toBeTruthy();
+    expect(box!.style.maxWidth).toBe("210mm");
+    await screen.findByRole("img", { name: "Test piece, page 1 of 1" });
+  });
+
   it("shows a render error inline, with Try again", async () => {
     const piece = { ...base, render: () => { throw new Error("The menu needs at least one course"); } } as unknown as PieceModule;
     render(<PiecePreview project={project} theme={theme} piece={piece} />);
@@ -27,5 +37,17 @@ describe("PiecePreview", () => {
     await userEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(screen.getByRole("img", { name: "Test piece, page 2 of 2: Back" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Page 2, Back" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("bare: draws only the first page, each in its own shadow root, with no toolbar", async () => {
+    const page = (label: string) => ({ w: 210, h: 297, label, svg: `<text>${label}</text>` });
+    const piece = { ...base, render: () => ({ pages: [page("Front"), page("Back")] }) } as unknown as PieceModule;
+    render(<PiecePreview project={project} theme={theme} piece={piece} bare />);
+    const img = await screen.findByRole("img", { name: "Test piece, page 1 of 2" });
+    expect(img.firstElementChild!.shadowRoot!.querySelector("svg")).toHaveTextContent("Front");
+    expect(img.firstElementChild!.shadowRoot!.querySelector("svg")).toHaveAttribute("width", "100%");
+    expect(screen.getByText("First of 2 pages")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Zoom" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next page" })).not.toBeInTheDocument();
   });
 });

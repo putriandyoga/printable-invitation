@@ -499,7 +499,17 @@ describe("label colour (optional token)", () => {
   // the fills of every <text> whose content contains `word` (a sheet holds several cards)
   const fills = (svg, word) => [...svg.matchAll(/<text [^>]*fill="(#[0-9A-Fa-f]+)"[^>]*>([^<]*)</g)].filter((m) => m[2].includes(word)).map((m) => m[1]);
   const LABEL = "#123456";
-  const withLabel = { ...sunflowerTokens, palette: { ...sunflowerTokens.palette, label: LABEL } };
+  // Sunflower without its ivory stock's own deeper honey: a theme with no label colour at all
+  const bare = {
+    ...sunflowerTokens,
+    stocks: sunflowerTokens.stocks.map((st) => {
+      const rest = { ...st };
+      delete rest.labelColor;
+      delete rest.scriptColor;
+      return rest;
+    }),
+  };
+  const withLabel = { ...bare, palette: { ...bare.palette, label: LABEL } };
   const draw = (tk, kind, opts = {}) => render(makeCorePieces("lb", tk, sunflowerArt).find((p) => p.kind === kind), sampleProject({ lang: "id" }), opts);
 
   it("colours the small accent labels with palette.label when it is set", () => {
@@ -524,9 +534,9 @@ describe("label colour (optional token)", () => {
   });
 
   it("falls back to the stock's accent when no label is set", () => {
-    for (const st of sunflowerTokens.stocks) expect(toneFor(sunflowerTokens, st.id).label).toBe(toneFor(sunflowerTokens, st.id).accent);
-    const svg = draw(sunflowerTokens, "invitation", { photo: "none" }).pages[1].svg;
-    expect(new Set(fills(svg, "AKAD NIKAH"))).toEqual(new Set([sunflowerTokens.palette.accent]));
+    for (const st of bare.stocks) expect(toneFor(bare, st.id).label).toBe(toneFor(bare, st.id).accent);
+    const svg = draw(bare, "invitation", { photo: "none" }).pages[1].svg;
+    expect(new Set(fills(svg, "AKAD NIKAH"))).toEqual(new Set([bare.palette.accent]));
     // a stock dark where the palette is light ignores the palette's (light-paper) label
     const dark = withLabel.stocks.find((st) => toneFor(withLabel, st.id).dark);
     if (dark) expect(toneFor(withLabel, dark.id).label).toBe(toneFor(withLabel, dark.id).accent);
@@ -607,15 +617,19 @@ describe("script colour (contrast-safe)", () => {
     // the navy stock's gold accent is well over 3:1
     expect(toneFor(pale({ label: "#333333" }), "navy").script).toBe("#C9A54C");
   });
-  it("leaves every Sunflower and Kawung stock on its accent, script lines and titles alike", async () => {
+  it("leaves Kawung and Sunflower's darker stocks on their accent, script lines and titles alike", async () => {
     const kawung = (await import("@/themes/kawung/core-art.js")).tokens;
     for (const tk of [sunflowerTokens, kawung]) {
       for (const st of tk.stocks) {
         const t = toneFor(tk, st.id);
-        expect(t.script).toBe(t.accent);
-        expect(t.heading).toBe(t.accent);
+        // Sunflower's honey is 2.25:1 on its ivory stock: that stock prints its labels, script
+        // lines and titles in its own deeper honey instead
+        const own = st.scriptColor || t.accent;
+        expect(t.script, st.id).toBe(own);
+        expect(t.heading, st.id).toBe(st.labelColor || t.accent);
       }
     }
+    expect(sunflowerTokens.stocks.filter((st) => st.scriptColor).map((st) => st.id)).toEqual(["ivory"]);
   });
   it("prints the small script lines in it; large titles only switch under 3:1", () => {
     const fills = (svg, word) => [...svg.matchAll(/<text [^>]*fill="(#[0-9A-Fa-f]+)"[^>]*>([^<]*)</g)].filter((m) => m[2].includes(word)).map((m) => m[1]);
@@ -661,6 +675,33 @@ describe("fonts.title and per-role metrics", () => {
     const out = allSvg(render(makeCorePieces("ft", tk, sunflowerArt).find((p) => p.kind === "thank-you"), sampleProject({ lang: "id" })));
     expect(out).toMatch(/font-family="Title Face, cursive"[^>]*>Terima Kasih</);
     expect(out).toMatch(/font-family="Dancing Script, cursive"[^>]*>Dengan penuh cinta/);
+  });
+});
+
+describe("per-glyph widths (optional metrics.<role>.glyphs)", () => {
+  const metrics = { script: { em: 0.5, glyphs: { M: 0.96, m: 0.87 } } };
+  it("estimates mixed-case text from the glyph widths it lists, the role's em for the rest", () => {
+    expect(textWidth("Menu", { size: 10, font: "script", metrics })).toBeCloseTo((0.96 + 3 * 0.5) * 10, 6);
+    // the title role inherits the script's glyphs, as it inherits its em
+    expect(textWidth("Menu", { size: 10, font: "title", metrics })).toBeCloseTo(24.6, 6);
+    expect(textWidth("Menu", { size: 10, font: "title", metrics: { ...metrics, title: { em: 0.6 } } })).toBeCloseTo((0.96 + 3 * 0.6) * 10, 6);
+  });
+  it("leaves capitals text and roles without glyphs to the plain estimate", () => {
+    expect(textWidth("MENU", { size: 10, font: "script", caps: true, metrics })).toBeCloseTo(4 * EM.script.caps * 10, 6);
+    expect(textWidth("Menu", { size: 10, font: "serif", metrics })).toBeCloseTo(4 * EM.serif.em * 10, 6);
+    expect(textWidth("Menu", { size: 10, font: "script" })).toBeCloseTo(4 * EM.script.em * 10, 6);
+  });
+  it("shrinks a line to fit by the same estimate", () => {
+    // 4 x 0.5 em would fit 22 mm at 10 mm; the wide M makes it 24.6 mm, so it shrinks
+    const size = fitText("Menu", 22, { size: 10, font: "script", metrics });
+    expect(size).toBeLessThan(10);
+    expect(size).toBeGreaterThan(8.5);
+    expect(textWidth("Menu", { size, font: "script", metrics })).toBeLessThanOrEqual(22);
+  });
+  it("is checked by checkTokens", () => {
+    expect(checkTokens({ ...sunflowerTokens, metrics: { script: { glyphs: { M: 0.96 } } } })).toEqual([]);
+    expect(checkTokens({ ...sunflowerTokens, metrics: { script: { glyphs: { M: "wide" } } } })).toContain("metrics.script.glyphs.M must be a width in em");
+    expect(checkTokens({ ...sunflowerTokens, metrics: { script: { glyphs: { MM: 0.9 } } } })).toContain("metrics.script.glyphs keys must be single characters");
   });
 });
 
@@ -883,6 +924,24 @@ describe("photo prints", () => {
     const baseline = names.y + names.h / 2 + names.size * 0.3;
     // a deep script descender (Sacramento's g) reaches 0.53 em below the baseline
     expect(date.y - baseline).toBeGreaterThanOrEqual(0.55 * names.size);
+  });
+  it("falls back to every pre-wedding photo when every chosen photo is gone, and says so", () => {
+    const out = render(piece, six, { photos: ["gone.jpg", "lost.jpg"] });
+    expect(out.pages).toHaveLength(2);
+    expect(out.layout.photos).toEqual(["1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg", "6.jpg"]);
+    const said = out.warnings.join(" ");
+    expect(said).toContain("gone.jpg");
+    expect(said).toContain("lost.jpg");
+    expect(said).toMatch(/None of the chosen photos are left, so every pre-wedding photo is printed/);
+    expect(said).not.toMatch(/No pre-wedding photos/);
+  });
+  it("every chosen photo gone and no pre-wedding photo left: placeholders, without claiming there are no photos", () => {
+    const p = sampleProject({ lang: "id", project: { photos: ["venue.jpg"], photoMeta: { "venue.jpg": { role: "other" } } } });
+    const out = render(piece, p, { photos: ["gone.jpg"] });
+    expect(allSvg(out)).toContain('data-photo="placeholder"');
+    const said = out.warnings.join(" ");
+    expect(said).toMatch(/None of the chosen photos are left: the prints show placeholders/);
+    expect(said).not.toMatch(/No pre-wedding photos/);
   });
   it("prints placeholders and a warning with no photos yet", () => {
     const out = render(piece, sampleProject({ lang: "id" }));

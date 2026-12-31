@@ -103,6 +103,20 @@ describe("NewCoupleWizard", () => {
     expect(uploadPhoto).not.toHaveBeenCalled();
   });
 
+  it("Remove all clears the chosen photos", async () => {
+    create.mockResolvedValue({ id: "n" });
+    view();
+    await toDetails();
+    await fillDetails();
+    await userEvent.click(next());
+    await userEvent.upload(screen.getByLabelText("Choose photos", { selector: "input" }), new File(["x"], "a.jpg", { type: "image/jpeg" }));
+    expect(screen.queryByRole("button", { name: "Skip photos" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Remove all" }));
+    await userEvent.click(screen.getByRole("button", { name: "Create couple" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/couples/n"));
+    expect(uploadPhoto).not.toHaveBeenCalled();
+  });
+
   it("keeps the couple and offers to open it when a photo fails", async () => {
     create.mockResolvedValue({ id: "n" });
     uploadPhoto.mockRejectedValue(new Error("Too big"));

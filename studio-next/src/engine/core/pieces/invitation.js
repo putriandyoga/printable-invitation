@@ -7,7 +7,7 @@
 // lines and the families.
 import { makeFace } from "../layout.js";
 import { photoOption, photoSlot } from "../photoSlot.js";
-import { stockOption, stockOf, readCouple, sheet, report, warningsOf, ALL_EVENTS, LANGS } from "../common.js";
+import { stockOption, stockOf, readCouple, sheet, report, warningsOf, homeMarginOption, layoutFor, sheetPaper, flipOf, turnedNote, ALL_EVENTS, LANGS } from "../common.js";
 import { fullName, parentsLine, eventRows, families } from "../texts.js";
 import { textureOf } from "../tokens.js";
 
@@ -17,6 +17,8 @@ const PAPERS = [
   { id: "a4-landscape", w: 297, h: 210 },
   { id: "f4-landscape", w: 330, h: 215 },
 ];
+// the piece's own grid of cards on a sheet of its paper (layoutFor fits the margin into it)
+const GRID = (paper) => ({ PW: paper.w, PH: paper.h, cw: CW, ch: CH, cols: 2, rows: 1 });
 const TEXT_KEYS = [
   "core.weddingOf", "core.amp", "core.and", "core.bismillah", "core.opening", "core.openingPlain", "core.message", "core.messagePlain",
   "core.parents", "core.relation", "core.when", "core.whenPlain", "core.akad", "core.resepsi", "core.time", "core.timeOpen", "core.timeRange",
@@ -32,6 +34,7 @@ export default function invitation(env) {
       choices: [{ value: "classic", label: "Classic" }, { value: "photo-top", label: "Photo on top" }, { value: "photo-full", label: "Full photo" }] },
     photoOption("Photo (photo layouts)"),
     { key: "guestLabel", label: "Space for the guest's name on the front", type: "bool", default: false },
+    homeMarginOption(),
   ];
 
   function guestRows(c) {
@@ -80,7 +83,8 @@ export default function invitation(env) {
       const box = { x: 21, y: 18, w: CW - 42, h: ctx.options.guestLabel ? 90 : 110 };
       const ph = photoSlot({ ...ctx, art, paint: face.paint, card: tokens.card, warnings }, box);
       face.add(ph.svg);
-      face.add(art.corner(CW, CH, 30, "tr", face.paint));
+      // a corner laid over the photo's corner (art may leave it out: o.overPhoto)
+      face.add(art.corner(CW, CH, 30, "tr", { ...face.paint, overPhoto: true }));
       face.stack([
         { t: "text", text: R.t("core.weddingOf"), style: "kicker" },
         { t: "space", h: 3 },
@@ -150,7 +154,7 @@ export default function invitation(env) {
     ];
     face.stack([
       ...(R.bismillah ? [{ t: "text", text: R.t("core.bismillah"), style: "script", size: 5.2, over: { color: "script" } }, { t: "space", h: 1.5 }] : []),
-      { t: "text", text: R.rel("core.opening"), style: "body", size: 3.8, over: R.islamic ? { italic: false, weight: 700 } : {} },
+      { t: "text", text: R.rel("core.opening"), style: R.islamic ? "greeting" : "body", size: 3.8 },
       { t: "space", h: 1.5 },
       { t: "text", text: R.rel("core.message"), style: "body", size: 3.6, maxLines: 3, w: 112 },
       { t: "space", h: 5 },
@@ -174,7 +178,7 @@ export default function invitation(env) {
       ] : []),
       { t: "space", h: 4.5 },
       { t: "text", text: R.rel("core.closing"), style: "body", size: 3.5, maxLines: 3, w: 114 },
-      ...(R.islamic ? [{ t: "space", h: 1.5 }, { t: "text", text: R.t("core.wassalam"), style: "body", size: 3.6, over: { italic: false, weight: 700 } }] : []),
+      ...(R.islamic ? [{ t: "space", h: 1.5 }, { t: "text", text: R.t("core.wassalam"), style: "greeting", size: 3.6 }] : []),
       ...famRows,
     ], {});
     return face;
@@ -193,12 +197,14 @@ export default function invitation(env) {
     const fr = front({ ...ctx, options: opts }, c, layout, warnings);
     const bk = back({ ...ctx, options: opts }, c);
     const defs = art.defs(fr.paint);
-    const common = { PW: paper.w, PH: paper.h, cw: CW, ch: CH, cols: 2, rows: 1, defs };
+    const lay = layoutFor(ctx.options, GRID(paper));
+    const common = { PW: lay.PW, PH: lay.PH, cw: CW, ch: CH, cols: lay.cols, rows: lay.rows, edge: lay.edge, defs };
+    const flip = flipOf(lay, "short");
     const pages = [
-      sheet({ ...common, faces: [fr.svg(), fr.svg()], label: "Fronts" }),
-      sheet({ ...common, faces: [bk.svg(), bk.svg()], back: true, label: "Backs (print both sides, flipping on the short edge)", duplex: "short" }),
+      sheet({ ...common, faces: Array(lay.per).fill(fr.svg()), label: `Fronts${turnedNote(lay)}` }),
+      sheet({ ...common, faces: Array(lay.per).fill(bk.svg()), back: true, label: `Backs (print both sides, flipping on the ${flip} edge)${turnedNote(lay)}`, duplex: flip }),
     ];
-    return { pages, warnings: warningsOf(warnings, fr, bk), layout: report({ w: CW, h: CH }, 2, { front: fr, back: bk }) };
+    return { pages, warnings: warningsOf(warnings, fr, bk), layout: report({ w: CW, h: CH }, lay.per, { front: fr, back: bk }) };
   }
 
   return {
@@ -207,6 +213,8 @@ export default function invitation(env) {
     name: "Invitation",
     supports: { events: ALL_EVENTS, langs: LANGS },
     papers: PAPERS,
+    // the sheet the PDF really prints on: the paper turned when the margin turns the sheet
+    sheetFor: (paper, options) => sheetPaper(paper, layoutFor(options, GRID(paper))),
     defaultPaper: "a4-landscape",
     bleed: false,
     stocks: tokens.stocks.map((s) => s.id),

@@ -35,8 +35,12 @@ export type PieceModule = {
   supports: { events?: string[]; langs?: string[] };
   papers: Paper[];
   paperFor?: (options: Record<string, any>) => Paper;
+  /** The sheet the PDF really prints on with these options (a turned sheet for the home-printer margin). */
+  sheetFor?: (paper: Paper, options: Record<string, any>) => Paper;
   defaultPaper?: string;
   bleed: boolean | "own" | string;
+  /** Why a piece without bleed has none, to finish "<name> is …"; default "printed several to a sheet". */
+  noBleed?: string;
   stocks: string[];
   options: any[];
   textKeys: string[];

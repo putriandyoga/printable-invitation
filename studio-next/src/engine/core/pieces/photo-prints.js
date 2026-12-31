@@ -18,12 +18,17 @@ const PAPERS = [{ id: "a4", w: 210, h: 297 }];
 const TEXT_KEYS = ["core.amp"];
 const MAX = 120;
 
-// The files to print: the chosen ones that are still the couple's photos, else every pre-wedding photo.
+// The files to print: the chosen ones that are still the couple's photos, else every pre-wedding
+// photo. When every chosen photo is gone, it falls back to the pre-wedding photos too
+// (`fellBack`), keeping the list of the gone ones.
 export function photosToPrint(project, value) {
   const all = Array.isArray(project && project.photos) ? project.photos : [];
   const chosen = Array.isArray(value) ? value.filter((f) => typeof f === "string" && f) : [];
-  if (!chosen.length) return { files: preweddingPhotos(project).slice(0, MAX), gone: [] };
-  return { files: chosen.filter((f) => all.includes(f)).slice(0, MAX), gone: chosen.filter((f) => !all.includes(f)) };
+  if (!chosen.length) return { files: preweddingPhotos(project).slice(0, MAX), gone: [], fellBack: false };
+  const files = chosen.filter((f) => all.includes(f)).slice(0, MAX);
+  const gone = chosen.filter((f) => !all.includes(f));
+  if (files.length) return { files, gone, fellBack: false };
+  return { files: preweddingPhotos(project).slice(0, MAX), gone, fellBack: true };
 }
 
 export default function photoPrints(env) {
@@ -84,10 +89,12 @@ export default function photoPrints(env) {
     const L = LAYOUTS[layout];
     const per = L.cols * L.rows;
     const warnings = [];
-    const { files, gone } = photosToPrint(c.project, opts.photos);
+    const { files, gone, fellBack } = photosToPrint(c.project, opts.photos);
     for (const f of gone) warnings.push(`The photo ${f} isn't one of this couple's photos any more, so it isn't printed`);
     const list = files.length ? files : Array(per).fill("");
-    if (!files.length) warnings.push("No pre-wedding photos yet: the prints show placeholders. Add photos in the Photos tab.");
+    if (fellBack && files.length) warnings.push("None of the chosen photos are left, so every pre-wedding photo is printed. Choose again in Pieces.");
+    else if (fellBack) warnings.push("None of the chosen photos are left: the prints show placeholders. Choose again in Pieces.");
+    else if (!files.length) warnings.push("No pre-wedding photos yet: the prints show placeholders. Add photos in the Photos tab.");
     const cx = { ...ctx, options: opts };
     const faces = list.map((f) => print(cx, c, layout, f, warnings));
     const defs = art.defs(faces[0].paint);

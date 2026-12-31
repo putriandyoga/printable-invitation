@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -68,6 +68,10 @@ const saved = async () => {
   return update.mock.calls.at(-1)![0] as Project;
 };
 const group = (name: string) => screen.getByRole("group", { name });
+const cleanupAndSeed = (over: Partial<Project>) => {
+  cleanup();
+  seed(over);
+};
 const pressed = (name: string) => within(group(name)).getAllByRole("button").filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent);
 
 beforeEach(() => {
@@ -151,6 +155,27 @@ describe("PieceOptions", () => {
     await waitFor(() => expect(update.mock.calls.at(-1)![0].pieces.fixture.options.prints).toEqual([]), { timeout: 3000 });
   });
 
+  it("a deleted photo still in the picks isn't counted, numbered or kept", async () => {
+    seed({
+      photos: ["a.jpg", "b.jpg"], photoMeta: {},
+      pieces: { fixture: { inOrder: true, options: { prints: ["gone.jpg", "b.jpg", "a.jpg"] } } },
+    });
+    view(<Options piece={fixture} />);
+    expect(screen.getByText("2 chosen, printed in the order shown by the numbers.")).toBeInTheDocument();
+    const b = within(group("Photos to print")).getByRole("button", { name: "b.jpg (pre-wedding)" });
+    expect(b).toHaveAttribute("aria-pressed", "true");
+    expect(within(b).getByText("1")).toBeInTheDocument();
+    await userEvent.click(within(group("Photos to print")).getByRole("button", { name: "a.jpg (pre-wedding)" }));
+    expect((await saved()).pieces.fixture.options.prints).toEqual(["b.jpg"]);
+  });
+
+  it("when every picked photo was deleted, it shows \"All pre-wedding photos\", as it prints", () => {
+    seed({ photos: ["a.jpg"], photoMeta: {}, pieces: { fixture: { inOrder: true, options: { prints: ["gone.jpg"] } } } });
+    view(<Options piece={fixture} />);
+    expect(pressed("Photos to print")).toEqual(["All pre-wedding photos"]);
+    expect(screen.queryByText(/chosen, printed in the order/)).not.toBeInTheDocument();
+  });
+
   it("edits counts with steppers and shows the total", async () => {
     seed();
     view(<Options piece={fixture} />);
@@ -168,6 +193,17 @@ describe("PieceOptions", () => {
     await userEvent.click(within(group("Paper")).getByRole("button", { name: "A4, 210 × 297 mm" }));
     expect(pressed("Paper")).toEqual(["A4, 210 × 297 mm"]);
     expect((await saved()).pieces.fixture.paper).toBe("a4");
+  });
+
+  it("names each paper as the sheet really prints when the white margin turns it", () => {
+    seed();
+    view(<Options piece={sunflower("invitation-flat")} />);
+    const names = () => within(group("Paper")).getAllByRole("button").map((b) => b.textContent);
+    expect(names()).toEqual(["A4, 297 × 210 mm", "F4, 330 × 215 mm", "A5, 148 × 210 mm"]);
+    cleanupAndSeed({ pieces: { "invitation-flat": { inOrder: true, options: { homeMargin: true } } } });
+    view(<Options piece={sunflower("invitation-flat")} />);
+    // A5 has no room for the margin, so it prints as it is
+    expect(names()).toEqual(["A4 portrait, 210 × 297 mm", "F4 portrait, 215 × 330 mm", "A5, 148 × 210 mm"]);
   });
 
   it("hides the paper chips for a piece that sizes its own page, and notes its own bleed", () => {

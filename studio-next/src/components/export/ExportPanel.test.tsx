@@ -21,13 +21,18 @@ vi.mock("@/services/api/exports", () => ({
   settingsService: { get: () => settings() },
 }));
 
-import { CoupleProvider } from "@/components/couple/CoupleProvider";
+import { CoupleProvider, useCouple } from "@/components/couple/CoupleProvider";
 import { sampleProject } from "@/engine/fixtures.js";
 import { queryKeys } from "@/hooks/queryKeys";
 import ExportPanel from "./ExportPanel";
 
 let qc: QueryClient;
-const view = () => render(<QueryClientProvider client={qc}><CoupleProvider id="x"><ExportPanel /></CoupleProvider></QueryClientProvider>);
+// an edit made elsewhere on the couple page, still waiting for the autosave
+function EditButton() {
+  const { save } = useCouple();
+  return <button type="button" onClick={() => save({ rsvpBy: "2027-01-01" })}>Make an edit</button>;
+}
+const view = () => render(<QueryClientProvider client={qc}><CoupleProvider id="x"><EditButton /><ExportPanel /></CoupleProvider></QueryClientProvider>);
 const seed = (pieces: Record<string, unknown>) =>
   qc.setQueryData(queryKeys.project("x"), { ...sampleProject({ lang: "en" }), id: "x", updatedAt: "t1", photos: [], photoMeta: {}, texts: {}, pieces });
 const TICKED = { "wish-cards": { inOrder: true, options: {} }, "voting-poster": { inOrder: true, paper: "a2", options: {} }, "date-night-cards": { inOrder: false, options: {} }, "date-night": { inOrder: false, options: {} } };
@@ -54,6 +59,13 @@ describe("ExportPanel", () => {
     expect(screen.getByRole("button", { name: "Export all ticked (2)" })).toBeEnabled();
   });
 
+  it("names a sheet the white margin turns as it really prints", async () => {
+    seed({ "wish-cards": { inOrder: true, options: { homeMargin: true } } });
+    view();
+    const items = within(order()).getAllByRole("listitem");
+    expect(within(items[0]).getByText(/A4 portrait, 210 × 297 mm/)).toBeInTheDocument();
+  });
+
   it("\"Export all ticked\" posts them with the RGB/CMYK and bleed choices, then lists the files", async () => {
     seed(TICKED);
     run.mockResolvedValue({
@@ -73,8 +85,98 @@ describe("ExportPanel", () => {
     await userEvent.click(screen.getByRole("button", { name: "Export all ticked (2)" }));
     await waitFor(() => expect(run).toHaveBeenCalledWith("x", { pieces: ["wish-cards", "voting-poster"], cmyk: true, bleed: true }));
     expect(await screen.findByText("2 PDFs saved. They are listed below.")).toBeInTheDocument();
-    expect(within(screen.getByRole("listitem", { name: "Voting poster" })).getByText(/Exported: voting-poster-a2-20270117-0800-bleed\.pdf/)).toBeInTheDocument();
+    const poster = screen.getByRole("listitem", { name: "Voting poster" });
+    expect(within(poster).getByText(/Saved as voting-poster-a2-20270117-0800-bleed\.pdf/)).toBeInTheDocument();
+    // "Export", then "Exported"
+    expect(within(poster).getByRole("button", { name: "Export Voting poster" })).toHaveTextContent("Exported");
     await waitFor(() => expect(files.mock.calls.length).toBeGreaterThan(filesBefore));
+    // the file no longer matches once the bleed choice changes
+    await userEvent.click(screen.getByRole("checkbox", { name: /Add 3 mm bleed/ }));
+    expect(within(poster).getByRole("button", { name: "Export Voting poster" })).toHaveTextContent(/^Export$/);
+    await userEvent.click(screen.getByRole("checkbox", { name: /Add 3 mm bleed/ }));
+    expect(within(poster).getByRole("button", { name: "Export Voting poster" })).toHaveTextContent("Exported");
+  });
+
+  it("says why a piece has no bleed: several to a sheet, folded or bound", async () => {
+    seed({ ...TICKED, "guest-book": { inOrder: true, options: {} }, "invitation-folded": { inOrder: true, options: {} } });
+    view();
+    await userEvent.click(screen.getByRole("checkbox", { name: /Add 3 mm bleed/ }));
+    expect(within(screen.getByRole("listitem", { name: "Wish cards" })).getByText(/No bleed: printed several to a sheet/)).toBeInTheDocument();
+    expect(within(screen.getByRole("listitem", { name: "Guest book" })).getByText(/No bleed: bound from whole pages, not cut/)).toBeInTheDocument();
+    expect(within(screen.getByRole("listitem", { name: "Invitation, folded" })).getByText(/No bleed: folded from one sheet, not cut/)).toBeInTheDocument();
+  });
+
+  it("CMYK stays off while the studio checks for Ghostscript, and if that check fails", async () => {
+    let answer: (v: unknown) => void = () => {};
+    settings.mockReturnValueOnce(new Promise((r) => { answer = r; }));
+    seed(TICKED);
+    view();
+    const box = screen.getByRole("checkbox", { name: /CMYK copy/ });
+    expect(box).toBeDisabled();
+    expect(box).toHaveAccessibleDescription(/Checking for Ghostscript/);
+    answer(gs(true));
+    await waitFor(() => expect(box).toBeEnabled());
+  });
+
+  it("CMYK is off with a way to check again when the settings can't be read", async () => {
+    settings.mockRejectedValue(new Error("down"));
+    seed(TICKED);
+    view();
+    expect(await screen.findByText(/couldn't check for Ghostscript/)).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /CMYK copy/ })).toBeDisabled();
+    settings.mockResolvedValue(gs(true));
+    await userEvent.click(screen.getByRole("button", { name: "Check again" }));
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: /CMYK copy/ })).toBeEnabled());
+  });
+
+  it("a missing PDF maker is said plainly, with the guide's fix", async () => {
+    const { ApiError } = await import("@/services/api/apiError");
+    seed(TICKED);
+    run.mockRejectedValue(new ApiError("The PDF maker isn't installed yet. Run setup.bat again.", { status: 500, code: "browser_missing" }));
+    view();
+    await userEvent.click(screen.getByRole("button", { name: "Export all ticked (2)" }));
+    expect(await screen.findByText("The PDF maker isn't installed")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "How to fix this" })).toHaveAttribute("href", "/guide/10-troubleshooting#the-pdf-maker-isnt-installed");
+    expect(screen.queryByText(/Executable doesn't exist/)).not.toBeInTheDocument();
+  });
+
+  it("an edit still waiting is saved before the export, which records the saved updatedAt", async () => {
+    seed(TICKED);
+    update.mockImplementation(async (p: Record<string, unknown>) => ({ ...p, updatedAt: "t2" }));
+    run.mockResolvedValue({ files: ["exports/v.pdf"], warnings: [], results: [{ pieceId: "voting-poster", name: "Voting poster", files: ["exports/v.pdf"], warnings: [] }] });
+    view();
+    await userEvent.click(screen.getByRole("button", { name: "Make an edit" }));
+    await userEvent.click(screen.getByRole("button", { name: "Export Voting poster" }));
+    await waitFor(() => expect(run).toHaveBeenCalled());
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(update.mock.invocationCallOrder[0]).toBeLessThan(run.mock.invocationCallOrder[0]);
+    // made from the saved copy (t2), so it shows "Exported"
+    expect(await within(screen.getByRole("listitem", { name: "Voting poster" })).findByRole("button", { name: "Export Voting poster" })).toHaveTextContent("Exported");
+  });
+
+  it("does not export when saving first hits a conflict (409)", async () => {
+    const { ApiError } = await import("@/services/api/apiError");
+    seed(TICKED);
+    update.mockRejectedValue(new ApiError("Changed in another tab", { status: 409 }));
+    view();
+    await userEvent.click(screen.getByRole("button", { name: "Make an edit" }));
+    await userEvent.click(screen.getByRole("button", { name: "Export all ticked (2)" }));
+    await waitFor(() => expect(update).toHaveBeenCalled());
+    expect(await screen.findByText("Reload before exporting")).toBeInTheDocument();
+    expect(run).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Export all ticked (2)" })).toBeDisabled();
+  });
+
+  it("does not export when saving first fails, and says why", async () => {
+    const { ApiError } = await import("@/services/api/apiError");
+    seed(TICKED);
+    update.mockRejectedValue(new ApiError("The studio isn't answering", { status: 500 }));
+    view();
+    await userEvent.click(screen.getByRole("button", { name: "Make an edit" }));
+    await userEvent.click(screen.getByRole("button", { name: "Export Voting poster" }));
+    expect(await screen.findByText("Not exported: the latest changes aren't saved")).toBeInTheDocument();
+    expect(run).not.toHaveBeenCalled();
+    expect(screen.queryByText("Export finished")).not.toBeInTheDocument();
   });
 
   it("one piece's Export button posts only that piece", async () => {
