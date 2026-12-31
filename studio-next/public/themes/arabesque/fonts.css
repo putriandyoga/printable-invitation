@@ -1,7 +1,8 @@
 /* Emerald Arabesque: Cinzel Decorative, Amiri, Jost and Aref Ruqaa, SIL Open Font License 1.1 (fonts/OFL-*.txt). Latin and latin-ext subsets, local copies: no network at run time. */
+/* Cinzel Decorative's licence reserves the name "Cinzel", and these files are subsets (a Modified Version under the OFL), so the family is declared here as "Arabesque Display". */
 /* latin-ext */
 @font-face {
-  font-family: "Cinzel Decorative";
+  font-family: "Arabesque Display";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -10,7 +11,7 @@
 }
 /* latin */
 @font-face {
-  font-family: "Cinzel Decorative";
+  font-family: "Arabesque Display";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -19,7 +20,7 @@
 }
 /* latin-ext */
 @font-face {
-  font-family: "Cinzel Decorative";
+  font-family: "Arabesque Display";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
@@ -28,7 +29,7 @@
 }
 /* latin */
 @font-face {
-  font-family: "Cinzel Decorative";
+  font-family: "Arabesque Display";
   font-style: normal;
   font-weight: 700;
   font-display: swap;

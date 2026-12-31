@@ -1,8 +1,8 @@
 // Pure ES module: usable from Node and the browser.
 // Moves a couple's order setup from one theme to another. Ticked pieces follow their `kind`;
-// a piece of kind "extra" only follows when the target has one with the same id. Options the
-// target piece can't take are reset, and ticked pieces with no counterpart are dropped. The
-// project is not mutated.
+// a piece of kind "extra" only follows when the target has one with the same id. Ticked pieces
+// are matched before unticked ones. Options the target piece can't take are reset, and ticked
+// pieces with no counterpart are dropped. The project is not mutated.
 import { choiceValue } from "./options.js";
 
 const isPlain = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -37,7 +37,10 @@ export function switchTheme(project, fromTheme, toTheme) {
   const own = isPlain(project.pieces) ? project.pieces : {};
 
   if (fromTheme.id !== toTheme.id) {
-    for (const from of fromTheme.pieces) {
+    // ticked pieces choose first, so an unticked one never takes the only slot of their kind
+    const ticked = (p) => (isPlain(own[p.id]) && own[p.id].inOrder ? 0 : 1);
+    const order = [...fromTheme.pieces].sort((a, b) => ticked(a) - ticked(b));
+    for (const from of order) {
       const entry = own[from.id];
       if (!isPlain(entry)) continue;
       const free = (p) => !taken.has(p.id);

@@ -124,7 +124,10 @@ export function coupleLines(bride, groom, maxW, o) {
   var one = bride + " &amp; " + groom, S = o.s || 3.5;
   if (fitS(one, maxW, o) >= S * 0.75) return { lines: [one], s: fitS(one, maxW, o) };
   var lines = [bride + " &amp;"];
-  if (fitS(lines[0], maxW, o) < 3.4) (lines = split2(bride)), (lines[lines.length - 1] += " &amp;");
+  if (fitS(lines[0], maxW, o) < 3.4) {
+    lines = split2(bride);
+    lines[lines.length - 1] += " &amp;";
+  }
   lines = fitS(groom, maxW, o) < 3.4 ? lines.concat(split2(groom)) : lines.concat([groom]);
   var size = S * 0.9;
   lines.forEach(function (l) {

@@ -11,7 +11,7 @@ export const theme: ThemeEntry = {
   stocks: tokens.stocks.map(({ id, label, color }) => ({ id, label, color })),
   fontsHref: "/themes/arabesque/fonts.css",
   preview: "/themes/arabesque/preview.png",
-  displayFont: "'Cinzel Decorative', serif",
+  displayFont: "'Arabesque Display', serif",
   suggestsIslamic: true,
   texts: withCoreTexts(texts),
   tokens,

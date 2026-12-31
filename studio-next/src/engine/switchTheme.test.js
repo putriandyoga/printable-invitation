@@ -71,4 +71,19 @@ describe("switchTheme", () => {
     const bad = switchTheme({ themeId: "a", pieces: { "a-prints": { inOrder: true, options: { photos: "x.jpg" } } } }, from, to);
     expect(bad.reset).toContainEqual({ pieceId: "b-prints", option: "photos" });
   });
+
+  test("a ticked piece wins the only slot of its kind over an unticked one listed before it", () => {
+    const from = {
+      id: "two-invites",
+      pieces: [
+        { id: "inv-a", name: "Invitation A", kind: "invitation", papers: [], options: [] },
+        { id: "inv-b", name: "Invitation B", kind: "invitation", papers: [], options: [] },
+      ],
+    };
+    const input = { themeId: "two-invites", pieces: { "inv-a": { inOrder: false, options: {} }, "inv-b": { inOrder: true, options: { variant: "b" } } } };
+    const { project, dropped, mapped } = switchTheme(input, from, kawung);
+    expect(project.pieces["kawung-invitation"]).toEqual({ inOrder: true, options: { variant: "b" } });
+    expect(dropped).toEqual([]);
+    expect(mapped).toEqual([{ fromId: "inv-b", fromName: "Invitation B", toId: "kawung-invitation", toName: "Invitation" }]);
+  });
 });

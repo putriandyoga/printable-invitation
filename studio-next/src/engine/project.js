@@ -10,6 +10,7 @@ export class ProjectError extends Error {
 const person = (short = "") => ({ short, full: "", title: "", father: "", mother: "", relation: "", nickname: "", nicknamePrefix: "", instagram: "" });
 const event = (id, name, start) => ({ id, type: id, name, date: "", start, end: "", venue: "", address: "", mapUrl: "", qr: "", map: "" });
 
+/** @param {{ themeId?: string, lang?: string, bride?: string, groom?: string }} [opts] */
 export function defaultProject({ themeId, lang = "en", bride = "", groom = "" } = {}) {
   const now = new Date().toISOString();
   return {

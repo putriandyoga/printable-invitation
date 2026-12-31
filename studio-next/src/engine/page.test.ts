@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-// @ts-nocheck -- ported from the old studio's node:test cases, which are untyped
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { frame } from "./page.js";

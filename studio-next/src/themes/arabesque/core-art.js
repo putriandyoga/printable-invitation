@@ -32,7 +32,8 @@ export const tokens = {
     script: "#1F6B52",
   },
   fonts: {
-    display: "Cinzel Decorative, Georgia, serif",
+    // Cinzel Decorative, under a name of its own: its licence reserves "Cinzel" (see fonts.css)
+    display: "Arabesque Display, Georgia, serif",
     serif: "Amiri, Georgia, serif",
     sans: "Jost, system-ui, sans-serif",
     // Aref Ruqaa's Latin, with Latin text only (its Arabic is never used)

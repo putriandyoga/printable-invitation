@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-// @ts-nocheck -- ported from the old studio's node:test cases, which are untyped
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { fill, textVars, escHtml } from "./text.js";
@@ -42,7 +40,7 @@ test("textVars gives names, dates and initials", () => {
 });
 
 test("textVars with no date gives empty date vars", () => {
-  const v = textVars(couple(""), "id");
+  const v: Record<string, unknown> = textVars(couple(""), "id");
   for (const k of ["date", "dateId", "dateEn", "DATE", "DATE_ID", "DATE_EN", "dayDate", "dots"]) assert.equal(v[k], "", k);
 });
 

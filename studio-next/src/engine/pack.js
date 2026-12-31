@@ -56,6 +56,17 @@ function best(page, w, h, W, H) {
   return b;
 }
 
+/**
+ * Packs pieces onto as few pages as it can (a skyline packer). Pieces too big for the area are
+ * left out. The list is sorted in place, largest first.
+ * @template {{ w: number, h: number }} T
+ * @param {T[]} list
+ * @param {number} W
+ * @param {number} H
+ * @param {number} gap
+ * @param {boolean} rotate
+ * @returns {{ sky: { x: number, y: number, w: number }[], items: { it: T, x: number, y: number, w: number, h: number, rot: boolean }[], dx: number, dy: number }[]}
+ */
 export function pack(list, W, H, gap, rotate) {
   // W, H: usable area; every piece is grown by gap, the area too, so gaps sit only between pieces
   const pages = [];

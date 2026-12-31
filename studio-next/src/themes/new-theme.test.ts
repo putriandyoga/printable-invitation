@@ -65,4 +65,17 @@ describe("new-theme", () => {
     await expect(createTheme(root, "demo", " ")).rejects.toThrow(/name/);
     await expect(createTheme(root, "sunflower", "X")).rejects.toThrow(/already/);
   });
+
+  it("removes what it wrote when it fails part-way, so a retry works", async () => {
+    const licence = path.join(root, "public/themes/sunflower/fonts/OFL.txt");
+    const kept = fs.readFileSync(licence);
+    fs.rmSync(licence);
+    const before = read("src/themes/registry.ts");
+    await expect(createTheme(root, "demo", "Demo")).rejects.toThrow();
+    expect(fs.existsSync(path.join(root, "src/themes/demo"))).toBe(false);
+    expect(fs.existsSync(path.join(root, "public/themes/demo"))).toBe(false);
+    expect(read("src/themes/registry.ts")).toBe(before);
+    fs.writeFileSync(licence, kept);
+    await expect(createTheme(root, "demo", "Demo")).resolves.toMatchObject({ registered: true });
+  });
 });

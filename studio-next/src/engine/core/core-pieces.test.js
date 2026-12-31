@@ -166,6 +166,14 @@ describe.each(CORE_KINDS)("%s", (kind) => {
     }
   });
 
+  if (kind === "table-numbers") it("escapes the table label, which the couple can edit", () => {
+    const p = sampleProject({ lang: "id" });
+    p.texts = { "core.table": '<b>Meja</b> & "VIP"' };
+    const svg = allSvg(render(piece, p, {}));
+    expect(svg).not.toContain("<b>");
+    expect(svg).toMatch(/&lt;B&gt;MEJA&lt;\/B&gt; &amp; &quot;VIP&quot;|&lt;b&gt;Meja&lt;\/b&gt; &amp; &quot;VIP&quot;/);
+  });
+
   it("prints English with no Indonesian words", () => {
     for (const islamic of [false, true]) {
       for (const opts of variants(kind)) {
@@ -470,6 +478,11 @@ describe("texture and emblem (optional tokens)", () => {
     const list = make(textured);
     expect(draw(list, "welcome-banner").pages[0].svg).toContain('data-tex="0.07"');
     expect(draw(list, "welcome-banner", { photo: "" }).pages[0].svg).toContain('data-tex="0.07"');
+    // a landscape banner lays the photo beside the text: the pattern is drawn there too
+    const wide = { ...sampleProject({ lang: "id" }), photos: ["prewed.jpg"], photoMeta: { "prewed.jpg": { role: "prewedding" } } };
+    const landscape = render(list.find((p) => p.kind === "welcome-banner"), wide, { photo: "", widthCm: 200, heightCm: 80 });
+    expect(landscape.pages[0].svg).toContain("prewed.jpg");
+    expect(landscape.pages[0].svg).toContain('data-tex="0.07"');
   });
 
   it("draws the motif above the names on the classic invitation front and the banner without a photo", () => {
@@ -492,6 +505,11 @@ describe("texture and emblem (optional tokens)", () => {
     expect(checkTokens(textured)).toEqual([]);
     expect(checkTokens({ ...sunflowerTokens, texture: { backs: 2 } })).toEqual(["texture.backs must be an opacity from 0 to 1"]);
     expect(checkTokens({ ...sunflowerTokens, emblem: "big" })).toEqual(["emblem must be a size in mm from 0 to 60"]);
+  });
+
+  it("refuses a texture key other than backs and banner (a typo would do nothing)", () => {
+    expect(checkTokens({ ...sunflowerTokens, texture: { back: 0.1 } })).toEqual(["texture.back is not a texture: use backs or banner"]);
+    expect(checkTokens({ ...sunflowerTokens, texture: { backs: 0.1, banner: 0.05 } })).toEqual([]);
   });
 });
 
@@ -644,6 +662,11 @@ describe("script colour (contrast-safe)", () => {
     expect(new Set(fills(allSvg(draw("save-the-date")), "Undangan resmi"))).toEqual(new Set(["#2A2A2A"]));
     // the "Menu" title keeps the accent: palette.script is for script lines, titles follow only the 3:1 rule
     expect(new Set(fills(allSvg(draw("menu")), "Menu"))).toEqual(new Set(["#8FA58C"]));
+    // the brochure, favor tag and guest book script lines
+    const bro = allSvg(draw("brochure"));
+    for (const line of ["Dengan penuh cinta", "Bismillahirrahmanirrahim", "Sampai jumpa di sana"]) expect(new Set(fills(bro, line)), line).toEqual(new Set(["#2A2A2A"]));
+    expect(new Set(fills(allSvg(draw("favor-tags")), "Dengan penuh cinta"))).toEqual(new Set(["#2A2A2A"]));
+    expect(new Set(fills(allSvg(draw("guest-book", { pages: 2 })), "Dengan penuh cinta"))).toEqual(new Set(["#2A2A2A"]));
     const labelled = makeCorePieces("sc2", pale({ label: "#333333" }), sunflowerArt);
     const menu = render(labelled.find((p) => p.kind === "menu"), sampleProject({ lang: "id" }), { stock: "white" });
     expect(new Set(fills(allSvg(menu), "Menu"))).toEqual(new Set(["#333333"]));

@@ -1,11 +1,9 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-// @ts-nocheck -- ported from the old studio's node:test cases, which are untyped
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { pack } from "./pack.js";
 
 // Sizes and default counts of the keepsake set's packed pieces (no booklets, no liner).
-const SIZES = [
+const SIZES: [string, number, number, number][] = [
   ["invitation", 127, 178, 1], ["saveDate", 105, 148, 1], ["loveStory", 148, 105, 1], ["details", 127, 178, 1],
   ["order", 99, 210, 1], ["rsvp", 127, 89, 1], ["venue", 105, 148, 1], ["letter", 148, 105, 1],
   ["promise", 99, 210, 1], ["thanks", 105, 105, 1], ["quote", 100, 100, 1], ["monogram", 80, 80, 1],

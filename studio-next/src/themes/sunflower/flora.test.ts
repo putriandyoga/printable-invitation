@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-// @ts-nocheck -- ported from the old studio's node:test cases, which are untyped
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -22,9 +20,9 @@ test("SYMBOLS has the six symbols and sunflower colours", () => {
 
 test("bouquet follows the recipe", () => {
   const s = flora.bouquet(0, 0, 100);
-  assert.equal(s.match(/<use href="#leaf"/g).length, 3);
-  assert.equal(s.match(/<use href="#sf"/g).length, 3);
-  assert.equal(s.match(/<use href="#dz"/g).length, 2);
+  assert.equal(s.match(/<use href="#leaf"/g)?.length, 3);
+  assert.equal(s.match(/<use href="#sf"/g)?.length, 3);
+  assert.equal(s.match(/<use href="#dz"/g)?.length, 2);
   assert.ok(s.includes('<use href="#leaf" x="46" y="2" width="34" height="23.8" transform="rotate(25 63 13.9)"/>'));
   assert.ok(s.includes('<use href="#sf" x="48" y="30" width="38" height="38"/>'));
   assert.ok(s.includes('<use href="#dz" x="36" y="70" width="15" height="15"/>'));
@@ -57,7 +55,7 @@ test("names and seal escape strings", () => {
 test("bouquetHtml mirrors fillBouquets", () => {
   for (const sz of ["xxs", "xs", "sm", "md"]) assert.ok(flora.bouquetHtml(sz).includes(`class="bq ${sz}"`));
   const h = flora.bouquetHtml("sm");
-  assert.equal(h.match(/<svg class="sf /g).length, 3);
+  assert.equal(h.match(/<svg class="sf /g)?.length, 3);
   assert.ok(h.includes('class="lf a"'));
   assert.throws(() => flora.bouquetHtml("huge"));
 });

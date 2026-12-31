@@ -142,14 +142,20 @@ export async function createTheme(root, id, name) {
   if (new RegExp(`\\b${camel(id)}Theme\\b`).test(registry)) {
     throw new Error(`Pick another id: registry.ts already uses the name ${camel(id)}Theme`);
   }
-  await fs.mkdir(src, { recursive: true });
-  await fs.writeFile(path.join(src, "theme.ts"), themeTs(id, name.trim()));
-  await fs.writeFile(path.join(src, "core-art.js"), coreArt(id, name.trim()));
-  await fs.writeFile(path.join(src, "texts.js"), textsJs);
-  await placeholderFonts(root, pub);
-  // a blank card until theme-sheet.mjs draws the real preview
-  await sharp({ create: { width: 800, height: 533, channels: 3, background: "#FBF8F2" } }).png().toFile(path.join(pub, "preview.png"));
-  return register(root, id);
+  try {
+    await fs.mkdir(src, { recursive: true });
+    await fs.writeFile(path.join(src, "theme.ts"), themeTs(id, name.trim()));
+    await fs.writeFile(path.join(src, "core-art.js"), coreArt(id, name.trim()));
+    await fs.writeFile(path.join(src, "texts.js"), textsJs);
+    await placeholderFonts(root, pub);
+    // a blank card until theme-sheet.mjs draws the real preview
+    await sharp({ create: { width: 800, height: 533, channels: 3, background: "#FBF8F2" } }).png().toFile(path.join(pub, "preview.png"));
+    return await register(root, id);
+  } catch (e) {
+    // both folders were new (checked above): take them away, so a retry doesn't find half a theme
+    await Promise.all([src, pub].map((dir) => fs.rm(dir, { recursive: true, force: true })));
+    throw e;
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

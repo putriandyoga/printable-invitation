@@ -37,6 +37,9 @@ export const PALETTE_KEYS = ["paper", "ink", "accent", "accent2", "muted", "line
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const r2 = (n) => Math.round(n * 100) / 100;
 
+// Where a theme's texture pattern can go: the backs of the cards, and the welcome banner.
+const TEXTURE_KEYS = ["backs", "banner"];
+
 // What is wrong with a set of tokens, in plain words ([] when they are fine).
 export function checkTokens(tokens) {
   const out = [];
@@ -70,7 +73,8 @@ export function checkTokens(tokens) {
     if (typeof tex !== "object") out.push("texture must be { backs, banner }");
     else for (const k of Object.keys(tex)) {
       const v = tex[k];
-      if (typeof v !== "number" || !(v >= 0 && v <= 1)) out.push(`texture.${k} must be an opacity from 0 to 1`);
+      if (!TEXTURE_KEYS.includes(k)) out.push(`texture.${k} is not a texture: use ${TEXTURE_KEYS.join(" or ")}`);
+      else if (typeof v !== "number" || !(v >= 0 && v <= 1)) out.push(`texture.${k} must be an opacity from 0 to 1`);
     }
   }
   const met = tokens.metrics;

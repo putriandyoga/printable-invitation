@@ -98,7 +98,7 @@ So a theme with a pale accent and a `label` gets readable script lines without s
 set it only when you want them in a colour of their own. The large titles ("Terima Kasih", "Menu",
 "Selamat Datang") take `heading`, which is the accent, or the label colour under the same 3:1 rule;
 `palette.script` does not apply to them. A theme can still colour its titles with `type.title.color`
-(Eucalyptus, Peony and Boho use `muted`). The "&" between the names and the ornaments stay on `accent`.
+(Eucalyptus, Hydrangea, Peony and Boho use `muted`). The "&" between the names and the ornaments stay on `accent`.
 
 A dark stock needs its own `ink` (and usually `accent`, `muted`, `line`, `labelColor`).
 
@@ -234,6 +234,12 @@ Use SIL Open Font License fonts only, from <https://github.com/google/fonts> (fo
 
 Include latin and latin-ext (and Arabic, if the theme prints Arabic).
 
+Look at the licence's first lines. If it says "with Reserved Font Name ..." the OFL does not let a
+modified copy keep that name, and a latin or latin-ext subset is a modified copy. Declare the family in
+`fonts.css` under a name of your own and use that name in `tokens.fonts`: Arabesque declares Cinzel
+Decorative as "Arabesque Display". `bun run test` checks this (`registry.test.ts`, "font licences"), and
+lists the families still to rename.
+
 ## 5. Check it
 
 ```sh
@@ -243,8 +249,14 @@ THEME=kawung node test-print/run.mjs test-print/themes.test.js   # only one them
 bun scripts/theme-sheet.mjs kawung    # docs/theme-sheets/kawung.png and preview.png
 ```
 
-The browser check fails on console errors, text outside the trim, off its own card or wider than its box, text under
-7 pt, and fonts that did not load (`fonts.title` too, when it is set). It uses Putri & Yoga and a long-name couple.
+The browser check fails on console errors, a piece that draws no text, text outside the trim, off its own card or
+wider than its box, text under 7 pt, fonts that did not load (`fonts.title` too, when it is set), and text that asks
+for an italic or a bold (600 and up) that `fonts.css` does not declare, which the browser would fake. It draws every
+stock, and every layout or style in both languages, with Putri & Yoga and a long-name couple.
+
+It does not see art that overlaps text or other art, a heavier face standing in for a weight that is not declared
+(Arabesque's Amiri prints its 600 lines with the 700 face), or anything wrong in the drawings themselves: look at the
+sheet for those.
 
 The sheet script also builds first; `--no-build` reuses the last build. Sunflower keeps its own
 `preview.png` unless you add `--preview`.

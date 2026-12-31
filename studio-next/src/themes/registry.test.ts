@@ -112,3 +112,30 @@ describe("every theme", () => {
     });
   }
 });
+
+// The SIL OFL forbids a Modified Version (a subset is one) to keep a Reserved Font Name as its
+// name. The fonts are Google Fonts' latin and latin-ext subsets, so a family named in fonts.css
+// must not use a name its licence reserves. Still to rename (docs/backlog.md, "Nine font
+// families keep a name their licence reserves"): these, kept under their names for now.
+const RESERVED_STILL_IN_USE = [
+  "boho: Lora", "boho: Sacramento", "deco: Josefin Sans", "peony: Lato", "peony: Parisienne",
+  "peony: Playfair Display", "tropical: Dancing Script", "tropical: Marcellus", "tropical: Raleway",
+];
+describe("font licences", () => {
+  it("no theme names a font family with a name its licence reserves (apart from the listed ones)", () => {
+    const pub = path.join(import.meta.dirname, "..", "..", "public");
+    const found: string[] = [];
+    for (const t of listThemes()) {
+      const dir = path.join(pub, "themes", t.id);
+      const reserved = fs.readdirSync(path.join(dir, "fonts")).filter((f) => /^OFL.*\.txt$/.test(f)).flatMap((f) => {
+        const text = fs.readFileSync(path.join(dir, "fonts", f), "utf8");
+        // "with Reserved Font Name 'Cinzel'", "with Reserved Font Names "Marcellus"", "... EURM10."
+        return [...text.matchAll(/with Reserved Font Names? +["']?([^"'.,\n]+)/g)].map((m) => m[1].trim());
+      });
+      const css = fs.readFileSync(path.join(dir, "fonts.css"), "utf8");
+      const families = new Set([...css.matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]));
+      for (const fam of families) if (reserved.some((r) => fam.toLowerCase().includes(r.toLowerCase()))) found.push(`${t.id}: ${fam}`);
+    }
+    expect(found.sort()).toEqual([...RESERVED_STILL_IN_USE].sort());
+  });
+});
