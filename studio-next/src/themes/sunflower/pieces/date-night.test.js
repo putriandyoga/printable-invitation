@@ -115,4 +115,9 @@ test("jar label: long names break at the &, on up to four lines", async () => {
   }
   assert.equal(labelNames({ BRIDE: up(LONG_BRIDE), GROOM: up(LONG_GROOM) }).lines.length, 3);
   assert.equal(labelNames({ BRIDE: up(LONGER_BRIDE), GROOM: up(LONG_GROOM) }).lines.length, 4);
+  // at the floor the size rounds up to 2.47 mm, never down to 2.46 (under 7 pt)
+  for (const [b, g] of [["Bartholomeus Siti Aryasatya Alfarizi", "Dewi Nur Fauzan Wicaksono"], [LONGER_BRIDE, "Muhammad Yoga Adha Pratama Wicaksono Saputra"]]) {
+    const lay = labelNames({ BRIDE: up(b), GROOM: up(g) });
+    assert.ok(lay.size >= (7 * 25.4) / 72, `${b}: ${lay.size}`);
+  }
 });

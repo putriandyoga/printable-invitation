@@ -10,7 +10,6 @@ export const MIN_MM = (7 * 25.4) / 72;
 // 7 pt on paper in the units of a page drawn on a grid `gridW` wide and printed `paperW` mm wide.
 export const minFor = (gridW, paperW) => MIN_MM * (gridW / paperW);
 
-const r2 = (n) => Math.floor(n * 100) / 100;
 
 // The largest size (<= base) at which width(text, size) <= maxW, from two samples (a width is
 // size times the glyphs plus fixed letter spacing, so it is linear in the size).
@@ -49,6 +48,8 @@ export function layLines(text, base, maxW, width, { min = MIN_MM, maxLines = 3, 
   const t = String(text == null ? "" : text).trim();
   const one = sizeFor(t, base, room(0, 1), width);
   const floor = Math.min(min, base);
+  // a size rounded down to 0.01, but never under the floor (7 pt is 2.4694 mm: 2.47, not 2.46)
+  const r2 = (n) => Math.max(Math.floor(n * 100) / 100, Math.min(base, Math.ceil(floor * 100) / 100));
   if (one >= floor) return { size: one >= base ? base : r2(one), lines: [t] };
   const words = t.split(/\s+/);
   let best = null;
@@ -69,7 +70,7 @@ export function layLines(text, base, maxW, width, { min = MIN_MM, maxLines = 3, 
     }
   }
   if (kept) return done(kept);
-  return best ? { size: floor, lines: best.lines } : { size: floor, lines: [t] };
+  return best ? { size: r2(floor), lines: best.lines } : { size: r2(floor), lines: [t] };
 }
 
 // The baselines of n lines lh apart, centred on the one line's baseline y.

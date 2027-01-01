@@ -126,7 +126,8 @@ export function labelNames(v) {
       else hi = mid;
     }
     const at = lay(lo);
-    const size = Math.floor(lo * 100) / 100;
+    // rounded down to 0.01, but never under 7 pt
+    const size = Math.max(Math.floor(lo * 100) / 100, Math.ceil(MIN_MM * 100) / 100);
     const k = size / at.size;
     out = k >= 1 ? at : { ...at, size, amp: Math.round(at.amp * k * 100) / 100, ls: Math.round(at.ls * k * 1000) / 1000 };
   }

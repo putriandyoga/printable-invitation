@@ -28,6 +28,8 @@ const COUPLES = { standard: putriFixture, long: longFixture, longer: longerFixtu
 const LABEL_COUPLES = {
   "short bride": (lang) => namedFixture("Dewi", "Fauzan Wicaksono Humaira Wahyu Ramadhani", lang),
   "many words": (lang) => namedFixture("Siti Muhammad Anastasia Pratama Yoga", "Eko Yoga Anastasia Ramadhani", lang),
+  // round 9: one line each at the floor, where rounding down once gave 2.46 mm (under 7 pt)
+  "at the floor": (lang) => namedFixture("Bartholomeus Siti Aryasatya Alfarizi", "Dewi Nur Fauzan Wicaksono", lang),
 };
 
 async function open(piece, couple, lang, { paper, options = {} } = {}) {
