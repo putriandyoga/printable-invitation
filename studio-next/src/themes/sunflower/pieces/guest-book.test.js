@@ -56,7 +56,8 @@ test("card styles follow cols x rows and the gap; journal has two columns", () =
   const cards = (o) => (render(putriYoga(), { pages: 1, ...o }).pages[1].html.match(/class="pcard"/g) || []).length;
   assert.equal(cards({}), 9);
   assert.equal(cards({ style: "prompts" }), 6, "prompts default to 3 x 2");
-  assert.equal(cards({ cols: 2, rows: 4 }), 8);
+  // (the source had 2 x 4: rows now stop at 3, where a card still has a ruled line to write on)
+  assert.equal(cards({ cols: 4, rows: 2 }), 8);
   assert.ok(render(putriYoga(), { pages: 1, gap: 7 }).pages[1].html.includes("--gap:7mm"));
   assert.equal((render(putriYoga(), { style: "minimalist", pages: 1 }).pages[1].html.match(/class="pin"/g) || []).length, 9);
   assert.equal((render(putriYoga(), { style: "journal", pages: 1 }).pages[1].html.match(/class="jcol"/g) || []).length, 2);
@@ -179,14 +180,17 @@ test("card styles: rows, columns and gap are capped to what fits the page", asyn
   const { optionsWithDefaults } = await import("./guest-book.js");
   const { optionMax } = await import("@/engine/options.js");
   assert.deepEqual([optionsWithDefaults({ style: "prompts", rows: 6, cols: 5 }).rows, optionsWithDefaults({ style: "prompts", rows: 6, cols: 5 }).cols], [2, 3]);
-  assert.equal(optionsWithDefaults({ style: "new", rows: 6 }).rows, 4);
+  // New and Minimalist: 4 columns and 3 rows, so every card keeps a ruled line to write on
+  assert.deepEqual([optionsWithDefaults({ style: "new", rows: 6, cols: 5 }).rows, optionsWithDefaults({ style: "new", rows: 6, cols: 5 }).cols], [3, 4]);
+  assert.equal(optionsWithDefaults({ style: "new", rows: 3, gap: 20 }).gap, 16);
   assert.equal(optionsWithDefaults({ style: "prompts" }).gap, 4);
   const wide = optionsWithDefaults({ style: "prompts", gap: 20 });
   assert.equal(wide.gap, 6);
   assert.equal(wide.narrowed, 6);
   const rows = piece.options.find((o) => o.key === "rows");
   assert.equal(optionMax(rows, piece.options, { style: "prompts" }), 2);
-  assert.equal(optionMax(rows, piece.options, { style: "minimalist" }), 4);
+  assert.equal(optionMax(rows, piece.options, { style: "minimalist" }), 3);
+  assert.equal(optionMax(piece.options.find((o) => o.key === "cols"), piece.options, { style: "new" }), 4);
   const out = piece.render({ project: putriYoga(), texts: resolveTexts(theme.texts, "id", {}), options: { style: "prompts", gap: 20, pages: 1 }, paper: { id: "a4-landscape", w: 297, h: 210 }, lang: "id", theme, assetUrl: (f) => f });
   assert.ok(out.warnings.some((w) => /^The gap between the cards is 6 mm/.test(w)), out.warnings.join("\n"));
 });

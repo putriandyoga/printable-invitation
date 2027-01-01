@@ -20,19 +20,21 @@ const DEFAULT_PAGES = { new: 10, minimalist: 10, journal: 10, prompts: 15, signi
 const DEFAULT_ROWS = { new: 3, minimalist: 3, journal: 3, prompts: 2, signin: 3, table: 3 };
 // The card styles' grid: the most rows and columns whose cards still hold their rows (the
 // smallest card: MIN_CARD mm, inside the 265 x 158 mm grid at a gap of 2 mm or more). A larger
-// gap than the cards leave room for is narrowed (with a warning).
+// gap than the cards leave room for is narrowed (with a warning). New and Minimalist cards keep
+// at least one ruled writing line under "Wishes & Blessings" (4 rows of 7 mm, the card's padding
+// and one 7 mm line: 42 and 41 mm), and that line room beside it (58 mm across).
 const GRID_W = 265;
 const GRID_H = 158;
-const MIN_CARD = { new: [48, 35], minimalist: [48, 35], prompts: [80, 76] }; // [width, height]
-const MAX_ROWS = { new: 4, minimalist: 4, prompts: 2 };
-const MAX_COLS = { new: 5, minimalist: 5, prompts: 3 };
+const MIN_CARD = { new: [58, 42], minimalist: [58, 41], prompts: [80, 76] }; // [width, height]
+const MAX_ROWS = { new: 3, minimalist: 3, prompts: 2 };
+const MAX_COLS = { new: 4, minimalist: 4, prompts: 3 };
 const SIGNIN_STYLES = ["signin", "table"]; // the covers say "Please sign in..." and show "Book N"
 
 const OPTIONS = [
   { key: "style", label: "Style", type: "choice", default: "new", choices: STYLES.map((value) => ({ value, label: STYLE_LABELS[value] || value })) },
   { key: "pages", label: "Inside pages", type: "number", default: 10, min: 1, max: 60, defaultBy: { option: "style", values: DEFAULT_PAGES } },
-  { key: "cols", label: "Columns (card styles only)", type: "number", default: 3, min: 1, max: 5, maxBy: { option: "style", values: MAX_COLS } },
-  { key: "rows", label: "Rows (card styles only)", type: "number", default: 3, min: 1, max: 4, defaultBy: { option: "style", values: DEFAULT_ROWS }, maxBy: { option: "style", values: MAX_ROWS } },
+  { key: "cols", label: "Columns (card styles only)", type: "number", default: 3, min: 1, max: 4, maxBy: { option: "style", values: MAX_COLS } },
+  { key: "rows", label: "Rows (card styles only)", type: "number", default: 3, min: 1, max: 3, defaultBy: { option: "style", values: DEFAULT_ROWS }, maxBy: { option: "style", values: MAX_ROWS } },
   { key: "gap", label: "Gap between cards in mm (card styles only)", type: "number", default: 4, min: 2, max: 20 },
   { key: "book", label: "Book number on the cover (sign-in and table styles, 0 hides it)", type: "number", default: 1, min: 0, max: 9 },
 ];
@@ -45,8 +47,8 @@ const clamp = (v, lo, hi, d) => {
 export function optionsWithDefaults(given) {
   const o = given || {};
   const style = STYLES.includes(o.style) ? o.style : "new";
-  const maxCols = MAX_COLS[style] || 5;
-  const maxRows = MAX_ROWS[style] || 4;
+  const maxCols = MAX_COLS[style] || 4;
+  const maxRows = MAX_ROWS[style] || 3;
   const out = {
     style,
     pages: clamp("pages" in o ? o.pages : DEFAULT_PAGES[style], 1, 60, DEFAULT_PAGES[style]),

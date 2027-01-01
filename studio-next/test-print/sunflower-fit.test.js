@@ -174,3 +174,40 @@ test("wish cards and guest-book prompts: the answer names never print over the q
     }
   }
 });
+
+// Round 9: the guest book's New and Minimalist cards at their most rows and columns (3 x 4), with
+// the widest gap (narrowed to what the cards leave room for), keep a ruled line to write on under
+// "Wishes & Blessings", and every label stays on its row inside the card
+test("guest book: New and Minimalist cards at 3 x 4 keep a ruled line, their labels inside the card", { timeout: 300000 }, async () => {
+  for (const style of ["new", "minimalist"]) {
+    for (const lang of ["id", "en"]) {
+      for (const gap of [2, 20]) {
+        const page = await open("guest-book", "standard", lang, { paper: "a4-landscape", options: { style, pages: 1, rows: 9, cols: 9, gap } });
+        const res = await page.evaluate(() => {
+          const out = [];
+          let cards = 0;
+          for (const pg of document.querySelectorAll("#out .page")) {
+            const root = pg.shadowRoot || pg;
+            const gb = root.querySelector(".gb-page");
+            if (!gb) continue;
+            const mm = gb.getBoundingClientRect().width / 297;
+            for (const card of root.querySelectorAll(".pcard")) {
+              cards += 1;
+              const lines = card.querySelector(".lines");
+              const h = lines ? lines.getBoundingClientRect().height / mm : 0;
+              if (h < 7) out.push(`the ruled lines are ${h.toFixed(2)} mm tall (under one line)`);
+              for (const row of card.querySelectorAll(".row")) {
+                const span = row.querySelector("span");
+                if (span && span.getBoundingClientRect().right > row.getBoundingClientRect().right + 0.5) out.push(`"${span.textContent}" runs past its card`);
+              }
+            }
+          }
+          return { out: [...new Set(out)], cards };
+        });
+        assert.equal(res.cards, 12, `${style} ${lang} gap ${gap}: 3 x 4 cards`);
+        assert.deepEqual(res.out, [], `${style} ${lang} gap ${gap}`);
+        await page.close();
+      }
+    }
+  }
+});
