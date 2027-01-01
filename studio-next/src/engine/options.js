@@ -19,13 +19,29 @@ export function pieceEntry(project, pieceId) {
 // `options` is the piece's option list, so defaultBy can read the other option's current value.
 export function optionValue(opt, options, own) {
   if (!opt || !opt.key) return undefined;
-  if (own && opt.key in own) return own[opt.key];
+  if (own && opt.key in own) {
+    const v = own[opt.key];
+    // a number past what the other option now allows (rows of a style with fewer) shows its cap
+    if (opt.type === "number" && opt.maxBy && Number.isFinite(Number(v))) return Math.min(Number(v), optionMax(opt, options, own));
+    return v;
+  }
   const by = opt.defaultBy;
   if (by && by.values) {
     const sel = optionValue((options || []).find((o) => o.key === by.option), options, own);
     if (sel in by.values) return by.values[sel];
   }
   return opt.default;
+}
+
+// A number option's largest value: per the other option's value (maxBy, e.g. the rows a guest-book
+// style's cards fit), else its plain max.
+export function optionMax(opt, options, own) {
+  const by = opt && opt.maxBy;
+  if (by && by.values) {
+    const sel = optionValue((options || []).find((o) => o.key === by.option), options, own);
+    if (sel in by.values) return by.values[sel];
+  }
+  return opt ? opt.max : undefined;
 }
 
 // counts: the option's defaults with the project's own numbers on top.

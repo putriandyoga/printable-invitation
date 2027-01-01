@@ -18,13 +18,21 @@ const STYLES = Object.keys(inside);
 const STYLE_LABELS = { new: "New", minimalist: "Minimalist", journal: "Journal", prompts: "Prompts", signin: "Sign-in", table: "Table" };
 const DEFAULT_PAGES = { new: 10, minimalist: 10, journal: 10, prompts: 15, signin: 10, table: 10 };
 const DEFAULT_ROWS = { new: 3, minimalist: 3, journal: 3, prompts: 2, signin: 3, table: 3 };
+// The card styles' grid: the most rows and columns whose cards still hold their rows (the
+// smallest card: MIN_CARD mm, inside the 265 x 158 mm grid at a gap of 2 mm or more). A larger
+// gap than the cards leave room for is narrowed (with a warning).
+const GRID_W = 265;
+const GRID_H = 158;
+const MIN_CARD = { new: [48, 35], minimalist: [48, 35], prompts: [80, 76] }; // [width, height]
+const MAX_ROWS = { new: 4, minimalist: 4, prompts: 2 };
+const MAX_COLS = { new: 5, minimalist: 5, prompts: 3 };
 const SIGNIN_STYLES = ["signin", "table"]; // the covers say "Please sign in..." and show "Book N"
 
 const OPTIONS = [
   { key: "style", label: "Style", type: "choice", default: "new", choices: STYLES.map((value) => ({ value, label: STYLE_LABELS[value] || value })) },
   { key: "pages", label: "Inside pages", type: "number", default: 10, min: 1, max: 60, defaultBy: { option: "style", values: DEFAULT_PAGES } },
-  { key: "cols", label: "Columns (card styles only)", type: "number", default: 3, min: 1, max: 5 },
-  { key: "rows", label: "Rows (card styles only)", type: "number", default: 3, min: 1, max: 6, defaultBy: { option: "style", values: DEFAULT_ROWS } },
+  { key: "cols", label: "Columns (card styles only)", type: "number", default: 3, min: 1, max: 5, maxBy: { option: "style", values: MAX_COLS } },
+  { key: "rows", label: "Rows (card styles only)", type: "number", default: 3, min: 1, max: 4, defaultBy: { option: "style", values: DEFAULT_ROWS }, maxBy: { option: "style", values: MAX_ROWS } },
   { key: "gap", label: "Gap between cards in mm (card styles only)", type: "number", default: 4, min: 2, max: 20 },
   { key: "book", label: "Book number on the cover (sign-in and table styles, 0 hides it)", type: "number", default: 1, min: 0, max: 9 },
 ];
@@ -34,17 +42,28 @@ const clamp = (v, lo, hi, d) => {
   return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d;
 };
 
-function optionsWithDefaults(given) {
+export function optionsWithDefaults(given) {
   const o = given || {};
   const style = STYLES.includes(o.style) ? o.style : "new";
-  return {
+  const maxCols = MAX_COLS[style] || 5;
+  const maxRows = MAX_ROWS[style] || 4;
+  const out = {
     style,
     pages: clamp("pages" in o ? o.pages : DEFAULT_PAGES[style], 1, 60, DEFAULT_PAGES[style]),
-    cols: clamp("cols" in o ? o.cols : 3, 1, 5, 3),
-    rows: clamp("rows" in o ? o.rows : DEFAULT_ROWS[style], 1, 6, DEFAULT_ROWS[style]),
+    cols: clamp("cols" in o ? o.cols : 3, 1, maxCols, Math.min(3, maxCols)),
+    rows: clamp("rows" in o ? o.rows : DEFAULT_ROWS[style], 1, maxRows, DEFAULT_ROWS[style]),
     gap: clamp("gap" in o ? o.gap : 4, 2, 20, 4),
     book: clamp("book" in o ? o.book : 1, 0, 9, 1),
   };
+  // the gap the smallest cards leave room for, across and down
+  const min = MIN_CARD[style];
+  if (min) {
+    const room = (total, n, size) => (n > 1 ? Math.floor((total - n * size) / (n - 1)) : Infinity);
+    const gap = Math.max(2, Math.min(out.gap, room(GRID_W, out.cols, min[0]), room(GRID_H, out.rows, min[1])));
+    if (gap < out.gap) out.narrowed = gap;
+    out.gap = Math.min(out.gap, gap);
+  }
+  return out;
 }
 
 export const css = `
@@ -110,6 +129,7 @@ function render(ctx) {
   const v = textVars(ctx.project, ctx.lang);
   const warnings = [];
   if (!firstDate(ctx.project.events)) warnings.push("No event date yet: the guest book prints without a date");
+  if (opt.narrowed != null) warnings.push(`The gap between the cards is ${opt.narrowed} mm, the most ${opt.cols} x ${opt.rows} cards leave room for: set a smaller gap in Pieces`);
 
   const t = {};
   for (const k of ["title", "tagline", "taglineSignin", "tipsLabel", "thanks", "insideThanks", "cardTitle", "fromLabel", "originLabel", "journalHint"])

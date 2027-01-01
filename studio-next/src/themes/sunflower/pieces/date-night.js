@@ -96,23 +96,43 @@ function label(cx, cy, t, v) {
 // The jar label's names: one line, as the source has it, while they fit 60 mm at 7 pt or more;
 // else two to four lines stacked down from below the gold rule, each as wide as the circle allows
 // at its depth (the chord of a circle LABEL_R from the centre, 1.8 mm inside the dotted ring).
+// The date under them is part of the room: no name line goes below LINES_MAX, so the date
+// (6 under the last line, but at most DOTS_MAX) always clears the names and stays in the ring.
 export const LABEL_R = 44 - 6;
 export const LABEL_TOP = 20.5; // the first line's baseline below the centre
 export const LABEL_LH = 1.25;
-// the date's lowest baseline: 6 under the names, but no lower than this (four lines of names),
-// so its corners stay inside the dotted ring
-const DOTS_MAX = 35;
+export const LINES_MAX = 31.5; // the lowest baseline a name line may have
+export const DOTS_MAX = 35; // the date's lowest baseline
 const chord = (d) => 2 * Math.sqrt(Math.max(0, LABEL_R * LABEL_R - d * d));
+// the room of line i of n, with the lines laid at `size`: none below LINES_MAX
+const roomAt = (size) => (i, n) => {
+  if (n === 1) return 60;
+  const base = LABEL_TOP + i * size * LABEL_LH;
+  return base > LINES_MAX + 1e-9 ? 0 : chord(base + 0.35 * size);
+};
+const labelCache = new Map();
 export function labelNames(v) {
-  const at = (size) => (i, n) => (n === 1 ? 60 : chord(LABEL_TOP + i * size * LABEL_LH + 0.35 * size));
-  let lay = namesLayout(5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: at(MIN_MM), maxLines: 4, more: true });
-  // the room depends on the size the lines get: settle it (a larger size moves the lines down)
-  for (let i = 0; i < 3 && lay.lines.length > 1; i++) {
-    const next = namesLayout(5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: at(lay.size), maxLines: 4, more: true });
-    if (next.size === lay.size && next.lines.join() === lay.lines.join()) break;
-    lay = next;
+  const key = v.BRIDE + "\n" + v.GROOM;
+  if (labelCache.has(key)) return labelCache.get(key);
+  const lay = (s) => namesLayout(5.4, v.BRIDE, v.GROOM, { amp: 6.4, ls: 0.5, maxW: roomAt(s), maxLines: 4, more: true });
+  // the room depends on the size the lines get (a larger size moves them down, where the circle is
+  // narrower): the largest size s at which the lines laid out for the room at s fit it, printed at s
+  let out = lay(5.4);
+  if (out.lines.length > 1) {
+    let lo = MIN_MM, hi = 5.4;
+    for (let i = 0; i < 16; i++) {
+      const mid = (lo + hi) / 2;
+      if (lay(mid).size >= mid) lo = mid;
+      else hi = mid;
+    }
+    const at = lay(lo);
+    const size = Math.floor(lo * 100) / 100;
+    const k = size / at.size;
+    out = k >= 1 ? at : { ...at, size, amp: Math.round(at.amp * k * 100) / 100, ls: Math.round(at.ls * k * 1000) / 1000 };
   }
-  return lay;
+  if (labelCache.size > 200) labelCache.clear();
+  labelCache.set(key, out);
+  return out;
 }
 
 function labelsSvg(t, v) {

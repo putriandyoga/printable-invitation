@@ -148,7 +148,10 @@ function makePieces(d) {
     s += sf(cx, y + 17, 13);
     s += opt(t.weddingOf, T(cx, y + 38, e(t.weddingOf), UI + ' font-size="3.3" letter-spacing="1.4" fill="' + MAH + '"'));
     s += T(cx, y + 61, e(d.bride), DS + sz(d.bride, 19, 96) + ' fill="' + MAH + '"');
-    s += T(cx, y + 72, "&amp;", DS + ' font-size="10" fill="' + GOLD + '"');
+    // a bride's name with a descender (Fauzan, Ayu, Nugroho) reaches down to the "&": it then
+    // prints a little smaller and lower, in the gap above the groom's name
+    const deep = /[fgjpqyz]/.test(String(d.bride));
+    s += T(cx, y + (deep ? 73.6 : 72), "&amp;", DS + ' font-size="' + (deep ? 8.4 : 10) + '" fill="' + GOLD + '"');
     s += T(cx, y + 89, e(d.groom), DS + sz(d.groom, 19, 96) + ' fill="' + MAH + '"');
     s += minidiv(cx, y + 98, 26, GOLD);
     s += opt(t.longDate, T(cx, y + 110, e(t.longDate), CG + sz(t.longDate, 6, 96) + ' fill="' + MAH + '"'));

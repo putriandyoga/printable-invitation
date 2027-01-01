@@ -172,3 +172,21 @@ test("covers: sign-in wording and Book N on signin and table only", () => {
     assert.ok(cover({ style }).includes("Wishes &amp; prayers") && !/Book \d/.test(cover({ style })), style);
   }
 });
+
+// Round 9: a card style's rows and columns stop where its cards still hold their rows; a gap the
+// cards have no room for is narrowed, with a warning, and the option offers no more than fits.
+test("card styles: rows, columns and gap are capped to what fits the page", async () => {
+  const { optionsWithDefaults } = await import("./guest-book.js");
+  const { optionMax } = await import("@/engine/options.js");
+  assert.deepEqual([optionsWithDefaults({ style: "prompts", rows: 6, cols: 5 }).rows, optionsWithDefaults({ style: "prompts", rows: 6, cols: 5 }).cols], [2, 3]);
+  assert.equal(optionsWithDefaults({ style: "new", rows: 6 }).rows, 4);
+  assert.equal(optionsWithDefaults({ style: "prompts" }).gap, 4);
+  const wide = optionsWithDefaults({ style: "prompts", gap: 20 });
+  assert.equal(wide.gap, 6);
+  assert.equal(wide.narrowed, 6);
+  const rows = piece.options.find((o) => o.key === "rows");
+  assert.equal(optionMax(rows, piece.options, { style: "prompts" }), 2);
+  assert.equal(optionMax(rows, piece.options, { style: "minimalist" }), 4);
+  const out = piece.render({ project: putriYoga(), texts: resolveTexts(theme.texts, "id", {}), options: { style: "prompts", gap: 20, pages: 1 }, paper: { id: "a4-landscape", w: 297, h: 210 }, lang: "id", theme, assetUrl: (f) => f });
+  assert.ok(out.warnings.some((w) => /^The gap between the cards is 6 mm/.test(w)), out.warnings.join("\n"));
+});

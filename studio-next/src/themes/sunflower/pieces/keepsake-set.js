@@ -490,8 +490,9 @@ function cardsFor(cf) {
     s += photo(6, 6, 76, 76, 0);
     s += frameLines(rr(6, 6, 76, 76, 0), rr(4.4, 4.4, 79.2, 79.2, 0.6));
     s += bouquet(84, 86, 22, "br");
-    var nm = { f: "s", s: 7, c: K.olive };
-    s += couple(w / 2 - 6, coupleLines(cf.bride, cf.groom, 58, nm).lines.length > 1 ? 92 : 95, cf.bride, cf.groom, 58, nm, 6);
+    // wrapped script names 6.8 apart: closer, a descender ("gg") runs into the capital under it
+    var nm = { f: "s", s: 7, c: K.olive }, nl = coupleLines(cf.bride, cf.groom, 58, nm).lines.length;
+    s += couple(w / 2 - 6, nl > 1 ? 95 - (nl - 1) * 3.4 : 95, cf.bride, cf.groom, 58, nm, 6.8);
     s += heart(15, 93, 2.6);
     return { w: w, h: h, svg: s, die: die };
   };
@@ -520,12 +521,13 @@ function cardsFor(cf) {
     var w = 100, h = 100, c = 50, die = rr(0, 0, w, h, 2.5), s = paper(die) + frame(w, h);
     s += bouquets(w, h, [["tl", 26], ["br", 26]]);
     s += bfly(80, 20, 6, 14) + star(20, 80, 2.4);
-    var nm = { f: "s", s: 6.5, c: K.honey }, more = (coupleLines(cf.bride, cf.groom, 52, nm).lines.length - 1) * 5.4;
+    // wrapped script names 6.6 apart (see the polaroid)
+    var nm = { f: "s", s: 6.5, c: K.honey }, more = (coupleLines(cf.bride, cf.groom, 52, nm).lines.length - 1) * 6.6;
     s += orn(c, 28 - more / 2, 12, { mid: "heart" });
     cf.quote.forEach(function (l, i) {
       s += txFit(c, 39 - more / 2 + i * 6.2, esc(l), 64, { it: 1, w: 600, s: 4.4, c: K.ink });
     });
-    s += couple(c, 70 - more / 2, cf.bride, cf.groom, 52, nm, 5.4);
+    s += couple(c, 70 - more / 2, cf.bride, cf.groom, 52, nm, 6.6);
     return { w: w, h: h, svg: s, die: die };
   };
 

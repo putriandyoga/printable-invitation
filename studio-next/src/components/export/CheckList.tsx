@@ -39,7 +39,7 @@ export function fixesFor(warning: string, placeFiles: readonly string[] = []): F
   if (/^The photo .* prints at about /.test(warning)) return [fix("photos", "Replace it in Photos")];
   const lost = /^A photo didn't load: (.*)$/.exec(warning);
   if (lost) return [placeFiles.includes(lost[1]) ? fix("details", "Replace it in Details", "details-events") : fix("photos", "Replace it in Photos")];
-  if (/Choose again in Pieces|Choose another photo|isn't one of this couple's photos|No sheets chosen|has no room for a white margin/.test(warning)) {
+  if (/Choose again in Pieces|Choose another photo|isn't one of this couple's photos|No sheets chosen|has no room for a white margin|^The gap between the cards is /.test(warning)) {
     return [fix("pieces", "Open in Pieces")];
   }
   return [];

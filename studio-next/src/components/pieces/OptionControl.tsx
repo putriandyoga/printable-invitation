@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useId, useState } from "react";
 import { ChevronDown, Minus, Plus } from "lucide-react";
-import { choiceLabel, choiceValue, countsValue, optionValue } from "@/engine/options.js";
+import { choiceLabel, choiceValue, countsValue, optionMax, optionValue } from "@/engine/options.js";
 
 export type PhotoChoice = { file: string; prewedding: boolean; url: string };
 
@@ -35,7 +35,7 @@ export default function OptionControl({ opt, options, own, onChange, photos = []
       </label>
     );
   }
-  if (opt.type === "number") return <NumberField opt={opt} value={value} onChange={(v) => onChange(opt.key, v)} />;
+  if (opt.type === "number") return <NumberField opt={{ ...opt, max: optionMax(opt, options, own) }} value={value} onChange={(v) => onChange(opt.key, v)} />;
   if (opt.type === "text") return <TextField opt={opt} value={value} onChange={(v) => onChange(opt.key, v)} />;
   return null;
 }
