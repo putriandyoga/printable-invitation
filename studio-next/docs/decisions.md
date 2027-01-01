@@ -41,6 +41,8 @@ Date: 2026-12-29.
 - **Numbers on Deco and Tropical** use clearer fonts (Josefin Sans, Cormorant), because the display fonts made 1/I and 0/O look alike.
 - **Fonts.** All fonts are open-licence (OFL), and their licence files are included. Where a font's licence reserves its name, the trimmed copy is declared under the theme's own name instead (for example "Boho Serif" for Lora, "Peony Script" for Parisienne); the others keep their original family names. Ivory's Libre Caslon italic is an edited copy: its everyday "st" and "sp" ligatures are switched off. Its licence reserves no name.
 - **Balancing the couple's names on the Boho welcome banner.** When a long name would print much smaller than the other one, the title, date and "&" on that banner may shrink by up to 15% so the two names stay close in size. Keeping those three at full size would leave the groom at about a third of the bride's size.
+- **Arabesque's decorative capitals may touch between lines of one long name.** With the very longest names, the tail of one capital (the "A" in "NABELLA") can meet a swash on the line below (the "W" in "KUSUMAWARDHANI"). This is kept as it is: touching swashes are normal for this kind of display capital, and looser line spacing would make those names 4 to 10% smaller. The overlap check allows it only between two lines of the same name, never between different texts.
+- **The keepsake "&" keeps its full size.** When the bride's name has a letter that drops below the line (Ayu, Fauzan), the lines under the "&" move down into the card's free space instead of shrinking the "&".
 - **Small style choices accepted as they are:**
   - Boho's script baseline;
   - Hydrangea's fixed lavender and sage tints;
