@@ -276,3 +276,23 @@ test("Indonesian register: formal, no Anda or -mu forms", () => {
   assert.ok(all.includes("Pindai untuk petunjuk arah"));
   for (const w of ["Anda", "untukmu", "milikmu", "Scan "]) assert.ok(!all.includes(w), w);
 });
+
+// Round 9: the photo card's names take three lines at most (a fourth would reach up over the
+// photo's frame), shrinking to 7 pt and no further
+test("photo card: long names on three lines at most, at 7 pt or more, under the photo", () => {
+  const couples = [
+    ["Raden Ajeng Siti Nurhaliza Kusumawardhani Putri", "Raden Mas Muhammad Yoga Adha Pratama Wicaksono"],
+    ["Putri Nabella Ramadhani Kusumawardhani", "Muhammad Yoga Adha Pratama Wicaksono Saputra"],
+    ["Sri Ayu Dewi Lestari Putri", "Eko Budi Adi Nugroho Saputra"],
+  ];
+  for (const [bride, groom] of couples) {
+    const p = putriYoga();
+    p.couple.bride = { ...p.couple.bride, short: bride, full: bride };
+    p.couple.groom = { ...p.couple.groom, short: groom, full: groom };
+    const svg = render(p, { counts: onlyCounts({ polaroid: 1 }) }).pages.map((pg) => pg.svg).join("");
+    const names = [...svg.matchAll(/<text\b[^>]*y="([\d.]+)"[^>]*font-size="([\d.]+)"[^>]*>([^<]*)<\/text>/g)]
+      .filter((m) => /Dancing|Satisfy|cursive/.test(m[0]) && m[3].trim());
+    assert.ok(names.length >= 1 && names.length <= 3, `${bride}: ${names.length} name lines`);
+    for (const m of names) assert.ok(Number(m[2]) >= Math.ceil(((7 * 25.4) / 72) * 100) / 100, `${bride}: ${m[3]} at ${m[2]}`);
+  }
+});

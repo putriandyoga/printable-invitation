@@ -490,9 +490,11 @@ function cardsFor(cf) {
     s += photo(6, 6, 76, 76, 0);
     s += frameLines(rr(6, 6, 76, 76, 0), rr(4.4, 4.4, 79.2, 79.2, 0.6));
     s += bouquet(84, 86, 22, "br");
-    // wrapped script names 6.8 apart: closer, a descender ("gg") runs into the capital under it
-    var nm = { f: "s", s: 7, c: K.olive }, nl = coupleLines(cf.bride, cf.groom, 58, nm).lines.length;
-    s += couple(w / 2 - 6, nl > 1 ? 95 - (nl - 1) * 3.4 : 95, cf.bride, cf.groom, 58, nm, 6.8);
+    // wrapped script names 6.8 apart: closer, a descender ("gg") runs into the capital under it.
+    // Three lines at most (a fourth would reach up over the photo's frame); small names come closer
+    var nm = { f: "s", s: 7, c: K.olive, maxLines: 3 }, cl = coupleLines(cf.bride, cf.groom, 58, nm),
+      nl = cl.lines.length, lh = Math.min(6.8, r(cl.s * 1.3));
+    s += couple(w / 2 - 6, nl > 1 ? 95 - ((nl - 1) * lh) / 2 : 95, cf.bride, cf.groom, 58, nm, lh);
     s += heart(15, 93, 2.6);
     return { w: w, h: h, svg: s, die: die };
   };

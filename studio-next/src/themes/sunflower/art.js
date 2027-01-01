@@ -155,10 +155,24 @@ export function coupleLines(bride, groom, maxW, o) {
     lines[lines.length - 1] += " &amp;";
   }
   lines = fitS(groom, maxW, o) < 3.4 ? lines.concat(split2(groom)) : lines.concat([groom]);
-  var size = S * 0.9;
-  lines.forEach(function (l) {
-    size = Math.min(size, fitS(l, maxW, o));
-  });
+  var sizeOf = function (ls) {
+    var z = S * 0.9;
+    ls.forEach(function (l) {
+      z = Math.min(z, fitS(l, maxW, o));
+    });
+    return z;
+  };
+  // o.maxLines (3): both names on two lines would be four; one of them stays on one line instead
+  // (the one that leaves the larger size), shrunk down to 7 pt and no further
+  if (o.maxLines && lines.length > o.maxLines) {
+    var a = [bride + " &amp;"].concat(split2(groom)),
+      b = split2(bride);
+    b[b.length - 1] += " &amp;";
+    b = b.concat([groom]);
+    lines = sizeOf(a) >= sizeOf(b) ? a : b;
+  }
+  var size = sizeOf(lines);
+  if (o.maxLines) size = Math.max(size, Math.min(S, Math.ceil(MIN_MM * 100) / 100));
   return { lines: lines, s: r(size) };
 }
 // the couple's names from baseline y down, lh apart (see coupleLines)
