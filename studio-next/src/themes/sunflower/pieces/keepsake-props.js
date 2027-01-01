@@ -148,16 +148,17 @@ function makePieces(d) {
     s += sf(cx, y + 17, 13);
     s += opt(t.weddingOf, T(cx, y + 38, e(t.weddingOf), UI + ' font-size="3.3" letter-spacing="1.4" fill="' + MAH + '"'));
     s += T(cx, y + 61, e(d.bride), DS + sz(d.bride, 19, 96) + ' fill="' + MAH + '"');
-    // a bride's name with a descender (Fauzan, Ayu, Nugroho) reaches down to the "&": it then
-    // prints a little smaller and lower, in the gap above the groom's name
-    const deep = /[fgjpqyz]/.test(String(d.bride));
-    s += T(cx, y + (deep ? 73.6 : 72), "&amp;", DS + ' font-size="' + (deep ? 8.4 : 10) + '" fill="' + GOLD + '"');
-    s += T(cx, y + 89, e(d.groom), DS + sz(d.groom, 19, 96) + ' fill="' + MAH + '"');
-    s += minidiv(cx, y + 98, 26, GOLD);
-    s += opt(t.longDate, T(cx, y + 110, e(t.longDate), CG + sz(t.longDate, 6, 96) + ' fill="' + MAH + '"'));
-    s += opt(t.invite1, T(cx, y + 120, e(t.invite1), CG + ' font-size="4.4" fill="' + MAH + '"'));
-    s += opt(t.invite2, T(cx, y + 126, e(t.invite2), CG + ' font-size="4.4" fill="' + MAH + '"'));
-    s += opt(d.times, T(cx, y + 136, e(d.times), UI + ' font-size="2.9" letter-spacing=".8" fill="' + MAH + '"'));
+    // a bride's name with a descender (Fauzan, Ayu, Nugroho) reaches down to where the "&" is:
+    // the "&" keeps its size and everything from it down moves 3 lower, into the room under the
+    // times line (as the source has it, for names without one)
+    const dy = /[fgjpqyz]/.test(String(d.bride)) ? 3 : 0;
+    s += T(cx, y + 72 + dy, "&amp;", DS + ' font-size="10" fill="' + GOLD + '"');
+    s += T(cx, y + 89 + dy, e(d.groom), DS + sz(d.groom, 19, 96) + ' fill="' + MAH + '"');
+    s += minidiv(cx, y + 98 + dy, 26, GOLD);
+    s += opt(t.longDate, T(cx, y + 110 + dy, e(t.longDate), CG + sz(t.longDate, 6, 96) + ' fill="' + MAH + '"'));
+    s += opt(t.invite1, T(cx, y + 120 + dy, e(t.invite1), CG + ' font-size="4.4" fill="' + MAH + '"'));
+    s += opt(t.invite2, T(cx, y + 126 + dy, e(t.invite2), CG + ' font-size="4.4" fill="' + MAH + '"'));
+    s += opt(d.times, T(cx, y + 136 + dy, e(d.times), UI + ' font-size="2.9" letter-spacing=".8" fill="' + MAH + '"'));
     s += bouquet(x + 6, y + h - 6, 1, -1, 30) + bouquet(x + w - 6, y + h - 6, -1, -1, 30);
     return s;
   }

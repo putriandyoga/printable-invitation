@@ -234,3 +234,23 @@ test("long names shrink by length; short names keep the page's sizes", () => {
   assert.ok(sizeAt(long[0].svg, 266, "Muhammad Yoga Adha") < 14);
   assert.equal(sizeAt(short[4].svg, 220.5, "Istri"), 11);
 });
+
+// Round 9: a bride's name with a descender keeps the main card's "&" at its size (10): the "&"
+// and everything under it move down instead.
+test("main card: the & stays at 10 under a bride's name with a descender", () => {
+  const amp = (svg) => [...svg.matchAll(/<text\b([^>]*)>&amp;<\/text>/g)].map((m) => m[1]);
+  const mainAmp = (bride) => {
+    const p = putriYoga();
+    p.couple.bride = { ...p.couple.bride, short: bride };
+    const sheet1 = render(p).pages[0].svg;
+    // the main card's "&": the one at x 72 (the card is 120 wide at x 12)
+    return amp(sheet1).find((a) => /x="72"/.test(a));
+  };
+  const base = mainAmp("Putri");
+  assert.match(base, /font-size="10"/);
+  for (const bride of ["Ayu", "Wahyu", "Fauzan", "Fajar", "Nugroho"]) {
+    const a = mainAmp(bride);
+    assert.match(a, /font-size="10"/, bride);
+    assert.equal(Number(/y="([\d.]+)"/.exec(a)[1]), Number(/y="([\d.]+)"/.exec(base)[1]) + 3, bride);
+  }
+});
