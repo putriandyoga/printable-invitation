@@ -1,38 +1,43 @@
 // Text over text: every piece of every theme, drawn by the built studio's print view, with the
 // default options and with each option that changes the look (layouts, styles, nickname styles,
-// back covers, the home-printer margin, no photo), for Putri & Yoga, the long names and the longer
-// bride's name, in Indonesian and in English. Two texts whose ink boxes (inkBoxes.js) overlap by
-// more than 0.3 mm both ways fail, unless ALLOWED says the overlap is meant.
+// back covers, the home-printer margin, no photo, and for each style the most rows and columns
+// it allows and the widest gap), for Putri & Yoga, the long names, the longer bride's name and a
+// mid-length couple of many short words, in Indonesian and in English; then with the default
+// options, for 20 seeded random couples of real Indonesian name parts. Two texts whose ink boxes
+// (inkBoxes.js) overlap by more than 0.3 mm both ways fail, unless ALLOWED says the overlap is meant.
 //   node test-print/run.mjs test-print/overlap.test.js      (THEME=<id> checks one theme)
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { baseOf, startStudio } from "./helpers.js";
-import { createCouple, longFixture, longerFixture, putriFixture } from "./themeFixtures.js";
+import { MANY_WORDS, createCouple, longFixture, longerFixture, namedFixture, putriFixture, randomCouples } from "./themeFixtures.js";
 import { textOverlaps } from "./inkBoxes.js";
 
 const only = process.env.THEME;
 
-// Overlaps that are the design, not a fault. Each: where (theme and piece, "*" for any), the two
-// texts (a and b, either order), and why. Keep it short: a new entry needs a reason a reviewer
+// Overlaps that are the design, not a fault. Each: where (theme, and the pieces it covers), the
+// two texts (a and b, either order), and why. Keep it short: a new entry needs a reason a reviewer
 // would accept on sight of the page.
-const INITIAL = /^(\S{1,2}|&)$/u; // an initial, a pair of initials or the "&"
+const INITIAL = /^([A-Z]{1,2}|&)$/; // a capital initial, a pair of them or the "&"
 const CAPS = /^[A-Z][A-Z .'-]+$/; // a line of a name in capitals
+// two lines of the same name of the couple (names: the bride's and the groom's, in capitals)
+const sameName = (o, names) => names.some((n) => n.includes(o.a.trim()) && n.includes(o.b.trim()));
 const ALLOWED = [
   // an embossed or shadowed text: the same text printed twice, a fraction of a mm apart
-  { theme: "*", piece: "*", same: true, why: "a shadow or emboss copy of the same text" },
-  // the couple's monogram: big initials set into each other, the "&" between or over them
-  { theme: "*", piece: "*", a: INITIAL, b: INITIAL, why: "a monogram's interlocked initials" },
+  { theme: "*", pieces: "*", same: true, why: "a shadow or emboss copy of the same text" },
+  // the couple's monogram on Sunflower's keepsakes: big initials set into each other, the "&"
+  // between or over them (the oval monogram, the wax and gold seals)
+  { theme: "sunflower", pieces: ["keepsake-props", "keepsake-props-gold"], a: INITIAL, b: INITIAL, why: "a monogram's interlocked initials" },
   // Cinzel Decorative's swash capitals: the tails of A, R, K and the tall W, K swashes reach into
   // the gap between two lines of one wrapped name (the leading of c99907b, which the sizes keep:
-  // decisions.md). Up to 0.15 em of letter boxes; where a tail meets a swash (the longer bride's
-  // "...BELLA" over "KUSUMAWARDHANI") it is in the backlog.
-  { theme: "arabesque", piece: "*", a: CAPS, b: CAPS, upTo: 0.15, why: "swash capitals between wrapped name lines" },
+  // decisions.md). Up to 0.15 em of letter boxes; where a tail meets a swash it is in the backlog.
+  { theme: "arabesque", pieces: "*", a: CAPS, b: CAPS, name: true, upTo: 0.15, why: "swash capitals between the lines of one wrapped name" },
 ];
-const allowed = (theme, piece, o) =>
+const allowed = (theme, piece, o, names = []) =>
   ALLOWED.some((r) =>
-    (r.theme === "*" || r.theme === theme) && (r.piece === "*" || r.piece === piece) &&
+    (r.theme === "*" || r.theme === theme) && (r.pieces === "*" || r.pieces.includes(piece)) &&
     (!r.upTo || o.em <= r.upTo) &&
+    (!r.name || sameName(o, names)) &&
     (r.same ? o.a === o.b && o.near : (r.a.test(o.a) && r.b.test(o.b)) || (r.a.test(o.b) && r.b.test(o.a))));
 
 let srv, browser;
@@ -60,7 +65,23 @@ const variants = (piece) =>
     if (o.key === "homeMargin") return [{ homeMargin: true }];
     if (o.key === "photo" && Array.isArray(o.choices) && o.default !== "none") return [{ photo: "none" }];
     return [];
+  }).concat(grids(piece));
+
+// A grid of cards whose size is an option (the guest book's rows and cols, capped per style by
+// maxBy): for each style, the most rows, the most columns, both, and both with the widest gap.
+function grids(piece) {
+  const opt = (k) => (piece.options || []).find((o) => o.key === k);
+  const rows = opt("rows");
+  const cols = opt("cols");
+  const style = opt("style");
+  if (!rows || !cols || !style || !Array.isArray(style.choices)) return [];
+  const gap = opt("gap");
+  return style.choices.map((c) => c.value ?? c).flatMap((s) => {
+    const r = (rows.maxBy && rows.maxBy.values[s]) ?? rows.max;
+    const k = (cols.maxBy && cols.maxBy.values[s]) ?? cols.max;
+    return [{ style: s, rows: r }, { style: s, cols: k }, { style: s, rows: r, cols: k, ...(gap ? { gap: gap.max } : {}) }];
   });
+}
 
 async function scan(id, piece) {
   const page = await browser.newPage();
@@ -78,18 +99,25 @@ async function scan(id, piece) {
 test("no text prints over another text", { timeout: 3600000 }, async (t) => {
   const themes = (await (await fetch(baseOf(srv) + "/api/themes")).json()).filter((th) => !only || th.id === only);
   assert.ok(themes.length, only ? `no theme ${only}` : "no themes");
+  // [name, fixture, the names in capitals, every look or the default options only]
   const couples = [];
+  const caps = (f) => [f.couple.bride.short, f.couple.groom.short].map((n) => String(n).toUpperCase());
   for (const lang of ["id", "en"]) {
-    couples.push([`putri ${lang}`, putriFixture(lang)], [`long ${lang}`, longFixture(lang)], [`longer ${lang}`, longerFixture(lang)]);
+    for (const [name, f] of [["putri", putriFixture(lang)], ["long", longFixture(lang)], ["longer", longerFixture(lang)], ["many words", namedFixture(...MANY_WORDS, lang)]])
+      couples.push([`${name} ${lang}`, f, caps(f), true]);
   }
+  randomCouples(20, 9).forEach(([bride, groom], i) => {
+    const f = namedFixture(bride, groom, i % 2 ? "en" : "id");
+    couples.push([`random ${i + 1} (${bride} & ${groom})`, f, caps(f), false]);
+  });
   for (const theme of themes) {
     await t.test(theme.id, async () => {
       const pieces = theme.pieces;
       const most = Math.max(0, ...pieces.map((p) => variants(p).length));
       const problems = [];
-      for (const [name, fixture] of couples) {
+      for (const [name, fixture, names, looks] of couples) {
         // the default options, then the i-th look of each piece that has one
-        for (let i = -1; i < most; i++) {
+        for (let i = -1; i < (looks ? most : 0); i++) {
           const list = i < 0 ? pieces : pieces.filter((p) => variants(p)[i]);
           if (!list.length) continue;
           const opts = (p) => ({ ...fewer(p), ...(i < 0 ? {} : variants(p)[i]) });
@@ -103,7 +131,7 @@ test("no text prints over another text", { timeout: 3600000 }, async (t) => {
               const where = `${name} / ${p.id} ${JSON.stringify(i < 0 ? {} : variants(p)[i])}`;
               for (const o of await scan(id, p.id)) {
                 if (o.error) problems.push(`${where}: ${o.error}`);
-                else if (!allowed(theme.id, p.id, o)) problems.push(`${where}: page ${o.page} "${o.a}" over "${o.b}" (${o.x} x ${o.y} mm)`);
+                else if (!allowed(theme.id, p.id, o, names)) problems.push(`${where}: page ${o.page} "${o.a}" over "${o.b}" (${o.x} x ${o.y} mm)`);
               }
             }
           }));

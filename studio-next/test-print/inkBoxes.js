@@ -2,10 +2,11 @@
 // node) gets an ink box: its advance box across, and from the top of its tallest glyph to the
 // bottom of its deepest one (canvas measureText with the run's own font, placed on the run's
 // baseline) down, in mm from the page's corner. Where two runs' boxes meet, each letter gets its
-// own ink box the same way, so a swash or a descender reaching into the gap between two letters of
-// the next line is not counted, and two runs overlap when two of their letters' ink boxes share
-// more than `tol` mm both ways. Runs in one SVG <text> (a name and its "&" tspan) are not compared
-// with each other, and turned text (a sign printed sideways) is left out: its box is not its ink.
+// own ink box the same way, and two runs overlap when two of their letters' ink boxes share more
+// than `tol` mm both ways and the two glyphs, drawn alone on a canvas, really share ink there (so
+// a swash or a descender reaching into the gap between two letters of the next line is not
+// counted). Runs in one SVG <text> (a name and its "&" tspan) are not compared with each other,
+// and turned text (a sign printed sideways) is left out: its box is not its ink.
 
 // [{ page, a, b, x, y, near, at }] for each pair of overlapping runs (x, y: the largest overlap of
 // two letters, in mm; near: the runs' boxes start within 1 mm of each other, as a shadow copy
@@ -61,7 +62,8 @@ export async function textOverlaps(page, tol = 0.3, { draw = false } = {}) {
           }
           if (turned || !px) continue;
           const upper = cs.textTransform === "uppercase";
-          const font = `${cs.fontStyle} ${cs.fontWeight} ${px}px ${cs.fontFamily}`;
+          const face = (size) => `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+          const font = face(px);
           ctx.font = font;
           const mt = ctx.measureText((upper ? text.toUpperCase() : text).trim());
           const range = document.createRange();
@@ -72,7 +74,7 @@ export async function textOverlaps(page, tol = 0.3, { draw = false } = {}) {
             // the inline box's top is the baseline less the font's ascent
             const base = r.top + mt.fontBoundingBoxAscent;
             runs.push({
-              owner, node: n, font, upper, base, size: px / MM, top: r.top, bottom: r.bottom,
+              owner, node: n, font, face, upper, base, size: px / MM, top: r.top, bottom: r.bottom,
               text: text.trim().slice(0, 40),
               x0: (r.left - pb.left) / MM,
               x1: (r.right - pb.left) / MM,
@@ -98,6 +100,8 @@ export async function textOverlaps(page, tol = 0.3, { draw = false } = {}) {
           if (!r.width || r.bottom <= run.top || r.top >= run.bottom) continue;
           const m = ctx.measureText(run.upper ? ch.toUpperCase() : ch);
           run.letters.push({
+            ch: run.upper ? ch.toUpperCase() : ch, run,
+            ox: (r.left - pb.left) / MM, oy: (run.base - pb.top) / MM,
             x0: (r.left - m.actualBoundingBoxLeft - pb.left) / MM,
             x1: (r.left + m.actualBoundingBoxRight - pb.left) / MM,
             y0: (run.base - m.actualBoundingBoxAscent - pb.top) / MM,
@@ -105,6 +109,27 @@ export async function textOverlaps(page, tol = 0.3, { draw = false } = {}) {
           });
         }
         return run.letters;
+      };
+      // whether two letters' glyphs really share ink inside their boxes' overlap: each drawn alone
+      // at K px per mm, then the pixels both cover counted (a swash between two letters does not)
+      const K = 12;
+      const inked = (la, lb) => {
+        const x0 = Math.max(la.x0, lb.x0), y0 = Math.max(la.y0, lb.y0);
+        const w = Math.max(1, Math.ceil((Math.min(la.x1, lb.x1) - x0) * K));
+        const h = Math.max(1, Math.ceil((Math.min(la.y1, lb.y1) - y0) * K));
+        const alpha = (l) => {
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const g = c.getContext("2d");
+          g.font = l.run.face(l.run.size * K);
+          g.fillText(l.ch, (l.ox - x0) * K, (l.oy - y0) * K);
+          return g.getImageData(0, 0, w, h).data;
+        };
+        const p = alpha(la), q = alpha(lb);
+        let both = 0;
+        for (let i = 3; i < p.length; i += 4) if (p[i] > 64 && q[i] > 64) both += 1;
+        return both >= 4; // about 0.03 mm square of shared ink: the letters touch
       };
       if (draw) {
         for (const r of runs) {
@@ -125,7 +150,7 @@ export async function textOverlaps(page, tol = 0.3, { draw = false } = {}) {
           for (const la of letters(a)) {
             for (const lb of letters(b)) {
               const [lx, ly] = meet(la, lb);
-              if (lx > tol && ly > tol && (!worst || lx * ly > worst.x * worst.y)) worst = { x: lx, y: ly, at: [Math.max(la.x0, lb.x0), Math.max(la.y0, lb.y0)] };
+              if (lx > tol && ly > tol && (!worst || lx * ly > worst.x * worst.y) && inked(la, lb)) worst = { x: lx, y: ly, at: [Math.max(la.x0, lb.x0), Math.max(la.y0, lb.y0)] };
             }
           }
           if (!worst) continue;

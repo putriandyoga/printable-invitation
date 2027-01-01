@@ -2,7 +2,7 @@
 // Used by themes.test.js and scripts/theme-sheet.mjs.
 import assert from "node:assert/strict";
 import sharp from "sharp";
-import { longProject, sampleProject } from "../src/engine/fixtures.js";
+import { LONGER_BRIDE, longProject, sampleProject } from "../src/engine/fixtures.js";
 import { J, baseOf } from "./helpers.js";
 
 // Putri & Yoga as they are.
@@ -12,6 +12,40 @@ export const putriFixture = (lang = "id") => sampleProject({ lang });
 // the same with a longer bride's name.
 export const longFixture = (lang = "id") => longProject({ lang });
 export const longerFixture = (lang = "id") => longProject({ lang, longer: true });
+
+// A couple of the long fixture's wording with the names bride and groom (as on the card and in full).
+export function namedFixture(bride, groom, lang = "id") {
+  const p = longProject({ lang });
+  p.couple.bride.short = p.couple.bride.full = bride;
+  p.couple.groom.short = p.couple.groom.full = groom;
+  return p;
+}
+
+// A mid-length couple of many short words: the shape that breaks onto three or four lines at a
+// size the long fixtures never reach.
+export const MANY_WORDS = ["Sri Ayu Dewi Lestari Putri", "Eko Budi Adi Nugroho Saputra"];
+
+// Real Indonesian name parts, short to long, for randomCouples.
+const PARTS = [
+  "Sri", "Ayu", "Eko", "Adi", "Dwi", "Tri", "Nur", "Siti", "Dewi", "Budi", "Agus", "Rina", "Yoga", "Putri", "Wahyu", "Indah",
+  "Fajar", "Rizky", "Bayu", "Lestari", "Pratama", "Saputra", "Anggraini", "Kurniawan", "Ramadhani", "Wicaksono", "Nugroho",
+  "Kusumawardhani", "Setiawan", "Maharani", "Purnamasari", "Hidayatullah", "Fitriani", "Muhammad", "Anastasia", "Humaira",
+  "Fauzan", "Raden", "Ajeng", "Larasati", "Prasetyo", "Novitasari",
+];
+// n couples [bride, groom] of 1 to 5 parts each, none longer than the longer fixture's bride (the
+// longest name the pieces are made for), the same for the same seed (a small LCG).
+export function randomCouples(n, seed = 9) {
+  let x = seed >>> 0;
+  const rnd = () => ((x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  const one = () => Array.from({ length: 1 + Math.floor(rnd() * 5) }, () => PARTS[Math.floor(rnd() * PARTS.length)]).join(" ");
+  const name = () => {
+    for (;;) {
+      const s = one();
+      if (s.length <= LONGER_BRIDE.length) return s;
+    }
+  };
+  return Array.from({ length: n }, () => [name(), name()]);
+}
 
 // A drawn stand-in for a pre-wedding photo (two soft figures against a warm sky).
 export function samplePhoto() {

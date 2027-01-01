@@ -10,7 +10,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { baseOf, startStudio } from "./helpers.js";
-import { createCouple, longFixture, longerFixture, putriFixture } from "./themeFixtures.js";
+import { createCouple, longFixture, longerFixture, namedFixture, putriFixture } from "./themeFixtures.js";
 import { textSizes, MIN_TEXT } from "./textSizes.js";
 
 let srv, browser;
@@ -24,9 +24,14 @@ after(async () => {
 });
 
 const COUPLES = { standard: putriFixture, long: longFixture, longer: longerFixture };
+// two couples whose names take four lines on the jar label at a size the fixtures never reach
+const LABEL_COUPLES = {
+  "short bride": (lang) => namedFixture("Dewi", "Fauzan Wicaksono Humaira Wahyu Ramadhani", lang),
+  "many words": (lang) => namedFixture("Siti Muhammad Anastasia Pratama Yoga", "Eko Yoga Anastasia Ramadhani", lang),
+};
 
 async function open(piece, couple, lang, { paper, options = {} } = {}) {
-  const id = await createCouple(srv, "sunflower", COUPLES[couple](lang), { photo: true, pieces: { [piece]: { inOrder: true, options } } });
+  const id = await createCouple(srv, "sunflower", (COUPLES[couple] || LABEL_COUPLES[couple])(lang), { photo: true, pieces: { [piece]: { inOrder: true, options } } });
   const page = await browser.newPage();
   const q = new URLSearchParams({ bleed: "0", ...(paper ? { paper } : {}) });
   await page.goto(`${baseOf(srv)}/print/${id}/${piece}?${q}`);
@@ -66,8 +71,8 @@ for (const couple of Object.keys(COUPLES)) {
   });
 }
 
-test("jar labels: the names stay inside the round label", { timeout: 240000 }, async () => {
-  for (const couple of ["standard", "long", "longer"]) {
+test("jar labels: the names stay inside the round label, at 7 pt or more, clear of the date", { timeout: 300000 }, async () => {
+  for (const couple of ["standard", "long", "longer", ...Object.keys(LABEL_COUPLES)]) {
     for (const lang of ["id", "en"]) {
       const page = await open("date-night", couple, lang, { options: { sheets: 1, sign: false, labels: true } });
       const out = await page.evaluate(() => {
@@ -81,11 +86,22 @@ test("jar labels: the names stay inside the round label", { timeout: 240000 }, a
           const ring = rings.reduce((a, c) => (Math.hypot(c.x - (b.x + b.width / 2), c.y - (b.y + b.height / 2)) < Math.hypot(a.x - (b.x + b.width / 2), a.y - (b.y + b.height / 2)) ? c : a));
           // the box's corners, from the ring's centre (the ink of a line sits inside its box)
           const far = Math.max(...[[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => Math.hypot(x - ring.x, y - ring.y)));
-          return { text: t.textContent.trim().slice(0, 50), far: Math.round(far * 100) / 100, r: ring.r };
+          // below the gold rule: the names, then the date (DM Sans)
+          const under = +t.getAttribute("y") - ring.y > 15.5;
+          const kind = !under ? "title" : /DM Sans/.test(t.getAttribute("font-family") || "") ? "date" : "names";
+          return { text: t.textContent.trim().slice(0, 50), far: Math.round(far * 100) / 100, r: ring.r, ring: `${ring.x},${ring.y}`, y: +t.getAttribute("y"), size: +t.getAttribute("font-size"), kind };
         });
       });
       assert.ok(out.length >= 4, "no label text found");
       for (const t of out) assert.ok(t.far <= t.r, `${couple} ${lang}: "${t.text}" reaches ${t.far} mm from the centre, the ring is ${t.r}`);
+      // the page is drawn 1:1 in mm on A4 landscape
+      for (const t of out.filter((t) => t.kind === "names")) assert.ok(t.size >= (7 * 25.4) / 72 - 0.005, `${couple} ${lang}: "${t.text}" at ${t.size} mm`);
+      // the date's baseline at least 3 mm under the last name line's (its capitals are 2 mm tall)
+      for (const ring of new Set(out.map((t) => t.ring))) {
+        const date = out.find((t) => t.ring === ring && t.kind === "date");
+        const last = Math.max(...out.filter((t) => t.ring === ring && t.kind === "names").map((t) => t.y));
+        assert.ok(date && date.y - last >= 3 - 1e-6, `${couple} ${lang}: the date at ${date && date.y} is not clear of the last name line at ${last}`);
+      }
       await page.close();
     }
   }
