@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Putri and Yoga Tags</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;700&family=Dancing+Script:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --sun: #f6c945;
+        --butter: #fbe8a6;
+        --cream: #fff8e7;
+        --vanilla: #fff1cc;
+        --honey: #d9a441;
+        --sage: #a8b58a;
+        --sage-deep: #7f9163;
+        --olive: #68794d;
+        --brown: #76543a;
+        --peach: #f5c6a5;
+        --f-serif: "Cormorant Garamond", Georgia, serif;
+        --f-script: "Dancing Script", "Brush Script MT", cursive;
+        --f-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        /* set by JavaScript from CONFIG */
+        --W: 50;
+        --H: 80;
+        --R: 3;
+        --k: 1;
+        --s: 4;
+        --pw: 50;
+        --ph: 80;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body {
+        margin: 0;
+        background: #e9e4d9;
+        color: var(--brown);
+        font-family: var(--f-ui);
+        line-height: 1.5;
+      }
+      p {
+        margin: 0;
+      }
+      .ui {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 16px;
+        text-align: center;
+      }
+      .ui label {
+        display: inline-block;
+        margin: 4px 8px;
+        font-size: 14px;
+      }
+      .ui input,
+      .ui select {
+        font: inherit;
+        min-height: 36px;
+        width: 80px;
+        margin-left: 4px;
+      }
+      .ui button {
+        min-height: 44px;
+        margin: 8px;
+        padding: 0 24px;
+        border: 2px solid var(--brown);
+        border-radius: 99px;
+        background: var(--olive);
+        color: var(--cream);
+        font: 700 14px var(--f-ui);
+        cursor: pointer;
+      }
+      #note {
+        margin-top: 8px;
+        font-weight: 700;
+      }
+      .page {
+        position: relative;
+        width: 210mm;
+        overflow: hidden;
+        background: #fff;
+        margin: 0 auto 16px;
+        box-shadow: 0 10px 24px -10px rgba(94, 66, 48, 0.5);
+      }
+      .page > svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: block;
+      }
+      .page > svg.marks {
+        z-index: 5;
+        pointer-events: none;
+      }
+      .mid,
+      .corner {
+        position: absolute;
+        width: 50mm;
+        height: 80mm;
+      }
+      .mid {
+        left: 50%;
+        top: 50%;
+        margin: -40mm 0 0 -25mm;
+      }
+      .corner.br {
+        right: 0;
+        bottom: 0;
+      }
+      .corner.bl {
+        left: 0;
+        bottom: 0;
+      }
+
+      /* ---------- The tag ---------- */
+      .tag {
+        position: relative;
+        width: calc(var(--W) * 1mm);
+        height: calc(var(--H) * 1mm);
+        background: #fff;
+        border-radius: calc(var(--R) * 1mm);
+        overflow: hidden;
+      }
+      #tagView .tag {
+        box-shadow:
+          0 0.4mm 1mm rgba(94, 66, 48, 0.25),
+          0 0 0 0.12mm rgba(94, 66, 48, 0.35);
+      }
+      /* on the sheet, corners are square so neighbours share one straight cut */
+      .sheetTag {
+        position: absolute;
+        border-radius: 0;
+        transform-origin: 0 0;
+      }
+      .design {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: calc(var(--dw) * 1mm);
+        height: calc(var(--dh) * 1mm);
+        transform: translate(-50%, -50%) scale(var(--k));
+        transform-origin: 50% 50%;
+      }
+      /* Same frame as the invitation: sage line + dotted gold line */
+      .design::before {
+        content: "";
+        position: absolute;
+        inset: 2.4mm;
+        border: 0.4mm solid var(--sage);
+        border-radius: 2.2mm;
+      }
+      .design::after {
+        content: "";
+        position: absolute;
+        inset: 3.4mm;
+        border: 0.3mm dashed rgba(217, 164, 65, 0.85);
+        border-radius: 1.4mm;
+      }
+      .art {
+        position: absolute;
+        inset: 0;
+        width: 50mm;
+        height: 80mm;
+        display: block;
+        z-index: 1;
+      }
+      .hole {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        z-index: 3;
+      }
+
+      /* ---------- Text (design units = mm at 5 x 8 cm) ---------- */
+      .t {
+        position: absolute;
+        left: 0;
+        width: 50mm;
+        text-align: center;
+        transform: translateY(-50%);
+        white-space: nowrap;
+        line-height: 1;
+        z-index: 2;
+      }
+      .t > span {
+        display: inline-block;
+      }
+      .title {
+        top: 17.5mm;
+        font-family: var(--f-serif);
+        font-weight: 700;
+        font-size: 3.3mm;
+        letter-spacing: 0.14em;
+        color: var(--olive);
+      }
+      .title > span {
+        margin-right: -0.14em;
+      }
+      .name {
+        font-family: var(--f-serif);
+        font-weight: 700;
+        font-size: 7.2mm;
+        letter-spacing: 0.14em;
+        color: var(--brown);
+      }
+      .name > span {
+        margin-right: -0.14em;
+      }
+      .name1 {
+        top: 30mm;
+      }
+      .amp {
+        top: 36.6mm;
+        font-family: var(--f-script);
+        font-weight: 700;
+        font-size: 6.4mm;
+        color: var(--honey);
+      }
+      .name2 {
+        top: 43.4mm;
+      }
+      .date {
+        top: 51.2mm;
+        font-family: var(--f-ui);
+        font-weight: 700;
+        font-size: 2.9mm;
+        letter-spacing: 0.115em;
+        color: var(--olive);
+      }
+      .date > span {
+        margin-right: -0.115em;
+      }
+      .love {
+        left: 4mm;
+        width: 20mm;
+        font-family: var(--f-script);
+        font-weight: 700;
+        color: var(--olive);
+        transform: translateY(-50%) rotate(-8deg);
+      }
+      .love1 {
+        top: 64.6mm;
+        font-size: 5.2mm;
+      }
+      .love2 {
+        top: 70.6mm;
+        font-size: 6.6mm;
+        color: var(--brown);
+      }
+      .lheart {
+        position: absolute;
+        left: 18.6mm;
+        top: 67mm;
+        width: 2.6mm;
+        height: 2.6mm;
+        color: #e9a88a;
+        z-index: 2;
+      }
+
+      @media print {
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+          background: #fff;
+        }
+        .ui {
+          display: none;
+        }
+        .page {
+          zoom: 1 !important;
+          margin: 0;
+          box-shadow: none;
+          break-after: page;
+        }
+        .page:last-child {
+          break-after: auto;
+        }
+      }
+    </style>
+    <style id="pageRule"></style>
+  </head>
+  <body>
+    <div class="ui">
+      <p>
+        <label
+          >Round tags <input id="nR" type="number" min="0" max="500" value="8"
+        /></label>
+        <label
+          >Seserahan tags
+          <input id="nS" type="number" min="0" max="500" value="8"
+        /></label>
+      </p>
+      <p>
+        <label
+          >Round diameter (cm)
+          <input id="inD" type="number" min="2" max="19.8" step="0.1" value="5"
+        /></label>
+        <label
+          >Seserahan width (cm)
+          <input id="inW" type="number" min="3" max="19.8" step="0.1" value="5"
+        /></label>
+        <label
+          >height (cm)
+          <input id="inH" type="number" min="4" max="28" step="0.1" value="8"
+        /></label>
+        <label
+          >Paper
+          <select id="inP">
+            <option value="297">A4</option>
+            <option value="330">F4</option>
+          </select></label
+        >
+      </p>
+      <button id="bp">Print / Save as PDF</button>
+      <p id="note"></p>
+    </div>
+    <div id="stage"></div>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs id="defs"></defs>
+    </svg>
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+      id="sesDefs"
+    ></svg>
+    <script>
+      (function () {
+        var SES = {
+          tag: {
+            widthCm: 5,
+            heightCm: 8,
+            cornerRadiusMm: 3, // single-tag view only
+            holeDiameterMm: 4, // ribbon hole (physical, not scaled)
+            holeFromTopMm: 8.5, // top edge to hole centre
+          },
+          sheet: {
+            widthMm: 210,
+            heightMm: 297,
+            marginMm: 3.5, // smallest paper margin
+          },
+          text: {
+            title: "OUR WEDDING DAY",
+            name1: "PUTRI",
+            amp: "&",
+            name2: "YOGA",
+            date: "17 JANUARY 2027",
+            love1: "With",
+            love2: "Love",
+          },
+        };
+
+        /* Fit as many tags as possible: a main block in one orientation,
+     plus the leftover strip below filled with tags turned 90 degrees. */
+        function pack(aw, ah, W, H) {
+          var best = { total: -1 };
+          function fl(a, b) {
+            return Math.floor(a / b + 1e-6);
+          }
+          [false, true].forEach(function (rot) {
+            var w = rot ? H : W,
+              h = rot ? W : H;
+            for (var n = fl(ah, h); n >= 0; n--) {
+              var c1 = fl(aw, w),
+                c2 = fl(aw, h),
+                r2 = fl(ah - n * h, w);
+              var total = c1 * n + c2 * r2;
+              if (total > best.total)
+                best = {
+                  total: total,
+                  blocks: [
+                    { cols: c1, rows: n, w: w, h: h, rot: rot },
+                    { cols: c2, rows: r2, w: h, h: w, rot: !rot },
+                  ],
+                };
+            }
+          });
+          return best;
+        }
+
+        /* ===== round tag ===== */
+        var ROUND = (function () {
+          var CONFIG = {
+            diameterMm: 50,
+            shape: "round",
+            title: "THE WEDDING OF",
+            name1: "PUTRI",
+            name2: "YOGA",
+            date: "17 JANUARY 2027",
+            price: "",
+          };
+          /* ---------- flowers ---------- */
+          function petals(n, cy, rx, ry, fill, offset, stroke) {
+            var s = "";
+            for (var i = 0; i < n; i++)
+              s +=
+                '<ellipse cy="' +
+                cy +
+                '" rx="' +
+                rx +
+                '" ry="' +
+                ry +
+                '" fill="' +
+                fill +
+                '"' +
+                (stroke ? ' stroke="' + stroke + '" stroke-width="1.5"' : "") +
+                ' transform="rotate(' +
+                ((i + offset) * 360) / n +
+                ')"/>';
+            return s;
+          }
+          function sunLines() {
+            var s = "";
+            for (var i = 0; i < 14; i++)
+              s +=
+                '<path d="M0 -20V-42" stroke="#d9a441" stroke-width=".9" opacity=".55" stroke-linecap="round" transform="rotate(' +
+                ((i + 0.5) * 360) / 14 +
+                ')"/>';
+            return s;
+          }
+          function sunSeeds() {
+            return [
+              [5, "1.3 3.8"],
+              [9, "1.7 4"],
+              [12.5, "2 4.4"],
+            ]
+              .map(function (a) {
+                return (
+                  '<circle r="' +
+                  a[0] +
+                  '" fill="none" stroke="#d9a441" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="' +
+                  a[1] +
+                  '" opacity=".9"/>'
+                );
+              })
+              .join("");
+          }
+          document.getElementById("defs").innerHTML =
+            '<g id="sun">' +
+            petals(14, -33, 8.2, 17, "#d9a441", 0) +
+            petals(14, -31, 7.6, 15.5, "#f6c945", 0.5) +
+            sunLines() +
+            '<circle r="18" fill="#76543a"/><circle r="14.5" fill="#5e4230"/>' +
+            sunSeeds() +
+            "</g>" +
+            '<g id="daisy">' +
+            petals(11, -29, 9, 20, "#fffdf5", 0, "#e0ce9a") +
+            '<circle r="14" fill="#f6c945"/></g>' +
+            '<g id="pink">' +
+            petals(5, -26, 20, 23, "#f5c6a5", 0) +
+            '<circle r="13" fill="#f6c945"/></g>';
+
+          /* ---------- one tag, drawn on a 100 x 100 canvas ---------- */
+          function flower(id, angle, dist, size) {
+            var a = (angle * Math.PI) / 180;
+            return (
+              '<use href="#' +
+              id +
+              '" transform="translate(' +
+              (50 + dist * Math.cos(a)).toFixed(2) +
+              " " +
+              (50 + dist * Math.sin(a)).toFixed(2) +
+              ") scale(" +
+              size / 100 +
+              ')"/>'
+            );
+          }
+          function esc(v) {
+            return v.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+          }
+          function text(v, y, size, family, weight, color, spacing) {
+            return (
+              '<text x="' +
+              (50 + spacing / 2) +
+              '" y="' +
+              y +
+              '" text-anchor="middle" font-family="' +
+              family +
+              '" font-size="' +
+              size +
+              '" font-weight="' +
+              weight +
+              '" fill="' +
+              color +
+              '" letter-spacing="' +
+              spacing +
+              '">' +
+              esc(v) +
+              "</text>"
+            );
+          }
+          var SERIF = "'Cormorant Garamond',Georgia,serif",
+            SANS = "'DM Sans',system-ui,sans-serif",
+            SCRIPT = "'Dancing Script',cursive";
+
+          function tag(x, y) {
+            var D = CONFIG.diameterMm,
+              box = D; // entered size = cut size
+            var square = CONFIG.shape === "square";
+            var view = 104,
+              o = -2;
+            return (
+              '<svg class="rtag" xmlns="http://www.w3.org/2000/svg" width="' +
+              box +
+              'mm" height="' +
+              box +
+              'mm" viewBox="' +
+              o +
+              " " +
+              o +
+              " " +
+              view +
+              " " +
+              view +
+              '"' +
+              (x === undefined
+                ? ""
+                : ' style="left:' + x + "mm;top:" + y + 'mm"') +
+              ">" +
+              '<circle cx="50" cy="50" r="41" fill="#fff"/>' +
+              '<circle cx="50" cy="50" r="38.5" fill="none" stroke="#a8b58a" stroke-width=".5"/>' +
+              '<path d="M50 11.5A38.5 38.5 0 0 1 88.5 50" fill="none" stroke="#fff" stroke-width="1"/>' +
+              '<path d="M50 11.5A38.5 38.5 0 0 1 88.5 50" fill="none" stroke="#d9a441" stroke-width=".6" stroke-dasharray="1.2 1"/>' +
+              flower("sun", 224, 41, 17) +
+              flower("sun", 243, 41, 11) +
+              flower("daisy", 257, 42, 7) +
+              flower("daisy", 198, 42, 7) +
+              flower("pink", 180, 42.5, 7) +
+              flower("pink", 352, 42.5, 7) +
+              flower("daisy", 9, 42, 8.5) +
+              flower("sun", 34, 38.5, 19) +
+              flower("sun", 57, 40, 13) +
+              flower("daisy", 76, 42, 7) +
+              text(CONFIG.title, 27.5, 3.6, SANS, 500, "#68794d", 0.6) +
+              text(CONFIG.name1, 42, 15, SERIF, 700, "#76543a", 0.5) +
+              text("&", 51, 10, SCRIPT, 700, "#d9a441", 0) +
+              text(CONFIG.name2, 63.5, 15, SERIF, 700, "#76543a", 0.5) +
+              text(CONFIG.date, 73, 4.3, SANS, 700, "#68794d", 0.5) +
+              text(CONFIG.price, 79.8, 4.5, SANS, 700, "#68794d", 0.5) +
+              /* cut guide */
+              (square
+                ? '<rect x="-1.8" y="-1.8" width="103.6" height="103.6"'
+                : '<circle cx="50" cy="50" r="51.75"') +
+              ' fill="none" stroke="#76543a" stroke-width=".3" stroke-dasharray="1.5 1.2"/>' +
+              "</svg>"
+            );
+          }
+
+          var MARGIN = 4,
+            count = 0;
+          /* Most tags per page: plain grid, or (round only) zig-zag rows/columns
+         so the circles nest into each other. Returns top-left points in mm. */
+          function layout(W, H, d, square) {
+            var best = [];
+            function attempt(w, h, swap, dx, short) {
+              var n = Math.floor((w - (short ? 0 : dx)) / d + 1e-6);
+              if (n < 1 || h < d) return;
+              var dy = Math.sqrt(d * d - dx * dx),
+                pts = [];
+              var rows = Math.floor((h - d) / dy + 1e-6) + 1;
+              for (var r = 0; r < rows; r++) {
+                var m = short && r % 2 ? n - 1 : n;
+                for (var c = 0; c < m; c++) {
+                  var x = c * d + (r % 2 ? dx : 0),
+                    y = r * dy;
+                  pts.push(swap ? [y, x] : [x, y]);
+                }
+              }
+              if (pts.length > best.length) best = pts;
+            }
+            [
+              [W, H, false],
+              [H, W, true],
+            ].forEach(function (o) {
+              attempt(o[0], o[1], o[2], 0, false);
+              if (square) return;
+              attempt(o[0], o[1], o[2], d / 2, true);
+              var spare = o[0] - Math.floor(o[0] / d) * d;
+              attempt(o[0], o[1], o[2], Math.min(spare, d / 2), false);
+            });
+            return best;
+          }
+
+          return { config: CONFIG, tag: tag, layout: layout };
+        })();
+
+        /* ===== seserahan tag ===== */
+        function seserahan(Wmm, Hmm) {
+          var CONFIG = SES,
+            T = SES.tag;
+          function f(n) {
+            return Math.round(n * 100) / 100;
+          }
+
+          /* ---------- Artwork ---------- */
+          function sunflower() {
+            var s = '<symbol id="sf" viewBox="-50 -50 100 100">',
+              i;
+            s += '<g fill="#D9A441">';
+            for (i = 0; i < 14; i++)
+              s +=
+                '<ellipse cx="0" cy="-33" rx="8.2" ry="17" transform="rotate(' +
+                (i * 360) / 14 +
+                ')"/>';
+            s += '</g><g fill="#F6C945">';
+            for (i = 0; i < 14; i++)
+              s +=
+                '<ellipse cx="0" cy="-31" rx="7.6" ry="15.5" transform="rotate(' +
+                ((i + 0.5) * 360) / 14 +
+                ')"/>';
+            s += "</g>";
+            for (i = 0; i < 14; i++)
+              s +=
+                '<path d="M0 -20V-42" stroke="#D9A441" stroke-width=".9" opacity=".55" stroke-linecap="round" fill="none" transform="rotate(' +
+                ((i + 0.5) * 360) / 14 +
+                ')"/>';
+            s +=
+              '<circle r="18" fill="#76543A"/><circle r="14.5" fill="#5E4230"/>';
+            [
+              [5, "1.3 3.8"],
+              [9, "1.7 4.0"],
+              [12.5, "2 4.4"],
+            ].forEach(function (a) {
+              s +=
+                '<circle r="' +
+                a[0] +
+                '" fill="none" stroke="#D9A441" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="' +
+                a[1] +
+                '" opacity=".9"/>';
+            });
+            return s + "</symbol>";
+          }
+          function daisy() {
+            var s = '<symbol id="dz" viewBox="-50 -50 100 100">',
+              i;
+            for (i = 0; i < 10; i++)
+              s +=
+                '<ellipse cx="0" cy="-30" rx="7.2" ry="17" fill="#FFFDF5" stroke="#E0CE9A" stroke-width="1.2" transform="rotate(' +
+                i * 36 +
+                ')"/>';
+            s +=
+              '<circle r="12" fill="#F6C945" stroke="#D9A441" stroke-width="1.5"/><circle r="5" fill="#D9A441"/>';
+            return s + "</symbol>";
+          }
+          var leafSym =
+            '<symbol id="leaf" viewBox="0 0 40 28"><path d="M0 14C9 -2 28 -2 40 14 28 30 9 30 0 14Z" fill="#A8B58A"/><path d="M2 14H36" stroke="#68794D" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></symbol>';
+          var heartSym =
+            '<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.5 3 5 6.4 5c2 0 3.5 1.1 5.6 3.2C14.1 6.1 15.6 5 17.6 5 21 5 23 8.5 21.6 11.8 19.5 16.4 12 21 12 21z" fill="currentColor"/></symbol>';
+
+          // tiny divider: two gold lines, sage dots and a heart
+          function divider(cy) {
+            return (
+              '<path d="M14 ' +
+              cy +
+              'H22.4" stroke="#D9A441" stroke-width=".3" stroke-linecap="round"/>' +
+              '<path d="M27.6 ' +
+              cy +
+              'H36" stroke="#D9A441" stroke-width=".3" stroke-linecap="round"/>' +
+              '<circle cx="12" cy="' +
+              cy +
+              '" r=".5" fill="#A8B58A"/><circle cx="38" cy="' +
+              cy +
+              '" r=".5" fill="#A8B58A"/>' +
+              '<use href="#heart" x="23.2" y="' +
+              (cy - 1.7) +
+              '" width="3.6" height="3.6" style="color:#E9A88A"/>'
+            );
+          }
+
+          // Corner bouquet
+          function bouquet(size, m) {
+            var x = 50 - m,
+              y = 80 - m,
+              Z = size;
+            function p(v) {
+              return f((v / 100) * Z);
+            }
+            function leaf(l, t, rot) {
+              var w = (34 / 100) * Z,
+                h = (w * 28) / 40;
+              return (
+                '<use href="#leaf" x="' +
+                p(l) +
+                '" y="' +
+                p(t) +
+                '" width="' +
+                f(w) +
+                '" height="' +
+                f(h) +
+                '" transform="rotate(' +
+                rot +
+                " " +
+                f(p(l) + w / 2) +
+                " " +
+                f(p(t) + h / 2) +
+                ')"/>'
+              );
+            }
+            function box(sym, l, t, w) {
+              return (
+                '<use href="#' +
+                sym +
+                '" x="' +
+                p(l) +
+                '" y="' +
+                p(t) +
+                '" width="' +
+                p(w) +
+                '" height="' +
+                p(w) +
+                '"/>'
+              );
+            }
+            return (
+              '<g transform="translate(' +
+              x +
+              " " +
+              y +
+              ') scale(-1 -1)">' +
+              leaf(46, 2, 25) +
+              leaf(2, 50, 75) +
+              leaf(42, 52, -20) +
+              box("sf", 0, 0, 62) +
+              box("sf", 48, 30, 38) +
+              box("sf", 12, 58, 26) +
+              box("dz", 62, 6, 15) +
+              box("dz", 36, 70, 15) +
+              "</g>"
+            );
+          }
+
+          var art =
+            "<defs>" + sunflower() + daisy() + leafSym + heartSym + "</defs>";
+
+          // Hole guide, in physical mm
+          function holeSvg() {
+            var r = T.holeDiameterMm / 2,
+              cx = Wmm / 2,
+              cy = T.holeFromTopMm;
+            return (
+              '<svg class="hole" viewBox="0 0 ' +
+              Wmm +
+              " " +
+              Hmm +
+              '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+              '<circle cx="' +
+              cx +
+              '" cy="' +
+              cy +
+              '" r="' +
+              f(r + 1.3) +
+              '" fill="none" stroke="#A8B58A" stroke-width=".4"/>' +
+              '<circle cx="' +
+              cx +
+              '" cy="' +
+              cy +
+              '" r="' +
+              r +
+              '" fill="none" stroke="#D9A441" stroke-width=".25" stroke-dasharray=".7 .5"/></svg>'
+            );
+          }
+
+          function tagHTML(cls, style) {
+            var tx = CONFIG.text;
+            function esc(v) {
+              return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+            }
+            function line(c, max, v) {
+              return (
+                '<p class="t ' +
+                c +
+                '"><span data-max="' +
+                max +
+                '">' +
+                esc(v) +
+                "</span></p>"
+              );
+            }
+            return (
+              '<div class="tag ' +
+              cls +
+              '"' +
+              (style ? ' style="' + style + '"' : "") +
+              ">" +
+              '<div class="design">' +
+              '<div class="corner br"><svg class="art" viewBox="0 0 50 80">' +
+              bouquet(28, 2.2) +
+              "</svg></div>" +
+              '<div class="mid"><svg class="art" viewBox="0 0 50 80">' +
+              divider(22.6) +
+              "</svg>" +
+              line("title", 38, tx.title) +
+              line("name name1", 36, tx.name1) +
+              line("amp", 10, tx.amp) +
+              line("name name2", 36, tx.name2) +
+              line("date", 36, tx.date) +
+              '</div><div class="corner bl">' +
+              line("love love1", 18, tx.love1) +
+              line("love love2", 18, tx.love2) +
+              '<svg class="lheart" viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg>' +
+              "</div></div>" +
+              holeSvg() +
+              "</div>"
+            );
+          }
+
+          document.getElementById("sesDefs").innerHTML = art;
+          return tagHTML;
+        }
+
+        var MM = 96 / 25.4,
+          MARGIN = 4;
+        function val(id, lo, hi) {
+          var el = document.getElementById(id),
+            n = parseFloat(el.value);
+          var v = Math.min(hi, Math.max(lo, isNaN(n) ? lo : n));
+          el.value = v;
+          return v;
+        }
+        function f2(n) {
+          return Math.round(n * 100) / 100;
+        }
+
+        function build() {
+          var root = document.documentElement;
+          var nR = Math.round(val("nR", 0, 500)),
+            nS = Math.round(val("nS", 0, 500));
+          var D = Math.round(val("inD", 2, 19.8) * 10);
+          var W = Math.round(val("inW", 3, 19.8) * 10),
+            H = Math.round(val("inH", 4, 28) * 10);
+          var PH = +document.getElementById("inP").value,
+            aw = 210 - 2 * MARGIN,
+            ah = PH - 2 * MARGIN;
+          var k = Math.min(W / 50, H / 80);
+          ROUND.config.diameterMm = D;
+          var tagHTML = seserahan(W, H);
+          [
+            ["--W", W],
+            ["--H", H],
+            ["--k", k.toFixed(5)],
+            ["--dw", W / k],
+            ["--dh", H / k],
+          ].forEach(function (v) {
+            root.style.setProperty(v[0], v[1]);
+          });
+
+          var leftR = nR,
+            leftS = nS,
+            pages = [];
+          while (leftR > 0 || leftS > 0) {
+            var rects = [],
+              used = 0;
+            if (leftS > 0) {
+              var y = 0;
+              pack(aw, ah, W, H).blocks.forEach(function (b) {
+                var n = Math.min(leftS - rects.length, b.cols * b.rows),
+                  x0 = (aw - b.cols * b.w) / 2;
+                for (var i = 0; i < n; i++) {
+                  var p = {
+                    x: x0 + (i % b.cols) * b.w,
+                    y: y + Math.floor(i / b.cols) * b.h,
+                    w: b.w,
+                    h: b.h,
+                    rot: b.rot,
+                  };
+                  rects.push(p);
+                  used = Math.max(used, p.y + p.h);
+                }
+                y += b.rows * b.h;
+              });
+              leftS -= rects.length;
+            }
+            var rounds = [];
+            if (leftR > 0) {
+              rounds = ROUND.layout(aw, ah - used, D, false)
+                .sort(function (p, q) {
+                  return p[1] - q[1] || p[0] - q[0];
+                })
+                .slice(0, leftR);
+              leftR -= rounds.length;
+            }
+            if (!rects.length && !rounds.length) break;
+            pages.push({ rects: rects, rounds: rounds, used: used });
+          }
+
+          var stage = document.getElementById("stage");
+          stage.innerHTML = pages
+            .map(function (pg) {
+              var maxX = 0,
+                maxY = 0;
+              pg.rounds.forEach(function (p) {
+                maxX = Math.max(maxX, p[0] + D);
+                maxY = Math.max(maxY, p[1] + D);
+              });
+              var top = (PH - pg.used - maxY) / 2,
+                html = "",
+                cuts = "";
+              pg.rects.forEach(function (p) {
+                var x = MARGIN + p.x,
+                  y = top + p.y;
+                html += tagHTML(
+                  "sheetTag",
+                  p.rot
+                    ? "left:" +
+                        f2(x + p.w) +
+                        "mm;top:" +
+                        f2(y) +
+                        "mm;transform:rotate(90deg)"
+                    : "left:" + f2(x) + "mm;top:" + f2(y) + "mm",
+                );
+                cuts +=
+                  "M" +
+                  f2(x) +
+                  " " +
+                  f2(y) +
+                  "h" +
+                  p.w +
+                  "v" +
+                  p.h +
+                  "h" +
+                  -p.w +
+                  "z";
+              });
+              pg.rounds.forEach(function (p) {
+                html += ROUND.tag(
+                  f2((210 - maxX) / 2 + p[0]),
+                  f2(top + pg.used + p[1]),
+                );
+              });
+              return (
+                '<div class="page" style="height:' +
+                PH +
+                'mm">' +
+                html +
+                '<svg class="marks" width="210mm" height="' +
+                PH +
+                'mm" viewBox="0 0 210 ' +
+                PH +
+                '"><path d="' +
+                cuts +
+                '" fill="none" stroke="#76543a" stroke-opacity=".6" stroke-width=".15"/></svg></div>'
+              );
+            })
+            .join("");
+
+          document.getElementById("pageRule").textContent =
+            "@page{size:210mm " + PH + "mm;margin:0}";
+          var gotR = 0,
+            gotS = 0;
+          pages.forEach(function (p) {
+            gotR += p.rounds.length;
+            gotS += p.rects.length;
+          });
+          document.getElementById("note").textContent =
+            gotR +
+            " round + " +
+            gotS +
+            " seserahan tags on " +
+            pages.length +
+            (pages.length === 1 ? " page" : " pages") +
+            (gotR < nR
+              ? ". Some round tags do not fit: make them smaller."
+              : "") +
+            ". Print at 100%, margins None, Background graphics on.";
+          fitText();
+          fit();
+        }
+
+        /* shrink a line only if it would overflow */
+        function fitText() {
+          document.querySelectorAll(".page").forEach(function (p) {
+            p.style.zoom = 1;
+          });
+          document.querySelectorAll("[data-max]").forEach(function (el) {
+            var p = el.parentNode;
+            p.style.fontSize = "";
+            var max = parseFloat(el.getAttribute("data-max")) * MM,
+              w = el.offsetWidth;
+            if (w > max)
+              p.style.fontSize =
+                (parseFloat(getComputedStyle(p).fontSize) * max) / w + "px";
+          });
+        }
+        function fit() {
+          var z = Math.min(1, (window.innerWidth - 32) / (210 * MM));
+          document.querySelectorAll(".page").forEach(function (p) {
+            p.style.zoom = z;
+          });
+        }
+
+        ["nR", "nS", "inD", "inW", "inH", "inP"].forEach(function (id) {
+          document.getElementById(id).onchange = build;
+        });
+        document.getElementById("bp").onclick = function () {
+          window.print();
+        };
+        window.onresize = fit;
+        build();
+        if (document.fonts && document.fonts.ready)
+          document.fonts.ready.then(function () {
+            fitText();
+            fit();
+          });
+      })();
+    </script>
+  </body>
+</html>

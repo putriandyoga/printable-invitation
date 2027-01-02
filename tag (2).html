@@ -1,172 +1,387 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Round Tag Putri and Yoga</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=DM+Sans:wght@500;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:#e9e4d9;color:#76543a;font:14px/1.5 "DM Sans",system-ui,sans-serif}
-.ui{max-width:760px;margin:0 auto;padding:16px;text-align:center}
-button{min-height:44px;margin:4px;padding:0 20px;border:2px solid #76543a;border-radius:99px;background:#fff8e7;color:#76543a;font:700 14px "DM Sans",system-ui,sans-serif;cursor:pointer}
-button.on{background:#a8b58a}
-#stage{padding:0 16px 32px;display:flex;justify-content:center}
-.page{box-shadow:0 10px 24px -10px rgba(94,66,48,.5);position:relative;flex:none}
-#sheet{width:210mm;height:297mm;display:none}
-.page svg.tag{position:absolute}
-#single svg.tag{left:5mm;top:5mm}
-body.a4 #single{display:none}
-body.a4 #sheet{display:block}
-@media print{
-  html,body{margin:0;padding:0;background:#fff}
-  .ui{display:none}
-  #stage{display:block;padding:0}
-  .page{box-shadow:none;zoom:1!important;overflow:hidden}
-}
-input,select{font:inherit;min-height:36px;margin:0 10px 0 4px}
-input{width:80px}
-.page{background:#fbe8a6}
-@media print{html,body{background:#fbe8a6}}
-</style>
-<style id="pageRule"></style>
-</head>
-<body>
-<div class="ui">
-  <p id="note"></p>
-  <p><label>Diameter (cm) <input id="inD" type="number" min="2" max="19.8" step="0.1" value="6"></label>
-  <label>Paper <select id="inP"><option value="297">A4 (21 × 29.7 cm)</option><option value="330">F4 (21 × 33 cm)</option></select></label>
-  <label>Cut shape <select id="inS"><option value="round">Round</option><option value="square">Square</option></select></label></p>
-  <button id="b1" class="on">Single tag</button>
-  <button id="b2">Full page</button>
-  <button id="bp">Print / Save as PDF</button>
-</div>
-<div id="stage">
-  <div class="page" id="single"></div>
-  <div class="page" id="sheet"></div>
-</div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Round Tag Putri and Yoga</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=DM+Sans:wght@500;700&family=Dancing+Script:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body {
+        margin: 0;
+        background: #e9e4d9;
+        color: #76543a;
+        font:
+          14px/1.5 "DM Sans",
+          system-ui,
+          sans-serif;
+      }
+      .ui {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 16px;
+        text-align: center;
+      }
+      button {
+        min-height: 44px;
+        margin: 4px;
+        padding: 0 20px;
+        border: 2px solid #76543a;
+        border-radius: 99px;
+        background: #fff8e7;
+        color: #76543a;
+        font:
+          700 14px "DM Sans",
+          system-ui,
+          sans-serif;
+        cursor: pointer;
+      }
+      button.on {
+        background: #a8b58a;
+      }
+      #stage {
+        padding: 0 16px 32px;
+        display: flex;
+        justify-content: center;
+      }
+      .page {
+        box-shadow: 0 10px 24px -10px rgba(94, 66, 48, 0.5);
+        position: relative;
+        flex: none;
+      }
+      #sheet {
+        width: 210mm;
+        height: 297mm;
+        display: none;
+      }
+      .page svg.tag {
+        position: absolute;
+      }
+      #single svg.tag {
+        left: 5mm;
+        top: 5mm;
+      }
+      body.a4 #single {
+        display: none;
+      }
+      body.a4 #sheet {
+        display: block;
+      }
+      @media print {
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+          background: #fff;
+        }
+        .ui {
+          display: none;
+        }
+        #stage {
+          display: block;
+          padding: 0;
+        }
+        .page {
+          box-shadow: none;
+          zoom: 1 !important;
+          overflow: hidden;
+        }
+      }
+      input,
+      select {
+        font: inherit;
+        min-height: 36px;
+        margin: 0 10px 0 4px;
+      }
+      input {
+        width: 80px;
+      }
+      .page {
+        background: #fff;
+      }
+    </style>
+    <style id="pageRule"></style>
+  </head>
+  <body>
+    <div class="ui">
+      <p id="note"></p>
+      <p>
+        <label
+          >Diameter (cm)
+          <input id="inD" type="number" min="2" max="19.8" step="0.1" value="6"
+        /></label>
+        <label
+          >Paper
+          <select id="inP">
+            <option value="297">A4 (21 × 29.7 cm)</option>
+            <option value="330">F4 (21 × 33 cm)</option>
+          </select></label
+        >
+        <label
+          >Cut shape
+          <select id="inS">
+            <option value="round">Round</option>
+            <option value="square">Square</option>
+          </select></label
+        >
+      </p>
+      <button id="b1" class="on">Single tag</button>
+      <button id="b2">Full page</button>
+      <button id="bp">Print / Save as PDF</button>
+    </div>
+    <div id="stage">
+      <div class="page" id="single"></div>
+      <div class="page" id="sheet"></div>
+    </div>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs id="defs"></defs>
+    </svg>
 
-<script>
-/* ===== CHANGE THINGS HERE ===== */
-var CONFIG = {
-  diameterMm: 60,               // tag size
-  title: "THE WEDDING OF",
-  name1: "PUTRI",
-  name2: "YOGA",
-  date: "17 JANUARY 2027",
-  price: "Rp.220.000"           // use "" to remove this line
-};
+    <script>
+      /* ===== CHANGE THINGS HERE ===== */
+      var CONFIG = {
+        diameterMm: 60, // tag size
+        title: "THE WEDDING OF",
+        name1: "PUTRI",
+        name2: "YOGA",
+        date: "17 JANUARY 2027",
+        price: "", // use "" to remove this line
+      };
 
-/* ---------- flowers ---------- */
-function petals(n, cy, rx, ry, fill, offset, stroke) {
-  var s = "";
-  for (var i = 0; i < n; i++)
-    s += '<ellipse cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '"' +
-      (stroke ? ' stroke="' + stroke + '" stroke-width="1.5"' : '') +
-      ' transform="rotate(' + ((i + offset) * 360 / n) + ')"/>';
-  return s;
-}
-document.getElementById("defs").innerHTML =
-  '<g id="sun">' + petals(16, -32, 8, 18, "#e8ad2f", 0) + petals(16, -30, 7, 16, "#ffd23f", .5) +
-  '<circle r="21" fill="#76543a"/><circle r="16" fill="#5e4230"/>' +
-  '<circle r="11" fill="none" stroke="#d9a441" stroke-width="2.5" stroke-linecap="round" stroke-dasharray=".5 6"/></g>' +
-  '<g id="daisy">' + petals(11, -29, 9, 20, "#fffdf5", 0, "#dcc98f") + '<circle r="14" fill="#f6c945"/></g>' +
-  '<g id="pink">' + petals(5, -26, 20, 23, "#f3bfb4", 0) + '<circle r="13" fill="#f6c945"/></g>';
+      /* ---------- flowers ---------- */
+      function petals(n, cy, rx, ry, fill, offset, stroke) {
+        var s = "";
+        for (var i = 0; i < n; i++)
+          s +=
+            '<ellipse cy="' +
+            cy +
+            '" rx="' +
+            rx +
+            '" ry="' +
+            ry +
+            '" fill="' +
+            fill +
+            '"' +
+            (stroke ? ' stroke="' + stroke + '" stroke-width="1.5"' : "") +
+            ' transform="rotate(' +
+            ((i + offset) * 360) / n +
+            ')"/>';
+        return s;
+      }
+      function sunLines() {
+        var s = "";
+        for (var i = 0; i < 14; i++)
+          s +=
+            '<path d="M0 -20V-42" stroke="#d9a441" stroke-width=".9" opacity=".55" stroke-linecap="round" transform="rotate(' +
+            ((i + 0.5) * 360) / 14 +
+            ')"/>';
+        return s;
+      }
+      function sunSeeds() {
+        return [
+          [5, "1.3 3.8"],
+          [9, "1.7 4"],
+          [12.5, "2 4.4"],
+        ]
+          .map(function (a) {
+            return (
+              '<circle r="' +
+              a[0] +
+              '" fill="none" stroke="#d9a441" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="' +
+              a[1] +
+              '" opacity=".9"/>'
+            );
+          })
+          .join("");
+      }
+      document.getElementById("defs").innerHTML =
+        '<g id="sun">' +
+        petals(14, -33, 8.2, 17, "#d9a441", 0) +
+        petals(14, -31, 7.6, 15.5, "#f6c945", 0.5) +
+        sunLines() +
+        '<circle r="18" fill="#76543a"/><circle r="14.5" fill="#5e4230"/>' +
+        sunSeeds() +
+        "</g>" +
+        '<g id="daisy">' +
+        petals(11, -29, 9, 20, "#fffdf5", 0, "#e0ce9a") +
+        '<circle r="14" fill="#f6c945"/></g>' +
+        '<g id="pink">' +
+        petals(5, -26, 20, 23, "#f5c6a5", 0) +
+        '<circle r="13" fill="#f6c945"/></g>';
 
-/* ---------- one tag, drawn on a 100 x 100 canvas ---------- */
-function flower(id, angle, dist, size) {
-  var a = angle * Math.PI / 180;
-  return '<use href="#' + id + '" transform="translate(' + (50 + dist * Math.cos(a)).toFixed(2) + ' ' +
-    (50 + dist * Math.sin(a)).toFixed(2) + ') scale(' + size / 100 + ')"/>';
-}
-function esc(v) { return v.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-function text(v, y, size, family, weight, color, spacing) {
-  return '<text x="' + (50 + spacing / 2) + '" y="' + y + '" text-anchor="middle" font-family="' + family +
-    '" font-size="' + size + '" font-weight="' + weight + '" fill="' + color +
-    '" letter-spacing="' + spacing + '">' + esc(v) + '</text>';
-}
-var SERIF = "'Cormorant Garamond',Georgia,serif",
-    SANS = "'DM Sans',system-ui,sans-serif",
-    SCRIPT = "'Dancing Script',cursive";
+      /* ---------- one tag, drawn on a 100 x 100 canvas ---------- */
+      function flower(id, angle, dist, size) {
+        var a = (angle * Math.PI) / 180;
+        return (
+          '<use href="#' +
+          id +
+          '" transform="translate(' +
+          (50 + dist * Math.cos(a)).toFixed(2) +
+          " " +
+          (50 + dist * Math.sin(a)).toFixed(2) +
+          ") scale(" +
+          size / 100 +
+          ')"/>'
+        );
+      }
+      function esc(v) {
+        return v.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      }
+      function text(v, y, size, family, weight, color, spacing) {
+        return (
+          '<text x="' +
+          (50 + spacing / 2) +
+          '" y="' +
+          y +
+          '" text-anchor="middle" font-family="' +
+          family +
+          '" font-size="' +
+          size +
+          '" font-weight="' +
+          weight +
+          '" fill="' +
+          color +
+          '" letter-spacing="' +
+          spacing +
+          '">' +
+          esc(v) +
+          "</text>"
+        );
+      }
+      var SERIF = "'Cormorant Garamond',Georgia,serif",
+        SANS = "'DM Sans',system-ui,sans-serif",
+        SCRIPT = "'Dancing Script',cursive";
 
-function tag(x, y) {
-  var D = CONFIG.diameterMm, box = D;   // entered size = cut size
-  var square = CONFIG.shape === "square";
-  var view = 104, o = -2;
-  return '<svg class="tag" xmlns="http://www.w3.org/2000/svg" width="' + box + 'mm" height="' + box + 'mm" viewBox="' +
-    o + ' ' + o + ' ' + view + ' ' + view + '"' +
-    (x === undefined ? '' : ' style="left:' + x + 'mm;top:' + y + 'mm"') + '>' +
-    '<rect x="-2" y="-2" width="104" height="104" fill="#fbe8a6"/>' +
-    '<circle cx="50" cy="50" r="41" fill="#fffdf4"/>' +
-    '<circle cx="50" cy="50" r="38.5" fill="none" stroke="#a8b58a" stroke-width=".5"/>' +
-    '<path d="M50 11.5A38.5 38.5 0 0 1 88.5 50" fill="none" stroke="#fffdf4" stroke-width="1"/>' +
-    '<path d="M50 11.5A38.5 38.5 0 0 1 88.5 50" fill="none" stroke="#d9a441" stroke-width=".6" stroke-dasharray="1.2 1"/>' +
-    flower("sun", 224, 41, 17) + flower("sun", 243, 41, 11) + flower("daisy", 257, 42, 7) +
-    flower("daisy", 198, 42, 7) + flower("pink", 180, 42.5, 7) +
-    flower("pink", 352, 42.5, 7) + flower("daisy", 9, 42, 8.5) +
-    flower("sun", 34, 38.5, 19) + flower("sun", 57, 40, 13) + flower("daisy", 76, 42, 7) +
-    text(CONFIG.title, 27.5, 3.6, SANS, 500, "#68794d", .6) +
-    text(CONFIG.name1, 42, 15, SERIF, 700, "#8a6444", .5) +
-    text("&", 51, 10, SCRIPT, 700, "#d9a441", 0) +
-    text(CONFIG.name2, 63.5, 15, SERIF, 700, "#8a6444", .5) +
-    text(CONFIG.date, 73, 4.3, SANS, 700, "#68794d", .5) +
-    text(CONFIG.price, 79.8, 4.5, SANS, 700, "#68794d", .5) +
-    /* cut guide */
-    (square ? '<rect x="-1.8" y="-1.8" width="103.6" height="103.6"' : '<circle cx="50" cy="50" r="51.75"') +
-    ' fill="none" stroke="#76543a" stroke-width=".3" stroke-dasharray="1.5 1.2"/>' +
-    '</svg>';
-}
+      function tag(x, y) {
+        var D = CONFIG.diameterMm,
+          box = D; // entered size = cut size
+        var square = CONFIG.shape === "square";
+        var view = 104,
+          o = -2;
+        return (
+          '<svg class="tag" xmlns="http://www.w3.org/2000/svg" width="' +
+          box +
+          'mm" height="' +
+          box +
+          'mm" viewBox="' +
+          o +
+          " " +
+          o +
+          " " +
+          view +
+          " " +
+          view +
+          '"' +
+          (x === undefined ? "" : ' style="left:' + x + "mm;top:" + y + 'mm"') +
+          ">" +
+          '<rect x="-2" y="-2" width="104" height="104" fill="#fff"/>' +
+          '<circle cx="50" cy="50" r="41" fill="#fff"/>' +
+          '<circle cx="50" cy="50" r="38.5" fill="none" stroke="#a8b58a" stroke-width=".5"/>' +
+          '<path d="M50 11.5A38.5 38.5 0 0 1 88.5 50" fill="none" stroke="#fff" stroke-width="1"/>' +
+          '<path d="M50 11.5A38.5 38.5 0 0 1 88.5 50" fill="none" stroke="#d9a441" stroke-width=".6" stroke-dasharray="1.2 1"/>' +
+          flower("sun", 224, 41, 17) +
+          flower("sun", 243, 41, 11) +
+          flower("daisy", 257, 42, 7) +
+          flower("daisy", 198, 42, 7) +
+          flower("pink", 180, 42.5, 7) +
+          flower("pink", 352, 42.5, 7) +
+          flower("daisy", 9, 42, 8.5) +
+          flower("sun", 34, 38.5, 19) +
+          flower("sun", 57, 40, 13) +
+          flower("daisy", 76, 42, 7) +
+          text(CONFIG.title, 27.5, 3.6, SANS, 500, "#68794d", 0.6) +
+          text(CONFIG.name1, 42, 15, SERIF, 700, "#76543a", 0.5) +
+          text("&", 51, 10, SCRIPT, 700, "#d9a441", 0) +
+          text(CONFIG.name2, 63.5, 15, SERIF, 700, "#76543a", 0.5) +
+          text(CONFIG.date, 73, 4.3, SANS, 700, "#68794d", 0.5) +
+          text(CONFIG.price, 79.8, 4.5, SANS, 700, "#68794d", 0.5) +
+          /* cut guide */
+          (square
+            ? '<rect x="-1.8" y="-1.8" width="103.6" height="103.6"'
+            : '<circle cx="50" cy="50" r="51.75"') +
+          ' fill="none" stroke="#76543a" stroke-width=".3" stroke-dasharray="1.5 1.2"/>' +
+          "</svg>"
+        );
+      }
 
-/* ---------- views ---------- */
-var single = document.getElementById("single"), sheet = document.getElementById("sheet");
-var D, cols, rows, paperH = 297;
-function build() {
-  var inD = document.getElementById("inD");
-  var cm = Math.min(19.8, Math.max(2, parseFloat(inD.value) || 6));
-  D = CONFIG.diameterMm = Math.round(cm * 10);
-  paperH = +document.getElementById("inP").value;
-  CONFIG.shape = document.getElementById("inS").value;
-  var gap = 2;
-  cols = Math.max(1, Math.floor((198 + gap) / (D + gap)));
-  rows = Math.max(1, Math.floor((paperH - 12 + gap) / (D + gap)));
-  var x0 = (210 - cols * D - (cols - 1) * gap) / 2,
-      y0 = (paperH - rows * D - (rows - 1) * gap) / 2, html = "";
-  for (var r = 0; r < rows; r++)
-    for (var c = 0; c < cols; c++) html += tag(x0 + c * (D + gap), y0 + r * (D + gap));
-  single.style.width = single.style.height = (D + 10) + "mm";
-  sheet.style.height = paperH + "mm";
-  single.innerHTML = tag();
-  sheet.innerHTML = html;
-}
+      /* ---------- views ---------- */
+      var single = document.getElementById("single"),
+        sheet = document.getElementById("sheet");
+      var D,
+        cols,
+        rows,
+        paperH = 297;
+      function build() {
+        var inD = document.getElementById("inD");
+        var cm = Math.min(19.8, Math.max(2, parseFloat(inD.value) || 6));
+        D = CONFIG.diameterMm = Math.round(cm * 10);
+        paperH = +document.getElementById("inP").value;
+        CONFIG.shape = document.getElementById("inS").value;
+        var gap = 2;
+        cols = Math.max(1, Math.floor((198 + gap) / (D + gap)));
+        rows = Math.max(1, Math.floor((paperH - 12 + gap) / (D + gap)));
+        var x0 = (210 - cols * D - (cols - 1) * gap) / 2,
+          y0 = (paperH - rows * D - (rows - 1) * gap) / 2,
+          html = "";
+        for (var r = 0; r < rows; r++)
+          for (var c = 0; c < cols; c++)
+            html += tag(x0 + c * (D + gap), y0 + r * (D + gap));
+        single.style.width = single.style.height = D + 10 + "mm";
+        sheet.style.height = paperH + "mm";
+        single.innerHTML = tag();
+        sheet.innerHTML = html;
+      }
 
-var a4 = false;
-function fit() {
-  var page = a4 ? sheet : single;
-  page.style.zoom = 1;
-  var s = (window.innerWidth - 32) / page.offsetWidth;
-  page.style.zoom = Math.min(s, a4 ? 1 : 2);
-}
-function mode(isA4) {
-  a4 = isA4;
-  document.body.className = a4 ? "a4" : "";
-  document.getElementById("b1").className = a4 ? "" : "on";
-  document.getElementById("b2").className = a4 ? "on" : "";
-  document.getElementById("pageRule").textContent =
-    "@page{size:" + (a4 ? "210mm " + paperH + "mm" : (D + 10) + "mm " + (D + 10) + "mm") + ";margin:0}";
-  document.getElementById("note").textContent = (a4 ? cols * rows + " tags on " + (paperH === 330 ? "F4" : "A4") + ". " : "") +
-    "Tag " + D / 10 + " cm. Cut on the dashed line. Print at 100%, margins None, Background graphics on.";
-  fit();
-}
-document.getElementById("b1").onclick = function () { mode(false); };
-document.getElementById("b2").onclick = function () { mode(true); };
-document.getElementById("bp").onclick = function () { window.print(); };
-window.onresize = fit;
-["inD", "inP", "inS"].forEach(function (id) {
-  document.getElementById(id).onchange = function () { build(); mode(a4); };
-});
-build();
-mode(false);
-</script>
-</body>
+      var a4 = false;
+      function fit() {
+        var page = a4 ? sheet : single;
+        page.style.zoom = 1;
+        var s = (window.innerWidth - 32) / page.offsetWidth;
+        page.style.zoom = Math.min(s, a4 ? 1 : 2);
+      }
+      function mode(isA4) {
+        a4 = isA4;
+        document.body.className = a4 ? "a4" : "";
+        document.getElementById("b1").className = a4 ? "" : "on";
+        document.getElementById("b2").className = a4 ? "on" : "";
+        document.getElementById("pageRule").textContent =
+          "@page{size:" +
+          (a4 ? "210mm " + paperH + "mm" : D + 10 + "mm " + (D + 10) + "mm") +
+          ";margin:0}";
+        document.getElementById("note").textContent =
+          (a4
+            ? cols * rows + " tags on " + (paperH === 330 ? "F4" : "A4") + ". "
+            : "") +
+          "Tag " +
+          D / 10 +
+          " cm. Cut on the dashed line. Print at 100%, margins None, Background graphics on.";
+        fit();
+      }
+      document.getElementById("b1").onclick = function () {
+        mode(false);
+      };
+      document.getElementById("b2").onclick = function () {
+        mode(true);
+      };
+      document.getElementById("bp").onclick = function () {
+        window.print();
+      };
+      window.onresize = fit;
+      ["inD", "inP", "inS"].forEach(function (id) {
+        document.getElementById(id).onchange = function () {
+          build();
+          mode(a4);
+        };
+      });
+      build();
+      mode(false);
+    </script>
+  </body>
 </html>
